@@ -1,0 +1,9 @@
+call	fn	seed	args
+full	mr_presso	11	NbDistribution=1000;SignifThreshold=0.05;OUTLIERtest=TRUE;DISTORTIONtest=TRUE;global_seed=NA
+no_distortion	mr_presso	11	NbDistribution=1000;SignifThreshold=0.05;OUTLIERtest=TRUE;DISTORTIONtest=FALSE;global_seed=NA
+global_only	mr_presso	11	NbDistribution=1000;SignifThreshold=0.05;OUTLIERtest=FALSE;DISTORTIONtest=FALSE;global_seed=NA
+distortion_without_outlier	mr_presso	11	NbDistribution=1000;SignifThreshold=0.05;OUTLIERtest=FALSE;DISTORTIONtest=TRUE;global_seed=NA
+threshold_01	mr_presso	11	NbDistribution=1000;SignifThreshold=0.1;OUTLIERtest=TRUE;DISTORTIONtest=TRUE;global_seed=NA
+threshold_001	mr_presso	11	NbDistribution=1000;SignifThreshold=0.01;OUTLIERtest=TRUE;DISTORTIONtest=TRUE;global_seed=NA
+seed_null_global_3	mr_presso		NbDistribution=1000;SignifThreshold=0.05;OUTLIERtest=TRUE;DISTORTIONtest=TRUE;global_seed=3
+wrapper	run_mr_presso		NbDistribution=1000;SignifThreshold=0.05;OUTLIERtest=TRUE;DISTORTIONtest=TRUE;global_seed=5

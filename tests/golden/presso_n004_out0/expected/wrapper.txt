@@ -1,0 +1,9 @@
+wrapper WARNING No outlier were identified, therefore the results for the outlier-corrected MR are set to NA
+wrapper$1$Main MR results$Exposure beta.exposure beta.exposure
+wrapper$1$Main MR results$MR Analysis Raw Outlier-corrected
+wrapper$1$Main MR results$Causal Estimate 0x1.0501782222458p-2 NA
+wrapper$1$Main MR results$Sd 0x1.4cf50c9177c9ep-5 NA
+wrapper$1$Main MR results$T-stat 0x1.915b90e90ad6p+2 NA
+wrapper$1$Main MR results$P-value 0x1.0c35a8ba5628p-7 NA
+wrapper$1$MR-PRESSO results$Global Test$RSSobs 0x1.20e1f867d81fdp+2
+wrapper$1$MR-PRESSO results$Global Test$Pvalue 0x1.322d0e5604189p-1

@@ -1,0 +1,14 @@
+nb2000$Main MR results$Exposure beta.exposure beta.exposure
+nb2000$Main MR results$MR Analysis Raw Outlier-corrected
+nb2000$Main MR results$Causal Estimate 0x1.1b6b8f4b30731p-1 0x1.2640f217e8284p-2
+nb2000$Main MR results$Sd 0x1.0e1c9d51d3187p-3 0x1.257c624af4a33p-5
+nb2000$Main MR results$T-stat 0x1.0c9cf3ba3c28fp+2 0x1.00ab74a30e949p+3
+nb2000$Main MR results$P-value 0x1.002580ddb7531p-11 0x1.23aa6ad2f7472p-19
+nb2000$MR-PRESSO results$Global Test$RSSobs 0x1.c77c5ecefc7f6p+9
+nb2000$MR-PRESSO results$Global Test$Pvalue <5e-04
+nb2000$MR-PRESSO results$Outlier Test$.rownames 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
+nb2000$MR-PRESSO results$Outlier Test$RSSobs 0x1.06cd3eecf97c9p-4 0x1.0502940a3558cp-4 0x1.1ae561c7822ap-13 0x1.04dd2b285595fp-7 0x1.2dcff3075ea76p-12 0x1.c16b077835c95p-17 0x1.4409fd6a1930bp-12 0x1.c5122de513091p-13 0x1.5465677be6a75p-11 0x1.e6dd335a134c2p-15 0x1.6dcfc0f918175p-11 0x1.b22fb1a186f29p-14 0x1.c1efd855bdde6p-18 0x1.04dbc911fa552p-11 0x1.c16d1f98a67e2p-8 0x1.4348cbbe153f3p-10 0x1.ef055698bd967p-13 0x1.0b6f8dc6034bfp-9 0x1.24726e572b5dbp-14 0x1.ec3dcc69c0496p-12
+nb2000$MR-PRESSO results$Outlier Test$Pvalue <0.01 <0.01 1 <0.01 1 1 1 1 0.29 1 0.01 1 1 0.12 <0.01 0.35 1 0.01 1 1
+nb2000$MR-PRESSO results$Distortion Test$Outliers Indices 1 2 4 11 15 18
+nb2000$MR-PRESSO results$Distortion Test$Distortion Coefficient 0x1.728be0c54cd8ap+6
+nb2000$MR-PRESSO results$Distortion Test$Pvalue <5e-04

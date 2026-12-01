@@ -1,0 +1,3 @@
+call	fn	seed	args
+wrapper	run_mr_presso		NbDistribution=1000;SignifThreshold=0.05;OUTLIERtest=TRUE;DISTORTIONtest=TRUE;global_seed=5
+wrapper_nb500	run_mr_presso		NbDistribution=500;SignifThreshold=0.05;OUTLIERtest=TRUE;DISTORTIONtest=TRUE;global_seed=9

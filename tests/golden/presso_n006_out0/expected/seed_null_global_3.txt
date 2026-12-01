@@ -1,0 +1,9 @@
+seed_null_global_3 WARNING No outlier were identified, therefore the results for the outlier-corrected MR are set to NA
+seed_null_global_3$Main MR results$Exposure beta.exposure beta.exposure
+seed_null_global_3$Main MR results$MR Analysis Raw Outlier-corrected
+seed_null_global_3$Main MR results$Causal Estimate 0x1.76ef1e416ffaep-2 NA
+seed_null_global_3$Main MR results$Sd 0x1.c5a70394574bep-6 NA
+seed_null_global_3$Main MR results$T-stat 0x1.a72838262ff22p+3 NA
+seed_null_global_3$Main MR results$P-value 0x1.72ab70a500639p-15 NA
+seed_null_global_3$MR-PRESSO results$Global Test$RSSobs 0x1.ed141f1552a1fp+1
+seed_null_global_3$MR-PRESSO results$Global Test$Pvalue 0x1.ac8b439581062p-1
