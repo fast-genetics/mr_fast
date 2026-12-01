@@ -275,3 +275,36 @@ Multivariable functions (`mv_multiple`, `mv_residual`, `mv_ivw`, `mv_basic`):
 
 Not ported: `plots = TRUE`, `mv_harmonise_data`, `mv_extract_exposures_local` (the answer key
 builds the input of the four functions directly).
+
+`mr()`, its methods, the sensitivity analyses and the Steiger tests:
+
+* `mr_penalised_weighted_median` draws 4 x nboot x instruments normal numbers, not 2: it runs
+  `mr_weighted_median` with its bootstrap inside.
+* The number of draws of a pair does not follow from its size alone: `rnorm` draws nothing for
+  a variant whose standard error is 0 or not finite or whose effect is not finite, and the
+  mode methods drop variants with a zero or missing effect before they draw.
+* `mr()` drops `mr_wald_ratio` for a pair with more than one variant only when the method list
+  has more than one entry. When no pair has a kept variant the result has no columns.
+* `nsnp`, the degrees of freedom of the Egger regression and `Q_df` count rows that `lm` dropped
+  for a missing value.
+* A missing value among the kept rows silences several methods: `mr_two_sample_ml` and the
+  weighted and penalised medians return NA (the latter with 1 + nboot warnings per call); the
+  simple median still returns an estimate.
+* `mr_two_sample_ml` can return a standard error and p-value of NaN (negative diagonal of the
+  inverse Hessian).
+* A `beta.exposure` of 0 makes the weights of `mr_grip` infinite and stops the whole `mr()` call.
+  With all exposure effects 0, `mr_ivw` and its variants stop with `subscript out of bounds`.
+* `mr_egger_regression_bootstrap`: the p-value is the share of replicates of the other sign,
+  so it can be exactly 0.
+* `mr_heterogeneity` stops (`values must be length 1 ...`) for any method without a Q, and for
+  `mr_ivw` when fewer than two of the kept rows are complete.
+* `mr_steiger`: the line that sums the outcome's r uses the exposure's r after it was replaced
+  by one number. `r.test` is called twice. Values are misaligned (recycled onto the wrong
+  variants, with a warning) when a variant without r also lacks a p-value or a sample size.
+* `steiger_filtering` changes its input in the output: p-values below 1e-300 come back as
+  1e-300. It computes r from beta, se and n, where `directionality_test` computes it from p.
+* `mr_leaveoneout` with one or two variants returns only the row "All".
+
+Not ported (the port stops with a message): `mr_ivw_radial`, `mr_raps`, `mr_meta_fixed`,
+`mr_meta_random` (the last three stop in the original too, on the pinned platform, for want of
+their packages), `nboot = 0`, a vector `phi`.

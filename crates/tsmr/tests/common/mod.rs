@@ -5,11 +5,11 @@
 //! (validation/public/02_run_originals.R and 03_run_qtl.R, stage `originals`).
 #![allow(dead_code)]
 use mr_base::golden::{Call, Case};
-use mr_base::{Frame, Table};
+use mr_base::{Frame, Outcome, Table};
 use mr_rlib::rng::Rng;
 use mr_tsmr::mr::{default_heterogeneity_methods, default_methods, mr, Parameters, METHOD_LIST};
 use mr_tsmr::sensitivity::{mr_heterogeneity, mr_leaveoneout, mr_pleiotropy_test, mr_singlesnp};
-use mr_tsmr::steiger::directionality_test;
+use mr_tsmr::steiger::{directionality_test, steiger_filtering};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -30,6 +30,51 @@ pub fn seed(case: &Case, call: &Call) -> i32 {
     let t = case.table("calls.tsv");
     let i = t.col("call").unwrap().iter().position(|c| *c == call.name).unwrap();
     t.col("seed").unwrap()[i].parse().expect("seed")
+}
+
+/// One call of the answer key through the port; None for a function this part does not hold.
+pub fn port(case: &Case, call: &Call) -> Option<Outcome> {
+    let dat = case.frame("dat.tsv");
+    let par = parameters(call);
+    let mut rng = Rng::set_seed(seed(case, call));
+    let list = |name: &str, default: Vec<&'static str>| -> Vec<String> {
+        match call.arg(name) { Some(a) => a.split(',').map(|s| s.to_string()).collect(), None => default.iter().map(|s| s.to_string()).collect() }
+    };
+    let strs = |v: &[String]| -> Vec<&'static str> { v.iter().map(|s| &*Box::leak(s.clone().into_boxed_str())).collect() };
+    Some(match call.function.as_str() {
+        "mr" => mr(&dat, &par, &strs(&list("method_list", default_methods())), &mut rng),
+        "mr_heterogeneity" => mr_heterogeneity(&dat, &par, &strs(&list("method_list", default_heterogeneity_methods())), &mut rng),
+        "mr_pleiotropy_test" => mr_pleiotropy_test(&dat),
+        "mr_singlesnp" => mr_singlesnp(&dat, &par, call.arg("single_method").unwrap_or("mr_wald_ratio"), &strs(&list("all_method", vec!["mr_ivw", "mr_egger_regression"])), &mut rng),
+        "mr_leaveoneout" => mr_leaveoneout(&dat, &par, call.arg("method").unwrap_or("mr_ivw"), &mut rng),
+        "directionality_test" => directionality_test(&dat),
+        "steiger_filtering" => steiger_filtering(&dat),
+        _ => return None,
+    })
+}
+
+/// MR_FAST_EXTRA_KEYS: a directory of further cases in the layout of `tests/golden` (made with
+/// the functions of validation/golden/make_golden.R on other inputs), compared like the
+/// bundled ones. Skipped when the variable is not set.
+pub fn extra_keys() {
+    let Ok(root) = std::env::var("MR_FAST_EXTRA_KEYS") else { eprintln!("MR_FAST_EXTRA_KEYS is not set: skipped"); return; };
+    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&root).expect("MR_FAST_EXTRA_KEYS").filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.join("calls.tsv").exists()).collect();
+    dirs.sort();
+    let (mut identical, mut different) = (0, 0);
+    for dir in dirs {
+        let case = Case { name: dir.file_name().unwrap().to_string_lossy().into_owned(), dir };
+        for call in case.calls() {
+            let got = port(&case, &call).map(|o| o.lines(&call.name)).unwrap_or_default();
+            let want = case.expected(&call.name);
+            if got == want { identical += 1; continue; }
+            different += 1;
+            let i = (0..got.len().max(want.len())).find(|&i| got.get(i) != want.get(i)).unwrap();
+            let cut = |s: Option<&String>| s.map(|s| s.chars().take(300).collect::<String>()).unwrap_or_else(|| "<no line>".into());
+            eprintln!("  DIFFERENT {}/{} ({}): {} lines, expected {}; line {}\n      port     {}\n      original {}", case.name, call.name, call.function, got.len(), want.len(), i + 1, cut(got.get(i)), cut(want.get(i)));
+        }
+    }
+    eprintln!("further cases {root}: {identical} calls identical, {different} different");
+    assert_eq!(different, 0);
 }
 
 /// The methods of the key: all of `mr_method_list()` but the two that call other packages.

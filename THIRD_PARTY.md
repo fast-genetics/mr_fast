@@ -8,6 +8,9 @@ of each project are added before the first release.
 ## TwoSampleMR 0.7.14 (MIT, the MRC Integrative Epidemiology Unit)
 
 * `crates/tsmr/src/harmonise.rs`: `R/harmonise.R`.
+* `crates/tsmr/src/mr.rs`, `mr_mode.rs`, `sensitivity.rs`, `steiger.rs`: `R/mr.R`, `R/mr_mode.R`,
+  `R/mr-grip.R`, `R/heterogeneity.R`, `R/singlesnp.R`, `R/leaveoneout.R`, `R/steiger.R`,
+  `R/steiger_filtering.R`, `R/add_rsq.r`.
 
 * `crates/mv/src/lib.rs`: `R/multivariable_mr.R` (`mv_multiple`, `mv_residual`, `mv_basic`, `mv_ivw`).
 * `crates/presso/src/wrapper.rs`: `R/other_formats.R` (`run_mr_presso`).
@@ -25,6 +28,10 @@ of each project are added before the first release.
   `src/library/stats/R/nafns.R`, `src/main/subassign.c`, `src/main/array.c` (`DropDims`),
   `src/library/base/R/dataframe.R`, `src/main/unique.c` (`make.unique`),
   `src/library/base/R/merge.R`.
+* `crates/tsmr/src/ops.rs` and the messages reproduced in `crates/tsmr/src/`:
+  `src/main/arithmetic.c` (`real_binary`, `math1`, `R_log`), `src/main/summary.c` (`do_pmin`),
+  `src/main/subscript.c`, `subassign.c`, `src/main/apply.c`, `src/library/base/R/dataframe.R`,
+  `stop.R`.
 * `crates/rlib/src/rng.rs`: `src/main/RNG.c`, `src/main/random.c` (`do_sample`),
   `src/main/unique.c` (`do_sample2`), `src/library/base/R/sample.R`,
   `src/library/stats/src/random.c`, `src/nmath/snorm.c`, `rnorm.c`, `runif.c`.
@@ -88,7 +95,7 @@ of each project are added before the first release.
 
 ## psych 2.4.1 (GPL-2 or later, William Revelle)
 
-* `crates/rlib/src/nmath/tests_stat.rs`: `R/r.test.R` (the branch for two independent
+* `crates/rlib/src/nmath/tests_stat.rs` and `crates/tsmr/src/steiger.rs`: `R/r.test.R` (the branch for two independent
   correlations), `fisherz`, `fisherz2r`.
 
 ## musl (MIT)
