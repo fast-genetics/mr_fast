@@ -124,3 +124,11 @@ them. None has been reported upstream.
   `ld_clump_local` then reports that the panel or the binary may be wrong.
 * Warnings are frequent and uninformative on tables with missing values (`no non-missing
   arguments to max; returning -Inf`, more than a thousand times in the bundled cases).
+* **A p-value of 0 at the outcome stops the Steiger test.** `directionality_test()` stops with
+  `missing value where TRUE/FALSE needed` (in `mr_steiger`) when an instrument has an outcome
+  p-value of 0, which large GWAS tables contain where the p-value is below the smallest
+  double. In the public campaign this happened in 9 of 90 pairs, exactly those with such an
+  instrument. A p-value of 0 at the exposure only gives the warning `P-value of 0 cannot be
+  converted to R value` (34 pairs) and a result.
+* **MR-PRESSO warns on every pair of the public campaign** that the outlier test is unstable,
+  because 1,000 simulations (its default) are fewer than instruments / 0.05.

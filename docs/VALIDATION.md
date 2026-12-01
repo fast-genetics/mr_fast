@@ -36,5 +36,32 @@ exact mode it is reproduced.
 ## Tier 2: the public campaign (`validation/public`)
 
 Real data that anyone can download: ten traits of Loh et al. 2018 from the GWAS Catalog
-(listed in `validation/public/studies.tsv`) and the 1000 Genomes European panel. In
-preparation.
+(listed in `validation/public/studies.tsv`) and the 1000 Genomes European panel
+(503 samples, 8,550,156 variants).
+
+| stage | what the originals did | result |
+|---|---|---|
+| instruments | p < 5e-8, then `ld_clump_local` (10,000 kb, r2 0.001) | 67 to 863 instruments per trait |
+| harmonise | `harmonise_data(action = 2)` on all 90 ordered pairs | 36,936 rows, 35,981 kept; 64 to 835 kept per pair |
+| `mr()` | every method of the bundled tier, `set.seed(42)` before each pair | 90 pairs |
+| sensitivity | heterogeneity, pleiotropy, single SNP, leave one out, Steiger direction | 90 pairs; Steiger stops with an error in 9 |
+| MR-PRESSO | 1,000 simulations, seed 42, outlier and distortion tests | 72 pairs; the 18 pairs above 500 instruments are recorded as `NOT_RUN` |
+
+The originals ran once, on the platform of `docs/ORIGINALS.md`, in about 2.5 hours on four
+threads, nearly all of it MR-PRESSO. The cap of 500 instruments is a limit of the original's
+cost, not of the port.
+
+The key is in `validation/public/key/` as three archives (4.3 MB): `expected.tar.xz` (the
+results, in the format of `tests/golden`), `pairs.tar.xz` (the harmonised tables and the
+exposure and outcome tables they came from, the inputs of the port) and `instruments.tar.xz`
+(the input and the result of clumping). To rebuild it from the downloads:
+
+```bash
+bash validation/public/01_download.sh DATA_DIR
+for s in instruments harmonise originals; do
+  Rscript validation/public/02_run_originals.R DATA_DIR /usr/bin/plink1.9 $s 4
+done
+```
+
+Not yet covered by real data: the multivariable functions, and very many small pairs
+(molecular QTL exposures with one to a few instruments), which is the case the tool is for.
