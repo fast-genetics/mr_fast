@@ -1,0 +1,3 @@
+harmonise_data n = 10 seconds = 0.023 
+harmonise_data n = 1000 seconds = 0.012 
+harmonise_data n = 1e+05 seconds = 1.357 
