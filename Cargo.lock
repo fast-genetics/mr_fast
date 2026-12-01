@@ -21,9 +21,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mr_rstats"
+version = "0.0.1"
+dependencies = [
+ "mr_base",
+]
+
+[[package]]
 name = "mr_tsmr"
 version = "0.0.1"
 dependencies = [
  "mr_base",
  "mr_rlib",
+ "mr_rstats",
 ]

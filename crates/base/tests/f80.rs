@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //! The portable 80-bit arithmetic against values computed by the x87 unit (validation/f80/gen.c).
-use mr_rlib::f80::F80;
+use mr_base::f80::F80;
 fn same(a: f64, b: u64) -> bool { a.to_bits() == b || (a.is_nan() && f64::from_bits(b).is_nan()) }
 #[test]
 fn f80_matches_x87() {

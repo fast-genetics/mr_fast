@@ -1,5 +1,5 @@
-/* Reference values for crates/rlib/src/f80.rs from the x87 unit itself (x86-64 only).
-   cc -O0 -o gen gen.c -lm && ./gen 3000 > ../../crates/rlib/tests/f80_fixture.tsv
+/* Reference values for crates/base/src/f80.rs from the x87 unit itself (x86-64 only).
+   cc -O0 -o gen gen.c -lm && ./gen 3000 > ../../crates/base/tests/f80_fixture.tsv
    Each line: a b c d, then (double) of a+b, a-b, a*b, a/b, sqrtl(|a|), (a*b+c)/d, and the
    sum a+b+c+d accumulated in long double, all as bit patterns. */
 #include <stdio.h>
