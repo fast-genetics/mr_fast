@@ -44,7 +44,8 @@ pub(crate) fn qbeta_raw(alpha: f64, p: f64, q: f64, lower_tail: bool, log_p: boo
     let mut use_log_x = give_log_q;
     let mut add_n_step = true;
     let (mut a, mut la, mut pp, mut qq) = (0f64, 0f64, 0f64, 0f64);
-    let (mut g, mut r, mut t, mut w) = (0f64, 0f64, 0f64, 0f64);
+    let (mut r, mut t) = (0f64, 0f64);
+    let (mut g, mut w): (f64, f64);
     let mut y = -1f64;
     let (mut u, mut xinbta) = (0f64, 0f64);
 
@@ -75,9 +76,10 @@ pub(crate) fn qbeta_raw(alpha: f64, p: f64, q: f64, lower_tail: bool, log_p: boo
     swap_tail = match swap_01 { None => p_ > 0.5, Some(s) => s };
 
     let mut n_maybe_swaps = 0;
-    let (mut acu, mut tx, mut u0, mut rp) = (0f64, 0f64, 0f64, 0f64);
+    let (mut acu, mut tx) = (0f64, 0f64);
+    let (mut u0, mut rp): (f64, f64);
     let mut u_n = 1f64;
-    let (mut wprev, mut prev, mut adj) = (0f64, 1f64, 1f64);
+    let (mut wprev, mut prev, mut adj): (f64, f64, f64);
     let mut state = State::MaybeSwap;
 
     loop {

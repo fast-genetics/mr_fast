@@ -83,14 +83,20 @@ pub(crate) fn nan_in(args: &[f64]) -> Option<f64> {
     None
 }
 
-/// fmax2 of nmath: NaN if either is NaN.
+/// x + y when one of them is NaN: the first operand if it is NaN, otherwise the second, which
+/// is what the processor gives for an addition in this order. Only the kind of a NaN (NA or
+/// not) depends on it. Written out because a compiler is free to swap the operands.
+pub(crate) fn nan_sum(x: f64, y: f64) -> f64 { if x.is_nan() { x } else { y } }
+
+/// fmax2 of nmath: NaN if either is NaN. (Of an NA and a NaN the second argument is returned
+/// by the compiled R this port reproduces, the first by fmin2; the fixtures hold both.)
 pub fn fmax2(x: f64, y: f64) -> f64 {
-    if x.is_nan() || y.is_nan() { return x + y; }
+    if x.is_nan() || y.is_nan() { return nan_sum(y, x); }
     if x < y { y } else { x }
 }
 /// fmin2 of nmath: NaN if either is NaN.
 pub fn fmin2(x: f64, y: f64) -> f64 {
-    if x.is_nan() || y.is_nan() { return x + y; }
+    if x.is_nan() || y.is_nan() { return nan_sum(x, y); }
     if x < y { x } else { y }
 }
 
@@ -109,7 +115,10 @@ pub fn r_pow(x: f64, y: f64) -> f64 {
         else { return y; }
     }
     if x.is_finite() && y.is_finite() { return pow(x, y); }
-    if x.is_nan() || y.is_nan() { return x + y; }
+    // The C code returns x + y here. In the R this port reproduces (R 4.3.3 of Ubuntu 24.04,
+    // x86-64) the compiled addition has y as its first operand: NA ^ NaN is NaN and NaN ^ NA
+    // is NA, the reverse of NA + NaN and NaN + NA.
+    if x.is_nan() || y.is_nan() { return nan_sum(y, x); }
     if !x.is_finite() {
         if x > 0. {
             return if y < 0. { 0. } else { f64::INFINITY };

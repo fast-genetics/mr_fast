@@ -2,11 +2,11 @@
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! The loops of the reference BLAS 3.12.0 (the library R is linked to on the pinned platform),
 //! in their order: ddot, daxpy, dscal, dnrm2, dasum, idamax, dgemv, dgemm, dsyrk, dtrsm,
-//! dtrsv. Follows the reference BLAS of LAPACK (BLAS/SRC/*.f, dnrm2.f90), read in the copy
+//! dtrsv, dtrmv. Follows the reference BLAS of LAPACK (BLAS/SRC/*.f, dnrm2.f90), read in the copy
 //! that R 4.3.3 ships (src/extra/blas/blas.f, blas2.f90). R's copy differs from the
 //! reference in one respect that was checked against the installed library: R removed the
 //! tests that skip a zero multiplier; the reference library has them in dtrsm and dtrsv (not
-//! in dgemm, dgemv and dsyrk), and so has this file. All increments are 1.
+//! in dgemm, dgemv and dsyrk) and in dtrmv, and so has this file. All increments are 1.
 //!
 //! A matrix argument is a slice that starts at the element (1,1) of the Fortran argument,
 //! with its leading dimension: element (i, j), counted from 0, is `a[i + j * lda]`.
@@ -222,6 +222,18 @@ pub fn dtrsv(upper: bool, trans: bool, unit: bool, n: usize, a: &[f64], lda: usi
             for i in (j + 1..n).rev() { temp -= a[i + j * lda] * x[i]; }
             if !unit { temp /= a[j + j * lda]; }
             x[j] = temp;
+        }
+    }
+}
+
+/// dtrmv('U','N','N'): x := A x for the upper triangular n x n matrix A. A zero in x skips
+/// its column, as in the reference.
+pub fn dtrmv_upper_notrans_nonunit(n: usize, a: &[f64], lda: usize, x: &mut [f64]) {
+    for j in 0..n {
+        if x[j] != 0.0 {
+            let temp = x[j];
+            for i in 0..j { x[i] += temp * a[i + j * lda]; }
+            x[j] *= a[j + j * lda];
         }
     }
 }

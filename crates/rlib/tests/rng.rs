@@ -3,14 +3,18 @@
 //! The random numbers against R 4.3.3, bit for bit. The fixtures `fixtures/rng_*.tsv` are made
 //! by `fixtures/make_rng_fixtures.R`; each line is a seed, a name for what was drawn after
 //! `set.seed(seed)`, and the values (doubles as their 64 bits in hexadecimal, integers in
-//! decimal).
+//! decimal). Set MR_RLIB_FIXTURES to a directory to run a longer set made by the same script.
 
 use mr_base::is_na;
 use mr_rlib::rng::Rng;
 use std::path::PathBuf;
 
 fn lines(file: &str) -> Vec<(i32, String, Vec<String>)> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures").join(file);
+    let dir = match std::env::var("MR_RLIB_FIXTURES") {
+        Ok(d) => PathBuf::from(d),
+        Err(_) => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures"),
+    };
+    let path = dir.join(file);
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     text.lines().map(|l| {
         let mut c = l.split('\t');

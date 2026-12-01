@@ -323,7 +323,16 @@ fn round_scaled(m: u64, sticky: bool, e: i64) -> f64 {
 /// the number at the start of `s`, whatever follows it, or None when `s` does not start with
 /// a number. Decimal and hexadecimal numbers, "inf", "infinity" and "nan" in any case, as
 /// glibc reads them, rounded to the nearest double.
-pub fn scan_double(s: &[u8]) -> Option<f64> {
+pub fn scan_double(s: &[u8]) -> Option<f64> { strtod(s).map(|(x, _)| x) }
+
+/// scan_doublex(): the same for a parameter of the command line, where the number must be
+/// the whole text.
+pub fn scan_doublex(s: &[u8]) -> Option<f64> {
+    match strtod(s) { Some((x, end)) if end == s.len() || s[end] <= 32 => Some(x), _ => None }
+}
+
+/// glibc's strtod: the value and the number of characters consumed.
+fn strtod(s: &[u8]) -> Option<(f64, usize)> {
     let mut i = 0;
     while i < s.len() && matches!(s[i], b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r') { i += 1; }
     let mut neg = false;
@@ -331,8 +340,18 @@ pub fn scan_double(s: &[u8]) -> Option<f64> {
     let rest = &s[i..];
     let starts = |w: &[u8]| rest.len() >= w.len() && rest[..w.len()].eq_ignore_ascii_case(w);
     let signed = |x: f64| if neg { -x } else { x };
-    if starts(b"inf") { return Some(signed(f64::INFINITY)); }
-    if starts(b"nan") { return Some(signed(f64::NAN)); }
+    if starts(b"infinity") { return Some((signed(f64::INFINITY), i + 8)); }
+    if starts(b"inf") { return Some((signed(f64::INFINITY), i + 3)); }
+    if starts(b"nan") {
+        // "nan(" letters, digits and underscores ")" is consumed too
+        let mut k = 3;
+        if rest.get(3) == Some(&b'(') {
+            let mut j = 4;
+            while j < rest.len() && (rest[j].is_ascii_alphanumeric() || rest[j] == b'_') { j += 1; }
+            if rest.get(j) == Some(&b')') { k = j + 1; }
+        }
+        return Some((signed(f64::NAN), i + k));
+    }
     let digit = |k: usize| k < rest.len() && rest[k].is_ascii_digit();
     if rest.len() >= 2 && rest[0] == b'0' && (rest[1] == b'x' || rest[1] == b'X') {
         // hexadecimal: digits with at most one point, at least one digit, then an optional
@@ -347,10 +366,10 @@ pub fn scan_double(s: &[u8]) -> Option<f64> {
                 if nd < 16 { if m != 0 || v != 0 { m = (m << 4) | v; nd += 1; } if seen_point { e -= 4; } }
                 else { if v != 0 { sticky = true; } if !seen_point { e += 4; } }
                 k += 1;
-            } else if !seen_point && k < rest.len() && rest[k] == b'.' { seen_point = true; k += 1; }
+            } else if !seen_point && k < rest.len() && rest[k] == b'.' && (any || hex(k + 1)) { seen_point = true; k += 1; }
             else { break; }
         }
-        if !any { return Some(signed(0.0)); }
+        if !any { return Some((signed(0.0), i + 1)); }
         if k < rest.len() && (rest[k] == b'p' || rest[k] == b'P') {
             let mut j = k + 1;
             let mut eneg = false;
@@ -359,9 +378,10 @@ pub fn scan_double(s: &[u8]) -> Option<f64> {
                 let mut v = 0i64;
                 while digit(j) { v = (v * 10 + (rest[j] - b'0') as i64).min(1_000_000); j += 1; }
                 e += if eneg { -v } else { v };
+                k = j;
             }
         }
-        return Some(signed(round_scaled(m, sticky, e)));
+        return Some((signed(round_scaled(m, sticky, e)), i + k));
     }
     // decimal: digits with at most one point, at least one digit, then an optional exponent
     let mut k = 0;
@@ -380,7 +400,7 @@ pub fn scan_double(s: &[u8]) -> Option<f64> {
     }
     let text = std::str::from_utf8(&rest[..k]).ok()?;
     // Rust's parser returns the nearest double, as glibc's strtod does
-    text.parse::<f64>().ok().map(signed)
+    text.parse::<f64>().ok().map(|x| (signed(x), i + k))
 }
 
 #[cfg(test)]

@@ -2,9 +2,13 @@
 # set.seed(seed) in its default configuration (Mersenne-Twister, Inversion, Rejection).
 # Doubles are written as their 64 bits in hexadecimal, integers in decimal.
 #
-#   Rscript make_rng_fixtures.R <output directory>
+#   Rscript make_rng_fixtures.R <output directory> [n]
+#
+# n is the number of runif and of rnorm values per seed: 2000 (the default) for the files kept
+# in the repository; the port was verified with 1,000,000 as well.
 args <- commandArgs(TRUE)
 out <- if (length(args) >= 1) args[1] else "."
+n <- if (length(args) >= 2) as.numeric(args[2]) else 2000
 stopifnot(identical(RNGkind(), c("Mersenne-Twister", "Inversion", "Rejection")))
 bits <- function(x) {
   m <- matrix(as.character(writeBin(as.double(x), raw(), endian = "big")), nrow = 8)
@@ -16,8 +20,8 @@ int <- function(v) format(v, scientific = FALSE, trim = TRUE)
 
 unif <- character(0); norm <- character(0); smp <- character(0)
 for (s in seeds) {
-  set.seed(s); unif <- c(unif, line(s, "runif", bits(runif(2000))))
-  set.seed(s); norm <- c(norm, line(s, "rnorm", bits(rnorm(2000))))
+  set.seed(s); unif <- c(unif, line(s, "runif", bits(runif(n))))
+  set.seed(s); norm <- c(norm, line(s, "rnorm", bits(rnorm(n))))
   set.seed(s); smp <- c(smp, line(s, "sample(10)", int(sample(10))))
   set.seed(s); smp <- c(smp, line(s, "sample(1000)", int(sample(1000))))
   set.seed(s); smp <- c(smp, line(s, "sample(5,50,TRUE)", int(sample(5, 50, TRUE))))

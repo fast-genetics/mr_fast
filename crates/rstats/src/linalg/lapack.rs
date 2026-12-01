@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! The LAPACK routines behind R's `solve`: dgesv (dgetrf, dgetrf2, dlaswp, dgetrs), and the
-//! reciprocal condition number R computes afterwards (dlange, dgecon, dlacn2, dlatrs, drscl).
+//! reciprocal condition number R computes afterwards (dlange, dgecon, dlacn2, dlatrs, drscl);
+//! and dpotri (dtrti2, dlauu2) behind `chol2inv`, which `summary.lm` calls.
 //! Follows LAPACK (SRC/dgesv.f, dgetrf.f, dgetrf2.f, dgetrs.f, dlaswp.f, dlange.f, dgecon.f,
-//! dlacn2.f, dlatrs.f, drscl.f, dlabad.f, INSTALL/dlamch.f), read in the copy that R 4.3.3
+//! dlacn2.f, dlatrs.f, drscl.f, dlabad.f, dpotri.f, dtrtri.f, dtrti2.f, dlauum.f, dlauu2.f,
+//! INSTALL/dlamch.f), read in the copy that R 4.3.3
 //! ships (src/modules/lapack/dlapack.f, version 3.11.0) and verified against the installed
 //! library 3.12.0. Pivot indices are kept as Fortran keeps them, counted from 1.
 //!
 //! A matrix argument is a slice that starts at the element (1,1) of the Fortran argument,
 //! with its leading dimension: element (i, j), counted from 0, is `a[i + j * lda]`.
-use super::blas::{dasum, daxpy, ddot, dgemm_nn_col, dscal, dtrsm_left_notrans, dtrsv, idamax};
+use super::blas::{dasum, daxpy, ddot, dgemm_nn_col, dscal, dtrmv_upper_notrans_nonunit, dtrsm_left_notrans, dtrsv, idamax};
 
 /// dlamch('S'): the safe minimum, the smallest normal double (1/DBL_MAX is smaller).
 pub const SAFE_MIN: f64 = f64::MIN_POSITIVE;
@@ -614,4 +616,50 @@ pub fn dgecon_one(n: usize, a: &[f64], lda: usize, anorm: f64) -> f64 {
     let ainvnm = st.est;
     if ainvnm != 0.0 { rcond = (1.0 / ainvnm) / anorm; }
     rcond
+}
+
+/// ilaenv(1, 'DTRTRI' or 'DLAUUM', ...): above this order LAPACK uses blocked code, which is
+/// not ported.
+pub const DPOTRI_UNBLOCKED_MAX: usize = 64;
+
+/// dpotri('U') for an order of at most 64 (the unblocked dtrti2 and dlauu2): the upper
+/// triangle of A, which holds the factor R of A = R'R, is overwritten by the upper triangle
+/// of inv(R'R). Returns info: 0, or the index (from 1) of a zero on the diagonal of R.
+pub fn dpotri_upper(n: usize, a: &mut [f64], lda: usize) -> usize {
+    assert!(n <= DPOTRI_UNBLOCKED_MAX, "dpotri: the blocked code for an order above 64 is not ported");
+    if n == 0 { return 0; }
+    // dtrtri: check for singularity
+    for i in 0..n { if a[i + i * lda] == 0.0 { return i + 1; } }
+    // dtrti2('U','N'): the inverse of the upper triangular matrix
+    for j in 0..n {
+        a[j + j * lda] = 1.0 / a[j + j * lda];
+        let ajj = -a[j + j * lda];
+        // the elements 1:j-1 of the j-th column
+        let (head, tail) = a.split_at_mut(j * lda);
+        dtrmv_upper_notrans_nonunit(j, head, lda, &mut tail[..j]);
+        dscal(j, ajj, &mut tail[..j]);
+    }
+    // dlauu2('U'): the product U U'
+    for i in 0..n {
+        let aii = a[i + i * lda];
+        if i < n - 1 {
+            // A(i,i) = ddot of the row i from column i on with itself
+            let mut d = 0.0f64;
+            for c in i..n { d += a[i + c * lda] * a[i + c * lda]; }
+            a[i + i * lda] = d;
+            // dgemv('N', i-1, n-i, 1, A(1,i+1), A(i,i+1) by rows, aii, A(1,i)):
+            // y := aii y, then y := y + x(j) A(.,j) for the columns j after i
+            if i > 0 {
+                if aii == 0.0 { for r in 0..i { a[r + i * lda] = 0.0; } }
+                else if aii != 1.0 { for r in 0..i { a[r + i * lda] = aii * a[r + i * lda]; } }
+                for c in i + 1..n {
+                    let temp = 1.0 * a[i + c * lda];
+                    for r in 0..i { a[r + i * lda] += temp * a[r + c * lda]; }
+                }
+            }
+        } else {
+            for r in 0..=i { a[r + i * lda] = aii * a[r + i * lda]; }
+        }
+    }
+    0
 }

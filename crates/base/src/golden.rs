@@ -73,6 +73,12 @@ pub struct Report {
 /// returns None for a call it does not implement yet. Set GOLDEN_ONLY to a part of a case
 /// name to run only those cases, GOLDEN_VERBOSE=1 to see every differing line.
 pub fn run(prefix: &str, port: &dyn Fn(&Case, &Call) -> Option<Outcome>) -> Report {
+    run_lines(prefix, &|case, call| port(case, call).map(|o| o.lines(&call.name)))
+}
+
+/// The same for a call whose expected file holds more than one value (the LD matrix and,
+/// on a second line, its names): `port` returns the lines themselves.
+pub fn run_lines(prefix: &str, port: &dyn Fn(&Case, &Call) -> Option<Vec<String>>) -> Report {
     let only = std::env::var("GOLDEN_ONLY").ok();
     let verbose = std::env::var("GOLDEN_VERBOSE").is_ok();
     let mut rep = Report::default();
@@ -80,7 +86,7 @@ pub fn run(prefix: &str, port: &dyn Fn(&Case, &Call) -> Option<Outcome>) -> Repo
         if let Some(o) = &only { if !case.name.contains(o.as_str()) { continue; } }
         for call in case.calls() {
             let id = format!("{}/{}", case.name, call.name);
-            let got = match port(&case, &call) { Some(o) => o.lines(&call.name), None => { rep.not_ported.push(id); continue; } };
+            let got = match port(&case, &call) { Some(lines) => lines, None => { rep.not_ported.push(id); continue; } };
             let want = case.expected(&call.name);
             if got == want { rep.identical += 1; continue; }
             let mut msg = format!("{id} ({}): {} lines, expected {}", call.function, got.len(), want.len());

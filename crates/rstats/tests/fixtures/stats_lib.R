@@ -77,7 +77,7 @@ case <- function(fn, ..., inputs = list(), expr) {
   one <- function(s) gsub("\n", "\\\\n", s)
   if (length(warns)) l <- c(l, paste0("OUT WARNING ", one(warns)))
   if (inherits(val, "fixture_error")) l <- c(l, paste0("OUT ERROR ", one(unclass(val))))
-  else if (is.list(val)) for (nm in names(val)) l <- c(l, paste("OUT", out_line(nm, val[[nm]])))
+  else if (is.list(val)) for (nm in names(val)) l <- c(l, if (is.null(val[[nm]])) paste("OUT", nm, "NULL") else paste("OUT", out_line(nm, val[[nm]])))
   else l <- c(l, paste("OUT", out_line("value", val)))
   .lines <<- c(.lines, l)
   invisible(NULL)

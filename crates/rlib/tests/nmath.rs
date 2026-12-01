@@ -128,3 +128,43 @@ fn r_test_() {
     assert!(n > 0);
     assert_eq!(bad, 0);
 }
+
+/// Functions that R code cannot call but libR exports, from `fixtures/nmath_internal.tsv`
+/// (made by `fixtures/make_nmath_internal_fixtures.R` through a compiled C file).
+#[test]
+fn internal_() {
+    let text = std::fs::read_to_string(dir().join("nmath_internal.tsv")).unwrap();
+    let mut counts: std::collections::BTreeMap<String, (usize, usize)> = Default::default();
+    for line in text.lines() {
+        let c: Vec<&str> = line.split('\t').collect();
+        let f = |i: usize| A(c[i]).f();
+        let int = |i: usize| c[i].parse::<i32>().unwrap();
+        let lg = |i: usize| c[i] == "1";
+        let ok = match c[0] {
+            "pow_di" => same(f(3), r_pow_di(f(1), int(2))),
+            "log1pmx" => same(f(2), log1pmx(f(1))),
+            "lgamma1p" => same(f(2), lgamma1p(f(1))),
+            "logspace_add" => same(f(3), logspace_add(f(1), f(2))),
+            "logspace_sub" => same(f(3), logspace_sub(f(1), f(2))),
+            "fmax2" => same(f(3), fmax2(f(1), f(2))),
+            "fmin2" => same(f(3), fmin2(f(1), f(2))),
+            "pnorm_both" => { let (cum, ccum) = pnorm_both(f(1), 2, lg(2)); same(f(3), cum) && same(f(4), ccum) }
+            "dpois_raw" => same(f(4), dpois_raw(f(1), f(2), lg(3))),
+            "dbinom_raw" => same(f(5), dbinom_raw(f(1), f(2), f(3), 1. - f(3), lg(4))),
+            o => panic!("unknown line {o}"),
+        };
+        let e = counts.entry(c[0].to_string()).or_default();
+        e.0 += 1;
+        if !ok {
+            e.1 += 1;
+            if e.1 <= 3 { eprintln!("differs: {}", line); }
+        }
+    }
+    let mut bad = 0;
+    for (name, (n, b)) in &counts {
+        eprintln!("{name}: {} identical, {b} different", n - b);
+        bad += b;
+    }
+    assert!(!counts.is_empty());
+    assert_eq!(bad, 0);
+}

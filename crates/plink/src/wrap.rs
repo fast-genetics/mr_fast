@@ -12,16 +12,24 @@ pub fn wordwrap(message: &str) -> Vec<String> {
     for part in body.split('\n') {
         let mut buf: Vec<u8> = part.as_bytes().to_vec();
         buf.push(b'\n');
-        wrap_in_place(&mut buf);
+        wrap_in_place(&mut buf, 0);
         buf.pop();
         out.extend(String::from_utf8_lossy(&buf).split('\n').map(|s| s.to_string()));
     }
     out
 }
 
-/// The C function, with positions in place of pointers. `ss` ends with the newline; a
-/// position past its end is the terminating zero.
-fn wrap_in_place(ss: &mut [u8]) {
+/// `wordwrap(suffix_len, ss)` for the start of a line that PLINK completes later (the text
+/// ends with a space, and `suffix_len` characters will follow it on the same line).
+pub fn wordwrap_open(message: &str, suffix_len: usize) -> String {
+    let mut buf: Vec<u8> = message.as_bytes().to_vec();
+    wrap_in_place(&mut buf, suffix_len);
+    String::from_utf8_lossy(&buf).into_owned()
+}
+
+/// The C function, with positions in place of pointers. With `suffix_len` 0, `ss` ends with
+/// the newline; otherwise with a space. A position past its end is the terminating zero.
+fn wrap_in_place(ss: &mut [u8], suffix_len: usize) {
     let n = ss.len();
     let at = |ss: &[u8], k: usize| if k < n { ss[k] } else { 0 };
     let find_space = |ss: &[u8], from: usize| (from..n).find(|&k| ss[k] == b' ');
@@ -40,8 +48,12 @@ fn wrap_in_place(ss: &mut [u8]) {
             None => {
                 if token_start + 79 == line_end { return; }
                 let end = n;       // the terminating zero
-                if end <= line_end + 1 { return; }
-                // the last token does not fit: it starts a new line
+                if suffix_len == 0 {
+                    if end <= line_end + 1 { return; }
+                } else if end + suffix_len <= line_end {
+                    return;
+                }
+                // the last token (or what will follow the text) does not fit: a new line
                 if token_start > 0 { ss[token_start - 1] = b'\n'; }
                 return;
             }

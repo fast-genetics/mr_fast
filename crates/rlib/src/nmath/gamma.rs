@@ -198,7 +198,7 @@ pub fn stirlerr(n: f64) -> f64 {
         0.005746216513010115682023589,
         0.005554733551962801371038690,
     ];
-    let mut nn;
+    let nn;
     if n <= 15.0 {
         nn = n + n;
         // The C code reads sferr_halves[(int)nn], outside the table for a negative n; no caller

@@ -135,3 +135,43 @@ them. None has been reported upstream.
 * **One such instrument stops the Steiger test of every pair of the call.** In the campaign
   with gene expression as exposures, `directionality_test()` on a table of some hundred pairs
   returned nothing in 3 of 220 calls, each time because of an outcome p-value of 0.
+
+## Found while writing the exact port
+
+All reproduced by the exact mode; candidates for the improved mode.
+
+Harmonisation (`harmonise_data`):
+
+* Rows do not come back in the order of the input: within a pair they are sorted by the bytes
+  of the variant name with a suffix (`rs10` before `rs1`), and pairs follow a merge whose
+  internal sort is not stable. The reference R runs in the C locale; in a UTF-8 locale R
+  orders names by collation and can return another order.
+* `eaf.exposure` and `eaf.outcome` are not among the required columns, but without either the
+  call stops (`replacement has 0 rows, data has N`).
+* A pair in which no variant has both effect alleles, or a row whose `id.exposure` or
+  `id.outcome` is missing, stops the whole call (`arguments imply differing number of rows: 1, 0`).
+* An input column named `remove`, `palindromic` or `ambiguous` keeps every variant
+  (`mr_keep` TRUE), through partial matching of `$`; columns named `action`, `SNP_index`,
+  `mr_keep`, `proxy.outcome`, or `id.exposure`/`id.outcome`/`se.*` present in both tables,
+  give errors or silently different results.
+* A missing variant name in both tables is matched as if it were a name.
+* An empty `other_allele.outcome` is a missing value, an empty `other_allele.exposure` is an
+  allele. `"NR"` is a missing value in `eaf.outcome` only.
+* Allele columns that read as logical (all `T`/`F`/`TRUE`/`FALSE`) are harmonised as the
+  strings "TRUE"/"FALSE", and strand flipping turns "FALSE" into "FTLSE".
+* In `harmonise_22` the second swap is applied to every variant, not only to those just flipped.
+* With no overlapping variant the result has other columns, in another order.
+* The type of `action` (integer or double) passes into the result.
+
+R itself:
+
+* `gamma.c` tests `2*y == (int)2*y`, where the cast applies to the 2 only: always true.
+* `lower.tail` and `log.p` are not vectorised: only their first element is used.
+* Which of NA and NaN an operation returns depends on the order of the operands and on how R
+  was compiled (`NA + NaN` is NA, `NaN + NA` is NaN, and the reverse for `^`).
+* `sample(x)` with `x` a single number of at least 1 samples from `1:x`. MR-PRESSO calls
+  `sample(setdiff(1:nrow(data), refOutlier))`, so with one variant left that is not an outlier
+  it draws from all variants up to that one.
+* `rnorm` draws nothing when the standard deviation is 0 or the mean is not finite, so the
+  position in the random stream depends on the data.
+* `binom.test` does not cap its two-sided p-value at 1.
