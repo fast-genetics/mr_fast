@@ -1,0 +1,41 @@
+# SignifThreshold=0.05 NbDistribution=30 OUTLIERtest=TRUE DISTORTIONtest=TRUE seed=3
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING prediction from rank-deficient fit; attr(*, "non-estim") has doubtful cases
+one_bx_nonzero WARNING essentially perfect fit: summary may be unreliable
+one_bx_nonzero WARNING No outlier were identified, therefore the results for the outlier-corrected MR are set to NA
+one_bx_nonzero$Main MR results$Exposure bx bx
+one_bx_nonzero$Main MR results$MR Analysis Raw Outlier-corrected
+one_bx_nonzero$Main MR results$Causal Estimate 0x1.4p+3 NA
+one_bx_nonzero$Main MR results$Sd 0x0p+0 NA
+one_bx_nonzero$Main MR results$T-stat Inf NA
+one_bx_nonzero$Main MR results$P-value 0x0p+0 NA
+one_bx_nonzero$MR-PRESSO results$Global Test$RSSobs 0x0p+0
+one_bx_nonzero$MR-PRESSO results$Global Test$Pvalue 0x1p+0

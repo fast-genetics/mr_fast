@@ -1,0 +1,424 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
+//! The Steiger tests of the causal direction. Follows TwoSampleMR 0.7.14, R/steiger.R
+//! (`mr_steiger`, `directionality_test`, the tests on its arguments in
+//! `steiger_sensitivity`), R/steiger_filtering.R (`steiger_filtering`,
+//! `steiger_filtering_internal`), R/add_rsq.r (`add_rsq`, `add_rsq_one`, `get_r_from_pn`,
+//! `get_p_from_r2n`, `get_r_from_bsen`, `get_r_from_lor`, `get_population_allele_frequency`,
+//! `effective_n`, `compareNA`), and psych 2.4.1, R/r.test.R (the test of the difference
+//! between two independent correlations).
+use crate::frame_ops::{self, not_ported, Key};
+use crate::mr::{as_double, pairs};
+use crate::ops::{self, abs, add, div, mul, neg, sq, sub, NA};
+use mr_base::f80::F80;
+use mr_base::{Frame, Outcome, Value};
+use mr_rlib::nmath;
+use mr_rstats::stats::{self, OptimControl};
+
+const NOT_TRUE_OR_FALSE: &str = "missing value where TRUE/FALSE needed";
+
+/// `get_p_from_r2n(r2, n)`.
+pub fn get_p_from_r2n(r2: f64, n: f64) -> f64 {
+    let fval = div(mul(r2, sub(n, 2.0)), sub(1.0, r2));
+    nmath::pf(fval, 1.0, sub(n, 1.0), false, false)
+}
+
+/// `get_r_from_pn(p, n)`: the correlation of a variant with a trait from its p-value and the
+/// sample size. `p` and `n` have the same length, or `n` has one element.
+pub fn get_r_from_pn(p: &[f64], n: &[f64], warnings: &mut Vec<String>) -> Result<Vec<f64>, String> {
+    let n: Vec<f64> = if p.len() > 1 && n.len() == 1 { vec![n[0]; p.len()] } else { n.to_vec() };
+    if p.is_empty() || n.is_empty() { return Ok(Vec::new()); }
+    let len = p.len().max(n.len());
+    let (pa, na) = (|i: usize| p[i % p.len()], |i: usize| n[i % n.len()]);
+    // Fval <- qf(p, 1, n - 1, lower.tail = FALSE); R2 <- Fval / (n - 2 + Fval)
+    let fval: Vec<f64> = (0..len).map(|i| nmath::qf(pa(i), 1.0, sub(na(i), 1.0), false, false)).collect();
+    let mut r2: Vec<f64> = (0..len).map(|i| div(fval[i], add(sub(na(i), 2.0), fval[i]))).collect();
+    for i in 0..len {
+        if fval[i].is_finite() { continue; }
+        if i >= p.len() { return Err(NOT_TRUE_OR_FALSE.to_string()); }
+        let pv = p[i];
+        if pv.is_nan() { return Err(NOT_TRUE_OR_FALSE.to_string()); }
+        if pv == 0.0 {
+            r2[i] = NA;
+            warnings.push("P-value of 0 cannot be converted to R value".to_string());
+        } else {
+            // optim(0.001, optim.get_p_from_rn, sample_size = n, pvalue = p)$par, warnings suppressed
+            let ni = if i < n.len() { n[i] } else { NA };
+            let target = neg(pv.log10());
+            let f = |x: &[f64]| -> f64 { abs(sub(neg(get_p_from_r2n(x[0], ni).log10()), target)) };
+            let opt = stats::optim_nelder_mead(&[0.001], f, &OptimControl::new(1), false);
+            r2[i] = opt.value?.par[0];
+        }
+    }
+    Ok(ops::sqrt_vec(&r2, warnings))
+}
+
+/// `get_r_from_bsen(b, se, n)`.
+pub fn get_r_from_bsen(b: &[f64], se: &[f64], n: &[f64], warnings: &mut Vec<String>) -> Vec<f64> {
+    let r2: Vec<f64> = (0..b.len()).map(|i| { let f = sq(div(b[i], se[i])); div(f, add(sub(n[i], 2.0), f)) }).collect();
+    let r = ops::sqrt_vec(&r2, warnings);
+    (0..b.len()).map(|i| mul(r[i], ops::sign(b[i]))).collect()
+}
+
+/// `effective_n(ncase, ncontrol)`.
+pub fn effective_n(ncase: f64, ncontrol: f64) -> f64 { div(2.0, add(div(1.0, ncase), div(1.0, ncontrol))) }
+
+/// `get_population_allele_frequency(af, prop, odds_ratio, prevalence)`.
+fn get_population_allele_frequency(af: &[f64], prop: &[f64], odds_ratio: &[f64], prevalence: &[f64]) -> Result<Vec<f64>, String> {
+    let n = odds_ratio.len();
+    if af.len() != n { return Err("length(af) == length(odds_ratio) is not TRUE".to_string()); }
+    if prop.len() != n { return Err("length(prop) == length(odds_ratio) is not TRUE".to_string()); }
+    let eps = 1e-15;
+    let tol = -1e-7;
+    let mut z = vec![0.0f64; n];
+    for i in 0..n {
+        let a = sub(odds_ratio[i], 1.0);
+        let b = sub(mul(add(af[i], prop[i]), sub(1.0, odds_ratio[i])), 1.0);
+        let c = mul(mul(odds_ratio[i], af[i]), prop[i]);
+        if a.is_nan() { return Err("NAs are not allowed in subscripted assignments".to_string()); }
+        if abs(a) < eps {
+            z[i] = div(neg(c), b);
+        } else {
+            let d = ops::pmax(0.0, sub(sq(b), mul(mul(4.0, a), c)));
+            let sqrt_d = if d.is_nan() { d } else { d.sqrt() };
+            let two_a = mul(2.0, a);
+            let z_pos = div(add(neg(b), sqrt_d), two_a);
+            let z_neg = div(sub(neg(b), sqrt_d), two_a);
+            // valid_pos: the four cells of the table are not negative
+            let cells = [z_pos, sub(prop[i], z_pos), sub(af[i], z_pos), sub(sub(add(1.0, z_pos), af[i]), prop[i])];
+            // `&` of comparisons: FALSE wins over NA
+            let any_false = cells.iter().any(|&v| !v.is_nan() && !(v >= tol));
+            let any_na = cells.iter().any(|v| v.is_nan());
+            z[i] = if any_false { z_neg } else if any_na { NA } else { z_pos };
+        }
+    }
+    Ok((0..n).map(|i| {
+        let prev = prevalence[i % prevalence.len()];
+        let af_controls = div(sub(af[i], z[i]), sub(1.0, prop[i]));
+        let af_cases = div(z[i], prop[i]);
+        add(mul(af_controls, sub(1.0, prev)), mul(af_cases, prev))
+    }).collect())
+}
+
+/// `get_r_from_lor(lor, af, ncase, ncontrol, prevalence, model = "logit", correction = FALSE)`:
+/// the correlation of a variant with a binary trait from its log odds ratio. `ncase`,
+/// `ncontrol` and `prevalence` have one element or as many as `lor`.
+pub fn get_r_from_lor(lor: &[f64], af: &[f64], ncase: &[f64], ncontrol: &[f64], prevalence: &[f64], model: &str, correction: bool, warnings: &mut Vec<String>) -> Result<Vec<f64>, String> {
+    let n = lor.len();
+    if af.len() != n { return Err("length(lor) == length(af) is not TRUE".to_string()); }
+    if !(ncase.len() == 1 || ncase.len() == n) { return Err("length(ncase) == 1 | length(ncase) == length(lor) is not TRUE".to_string()); }
+    if !(ncontrol.len() == 1 || ncontrol.len() == n) { return Err("length(ncontrol) == 1 | length(ncontrol) == length(lor) is not TRUE".to_string()); }
+    if !(prevalence.len() == 1 || prevalence.len() == n) { return Err("length(prevalence) == 1 | length(prevalence) == length(lor) is not TRUE".to_string()); }
+    let ve = match model {
+        "logit" => std::f64::consts::PI * std::f64::consts::PI / 3.0,
+        "probit" => 1.0,
+        _ => return Err("Model must be probit or logit".to_string()),
+    };
+    if n == 0 { return Ok(Vec::new()); }
+    let prop: Vec<f64> = (0..n).map(|i| { let (a, b) = (ncase[i % ncase.len()], ncontrol[i % ncontrol.len()]); div(a, add(a, b)) }).collect();
+    let or: Vec<f64> = lor.iter().map(|&v| if v.is_nan() { v } else { v.exp() }).collect();
+    let popaf = get_population_allele_frequency(af, &prop, &or, prevalence)?;
+    let r: Vec<f64> = (0..n).map(|i| {
+        let vg = mul(mul(sq(lor[i]), popaf[i]), sub(1.0, popaf[i]));
+        let r = div(vg, add(vg, ve));
+        if correction { div(r, 0.58) } else { r }
+    }).collect();
+    let s = ops::sqrt_vec(&r, warnings);
+    Ok((0..n).map(|i| mul(s[i], ops::sign(lor[i]))).collect())
+}
+
+/// `psych::r.test(n, r12, r34, n2 = n2)$z` for vectors (recycled): the test of the difference
+/// between two independent correlations, with the warnings of `log` and `sqrt`.
+fn r_test_z(n: &[f64], n2: &[f64], r12: &[f64], r34: &[f64], warnings: &mut Vec<String>) -> Vec<f64> {
+    if n.is_empty() || n2.is_empty() || r12.is_empty() || r34.is_empty() { return Vec::new(); }
+    let fz = |r: &[f64], warnings: &mut Vec<String>| -> Vec<f64> {
+        let mut nan = false;
+        let v: Vec<f64> = r.iter().map(|&r| mul(0.5, ops::log(div(add(1.0, r), sub(1.0, r)), &mut nan))).collect();
+        if nan { warnings.push(ops::WARN_NANS.to_string()); }
+        v
+    };
+    let xy = fz(r12, warnings);
+    let xz = fz(r34, warnings);
+    let ln = n.len().max(n2.len());
+    let se = ops::sqrt_vec(&(0..ln).map(|i| add(div(1.0, sub(n[i % n.len()], 3.0)), div(1.0, sub(n2[i % n2.len()], 3.0)))).collect::<Vec<f64>>(), warnings);
+    let ld = xy.len().max(xz.len());
+    (0..ld.max(ln)).map(|i| abs(div(sub(xy[i % xy.len()], xz[i % xz.len()]), se[i % ln]))).collect()
+}
+/// pnorm(-abs(z)) * 2
+fn two_sided(z: f64) -> f64 { mul(nmath::pnorm(neg(abs(z)), 0.0, 1.0, true, false), 2.0) }
+
+/// `mean(x)` of a column: of doubles in two passes, of integers and logicals in one.
+fn mean_col(v: &Value) -> Result<f64, String> {
+    let ints = |x: Vec<Option<i32>>| -> f64 {
+        let mut s = F80::ZERO;
+        for i in &x { match i { Some(i) => s = s.add(F80::from_f64(*i as f64)), None => return NA } }
+        s.div(F80::from_f64(x.len() as f64)).to_f64()
+    };
+    match v {
+        Value::Dbl(x, _) => Ok(stats::mean(x)),
+        Value::Int(x, _) => Ok(ints(x.clone())),
+        Value::Lgl(x, _) => Ok(ints(x.iter().map(|b| b.map(|b| b as i32)).collect())),
+        _ => Err(not_ported("a sample size that is not numeric")),
+    }
+}
+
+/// What `directionality_test` reads of the list `mr_steiger` returns.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Steiger {
+    pub r2_exp: f64,
+    pub r2_out: f64,
+    pub correct_causal_direction: bool,
+    pub steiger_test: f64,
+}
+
+/// `x[index] <- value` for a logical index: the value is recycled, with R's warning when the
+/// lengths do not fit and R's error when there is nothing to put.
+fn replace_where(x: &mut [f64], index: &[bool], value: &[f64], warnings: &mut Vec<String>) -> Result<(), String> {
+    let places: Vec<usize> = (0..x.len()).filter(|&i| index[i]).collect();
+    if places.is_empty() { return Ok(()); }
+    if value.is_empty() { return Err("replacement has length zero".to_string()); }
+    for (k, &i) in places.iter().enumerate() { x[i] = value[k % value.len()]; }
+    if places.len() % value.len() != 0 { warnings.push("number of items to replace is not a multiple of replacement length".to_string()); }
+    Ok(())
+}
+
+/// `mr_steiger(p_exp, p_out, n_exp, n_out, r_exp, r_out)` with `r_xxo = r_yyo = 1`. The
+/// sample sizes are given as the columns they are, because `mean` depends on their type.
+pub fn mr_steiger(p_exp: &[f64], p_out: &[f64], n_exp: &Value, n_out: &Value, r_exp: &[f64], r_out: &[f64], warnings: &mut Vec<String>) -> Result<Steiger, String> {
+    let (ne, no) = (as_double(n_exp, "samplesize.exposure")?, as_double(n_out, "samplesize.outcome")?);
+    let mut r_exp: Vec<f64> = r_exp.iter().map(|&v| abs(v)).collect();
+    let mut r_out: Vec<f64> = r_out.iter().map(|&v| abs(v)).collect();
+    let fill = |r: &mut Vec<f64>, p: &[f64], n: &[f64], warnings: &mut Vec<String>| -> Result<(), String> {
+        let ir: Vec<bool> = r.iter().map(|v| v.is_nan()).collect();
+        if !ir.iter().any(|&b| b) { return Ok(()); }
+        let sel: Vec<usize> = (0..r.len()).filter(|&i| ir[i] && !(p[i].is_nan() || n[i].is_nan())).collect();
+        let pv: Vec<f64> = sel.iter().map(|&i| p[i]).collect();
+        let nv: Vec<f64> = sel.iter().map(|&i| n[i]).collect();
+        let got = get_r_from_pn(&pv, &nv, warnings)?;
+        replace_where(r, &ir, &got, warnings)
+    };
+    fill(&mut r_exp, p_exp, &ne, warnings)?;
+    fill(&mut r_out, p_out, &no, warnings)?;
+
+    // r_exp <- sqrt(sum((r_exp[!is.na(r_exp) | is.na(r_out)])^2)), then the same line for r_out
+    // with the r_exp it has just replaced by one number
+    let sel: Vec<f64> = (0..r_exp.len()).filter(|&i| !r_exp[i].is_nan() || r_out[i].is_nan()).map(|i| sq(r_exp[i])).collect();
+    let re = ops::sqrt1(stats::sum(&sel, false), warnings);
+    let sel: Vec<f64> = (0..r_out.len()).filter(|&i| !re.is_nan() || r_out[i].is_nan()).map(|i| sq(r_out[i])).collect();
+    let ro = ops::sqrt1(stats::sum(&sel, false), warnings);
+
+    let re_adj = ops::sqrt1(div(sq(re), sq(1.0)), warnings);
+    let ro_adj = ops::sqrt1(div(sq(ro), sq(1.0)), warnings);
+
+    // steiger_sensitivity(r_exp, r_out): `if (rgy_o > rgx_o)`, then seq(rgx_o, 1, length.out = 50)
+    if re.is_nan() || ro.is_nan() { return Err(NOT_TRUE_OR_FALSE.to_string()); }
+    if !re.is_finite() || !ro.is_finite() { return Err("'from' must be a finite number".to_string()); }
+
+    let (mn, mn2) = (mean_col(n_exp)?, mean_col(n_out)?);
+    let z = r_test_z(&[mn], &[mn2], &[re], &[ro], warnings);
+    let _ = r_test_z(&[mn], &[mn2], &[re_adj], &[ro_adj], warnings);
+    Ok(Steiger { r2_exp: sq(re), r2_out: sq(ro), correct_causal_direction: re > ro, steiger_test: two_sided(z[0]) })
+}
+
+/// `directionality_test(dat)`.
+pub fn directionality_test(dat: &Frame) -> Outcome {
+    let mut warnings = Vec::new();
+    let value = directionality_inner(dat, &mut warnings);
+    Outcome { warnings, value }
+}
+fn directionality_inner(dat: &Frame, warnings: &mut Vec<String>) -> Result<Value, String> {
+    let has = |c: &str| dat.get(c).is_some();
+    let need = ["pval.exposure", "pval.outcome", "samplesize.exposure", "samplesize.outcome"];
+    if !(has("r.exposure") && has("r.outcome")) && !need.iter().all(|c| has(c)) { return Ok(Value::Null); }
+    if !need.iter().all(|c| has(c)) { return Err(not_ported("directionality_test with r.exposure and r.outcome but without the p-values and sample sizes")); }
+    let ps = pairs(dat)?;
+    if ps.iter().any(|p| p.na_id) { return Err(not_ported("a missing id.exposure or id.outcome")); }
+    // x$r.exposure: `$` on a data frame matches a name by its beginning
+    let col = |name: &str| -> Result<Vec<f64>, String> {
+        match frame_ops::dollar(dat, name) { Some(v) => as_double(v, name), None => Ok(vec![NA; dat.nrow()]) }
+    };
+    let (p_exp, p_out) = (col("pval.exposure")?, col("pval.outcome")?);
+    let (r_exp, r_out) = (if has("r.exposure") { col("r.exposure")? } else { vec![NA; dat.nrow()] }, if has("r.outcome") { col("r.outcome")? } else { vec![NA; dat.nrow()] });
+    let (n_exp, n_out) = (dat.get("samplesize.exposure").unwrap(), dat.get("samplesize.outcome").unwrap());
+    let text = |name: &str| dat.get(name).cloned().ok_or_else(|| not_ported(&format!("a table without the column {name}")));
+    let mut frames: Vec<Frame> = Vec::new();
+    for p in &ps {
+        let pick = |v: &[f64]| -> Vec<f64> { p.rows.iter().map(|&i| v[i]).collect() };
+        let b = mr_steiger(&pick(&p_exp), &pick(&p_out), &frame_ops::take(n_exp, &p.rows), &frame_ops::take(n_out, &p.rows), &pick(&r_exp), &pick(&r_out), warnings)?;
+        let mut f = Frame::new();
+        f.push("id.exposure", frame_ops::take(&text("id.exposure")?, &[p.first]));
+        f.push("id.outcome", frame_ops::take(&text("id.outcome")?, &[p.first]));
+        f.push("exposure", frame_ops::take(&text("exposure")?, &[p.first]));
+        f.push("outcome", frame_ops::take(&text("outcome")?, &[p.first]));
+        f.push("snp_r2.exposure", Value::dbl(vec![b.r2_exp]));
+        f.push("snp_r2.outcome", Value::dbl(vec![b.r2_out]));
+        f.push("correct_causal_direction", Value::lgl(vec![b.correct_causal_direction]));
+        f.push("steiger_pval", Value::dbl(vec![b.steiger_test]));
+        frames.push(f);
+    }
+    Ok(Value::Frame(frame_ops::rbind(&frames)?))
+}
+
+// ---- steiger_filtering ----------------------------------------------------------------------
+
+fn n_unique(v: Option<&Value>) -> Result<usize, String> {
+    match v {
+        None => Ok(0),
+        Some(v) => { let mut k = frame_ops::own_keys(v)?; k.sort_by(|a, b| format!("{a:?}").cmp(&format!("{b:?}"))); k.dedup(); Ok(k.len()) }
+    }
+}
+fn wrong_rows(len: usize, n: usize) -> String { format!("replacement has {} {}, data has {}", len, if len == 1 { "row" } else { "rows" }, n) }
+/// A column as doubles, or None where the table has none (R's NULL).
+fn opt_num(f: &Frame, name: &str) -> Result<Option<Vec<f64>>, String> {
+    match f.get(name) { Some(v) => as_double(v, name).map(Some), None => Ok(None) }
+}
+
+/// `add_rsq_one(dat, what)`.
+fn add_rsq_one(dat: &mut Frame, what: &str, warnings: &mut Vec<String>) -> Result<(), String> {
+    let n = dat.nrow();
+    let c = |stem: &str| format!("{stem}.{what}");
+    if dat.get(&c("units")).is_none() { dat.push(c("units"), Value::Lgl(vec![None; n], None)); }
+    if n_unique(dat.get(what))? != 1 { return Err("length(unique(dat[[what]])) == 1 is not TRUE".to_string()); }
+    if n_unique(dat.get(&c("units")))? != 1 { return Err("length(unique(dat[[paste0(\"units.\", what)]])) == 1 is not TRUE".to_string()); }
+    if dat.get(&c("rsq")).is_some() { return Ok(()); }
+
+    // dat$pval[dat$pval < 1e-300] <- 1e-300
+    match opt_num(dat, &c("pval"))? {
+        None => return Err(wrong_rows(0, n)),
+        Some(mut p) => {
+            for v in p.iter_mut() { if *v < 1e-300 { *v = 1e-300; } }
+            frame_ops::set_col(dat, &c("pval"), Value::dbl(p))?;
+        }
+    }
+    let units: Vec<Option<String>> = match dat.get(&c("units")).unwrap() {
+        Value::Str(s, _) => s.clone(),
+        Value::Lgl(s, _) if s.iter().all(|x| x.is_none()) => vec![None; n],
+        _ => return Err(not_ported("units that are not character strings")),
+    };
+    let set_part = |dat: &mut Frame, name: &str, ind: &[bool], vals: &[f64], start: Option<Vec<f64>>| -> Result<(), String> {
+        // x[ind] <- vals on a column that may not exist yet (NULL grows to the last TRUE)
+        let mut x = match start { Some(x) => x, None => vec![NA; ind.iter().rposition(|&b| b).map(|i| i + 1).unwrap_or(0)] };
+        let places: Vec<usize> = (0..ind.len()).filter(|&i| ind[i]).collect();
+        if !places.is_empty() && vals.is_empty() { return Err("replacement has length zero".to_string()); }
+        for (k, &i) in places.iter().enumerate() { x[i] = vals[k % vals.len()]; }
+        if x.len() != dat.nrow() { return Err(wrong_rows(x.len(), dat.nrow())); }
+        frame_ops::set_col(dat, name, Value::dbl(x))
+    };
+    let na_of = |v: &Option<Vec<f64>>, i: usize| v.as_ref().map(|v| v[i].is_nan());
+    if units[0].as_deref() == Some("log odds") {
+        if dat.get(&c("prevalence")).is_none() {
+            dat.push(c("prevalence"), Value::dbl(vec![0.1; n]));
+            warnings.push(format!("Assuming {what} prevalence of 0.1. Alternatively, add prevalence.{what} column and re-run."));
+        }
+        let cols = [opt_num(dat, &c("beta"))?, opt_num(dat, &c("eaf"))?, opt_num(dat, &c("ncase"))?, opt_num(dat, &c("ncontrol"))?, opt_num(dat, &c("prevalence"))?];
+        frame_ops::set_col(dat, &c("rsq"), Value::Lgl(vec![None; n], None))?;
+        // a column that is absent makes the index empty
+        if cols.iter().any(|v| v.is_none()) { return Ok(()); }
+        let ind: Vec<bool> = (0..n).map(|i| cols.iter().all(|v| na_of(v, i) == Some(false))).collect();
+        if ind.iter().any(|&b| b) {
+            let sel = |v: &Option<Vec<f64>>| -> Vec<f64> { (0..n).filter(|&i| ind[i]).map(|i| v.as_ref().unwrap()[i]).collect() };
+            let (ncase, ncontrol) = (sel(&cols[2]), sel(&cols[3]));
+            // the prevalence is given whole, not the rows of the index
+            let r = get_r_from_lor(&sel(&cols[0]), &sel(&cols[1]), &ncase, &ncontrol, cols[4].as_ref().unwrap(), "logit", false, warnings)?;
+            let rsq: Vec<f64> = r.iter().map(|&v| sq(v)).collect();
+            set_part(dat, &c("rsq"), &ind, &rsq, Some(vec![NA; n]))?;
+            let eff: Vec<f64> = (0..ncase.len()).map(|i| effective_n(ncase[i], ncontrol[i])).collect();
+            let start = opt_num(dat, &c("effective_n"))?;
+            set_part(dat, &c("effective_n"), &ind, &eff, start)?;
+        }
+    } else if units.iter().all(|u| u.as_deref().map(|s| s.contains("SD")).unwrap_or(false))
+        && !opt_num(dat, &c("eaf"))?.map(|v| v.iter().any(|x| x.is_nan())).unwrap_or(false) {
+        let (beta, eaf) = (opt_num(dat, &c("beta"))?, opt_num(dat, &c("eaf"))?);
+        let (beta, eaf) = match (beta, eaf) { (Some(b), Some(e)) => (b, e), _ => return Err(wrong_rows(0, n)) };
+        // 2 * beta^2 * eaf * (1 - eaf)
+        let rsq: Vec<f64> = (0..n).map(|i| mul(mul(mul(2.0, sq(beta[i])), eaf[i]), sub(1.0, eaf[i]))).collect();
+        frame_ops::set_col(dat, &c("rsq"), Value::dbl(rsq))?;
+        if let Some(v) = dat.get(&c("samplesize")).cloned() { frame_ops::set_col(dat, &c("effective_n"), v)?; }
+    } else {
+        let (pval, size) = (opt_num(dat, &c("pval"))?, opt_num(dat, &c("samplesize"))?);
+        frame_ops::set_col(dat, &c("rsq"), Value::Lgl(vec![None; n], None))?;
+        let size = match size { Some(s) => s, None => return Ok(()) };
+        let pval = pval.unwrap();
+        let ind: Vec<bool> = (0..n).map(|i| !pval[i].is_nan() && !size[i].is_nan()).collect();
+        if ind.iter().any(|&b| b) {
+            let (beta, se) = (opt_num(dat, &c("beta"))?, opt_num(dat, &c("se"))?);
+            let (beta, se) = match (beta, se) { (Some(b), Some(s)) => (b, s), _ => return Err("replacement has length zero".to_string()) };
+            let sel = |v: &[f64]| -> Vec<f64> { (0..n).filter(|&i| ind[i]).map(|i| v[i]).collect() };
+            let r = get_r_from_bsen(&sel(&beta), &sel(&se), &sel(&size), warnings);
+            let rsq: Vec<f64> = r.iter().map(|&v| sq(v)).collect();
+            set_part(dat, &c("rsq"), &ind, &rsq, Some(vec![NA; n]))?;
+            let v = dat.get(&c("samplesize")).cloned().unwrap();
+            frame_ops::set_col(dat, &c("effective_n"), v)?;
+        }
+    }
+    Ok(())
+}
+
+/// `add_rsq(dat)`: `add_rsq_one` on the rows of each exposure, then of each outcome.
+pub fn add_rsq(dat: &Frame, warnings: &mut Vec<String>) -> Result<Frame, String> {
+    let mut dat = dat.clone();
+    for what in ["exposure", "outcome"] {
+        let id = format!("id.{what}");
+        let Some(col) = dat.get(&id) else { continue };
+        let keys = frame_ops::own_keys(col)?;
+        if keys.iter().any(|k| *k == Key::Na) { return Err(not_ported("a missing id.exposure or id.outcome")); }
+        let mut ids: Vec<&Key> = Vec::new();
+        for k in &keys { if !ids.contains(&k) { ids.push(k); } }
+        let mut parts: Vec<Frame> = Vec::new();
+        for id in ids {
+            let rows: Vec<usize> = (0..keys.len()).filter(|&i| keys[i] == *id).collect();
+            let mut part = frame_ops::take_rows(&dat, &rows);
+            add_rsq_one(&mut part, what, warnings)?;
+            parts.push(part);
+        }
+        dat = frame_ops::rbind(&parts)?;
+    }
+    Ok(dat)
+}
+
+/// `steiger_filtering_internal(dat)`.
+fn steiger_filtering_internal(dat: &Frame, warnings: &mut Vec<String>) -> Result<Frame, String> {
+    let mut dat = dat.clone();
+    let n = dat.nrow();
+    for c in ["units.outcome", "units.exposure"] {
+        if dat.get(c).is_none() { dat.push(c, Value::Lgl(vec![None; n], None)); }
+    }
+    for c in ["exposure", "outcome", "units.exposure", "units.outcome"] {
+        if n_unique(frame_ops::dollar(&dat, c))? != 1 { return Err(format!("length(unique(dat${c})) == 1 is not TRUE")); }
+    }
+    let mut dat = add_rsq(&dat, warnings)?;
+    let n = dat.nrow();
+    let sqrt_of = |name: &str, warnings: &mut Vec<String>| -> Result<Vec<f64>, String> {
+        Ok(ops::sqrt_vec(&as_double(dat.get(name).expect("add_rsq makes the column"), name)?, warnings))
+    };
+    let (rsq_exp, rsq_out) = (opt_num(&dat, "rsq.exposure")?.unwrap_or_default(), opt_num(&dat, "rsq.outcome")?.unwrap_or_default());
+    // the arguments of r.test are evaluated when it first uses them: r12, r34, then n and n2
+    let r12 = sqrt_of("rsq.exposure", warnings)?;
+    let r34 = sqrt_of("rsq.outcome", warnings)?;
+    let (n1, n2) = (opt_num(&dat, "effective_n.exposure")?, opt_num(&dat, "effective_n.outcome")?);
+    // r.test: a NULL n2 takes n; a NULL n leaves nothing
+    let z = match (&n1, &n2) {
+        (None, _) => Vec::new(),
+        (Some(a), None) => r_test_z(a, a, &r12, &r34, warnings),
+        (Some(a), Some(b)) => r_test_z(a, b, &r12, &r34, warnings),
+    };
+    let dir: Vec<Option<bool>> = (0..n).map(|i| if rsq_exp[i].is_nan() || rsq_out[i].is_nan() { None } else { Some(rsq_exp[i] > rsq_out[i]) }).collect();
+    frame_ops::set_col(&mut dat, "steiger_dir", Value::Lgl(dir, None))?;
+    if z.len() != n { return Err(wrong_rows(z.len(), n)); }
+    frame_ops::set_col(&mut dat, "steiger_pval", Value::dbl(z.iter().map(|&v| two_sided(v)).collect()))?;
+    Ok(dat)
+}
+
+/// `steiger_filtering(dat)`: for every variant of every pair the variance it explains in
+/// the exposure and in the outcome, and the test of their difference.
+pub fn steiger_filtering(dat: &Frame) -> Outcome {
+    let mut warnings = Vec::new();
+    let value = (|| {
+        let ps = pairs(dat)?;
+        if ps.iter().any(|p| p.na_id) { return Err(not_ported("a missing id.exposure or id.outcome")); }
+        let mut frames: Vec<Frame> = Vec::new();
+        for p in &ps { frames.push(steiger_filtering_internal(&frame_ops::take_rows(dat, &p.rows), &mut warnings)?); }
+        Ok(Value::Frame(frame_ops::rbind(&frames)?))
+    })();
+    Outcome { warnings, value }
+}

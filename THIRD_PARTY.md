@@ -9,6 +9,12 @@ of each project are added before the first release.
 
 * `crates/tsmr/src/harmonise.rs`: `R/harmonise.R`.
 
+* `crates/presso/src/wrapper.rs`: `R/other_formats.R` (`run_mr_presso`).
+
+## MRPRESSO 1.0 (GPL-3, Marie Verbanck)
+
+* `crates/presso/src/presso.rs`: `R/mr_presso.R`.
+
 ## R 4.3.3 (GPL-2 or later, the R Core Team and contributors)
 
 * `crates/tsmr/src/frame_ops.rs`: `src/library/base/R/merge.R`, `src/main/util.c` (`do_merge`,

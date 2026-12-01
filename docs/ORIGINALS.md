@@ -222,3 +222,30 @@ R's statistics and linear algebra:
 
 Not ported in this layer (the port stops with a message): `eigen` beyond 1 x 1, `summary.lm`
 with more than 64 coefficients.
+
+MR-PRESSO (`mr_presso`, `run_mr_presso`):
+
+* Distortion test: the regressions of its null distribution use the first n - k entries of the
+  k outliers followed by the random draws, that is the outliers themselves and only n - 2k
+  random variants that are not outliers. With half or more of the variants outliers, every
+  replicate is the same regression and no draw is used.
+* It draws a full permutation to keep one element, each time: (n - k)^2 draws per replicate.
+  With one variant left that is not an outlier it samples from all variants up to it.
+* A variant with an exposure effect of 0 gets an outcome effect of 0 and stays in the analysis.
+* The p-values of the outlier test are always text; the global and distortion p-values are
+  text only when they are 0 ("<0.001").
+* When the global test is not significant, the outlier and distortion tests are absent from
+  the result without a message; `DISTORTIONtest` without `OUTLIERtest` is ignored.
+* A variable named `mod_noOutliers` in the user's R session changes the result.
+* A standard error of 0 at the outcome stops with `infinite or missing values in 'x'`.
+* `NbDistribution` that is not whole (100.5) runs 100 replicates and divides by 100.5.
+* `SignifThreshold` is only checked against 1; a negative one is accepted.
+* `run_mr_presso` selects rows by the names of exposure and outcome but loops over their ids,
+  so two ids with one name are pooled and run twice; one pair with fewer than four variants
+  stops the whole call; no seed can be given.
+
+Not ported: `mr_presso` with several exposures (the port stops with a message).
+
+Kept from the original's result but computed once: the leave-one-out regressions of
+`getRandomData` do not depend on the random draws, and the original repeats them in every
+replicate.

@@ -1,0 +1,2 @@
+# SignifThreshold=0.05 NbDistribution=50 OUTLIERtest=TRUE DISTORTIONtest=TRUE seed=3
+too_few_variants ERROR Not enough intrumental variables

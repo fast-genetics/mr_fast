@@ -77,7 +77,7 @@ below 5e-8. Outcomes: the same ten traits.
 | harmonise | one call of `harmonise_data(action = 2)` per chromosome and trait (220 calls) | 40,221 pairs, 54,781 rows, 53,009 kept |
 | `mr()` | one call per chromosome and trait on all its pairs, `set.seed(42)` before it, so the pairs of a call share one random stream as they do in use; every method on chromosomes 19 to 22, the default methods elsewhere | 220 calls |
 | sensitivity | as above | 220 calls; Steiger stops with an error in 3, and then returns nothing for any pair of the call |
-| MR-PRESSO | per pair with at least four instruments, chromosomes 19 to 22, 1,000 simulations, seed 42 | 234 pairs |
+| MR-PRESSO | per pair with at least four instruments, chromosomes 19 to 22, 1,000 simulations, seed 42 | 80 pairs |
 
 The originals took 50 minutes on four threads. Every method and MR-PRESSO are limited to four
 chromosomes because of the originals' cost (3.5 s per pair with three or more instruments).

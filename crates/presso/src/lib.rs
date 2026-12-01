@@ -1,2 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
+//! MR-PRESSO: `MRPRESSO::mr_presso` (MR-PRESSO: R/mr_presso.R) and TwoSampleMR's wrapper
+//! `run_mr_presso` (TwoSampleMR: R/other_formats.R).
+pub mod presso;
+pub mod wrapper;
+pub use presso::mr_presso;
+pub use wrapper::run_mr_presso;
