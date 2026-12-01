@@ -132,3 +132,6 @@ them. None has been reported upstream.
   converted to R value` (34 pairs) and a result.
 * **MR-PRESSO warns on every pair of the public campaign** that the outlier test is unstable,
   because 1,000 simulations (its default) are fewer than instruments / 0.05.
+* **One such instrument stops the Steiger test of every pair of the call.** In the campaign
+  with gene expression as exposures, `directionality_test()` on a table of some hundred pairs
+  returned nothing in 3 of 220 calls, each time because of an outcome p-value of 0.

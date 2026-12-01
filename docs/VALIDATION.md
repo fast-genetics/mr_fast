@@ -65,5 +65,30 @@ for s in instruments harmonise originals; do
 done
 ```
 
-Not yet covered by real data: the multivariable functions, and very many small pairs
-(molecular QTL exposures with one to a few instruments), which is the case the tool is for.
+### Many small pairs: gene expression as exposures (`03_run_qtl.R`)
+
+The case the tool is for. Exposures: the genes of the eQTL Catalogue's GEUVADIS table
+(dataset QTD000110, lymphoblastoid cell lines, 445 samples, 4.7 GB, public) with a variant
+below 5e-8. Outcomes: the same ten traits.
+
+| stage | what the originals did | result |
+|---|---|---|
+| instruments | per gene `ieugwasr::ld_clump` (10,000 kb, r2 0.1), one run of PLINK per gene, on the panel restricted to the 334,614 variants in question | 4,564 genes, 4,393 with instruments: 3,146 with one, 773 with two, 474 with three or more |
+| harmonise | one call of `harmonise_data(action = 2)` per chromosome and trait (220 calls) | 40,221 pairs, 54,781 rows, 53,009 kept |
+| `mr()` | one call per chromosome and trait on all its pairs, `set.seed(42)` before it, so the pairs of a call share one random stream as they do in use; every method on chromosomes 19 to 22, the default methods elsewhere | 220 calls |
+| sensitivity | as above | 220 calls; Steiger stops with an error in 3, and then returns nothing for any pair of the call |
+| MR-PRESSO | per pair with at least four instruments, chromosomes 19 to 22, 1,000 simulations, seed 42 | 234 pairs |
+
+The originals took 50 minutes on four threads. Every method and MR-PRESSO are limited to four
+chromosomes because of the originals' cost (3.5 s per pair with three or more instruments).
+The key is in `validation/public/key/` as `qtl_expected.tar.xz`, `qtl_pairs.tar.xz` and
+`qtl_clumped.tar.xz` (11.6 MB). To rebuild it, after the first campaign's stage `instruments`:
+
+```bash
+curl -o QTL_DIR/QTD000110.all.tsv.gz http://ftp.ebi.ac.uk/pub/databases/spot/eQTL/sumstats/QTS000013/QTD000110/QTD000110.all.tsv.gz
+for s in extract instruments harmonise originals; do
+  Rscript validation/public/03_run_qtl.R DATA_DIR QTL_DIR /usr/bin/plink1.9 $s 4
+done
+```
+
+Not covered by real data: the multivariable functions and the LD matrix (bundled cases only).
