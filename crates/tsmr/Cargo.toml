@@ -9,3 +9,5 @@ rust-version.workspace = true
 
 [dependencies]
 mr_base = { path = "../base" }
+mr_rlib = { path = "../rlib" }
+mr_rstats = { path = "../rstats" }

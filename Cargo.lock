@@ -7,10 +7,30 @@ name = "mr_base"
 version = "0.0.1"
 
 [[package]]
+name = "mr_mv"
+version = "0.0.1"
+dependencies = [
+ "mr_base",
+ "mr_rlib",
+ "mr_rstats",
+ "mr_tsmr",
+]
+
+[[package]]
 name = "mr_plink"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+]
+
+[[package]]
+name = "mr_presso"
+version = "0.0.1"
+dependencies = [
+ "mr_base",
+ "mr_rlib",
+ "mr_rstats",
+ "mr_tsmr",
 ]
 
 [[package]]
@@ -32,4 +52,6 @@ name = "mr_tsmr"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+ "mr_rlib",
+ "mr_rstats",
 ]
