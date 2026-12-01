@@ -1,0 +1,97 @@
+# The originals: what is pinned, and what "reproduced" means
+
+Step 3 of the [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md).
+Measured on 1 December 2026.
+
+## Pinned
+
+| Original | Version | Commit | Licence |
+|---|---|---|---|
+| [TwoSampleMR](https://github.com/MRCIEU/TwoSampleMR) | 0.7.14 | `c08ab8a67b457d8ab87dcb7f6d33d8c8452e4cc6` | MIT |
+| [MRPRESSO](https://github.com/rondolab/MR-PRESSO) | 1.0 | `3e3c92d7eda6dce0d1d66077373ec0f7ff4f7e87` | GPL-3 |
+| [ieugwasr](https://github.com/MRCIEU/ieugwasr) (`ld_clump_local`) | 1.2.1 | `ce5d0c07c40f1f9cdafff40bb6a644a3913c9ad6` | MIT |
+| PLINK 1.9 (`--clump`) | v1.90b7.2 64-bit (11 Dec 2023), the Ubuntu 24.04 package `plink1.9` | | GPL-3 |
+
+Platform: Ubuntu 24.04, x86-64, glibc 2.39, R 4.3.3 (the distribution's `r-base-core`) with
+the reference BLAS and LAPACK 3.12.0. `container/originals/Dockerfile` describes this
+installation; it has not been built yet (no Docker daemon where it was written).
+
+## Do the originals reproduce their own output?
+
+`validation/selfcheck/originals.R` runs every computation in scope on synthetic data with
+fixed seeds and writes each number returned with all its bits (556 lines of results:
+17 methods of `mr()` at 1 to 200 instruments, heterogeneity, pleiotropy, single-SNP,
+leave-one-out, Steiger, harmonisation with its three actions, the multivariable functions,
+MR-PRESSO at 6, 20 and 50 instruments). `compare.py` gives the size of the differences
+between two such files.
+
+| Comparison | Result |
+|---|---|
+| Same seed, run twice, reference BLAS | identical |
+| Reference BLAS against OpenBLAS 0.3.26, one thread | 132 of 556 lines differ, largest relative difference 4.6e-13 |
+| OpenBLAS with one thread against four threads | 1 line differs, in the last bit |
+| PLINK `--clump`, run twice | identical |
+| PLINK `--clump`, 1 thread against 4 threads | identical |
+
+No count, index or simulation-based p-value changed between the BLAS libraries in this
+test; the differences are in the last digits of estimates, standard errors and p-values.
+The largest is in a p-value of 1e-148.
+
+**So identity is asked on R with its reference BLAS**, as for `susie_fast`: the exact mode
+of `mr_fast` must give every number with the same bits as the pinned originals on that
+platform, for the same seed. Against an R linked to OpenBLAS or MKL the last digits can
+differ by the amount the original differs from itself.
+
+Still to run: another machine, and another version of R.
+
+## Where the originals draw random numbers
+
+`mr()` does not set a seed. It loops over the exposure-outcome pairs in their order of
+first appearance in the data, and inside a pair over the methods in the order of the
+method list, and every random method takes its numbers from R's one global stream. The
+result of a pair therefore depends on the seed set before `mr()`, on which pairs came
+before it, and on the list of methods. To reproduce `set.seed(s); mr(dat)` the port has to
+consume the stream in that order. The number of draws of each call is known in advance,
+so the stream can be laid out first and the pairs then computed in parallel.
+
+| Function | Draws |
+|---|---|
+| `mr_weighted_median`, `mr_penalised_weighted_median` | `rnorm`, 2 x nboot x instruments (exposure matrix, then outcome matrix), for the standard error |
+| `mr_egger_regression_bootstrap` | `rnorm`, 2 x nboot x instruments |
+| `mr_simple_mode`, `mr_weighted_mode` and their NOME variants | `rnorm`, 2 x nboot x instruments, per call |
+| `mr_presso` | per simulation `rnorm` for the exposure, then one `rnorm` per instrument for the outcome; in the distortion test `sample()` of the non-outliers. It has its own `seed` argument |
+| IVW, MR-Egger, Wald ratio, simple median, maximum likelihood, sign test, `mr_uwr`, `mr_grip`, heterogeneity, pleiotropy, Steiger, harmonisation, multivariable | none |
+
+`nboot` is 1000 by default. `rnorm` in R's default configuration is inversion and takes
+two uniform numbers per normal.
+
+## What of R has to be reproduced
+
+* The generator: Mersenne Twister with `set.seed`'s scrambling, `unif_rand`, `norm_rand`
+  by inversion, and `sample()` with rejection sampling (the default since R 3.6).
+* `stats::density` with weights and a given bandwidth (binning, the fast Fourier
+  transform, the interpolation onto 512 points), which the mode estimators call for every
+  bootstrap replicate.
+* `lm` and `summary.lm` (the Householder QR of LINPACK's `dqrdc2`), `cov`, `var`, `sd`,
+  `mad`, `mean` with R's long double accumulation.
+* `pnorm`, `pt`, `pchisq`, `qnorm` of R's own maths library.
+* `optim` (Nelder-Mead) for `mr_two_sample_ml` and for the r-squared from a p-value in
+  the Steiger test.
+* `eigen` in MR-PRESSO (LAPACK), which for one exposure is of a 1 x 1 matrix.
+
+## Observations for later steps
+
+* Every mode method calls the same internal function, which computes all five mode
+  estimators and their bootstraps and returns one. The default `mr()` does this work twice
+  per pair, and four fifths of each call is discarded. The draws must be consumed all the
+  same, but the discarded density estimates need not be computed: a speed-up that keeps
+  the result (step 6).
+* MR-PRESSO fits one regression per instrument per simulation with `lm`, and inverts a
+  1 x 1 matrix through an eigendecomposition.
+* `mr_raps` and `mr_ivw_radial` are in TwoSampleMR's method list but call the packages
+  mr.raps and RadialMR. They are out of scope; `mr_fast` will stop with a message if
+  asked for them.
+* The `mr_rucker` family (bootstrap, jackknife) is not in the method list of `mr()` and is
+  not in scope.
+* MR-PRESSO with more than one exposure is not what TwoSampleMR's wrapper runs; proposed
+  out of scope for the first version.
