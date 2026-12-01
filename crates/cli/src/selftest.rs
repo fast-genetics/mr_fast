@@ -10,7 +10,7 @@ macro_rules! golden { ($p:literal) => { include_str!(concat!("../../../tests/gol
 macro_rules! golden_bytes { ($p:literal) => { include_bytes!(concat!("../../../tests/golden/", $p)) }; }
 
 /// The files of the inputs, written into the directory of the run.
-const INPUTS: [(&str, &[u8]); 13] = [
+const INPUTS: [(&str, &[u8]); 15] = [
     ("harmonise.exposure.tsv", golden_bytes!("harmonise_several_pairs/exposure.tsv")),
     ("harmonise.outcome.tsv", golden_bytes!("harmonise_several_pairs/outcome.tsv")),
     ("mr.dat.tsv", golden_bytes!("mr_multi_pairs/dat.tsv")),
@@ -18,6 +18,8 @@ const INPUTS: [(&str, &[u8]); 13] = [
     ("presso.dat.tsv", golden_bytes!("presso_n006_out1/dat.tsv")),
     ("mv.exposures.tsv", golden_bytes!("mv_k2_n30/exposures.tsv")),
     ("mv.outcome.tsv", golden_bytes!("mv_k2_n30/outcome.tsv")),
+    ("mvh.exposures.tsv", golden_bytes!("mvh_k2_n20/exposures.tsv")),
+    ("mvh.outcome.tsv", golden_bytes!("mvh_k2_n20/outcome.tsv")),
     ("clump.in.tsv", golden_bytes!("clump_two_variants/in.tsv")),
     ("ld.in.tsv", golden_bytes!("ld_scattered/in.tsv")),
     ("panel.bed", golden_bytes!("clump_panel/panel.bed")),
@@ -72,6 +74,10 @@ fn steps() -> Vec<Step> {
              "multiple_i1_s1_p1", golden!("mv_k2_n30/expected/multiple_i1_s1_p1.txt"), f(readback::mv)),
         step("mv_basic", "mv --function mv_basic --exposures @/mv.exposures.tsv --outcome @/mv.outcome.tsv --pval-threshold 1 --out @/mv_basic",
              "basic_p1", golden!("mv_k2_n30/expected/basic_p1.txt"), f(readback::mv)),
+        step("mv_harmonise_data", "mv --function mv_harmonise_data --harmonise-strictness 2 --exposures @/mvh.exposures.tsv --outcome @/mvh.outcome.tsv --out @/mvh",
+             "s2", golden!("mvh_k2_n20/expected/s2.txt"), f(readback::mvdat)),
+        step("mv_ivw after mv_harmonise_data", "mv --harmonise --function mv_ivw --exposures @/mvh.exposures.tsv --outcome @/mvh.outcome.tsv --out @/mvh_ivw",
+             "s2_ivw_p5e-08", golden!("mvh_k2_n20/expected/s2_ivw_p5e-08.txt"), f(readback::mv)),
         step("clump", "clump --function ld_clump_local --bfile @/panel --in @/clump.in.tsv --clump-p 1 --out @/clump",
              "kb10000_r0.001_p1", golden!("clump_two_variants/expected/kb10000_r0.001_p1.txt"), f(readback::clump)),
         step("ld", "ld --bfile @/panel --variants @/ld.variants.txt --with-alleles true --out @/ld",

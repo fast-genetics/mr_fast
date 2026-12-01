@@ -212,7 +212,7 @@ fn mv_on_the_tables_of_mv_harmonise() {
     }
     eprintln!("mv on the tables of mv_harmonise_data: {identical} calls identical to the key, {} refused", refused.len());
     for r in &refused { eprintln!("  REFUSED {r}"); }
-    assert!(identical >= 30);
+    assert!(identical >= 30 && refused.iter().all(|r| r.starts_with("mvh_several_outcomes/")));
 }
 
 fn panel() -> String { golden::root().join("clump_panel").join("panel").to_str().unwrap().to_string() }

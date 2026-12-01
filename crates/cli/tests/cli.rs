@@ -43,12 +43,15 @@ fn refused_with_status_2() {
     refused(&["mr", "--exact", "--dat", &dat, "--out", &out], "--seed is required with --exact: mr_weighted_median draws");
     refused(&["presso", "--exact", "--dat", &dat, "--out", &out], "--seed is required");
     refused(&["mr", "--exact", "--dat", &dat, "--out", &out, "--seed", "1.5"], "--seed");
+    refused(&["mr", "--exact", "--dat", &dat, "--out", &out, "--mr", "false"], "nothing to run");
     refused(&["mr", "--exact", "--dat", &dat, "--out", &out, "--seed", "1", "--nboot", "many"], "--nboot");
     refused(&["mr", "--exact", "--dat", &dat, "--out", &out, "--seed", "1", "--single-method", "mr_ivw"], "--singlesnp is off");
     refused(&["mr", "--exact", "--dat", &dir.join("absent.tsv").to_str().unwrap(), "--out", &out, "--seed", "1"], "absent.tsv");
     refused(&["harmonise", "--exposure", &dat, "--outcome", &dat, "--out", &out, "--action", "two"], "--action");
     refused(&["mv", "--exposures", &dat, "--outcome", &dat, "--out", &out, "--function", "mv_lasso"], "--function");
     refused(&["mv", "--exposures", &dat, "--outcome", &dat, "--out", &out, "--function", "mv_ivw", "--intercept"], "no such argument");
+    refused(&["mv", "--exposures", &dat, "--outcome", &dat, "--out", &out, "--harmonise-strictness", "1"], "--harmonise is off");
+    refused(&["mv", "--exposures", &golden_file("mv_k2_n30", "outcome.tsv"), "--outcome", &golden_file("mv_k2_n30", "outcome.tsv"), "--out", &out], "id.exposure is needed");
     refused(&["clump", "--bfile", &dir.join("no_panel").to_str().unwrap(), "--in", &golden_file("clump_subset", "in.tsv"), "--out", &out], "PLINK would stop");
     refused(&["clump", "--bfile", &golden_file("clump_panel", "panel"), "--in", &golden_file("clump_subset", "in.tsv"), "--out", &out, "--plink-files"], "--function ld_clump_local");
     assert!(std::fs::read_dir(&dir).unwrap().next().is_none(), "a refused command line wrote a file");

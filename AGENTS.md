@@ -4,15 +4,34 @@
 computations of TwoSampleMR, MR-PRESSO and local clumping (PLINK 1.9 `--clump`, as
 `ieugwasr::ld_clump_local` runs it), for analyses with very many exposure-outcome pairs.
 
-**There is no program yet.** The work follows the
+**State: the exact mode is written and identical to the originals on the whole answer key;
+nothing is released.** The work follows the
 [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md)
 step by step, and its state, the scope and the open decisions are in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8). Read both
-before doing anything here. Code of the port is not written before step 4 (the answer key)
-is done.
+before doing anything here. Steps 6 to 12 (speed-ups, the default mode with one random stream
+per pair, benchmark, releases, the README for users) are not done: `mr` and `presso` need
+`--exact` for now.
+
+## Using it (from source, for now)
+
+```bash
+cargo build --release && target/release/mr_fast selftest
+```
+
+The commands, their options, the tables they read and write and the exit statuses are in
+[docs/INTERFACE.md](docs/INTERFACE.md); `mr_fast <command> --help` prints the options.
 
 ## Improving this repository
 
+* `crates/`: one crate per part (`base` shared values and the test harness, `rlib` and
+  `rstats` what of R the results rest on, `plink` clumping and the LD matrix, `tsmr`
+  TwoSampleMR, `mv` its multivariable functions, `presso` MR-PRESSO, `cli` the binary).
+  `cargo test --workspace` runs the bundled answer key (`tests/golden`) through every part
+  and through the binary. A result is right when its text, which holds every bit, equals
+  the original's: never loosen a comparison.
+* `docs/ORIGINALS.md`: the pinned originals and everything odd they do; `docs/VALIDATION.md`:
+  the answer key and the public campaigns; `THIRD_PARTY.md`: the files followed.
 * `validation/cost/`: the measurements of step 1 (what the originals cost), with their
   scripts.
 * The originals are read and followed under their licences (TwoSampleMR and ieugwasr MIT,

@@ -104,6 +104,12 @@ of each project are added before the first release.
 * `crates/mv/src/harmonise.rs` reproduces the order of rows and columns and four error
   messages of `pivot_wider` (`R/pivot-wide.R`); no code is copied.
 
+## data.table 1.14.10 (MPL-2.0)
+
+* `crates/cli/src/tables.rs` gives a column the type `fread` gives it; the rules were taken
+  from running it, no code is copied. The same holds for `rbindlist` in
+  `crates/tsmr/src/frame_ops.rs`.
+
 ## musl (MIT)
 
 * `ldexp` in `crates/rlib/src/nmath/mod.rs` follows the steps of musl's `scalbn`.

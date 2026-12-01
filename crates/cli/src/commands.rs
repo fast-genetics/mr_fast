@@ -292,6 +292,9 @@ pub fn mr(argv: &[String], s: &mut Session) -> Result<(), String> {
     let (dat, out) = (a.need("dat")?, a.need("out")?);
     if !a.flag("exact", false) { return Err(NOT_EXACT.into()); }
     let run = |k: &str| a.flag(k, k == "mr");
+    if !["mr", "heterogeneity", "pleiotropy", "singlesnp", "leaveoneout", "directionality", "steiger-filtering"].iter().any(|k| run(k)) {
+        return Err("--mr false and no analysis asked for: nothing to run".into());
+    }
     for (option, of) in [("method-list", "mr"), ("heterogeneity-method-list", "heterogeneity"), ("single-method", "singlesnp"), ("all-method", "singlesnp"), ("leaveoneout-method", "leaveoneout")] {
         if a.has(option) && !run(of) { return Err(format!("--{option} is given, but --{of} is off")); }
     }
@@ -558,12 +561,16 @@ fn mvdat_wide(exposures: &str, outcome: &str) -> Result<MvDat, String> {
         let v = number(&e, exposures, name)?;
         Ok(Matrix::new(snp.len(), ids.len(), rows.iter().flat_map(|r| r.iter().map(|&i| v[i])).collect()))
     };
+    // unique(e[, c("id.exposure", "exposure")]) and the same of the outcome: the columns keep
+    // the type they were read with (ids that are whole numbers are integers, as in R)
+    let firsts: Vec<usize> = rows.iter().map(|r| r[0]).collect();
+    let pick = |f: &Frame, name: &str, at: &[usize]| mr_tsmr::frame_ops::take(f.get(name).unwrap(), at);
     let mut expname = Frame::new();
-    expname.push("id.exposure", Value::str(ids.clone()));
-    expname.push("exposure", Value::str(names));
+    expname.push("id.exposure", pick(&e, "id.exposure", &firsts));
+    expname.push("exposure", pick(&e, "exposure", &firsts));
     let mut outname = Frame::new();
-    outname.push("id.outcome", Value::str(vec![oid[0].clone()]));
-    outname.push("outcome", Value::str(vec![oname[0].clone()]));
+    outname.push("id.outcome", pick(&o, "id.outcome", &[0]));
+    outname.push("outcome", pick(&o, "outcome", &[0]));
     Ok(MvDat {
         exposure_beta: wide("beta.exposure")?, exposure_pval: wide("pval.exposure")?, exposure_se: wide("se.exposure")?,
         snp: Some(snp), id_exposure: ids,

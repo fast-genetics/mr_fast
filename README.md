@@ -6,7 +6,8 @@ drop-in replacement for the computations of
 [MR-PRESSO](https://github.com/rondolab/MR-PRESSO) and local clumping, which returns the
 numbers the originals return.
 
-**Status: in preparation, there is nothing to run yet.** The scope and the progress are in
+**Status: in preparation. The exact mode is written and tested against the originals; there
+is no release yet.** The scope and the progress are in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8).
 
 What the originals cost today is measured in [validation/cost](validation/cost/README.md).

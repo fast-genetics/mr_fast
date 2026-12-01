@@ -185,7 +185,7 @@ fn forced_double(c: &[Cell]) -> Value {
 /// * All fields missing: logical. All `TRUE`/`FALSE`, or all `True`/`False`, or all
 ///   `true`/`false`: logical. `T` and `F` are text.
 /// * Whole numbers within R's integers: integer (`007` is 7). Larger whole numbers are
-///   `integer64` for fread; here they are doubles (see the README of the tool).
+///   `integer64` for fread; here they are doubles (docs/INTERFACE.md).
 /// * Decimal numbers, `Inf`, `NaN` and their spellings: double. A number whose exponent fread
 ///   does not take (beyond 350 either way) makes the column text.
 fn fread_column(c: &[Cell]) -> Value {
