@@ -28,6 +28,17 @@ of each project are added before the first release.
   `qnorm.c` is algorithm AS 241 (Wichura); `pnorm.c` follows Cody; `qgamma.c` AS 91 and
   AS 239; `qbeta.c` AS 109.
 
+* `crates/rstats/src/stats/`: `src/main/summary.c`, `cum.c`, `sort.c`, `qsort-body.c`, `seq.c`;
+  `src/appl/dqrdc2.f`, `dqrls.f`, `dqrsl.f`, `dqrutl.f`, `optim.c`; `src/nmath/dnorm.c`;
+  `src/library/stats/src/cov.c`, `lm.c`, `massdist.c`, `fft.c`, `fourier.c`, `approx.c`,
+  `optim.c`; `src/library/stats/R/cor.R`, `sd.R`, `median.R`, `mad.R`, `quantile.R`,
+  `weighted.mean.R`, `lm.R`, `density.R`, `bandwidths.R`, `approx.R`, `optim.R`;
+  `src/library/base/R/mean.R`, `range.R`, `sort.R`. `fft.c` is R's translation of
+  Singleton's mixed-radix FFT, `qsort-body.c` Singleton's CACM algorithm 347, and the
+  Nelder-Mead routine is from J. C. Nash.
+* `crates/rstats/src/linalg/`: `src/main/array.c` (`matprod`), `src/modules/lapack/Lapack.c`
+  (`La_solve`, `La_chol2inv`), `src/library/base/R/solve.R`, `diag.R`, `qr.R`, `chol.R`,
+  `eigen.R`.
 * `crates/plink/src/rnum.rs`: `src/main/format.c` (`scientific`, `formatReal`),
   `src/main/printutils.c` (`EncodeReal0`, `EncodeRealDrop0`, `StringFromReal`),
   `src/main/util.c` (`R_strtod5`), `src/main/scan.c` (`Strtoi`); the rules of `type.convert`
@@ -55,6 +66,14 @@ of each project are added before the first release.
 
 * `crates/plink/src/powl10.rs` is a table of the values `powl(10, k)` returns on the pinned
   platform (R uses them when it writes small numbers); no code of glibc is followed.
+
+## Reference BLAS and LAPACK (modified BSD; University of Tennessee, University of California Berkeley, University of Colorado Denver, NAG Ltd.)
+
+* `crates/rstats/src/linalg/blas.rs`, `lapack.rs`: of the BLAS `ddot`, `daxpy`, `dscal`,
+  `dnrm2`, `dasum`, `idamax`, `dgemv`, `dgemm`, `dsyrk`, `dtrsm`, `dtrsv`, `dtrmv`; of LAPACK
+  `dgesv`, `dgetrf`, `dgetrf2`, `dgetrs`, `dlaswp`, `dlange`, `dgecon`, `dlacn2`, `dlatrs`,
+  `drscl`, `dlabad`, `dpotri`, `dtrtri`, `dtrti2`, `dlauum`, `dlauu2`, `dlamch`. Read in R's
+  bundled copy (LAPACK 3.11.0) and checked against the installed 3.12.0.
 
 ## psych 2.4.1 (GPL-2 or later, William Revelle)
 

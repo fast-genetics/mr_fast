@@ -203,3 +203,22 @@ Clumping and the LD matrix (PLINK 1.9, `ieugwasr`):
 Not ported in clumping and the LD matrix (the port stops with a message): panels with variants
 on X, Y, XY or MT; options of `--clump` other than the three `ieugwasr` uses; names or alleles
 with a quote, `#` or a non-ASCII character; `ld_clump` without an `id` column.
+
+R's statistics and linear algebra:
+
+* `%*%` and `crossprod` leave the BLAS for a plain loop not only when a matrix has NaN or Inf,
+  but also when two adjacent finite entries sum to infinity.
+* The result of `solve` and of triangular operations on signed zeros and NaN depends on which
+  BLAS R is linked to: the system's reference BLAS skips zero multipliers, R's own bundled
+  copy has those tests removed. The port follows the system's, as the pinned platform does.
+* `summary.lm` lists coefficients in pivot order with aliased ones dropped, not in the order
+  of the formula.
+* `lm` with all weights zero returns empty residuals and NA coefficients.
+* `density` on data far from 0 with a small bandwidth warns `collapsing to unique 'x' values`
+  and may then stop.
+* `optim` with `maxit` of 0 or less returns memory that was never written (refused by the port).
+* `sum` returns Inf whenever the long double total exceeds the largest double, even where
+  rounding would give the largest double.
+
+Not ported in this layer (the port stops with a message): `eigen` beyond 1 x 1, `summary.lm`
+with more than 64 coefficients.
