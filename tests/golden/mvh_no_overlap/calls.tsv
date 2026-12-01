@@ -1,0 +1,8 @@
+call	fn	seed	args
+s2	mv_harmonise_data		harmonise_strictness=2
+s2_multiple_i0_s0_p5e-08	mv_multiple		harmonise_strictness=2;intercept=FALSE;instrument_specific=FALSE;pval_threshold=5e-08
+s2_multiple_i1_s1_p0.001	mv_multiple		harmonise_strictness=2;intercept=TRUE;instrument_specific=TRUE;pval_threshold=0.001
+s2_residual_i0_s1_p5e-08	mv_residual		harmonise_strictness=2;intercept=FALSE;instrument_specific=TRUE;pval_threshold=5e-08
+s2_residual_i1_s0_p1	mv_residual		harmonise_strictness=2;intercept=TRUE;instrument_specific=FALSE;pval_threshold=1
+s2_ivw_p5e-08	mv_ivw		harmonise_strictness=2;pval_threshold=5e-08
+s2_basic_p1	mv_basic		harmonise_strictness=2;pval_threshold=1

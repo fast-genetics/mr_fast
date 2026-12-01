@@ -1,0 +1,16 @@
+s3$exposure_beta [9x2] -0x1.5a8b66d0ef714p-5 0x1.63358f2e05ccdp-3 -0x1.07ebf22c01e69p-2 -0x1.4483bd8f4227cp-4 0x1.a88051c9f72f7p-6 -0x1.870f535a1a27dp-5 -0x1.4df8e7070ab64p-4 0x1.bee2435696e59p-3 0x1.5405a6322e507p-5 0x1.9cfdd22856606p-7 0x1.3f8a8f3a9b068p-4 0x1.c489d27c39368p-4 -0x1.e154434e3369cp-4 -0x1.4a02173174ed1p-5 -0x1.45024db819b76p-4 -0x1.0746455eaee2p-3 0x1.bb2bba98eda23p-4 -0x1.9b32f6cd51571p-7
+s3$exposure_beta.rownames rs1 rs2 rs3 rs5 rs8 rs9 rs10 rs16 rs19
+s3$exposure_beta.colnames x1 x2
+s3$exposure_pval [9x2] 0x1.6c38a5ca67b55p-19 0x1.d8d2e77465e82p-108 0x1.5d9070e3e5756p-614 0x1.3776e786dde88p-101 0x1.6ab3021884966p-20 0x1.425372d4efed2p-12 0x1.d0909a3b60c78p-79 0x1.0b2242f08098bp-181 0x1.44ea7bf077881p-16 0x1.de264e48626f6p-2 0x1.1c77a8058a684p-36 0x1.f289555e044dfp-198 0x1.638c9510e17e7p-353 0x1.bf401c4fc1df3p-7 0x1.2e6d828daf17cp-17 0x1.9cb17e48cfdap-34 0x1.2a7fd99a40d39p-113 0x1.41fd9ba1b1961p-2
+s3$exposure_pval.rownames rs1 rs2 rs3 rs5 rs8 rs9 rs10 rs16 rs19
+s3$exposure_pval.colnames x1 x2
+s3$exposure_se [9x2] 0x1.27792b3a157a9p-7 0x1.db28b022721adp-7 0x1.22d07a00771e4p-7 0x1.c01c3a485050dp-8 0x1.5f6718bde700dp-8 0x1.b16dcbb575983p-7 0x1.06fadb7dea918p-7 0x1.c8ec6d7c045d6p-7 0x1.3e5e09a092b22p-7 0x1.1bdb93392d483p-6 0x1.7b726725a906fp-7 0x1.bb07a86aedb4ap-8 0x1.5ec1d7505e674p-8 0x1.0b9b3eb547751p-6 0x1.24d3f4df3a8dap-6 0x1.4533e6b7599ep-6 0x1.20a612ceb9b6fp-7 0x1.98c55e438235dp-7
+s3$exposure_se.rownames rs1 rs2 rs3 rs5 rs8 rs9 rs10 rs16 rs19
+s3$exposure_se.colnames x1 x2
+s3$outcome_beta -0x1.a587e4656fc66p-7 0x1.dec1c1d6cf851p-6 -0x1.b7ef5a964e8b8p-4 -0x1.351c168c088c7p-7 0x1.7902b5bce5cfp-6 0x1.2d99608eb610dp-5 0x1.25f58801ec944p-8 0x1.1a9633b38bb32p-4 0x1.4d91834aa2bb8p-7
+s3$outcome_pval 0x1.363bc67fabb1dp-4 0x1.20791c4b90215p-3 0x1.8c5288f3719f6p-27 0x1.2f7121ab4b72cp-2 0x1.6ec41dd1a21eap-3 0x1.4362c0bf78507p-5 0x1.3d7add15f02c5p-1 0x1.20f88446dd455p-11 0x1.1d53cddd6e04cp-3
+s3$outcome_se 0x1.dab598a8addeap-8 0x1.451b93037d63p-6 0x1.346059dceb28p-6 0x1.27fc9e4bb001cp-7 0x1.189a2ab9112e2p-6 0x1.24edf61240746p-6 0x1.287c200c0f02p-7 0x1.47340697c9b5cp-6 0x1.c347120d48bdep-8
+s3$expname$id.exposure x1 x2
+s3$expname$exposure trait x1 trait x2
+s3$outname$id.outcome o1
+s3$outname$outcome trait o1

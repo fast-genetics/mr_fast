@@ -1,0 +1,1 @@
+s2 ERROR all(c("SNP", "id.exposure", "exposure", "effect_allele.exposure",  .... is not TRUE

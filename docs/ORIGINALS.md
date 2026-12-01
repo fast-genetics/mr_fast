@@ -274,8 +274,7 @@ Multivariable functions (`mv_multiple`, `mv_residual`, `mv_ivw`, `mv_basic`):
 * The p-value is from the normal distribution, although the standard error is that of a
   regression with few degrees of freedom.
 
-Not ported: `plots = TRUE`, `mv_harmonise_data`, `mv_extract_exposures_local` (the answer key
-builds the input of the four functions directly).
+Not ported: `plots = TRUE`, and the extraction functions that call the OpenGWAS API.
 
 `mr()`, its methods, the sensitivity analyses and the Steiger tests:
 
@@ -309,3 +308,24 @@ builds the input of the four functions directly).
 Not ported (the port stops with a message): `mr_ivw_radial`, `mr_raps`, `mr_meta_fixed`,
 `mr_meta_random` (the last three stop in the original too, on the pinned platform, for want of
 their packages), `nboot = 0`, a vector `phi`.
+
+`mv_harmonise_data`, what it relies on without checking:
+
+* The exposures are harmonised with each other. Only the first exposure is harmonised with
+  the outcome; the effects of the others are copied as they are, even when their alleles are
+  swapped or on the other strand.
+* One outcome in the outcome table. With several, the values of a variant come from the
+  outcome whose id sorts first, mixed with others where that one lacks the variant, and the
+  results are labelled with all of them.
+* No duplicated variant in the outcome table (the first harmonised row wins) and no missing
+  value in an exposure other than the first (it stays in the matrix, and the four functions
+  then stop).
+* The columns of the matrices are sorted by exposure id (text by bytes: "x10" before "x9"),
+  while the table of exposure names is in the order of the rows.
+* An exposure id `dat`, `SNP`, an empty one, or an exposure column named `keepsnp` or
+  `exposure_dat` stops the call or changes its result, through names that collide with the
+  function's own variables.
+* An outcome table without `pval.outcome` gives no p-values and no message.
+
+Not ported in `mv_harmonise_data` (the port stops with a message): a numeric `SNP` or
+`id.exposure`, effect columns that are integer or logical, one strictness per outcome.

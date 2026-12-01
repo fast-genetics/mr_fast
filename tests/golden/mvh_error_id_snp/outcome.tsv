@@ -1,0 +1,7 @@
+SNP	beta.outcome	se.outcome	eaf.outcome	effect_allele.outcome	other_allele.outcome	pval.outcome	id.outcome	outcome	mr_keep.outcome	pval_origin.outcome
+rs1	-0.00775619	0.0139522	0.955337	T	A	0.578271	o1	trait o1	TRUE	reported
+rs2	0.0288431	0.0160656	0.0396208	G	T	0.0726007	o1	trait o1	TRUE	reported
+rs3	-0.00633554	0.0132294	0.703863	A	G	0.632011	o1	trait o1	TRUE	reported
+rs4	-0.0355885	0.0095319	0.0431525	T	A	0.000188747	o1	trait o1	TRUE	reported
+rs5	0.0334893	0.0136115	0.32033	T	G	0.0138795	o1	trait o1	TRUE	reported
+rs6	0.0149013	0.0115042	0.468765	G	C	0.195219	o1	trait o1	TRUE	reported

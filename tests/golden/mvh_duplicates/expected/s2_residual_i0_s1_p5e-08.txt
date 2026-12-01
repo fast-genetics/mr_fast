@@ -1,0 +1,10 @@
+s2_residual_i0_s1_p5e-08 WARNING 4 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+s2_residual_i0_s1_p5e-08$result$id.exposure x1 x2 x3
+s2_residual_i0_s1_p5e-08$result$exposure trait x1 trait x2 trait x3
+s2_residual_i0_s1_p5e-08$result$id.outcome o1 o1 o1
+s2_residual_i0_s1_p5e-08$result$outcome trait o1 trait o1 trait o1
+s2_residual_i0_s1_p5e-08$result$nsnp 7 9 8
+s2_residual_i0_s1_p5e-08$result$b 0x1.36074474f3437p-2 0x1.266707bb1b9f8p-2 0x1.964c69d6aedd8p-2
+s2_residual_i0_s1_p5e-08$result$se 0x1.85a52012af995p-4 0x1.1ec0f0714aa43p-2 0x1.a4ad87d735c31p-2
+s2_residual_i0_s1_p5e-08$result$pval 0x1.7e860de0d4e0bp-10 0x1.37e2471807344p-2 0x1.56277a0ab1027p-2
+s2_residual_i0_s1_p5e-08$marginal_outcome [12x3] 0x1.78d72ca428abp-5 0x1.727ce5505c0cbp-8 0x1.59cb84afb0129p-4 0x0p+0 -0x1.6327f544c3405p-7 -0x1.6ca8f8991c892p-7 -0x1.1bab7aefe1f76p-8 0x0p+0 0x1.e5468167c96p-5 0x0p+0 0x0p+0 0x0p+0 0x0p+0 0x0p+0 0x1.0718580189d8cp-5 0x1.aed53d7e25294p-2 0x1.3b4141c93f2c3p-6 0x1.d235e0975cf85p-5 0x1.610f009468c04p-4 0x1.3dfe11986409dp-4 -0x1.694629c610edcp-8 0x1.94fb585e638e4p-10 -0x1.0ebbd0bb42885p-5 0x0p+0 -0x1.023d90885d70ep-4 0x1.2bd5865b1ea41p-5 0x0p+0 0x1.a869392c3579fp-2 0x0p+0 0x1.75a834f7dc35cp-6 0x1.16e88641666b5p-4 -0x1.fcb7f1722d628p-5 0x1.f1b3b6ca7fe47p-4 0x0p+0 0x0p+0 -0x1.3ff1f4e73213ap-5

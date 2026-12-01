@@ -1,0 +1,1 @@
+s3 ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.

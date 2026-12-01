@@ -1,0 +1,1 @@
+s2_basic_p1 ERROR None of the 10 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).

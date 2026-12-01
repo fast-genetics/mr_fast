@@ -1,0 +1,4 @@
+input$beta.outcome 0x1.c152b0a6fc58bp-5
+input$se.outcome 0x1.213c0fd0ad82p-7
+input$eaf.outcome 0x1.36de97d06bbdcp-1
+input$pval.outcome 0x1.1c096e448fb72p-31

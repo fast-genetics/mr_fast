@@ -206,6 +206,119 @@ if ("mv" %in% parts) {
   mvcase("mv_zero_exposure", 40, 3, 7009, function(io) { io$e$beta.exposure[io$e$id.exposure == "x2"] <- 0; io$e$pval.exposure[io$e$id.exposure == "x2"] <- 1; io })
   mvcase("mv_na", 40, 3, 7010, function(io) { io$e$beta.exposure[c(3, 50)] <- NA; io$o$beta.outcome[7] <- NA; io$o$se.outcome[9] <- NA; io })
   mvcase("mv_weak", 40, 3, 7011, function(io) { io$e$pval.exposure <- r6(runif(nrow(io$e), 0.01, 1)); io })
+
+  # ---- mv_harmonise_data: from a table of several exposures and an outcome table to `mvdat` ----
+  # Exposure tables as mv_extract_exposures() and mv_extract_exposures_local() return them: one
+  # block of rows per exposure, every variant in every block, the alleles the same in every block.
+  # Outcome tables as read_outcome_data() and format_data() return them. The outcome's alleles are
+  # as the exposures', swapped, on the other strand, or both.
+  mvh_tables <- function(n, k, seed, ids = paste0("x", seq_len(k)), oid = "o1") {
+    set.seed(seed); al <- c("A", "C", "G", "T"); comp <- c(A = "T", T = "A", C = "G", G = "C")
+    ea <- sample(al, n, TRUE); oa <- vapply(ea, function(x) sample(setdiff(al, x), 1), "", USE.NAMES = FALSE)
+    conf <- sample(4, n, TRUE); f <- runif(n, 0.02, 0.98); snp <- paste0("rs", seq_len(n))
+    xb <- matrix(rnorm(n * k, 0, 0.1), n, k); xs <- matrix(runif(n * k, 0.005, 0.02), n, k)
+    ys <- runif(n, 0.005, 0.02); yb <- as.vector(xb %*% rep(c(0.3, -0.2, 0), length.out = k)) + rnorm(n, 0, ys)
+    e <- do.call(rbind, lapply(seq_len(k), function(j) data.frame(SNP = snp, exposure = paste("trait", ids[j]), id.exposure = ids[j],
+      effect_allele.exposure = ea, other_allele.exposure = oa, eaf.exposure = r6(pmin(0.99, pmax(0.01, f + rnorm(n, 0, 0.01)))),
+      beta.exposure = r6(xb[, j]), se.exposure = r6(xs[, j]), stringsAsFactors = FALSE)))
+    e$pval.exposure <- r6(2 * pnorm(-abs(e$beta.exposure / e$se.exposure)))
+    swap <- conf %in% c(2, 4)
+    o <- data.frame(SNP = snp, beta.outcome = r6(ifelse(swap, -yb, yb)), se.outcome = r6(ys), eaf.outcome = r6(ifelse(swap, 1 - f, f)),
+      effect_allele.outcome = unname(ifelse(conf == 1, ea, ifelse(conf == 2, oa, ifelse(conf == 3, comp[ea], comp[oa])))),
+      other_allele.outcome = unname(ifelse(conf == 1, oa, ifelse(conf == 2, ea, ifelse(conf == 3, comp[oa], comp[ea])))), stringsAsFactors = FALSE)
+    o$pval.outcome <- r6(2 * pnorm(-abs(o$beta.outcome / o$se.outcome)))
+    o$id.outcome <- oid; o$outcome <- paste("trait", oid); o$mr_keep.outcome <- TRUE; o$pval_origin.outcome <- "reported"
+    list(e = e, o = o)
+  }
+  # dump_lines() does not write the names of the rows and columns of a matrix: they follow each
+  # matrix as two more elements of the list.
+  mvh_names <- function(r) {
+    out <- list()
+    for (nm in names(r)) {
+      out[nm] <- list(r[[nm]])
+      if (is.matrix(r[[nm]])) { out[paste0(nm, ".rownames")] <- list(rownames(r[[nm]])); out[paste0(nm, ".colnames")] <- list(colnames(r[[nm]])) }
+    }
+    out
+  }
+  # One call of mv_harmonise_data per strictness; with `chain`, also the four functions on its result.
+  mvhcase <- function(name, t, strict = c(1, 2, 3), chain = FALSE) {
+    dir <- new_case(root, name); e <- write_input(t$e, file.path(dir, "exposures.tsv")); o <- write_input(t$o, file.path(dir, "outcome.tsv"))
+    calls <- list()
+    add <- function(nm, fn, args, expr) { writeLines(run_original(nm, expr), file.path(dir, "expected", paste0(nm, ".txt"))); calls[[nm]] <<- list(fn = fn, args = args) }
+    for (s in strict) {
+      hs <- paste0("harmonise_strictness=", s)
+      add(paste0("s", s), "mv_harmonise_data", hs, mvh_names(mv_harmonise_data(e, o, harmonise_strictness = s)))
+      if (chain && s == 2) {
+        ar <- function(ic, is, pt) sprintf("%s;intercept=%s;instrument_specific=%s;pval_threshold=%g", hs, ic, is, pt)
+        add("s2_multiple_i0_s0_p5e-08", "mv_multiple", ar(FALSE, FALSE, 5e-8), mv_multiple(mv_harmonise_data(e, o, harmonise_strictness = s), intercept = FALSE, instrument_specific = FALSE, pval_threshold = 5e-8))
+        add("s2_multiple_i1_s1_p0.001", "mv_multiple", ar(TRUE, TRUE, 1e-3), mv_multiple(mv_harmonise_data(e, o, harmonise_strictness = s), intercept = TRUE, instrument_specific = TRUE, pval_threshold = 1e-3))
+        add("s2_residual_i0_s1_p5e-08", "mv_residual", ar(FALSE, TRUE, 5e-8), mv_residual(mv_harmonise_data(e, o, harmonise_strictness = s), intercept = FALSE, instrument_specific = TRUE, pval_threshold = 5e-8))
+        add("s2_residual_i1_s0_p1", "mv_residual", ar(TRUE, FALSE, 1), mv_residual(mv_harmonise_data(e, o, harmonise_strictness = s), intercept = TRUE, instrument_specific = FALSE, pval_threshold = 1))
+        add("s2_ivw_p5e-08", "mv_ivw", sprintf("%s;pval_threshold=%g", hs, 5e-8), mv_ivw(mv_harmonise_data(e, o, harmonise_strictness = s), pval_threshold = 5e-8))
+        add("s2_basic_p1", "mv_basic", sprintf("%s;pval_threshold=%g", hs, 1), mv_basic(mv_harmonise_data(e, o, harmonise_strictness = s), pval_threshold = 1))
+      }
+    }
+    save_calls(dir, calls); cat(name, length(calls), "calls\n")
+  }
+  block <- function(t, j) which(t$e$id.exposure == unique(t$e$id.exposure)[j])      # the rows of the j-th exposure
+  mvhcase("mvh_k2_n20", mvh_tables(20, 2, 7101), chain = TRUE)
+  mvhcase("mvh_k3_n16", mvh_tables(16, 3, 7102), chain = TRUE)
+  mvhcase("mvh_k6_n10", mvh_tables(10, 6, 7103), chain = TRUE)
+  # every variant palindromic, frequencies from 0.3 to 0.7 and missing; strictness 3 keeps none
+  t <- mvh_tables(24, 2, 7104); n <- 24; a <- rep(c("A", "T", "C", "G"), 6); b <- rep(c("T", "A", "G", "C"), 6); f <- r6(seq(0.3, 0.7, length.out = n))
+  t$e$effect_allele.exposure <- rep(a, 2); t$e$other_allele.exposure <- rep(b, 2); t$e$eaf.exposure <- c(f, rev(f))
+  sw <- rep(c(FALSE, TRUE, TRUE, FALSE, FALSE), length.out = n); t$o$effect_allele.outcome <- ifelse(sw, b, a); t$o$other_allele.outcome <- ifelse(sw, a, b)
+  t$o$eaf.outcome <- r6(ifelse(rep(c(TRUE, FALSE, FALSE), length.out = n), f, 1 - f)); t$o$eaf.outcome[c(5, 20)] <- NA; t$e$eaf.exposure[c(6, 21, 31)] <- NA
+  mvhcase("mvh_palindromes", t)
+  # variants that the outcome table lacks, and variants only it has, in another order
+  t <- mvh_tables(24, 2, 7105); t$o <- t$o[c(17:24, 3:12), ]; t$o$SNP[c(2, 13)] <- c("other1", "other2"); mvhcase("mvh_missing_in_outcome", t)
+  # variants that one exposure lacks: the first exposure, another, the last
+  t <- mvh_tables(14, 3, 7106); t$e <- t$e[-c(block(t, 1)[7], block(t, 2)[c(3, 4)], block(t, 3)[14]), ]; mvhcase("mvh_missing_for_one_exposure", t)
+  # missing values: in the first exposure (which is harmonised with the outcome) and in the others (which are not), in the outcome
+  t <- mvh_tables(24, 3, 7107); b1 <- block(t, 1); b2 <- block(t, 2); b3 <- block(t, 3)
+  t$e$beta.exposure[c(b1[2], b2[3])] <- NA; t$e$se.exposure[c(b1[4], b3[5])] <- NA; t$e$pval.exposure[c(b1[6], b2[7])] <- NA
+  t$e$eaf.exposure[c(b1[8:9], b2[9])] <- NA; t$e$other_allele.exposure[c(b1[10], b2[11])] <- NA; t$e$effect_allele.exposure[c(b1[12], b3[1])] <- NA
+  t$o$beta.outcome[13] <- NA; t$o$se.outcome[14] <- NA; t$o$pval.outcome[15] <- NA; t$o$eaf.outcome[16:17] <- NA; t$o$other_allele.outcome[18] <- NA
+  t$e$SNP[c(b1[19], b2[19])] <- NA; t$o$SNP[20] <- NA
+  mvhcase("mvh_missing_values", t, chain = TRUE)
+  # duplicated rows: a variant twice for an exposure (the first is kept, with a warning; here the first row of the
+  # table is such a row, of the second exposure), and a variant twice in the outcome table
+  t <- mvh_tables(12, 3, 7108); d <- t$e[c(block(t, 2)[5], block(t, 1)[c(2, 2)], block(t, 3)[9]), ]; d$beta.exposure <- r6(d$beta.exposure + 0.5)
+  t$e <- rbind(d[1, ], t$e, d[-1, ]); d <- t$o[c(1, 3), ]; d$beta.outcome <- r6(d$beta.outcome + 0.5); t$o <- rbind(t$o[1:10, ], d, t$o[11:12, ])
+  mvhcase("mvh_duplicates", t, chain = TRUE)
+  t <- mvh_tables(1, 2, 7109); t$e$effect_allele.exposure <- "A"; t$e$other_allele.exposure <- "G"; t$o$effect_allele.outcome <- "G"; t$o$other_allele.outcome <- "A"
+  mvhcase("mvh_single_variant", t)
+  t <- mvh_tables(1, 3, 7110); t$e$effect_allele.exposure <- "A"; t$e$other_allele.exposure <- "T"; t$o$effect_allele.outcome <- "A"; t$o$other_allele.outcome <- "T"
+  t$e$eaf.exposure <- 0.5; t$o$eaf.outcome <- 0.48; mvhcase("mvh_single_variant_palindromic", t)
+  t <- mvh_tables(10, 2, 7111); t$o$SNP <- paste0("q", 1:10); mvhcase("mvh_no_overlap", t, 2, chain = TRUE)
+  # ids and names of the exposures: the columns of the matrices are sorted by id (numbers as numbers, text by its
+  # bytes), the table of names is in the order of the rows
+  t <- mvh_tables(10, 4, 7112, ids = c(10L, 9L, 100L, -3L)); t$o$id.outcome <- 7L; mvhcase("mvh_ids_integer", t, chain = TRUE)
+  t <- mvh_tables(8, 5, 7113, ids = c("b", "B", "a", "x10", "x9")); t$e$exposure[block(t, 2)] <- "trait b"; t$e$exposure[block(t, 3)[5:8]] <- "another name"
+  mvhcase("mvh_ids_text", t)
+  t <- mvh_tables(6, 2, 7114, ids = c(TRUE, FALSE)); mvhcase("mvh_ids_logical", t, 2)
+  t <- mvh_tables(6, 3, 7115, ids = c("b", "a", "c")); t$e$id.exposure[block(t, 2)] <- NA; mvhcase("mvh_id_missing", t, 2)
+  t <- mvh_tables(6, 3, 7116, ids = c("b", "a", "c")); t$e$id.exposure[block(t, 1)] <- NA; mvhcase("mvh_id_missing_first", t, 2)
+  # several outcomes in the outcome table
+  t <- mvh_tables(12, 2, 7117); o0 <- t$o[c(1:4, 7:12), ]; o0$id.outcome <- "o0"; o0$outcome <- "trait o0"; o0$beta.outcome <- r6(o0$beta.outcome + 1)
+  o0$effect_allele.outcome[2] <- o0$other_allele.outcome[2]; t$o$mr_keep.outcome[3] <- FALSE; t$o <- rbind(t$o, o0); mvhcase("mvh_several_outcomes", t, chain = TRUE)
+  t <- mvh_tables(12, 3, 7118); set.seed(7118); t$e <- t$e[sample(nrow(t$e)), ]; t$o <- t$o[sample(nrow(t$o)), ]; mvhcase("mvh_shuffled_rows", t)
+  # exposures that are not harmonised with each other: the second has swapped alleles, the third the other strand
+  t <- mvh_tables(12, 3, 7119); i <- block(t, 2)[1:5]; x <- t$e$effect_allele.exposure[i]; t$e$effect_allele.exposure[i] <- t$e$other_allele.exposure[i]; t$e$other_allele.exposure[i] <- x
+  i <- block(t, 3)[6:10]; t$e$effect_allele.exposure[i] <- chartr("ACGT", "TGCA", t$e$effect_allele.exposure[i]); t$e$other_allele.exposure[i] <- chartr("ACGT", "TGCA", t$e$other_allele.exposure[i])
+  mvhcase("mvh_unharmonised_exposures", t)
+  t <- mvh_tables(12, 2, 7120); t$e$mr_keep.exposure <- TRUE; t$e$mr_keep.exposure[c(block(t, 1)[2], block(t, 2)[3])] <- FALSE; t$o$mr_keep.outcome[4] <- FALSE
+  t$e$samplesize.exposure <- 50000; t$e$chr <- 1L; t$o$samplesize.outcome <- 80000; mvhcase("mvh_keep_columns", t)
+  t <- mvh_tables(6, 2, 7121); t$o$pval.outcome <- NULL; mvhcase("mvh_outcome_without_pval", t, 2)
+  t <- mvh_tables(6, 2, 7122); t$e$keepsnp <- rep(c("rs1", "rs3", "rs1"), 4); mvhcase("mvh_column_keepsnp", t, 2)
+  # errors
+  t <- mvh_tables(6, 2, 7123); t$e$pval.exposure <- NULL; mvhcase("mvh_error_missing_column", t, 2)
+  t <- mvh_tables(6, 2, 7124); t$o$effect_allele.outcome <- NULL; mvhcase("mvh_error_outcome_column", t, 2)
+  mvhcase("mvh_error_one_exposure", mvh_tables(6, 1, 7125), 2)
+  t <- mvh_tables(6, 2, 7126); t$e <- t$e[c(1:3, 10:12), ]; mvhcase("mvh_error_no_common_variant", t, 2)
+  mvhcase("mvh_error_strictness", mvh_tables(6, 2, 7127), c(0, 4))
+  mvhcase("mvh_error_id_snp", mvh_tables(6, 3, 7128, ids = c("x", "SNP", "a")), 2)
+  mvhcase("mvh_error_id_dat", mvh_tables(6, 2, 7129, ids = c("x", "dat")), 2)
 }
 
 if ("presso" %in% parts) {

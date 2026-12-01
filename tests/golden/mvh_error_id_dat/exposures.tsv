@@ -1,0 +1,13 @@
+SNP	exposure	id.exposure	effect_allele.exposure	other_allele.exposure	eaf.exposure	beta.exposure	se.exposure	pval.exposure
+rs1	trait x	x	G	T	0.843879	-0.0636021	0.0169172	0.000170177
+rs2	trait x	x	G	T	0.780377	-0.121383	0.0195756	5.6202e-10
+rs3	trait x	x	A	C	0.539171	-0.107217	0.0151607	1.52678e-12
+rs4	trait x	x	G	A	0.317621	-0.00343486	0.00937012	0.713935
+rs5	trait x	x	T	C	0.164671	0.10109	0.0123393	2.55806e-16
+rs6	trait x	x	A	G	0.674344	-0.157865	0.00717393	2.55811e-107
+rs1	trait dat	dat	G	T	0.851474	-0.126521	0.0155401	3.90146e-16
+rs2	trait dat	dat	G	T	0.762941	0.105641	0.0128099	1.62659e-16
+rs3	trait dat	dat	A	C	0.548486	0.114421	0.00673532	1.00415e-64
+rs4	trait dat	dat	G	A	0.323376	0.0152735	0.00929363	0.100292
+rs5	trait dat	dat	T	C	0.155178	-0.0146684	0.0137418	0.285778
+rs6	trait dat	dat	A	G	0.654817	-0.0264858	0.00598616	9.66633e-06

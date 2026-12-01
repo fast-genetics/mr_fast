@@ -1,0 +1,4 @@
+input$eaf.exposure 0x1.f64f54d1e96c4p-2 0x1.bcc271fff79c8p-1 0x1.5e1f3a57eaa2ap-1 0x1.5fdb8fde2ef4ep-2 0x1.7626916440f24p-1 0x1.e67eba1a42a16p-6
+input$beta.exposure -0x1.b2bd3c361134p-3 -0x1.081110c97bdf7p-5 0x1.26bdbf12cfe66p-4 0x1.268900c521ddap-6 0x1.812be48a58b3fp-6 0x1.e36c15d2d01c1p-3
+input$se.exposure 0x1.065a8d1450192p-7 0x1.3bb186f628e6bp-6 0x1.016cfd0376572p-7 0x1.d4fb6f7787202p-7 0x1.06a7fa5a799e2p-7 0x1.0d64d7f0ed3d8p-7
+input$pval.exposure 0x1.d521f9fdcbc9bp-513 0x1.826b9a82cda54p-4 0x1.ebbfdd0aef74bp-65 0x1.ac39799e518f4p-3 0x1.b829d28c5461bp-9 0x1.219cd02590cf4p-600

@@ -13,6 +13,7 @@ of each project are added before the first release.
   `R/steiger_filtering.R`, `R/add_rsq.r`.
 
 * `crates/mv/src/lib.rs`: `R/multivariable_mr.R` (`mv_multiple`, `mv_residual`, `mv_basic`, `mv_ivw`).
+* `crates/mv/src/harmonise.rs`: `R/multivariable_mr.R` (`mv_harmonise_data`).
 * `crates/presso/src/wrapper.rs`: `R/other_formats.R` (`run_mr_presso`).
 
 ## MRPRESSO 1.0 (GPL-3, Marie Verbanck)
@@ -97,6 +98,11 @@ of each project are added before the first release.
 
 * `crates/rlib/src/nmath/tests_stat.rs` and `crates/tsmr/src/steiger.rs`: `R/r.test.R` (the branch for two independent
   correlations), `fisherz`, `fisherz2r`.
+
+## tidyr 1.3.1 (MIT, Posit Software, PBC)
+
+* `crates/mv/src/harmonise.rs` reproduces the order of rows and columns and four error
+  messages of `pivot_wider` (`R/pivot-wide.R`); no code is copied.
 
 ## musl (MIT)
 

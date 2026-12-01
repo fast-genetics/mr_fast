@@ -16,11 +16,17 @@
 //! table `result`, `marginal_outcome` where the original has it, and for `mv_ivw` and
 //! `mv_basic` the data and the labels of the plots they always make. `plots = TRUE` of
 //! `mv_multiple` and `mv_residual` is not ported.
+//!
+//! `mv_harmonise_data` itself, which builds the list from an exposure table and an outcome
+//! table, is in `harmonise`.
 use mr_base::{Frame, Outcome, Value, NA_REAL};
 use mr_plink::rnum;
 use mr_rlib::nmath::pnorm;
 use mr_rstats::linalg::Matrix;
 use mr_rstats::stats::{lm, summary_lm, Lm, SummaryLm};
+
+pub mod harmonise;
+pub use harmonise::{mv_harmonise_data, mvdat_value};
 
 /// The list `mvdat` of `mv_harmonise_data`.
 #[derive(Clone, Debug)]

@@ -7,6 +7,19 @@ name = "mr_base"
 version = "0.0.1"
 
 [[package]]
+name = "mr_fast_cli"
+version = "0.0.1"
+dependencies = [
+ "mr_base",
+ "mr_mv",
+ "mr_plink",
+ "mr_presso",
+ "mr_rlib",
+ "mr_rstats",
+ "mr_tsmr",
+]
+
+[[package]]
 name = "mr_mv"
 version = "0.0.1"
 dependencies = [
@@ -14,6 +27,7 @@ dependencies = [
  "mr_plink",
  "mr_rlib",
  "mr_rstats",
+ "mr_tsmr",
 ]
 
 [[package]]

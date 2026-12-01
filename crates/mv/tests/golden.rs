@@ -2,10 +2,12 @@
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! The multivariable functions against the bundled answer key (`tests/golden/mv_*`). The list
 //! `mvdat` is built from `exposures.tsv` and `outcome.tsv` as validation/golden/make_golden.R
-//! builds it (`wide`).
+//! builds it (`wide`). `mv_harmonise_data` against `tests/golden/mvh_*`: alone, and followed by
+//! the four functions on its result.
 use mr_base::golden::{self, Case};
 use mr_base::{Frame, Value};
-use mr_mv::{mv_basic, mv_ivw, mv_multiple, mv_residual, MvDat};
+use mr_base::Outcome;
+use mr_mv::{mv_basic, mv_harmonise_data, mv_ivw, mv_multiple, mv_residual, mvdat_value, MvDat};
 use mr_rstats::linalg::Matrix;
 
 fn strings(f: &Frame, name: &str) -> Vec<String> {
@@ -58,4 +60,30 @@ fn bundled_answer_key() {
     });
     assert!(rep.different.is_empty() && rep.not_ported.is_empty(), "{} different, {} not ported", rep.different.len(), rep.not_ported.len());
     assert_eq!(rep.identical, 308);
+}
+
+#[test]
+fn bundled_answer_key_harmonise() {
+    let rep = golden::run("mvh_", &|case, call| {
+        let (e, o) = (case.frame("exposures.tsv"), case.frame("outcome.tsv"));
+        let strictness: i32 = call.arg("harmonise_strictness").expect("harmonise_strictness").parse().expect("harmonise_strictness");
+        let (warnings, mvdat) = mv_harmonise_data(&e, &o, strictness);
+        if call.function == "mv_harmonise_data" { return Some(Outcome { warnings, value: mvdat.map(|d| mvdat_value(&d)) }); }
+        // the four functions on the result: the warnings of mv_harmonise_data come first, and its
+        // error is the error of the call
+        let d = match mvdat { Ok(d) => d, Err(m) => return Some(Outcome { warnings, value: Err(m) }) };
+        let flag = |name: &str| call.arg(name).map(|v| v == "TRUE").expect(name);
+        let threshold: f64 = call.arg("pval_threshold").expect("pval_threshold").parse().expect("pval_threshold");
+        let mut out = match call.function.as_str() {
+            "mv_multiple" => mv_multiple(&d, flag("intercept"), flag("instrument_specific"), threshold),
+            "mv_residual" => mv_residual(&d, flag("intercept"), flag("instrument_specific"), threshold),
+            "mv_ivw" => mv_ivw(&d, threshold),
+            "mv_basic" => mv_basic(&d, threshold),
+            _ => return None,
+        };
+        out.warnings.splice(0..0, warnings);
+        Some(out)
+    });
+    assert!(rep.different.is_empty() && rep.not_ported.is_empty(), "{} different, {} not ported", rep.different.len(), rep.not_ported.len());
+    assert_eq!(rep.identical, 110);
 }

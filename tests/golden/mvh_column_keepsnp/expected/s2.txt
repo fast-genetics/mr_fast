@@ -1,0 +1,16 @@
+s2$exposure_beta [2x2] -0x1.d1b99b97a09b1p-7 -0x1.0a6965744e05ap-9 -0x1.9939a7c17a893p-3 0x1.905b2c76808fep-7
+s2$exposure_beta.rownames rs1 rs3
+s2$exposure_beta.colnames x1 x2
+s2$exposure_pval [2x2] 0x1.b220791c4b902p-3 0x1.cdc11e42e1262p-1 0x1.1363ff4f17495p-328 0x1.15206c8711d7ap-1
+s2$exposure_pval.rownames rs1 rs3
+s2$exposure_pval.colnames x1 x2
+s2$exposure_se [2x2] 0x1.7521eb0c52f4ap-7 0x1.0e11a61ab15c3p-6 0x1.355891e773972p-7 0x1.47acd25b8206dp-6
+s2$exposure_se.rownames rs1 rs3
+s2$exposure_se.colnames x1 x2
+s2$outcome_beta 0x1.0e60b6233d1bfp-5 -0x1.12344a8a67cd7p-5
+s2$outcome_pval 0x1.2d0c34ba19886p-17 0x1.2ff50ad977d6p-4
+s2$outcome_se 0x1.e71aabd2d727fp-8 0x1.332ce89656efp-6
+s2$expname$id.exposure x1 x2
+s2$expname$exposure trait x1 trait x2
+s2$outname$id.outcome o1
+s2$outname$outcome trait o1

@@ -1,0 +1,1 @@
+s2 ERROR The following required columns are missing from outcome: effect_allele.outcome

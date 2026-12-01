@@ -1,0 +1,34 @@
+s2_basic_p1 WARNING 4 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+s2_basic_p1$result$id.exposure x1 x2 x3
+s2_basic_p1$result$exposure trait x1 trait x2 trait x3
+s2_basic_p1$result$id.outcome o1 o1 o1
+s2_basic_p1$result$outcome trait o1 trait o1 trait o1
+s2_basic_p1$result$nsnp 12 12 12
+s2_basic_p1$result$b -0x1.007af75ba3894p-3 0x1.64ab7fbaf4447p-3 0x1.90bf810605f4ep-1
+s2_basic_p1$result$se 0x1.86c4f116ce00fp-2 0x1.44f65e350806cp-3 0x1.5c0b220b39ef5p-2
+s2_basic_p1$result$pval 0x1.7c4db6b9e6086p-1 0x1.16edaac5d4ab1p-2 0x1.5cc281df71583p-6
+s2_basic_p1$marginal_outcome [12x3] -0x1.a763e6e6cb488p-6 0x1.7caf4316dc024p-6 0x1.e2abe14e5f3edp-8 0x1.0dfd200bb6de3p-2 -0x1.d617820665b98p-5 0x1.ba50015780822p-7 0x1.3a14ce57977f4p-5 0x1.033d80b74ff5cp-6 -0x1.6dbbf7e90b0d6p-5 -0x1.031c7c5293d4cp-3 -0x1.4e473bf20cf3ep-3 0x1.c836a15949188p-5 0x1.c7cbbb9fb924fp-5 0x1.874fb5d30644ap-8 0x1.90f0d459d5a03p-8 0x1.2f962d30ed3fdp-2 -0x1.906aa45473e32p-6 -0x1.825232a6beda2p-8 -0x1.a79233bdafbcbp-7 0x1.810cb3ec1df27p-8 -0x1.8eebb92dbb705p-4 -0x1.c2ce84fe37607p-4 -0x1.3910edad15f6dp-3 0x1.12758b9078dabp-5 -0x1.ae06795d110e9p-5 -0x1.a2aefbada7dcbp-7 0x1.211ab2c8006e7p-5 0x1.9848284b81c37p-2 -0x1.2dbb92de3d382p-4 -0x1.b4c7657ff7ab6p-6 0x1.85955ab96283ap-8 -0x1.7f9b4e1e1967bp-4 0x1.5433ecba97699p-5 -0x1.491aeb792123ap-4 -0x1.19139921a8fc2p-4 -0x1.2c10eb7f8cf4cp-4
+s2_basic_p1$plots$1$data$.rownames rs5 rs1 rs2 rs3 rs4 rs6 rs7 rs8 rs9 rs10 rs11 rs12
+s2_basic_p1$plots$1$data$outcome -0x1.a763e6e6cb488p-6 0x1.7caf4316dc024p-6 0x1.e2abe14e5f3edp-8 -0x1.0dfd200bb6de3p-2 -0x1.d617820665b98p-5 0x1.ba50015780822p-7 -0x1.3a14ce57977f4p-5 -0x1.033d80b74ff5cp-6 -0x1.6dbbf7e90b0d6p-5 0x1.031c7c5293d4cp-3 0x1.4e473bf20cf3ep-3 -0x1.c836a15949188p-5
+s2_basic_p1$plots$1$data$exposure 0x1.09fa54c554328p-3 0x1.0e65a3c8c7849p-4 0x1.b3e89a88ace25p-3 0x1.07328ec8853f7p-6 0x1.cf7ec3547e069p-4 0x1.bc727715e112dp-5 0x1.455178989811ep-5 0x1.e6cc525389eadp-6 0x1.3032b2dab33f6p-4 0x1.4a965bf7779b4p-5 0x1.aa18d83e1a17p-6 0x1.3d81351ec5bdep-4
+s2_basic_p1$plots$1$theme EMPTY
+s2_basic_p1$plots$1$labels$x SNP effect on trait x1
+s2_basic_p1$plots$1$labels$y Marginal SNP effect on outcome
+s2_basic_p1$plots$1$labels$intercept intercept
+s2_basic_p1$plots$1$labels$slope slope
+s2_basic_p1$plots$2$data$.rownames rs5 rs1 rs2 rs3 rs4 rs6 rs7 rs8 rs9 rs10 rs11 rs12
+s2_basic_p1$plots$2$data$outcome 0x1.c7cbbb9fb924fp-5 -0x1.874fb5d30644ap-8 -0x1.90f0d459d5a03p-8 0x1.2f962d30ed3fdp-2 -0x1.906aa45473e32p-6 0x1.825232a6beda2p-8 0x1.a79233bdafbcbp-7 0x1.810cb3ec1df27p-8 0x1.8eebb92dbb705p-4 -0x1.c2ce84fe37607p-4 -0x1.3910edad15f6dp-3 0x1.12758b9078dabp-5
+s2_basic_p1$plots$2$data$exposure 0x1.0031055b89939p-1 0x1.5a04c3b41f56ep-5 0x1.6b511c52461dfp-5 0x1.be3a7daa4fca4p-3 0x1.c3afb7e90ff97p-3 0x1.846950fc71d6p-5 0x1.8a393ee5eedccp-3 0x1.374f06ce505a9p-4 0x1.373e24febd09ep-2 0x1.5d909f1f14984p-3 0x1.bb5286b59146ep-4 0x1.1fad7a212e4dfp-5
+s2_basic_p1$plots$2$theme EMPTY
+s2_basic_p1$plots$2$labels$x SNP effect on trait x2
+s2_basic_p1$plots$2$labels$y Marginal SNP effect on outcome
+s2_basic_p1$plots$2$labels$intercept intercept
+s2_basic_p1$plots$2$labels$slope slope
+s2_basic_p1$plots$3$data$.rownames rs5 rs1 rs2 rs3 rs4 rs6 rs7 rs8 rs9 rs10 rs11 rs12
+s2_basic_p1$plots$3$data$outcome 0x1.ae06795d110e9p-5 0x1.a2aefbada7dcbp-7 -0x1.211ab2c8006e7p-5 0x1.9848284b81c37p-2 0x1.2dbb92de3d382p-4 0x1.b4c7657ff7ab6p-6 -0x1.85955ab96283ap-8 0x1.7f9b4e1e1967bp-4 0x1.5433ecba97699p-5 0x1.491aeb792123ap-4 -0x1.19139921a8fc2p-4 0x1.2c10eb7f8cf4cp-4
+s2_basic_p1$plots$3$data$exposure 0x1.0c34c1a8ac5c1p-3 0x1.8b96d7477a121p-4 0x1.87b18faf8af29p-8 0x1.416a98fb0e28bp-4 0x1.7e925c8e764ffp-4 0x1.a266fd651b0cdp-4 0x1.65dbe21385eecp-4 0x1.a42d05f288484p-3 0x1.3a718075dc253p-4 0x1.b65b05e013d17p-6 0x1.3fb521b55c6dcp-5 0x1.d531550ca1cefp-3
+s2_basic_p1$plots$3$theme EMPTY
+s2_basic_p1$plots$3$labels$x SNP effect on trait x3
+s2_basic_p1$plots$3$labels$y Marginal SNP effect on outcome
+s2_basic_p1$plots$3$labels$intercept intercept
+s2_basic_p1$plots$3$labels$slope slope

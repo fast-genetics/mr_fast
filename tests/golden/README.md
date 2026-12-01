@@ -24,6 +24,12 @@ is written with all its bits in C99 hexadecimal (`0x1.8p+1` is 3), so that a com
 comparison of text. `NA` is R's missing value. A line `<call> ERROR <message>` means the
 original stopped with that message, `<call> WARNING <message>` that it warned.
 
+For `mv_harmonise_data` (`mvh_*`) the names of the rows and of the columns of each matrix of
+the result follow the matrix as two more elements (`exposure_beta.rownames`,
+`exposure_beta.colnames`, ...). Calls of `mv_multiple`, `mv_residual`, `mv_ivw` and `mv_basic`
+in these cases are run on what `mv_harmonise_data` returns for the `harmonise_strictness` of
+the call.
+
 Inputs have six significant digits, and `validation/golden/check_inputs.py` verifies that
 reading their text with a correctly rounding parser gives exactly the numbers the original
 ran on. (R's own parsers do not always: about one number in 6,000 came out one bit off,

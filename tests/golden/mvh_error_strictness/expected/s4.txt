@@ -1,0 +1,1 @@
+s4 ERROR all(action %in% 1:3) is not TRUE
