@@ -7,7 +7,7 @@
 # Everything is written under DATA_DIR/work; the inputs of the port are DATA_DIR/work/pairs/*.tsv
 # and the answers DATA_DIR/work/expected/*.txt (the format of tests/golden).
 here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(here, "..", "golden", "lib.R")); suppressMessages({library(ieugwasr); library(parallel)})
+GOLDEN_DIR <- normalizePath(file.path(here, "..", "golden")); source(file.path(GOLDEN_DIR, "lib.R")); suppressMessages({library(ieugwasr); library(parallel)})
 a <- commandArgs(TRUE); D <- a[1]; plink <- a[2]; stage <- a[3]; threads <- if (length(a) > 3) as.integer(a[4]) else 1L
 studies <- fread(file.path(here, "studies.tsv"), sep = "\t")
 if (nzchar(Sys.getenv("PUBLIC_STUDIES"))) studies <- studies[accession %in% strsplit(Sys.getenv("PUBLIC_STUDIES"), ",")[[1]]]   # a subset, for a trial
@@ -15,7 +15,8 @@ W <- file.path(D, "work"); for (s in c("instruments", "outcome", "pairs", "expec
 read_trait <- function(acc) {
   d <- fread(cmd = paste("zcat", shQuote(file.path(D, "sumstats", paste0(acc, ".h.tsv.gz")))), sep = "\t", na.strings = "NA", showProgress = FALSE,
     select = c("hm_rsid", "hm_chrom", "hm_pos", "hm_other_allele", "hm_effect_allele", "hm_beta", "hm_effect_allele_frequency", "standard_error", "p_value", "n"),
-    colClasses = list(character = c("hm_rsid", "hm_chrom", "hm_other_allele", "hm_effect_allele")))
+    colClasses = list(character = c("hm_rsid", "hm_chrom", "hm_other_allele", "hm_effect_allele", "p_value")))
+  d[, p_value := as.numeric(p_value)]      # p-values below the smallest double become 0, as R reads them
   d <- d[!is.na(hm_rsid) & !is.na(hm_beta) & !is.na(standard_error) & standard_error > 0 & hm_chrom %in% as.character(1:22)]
   d[!duplicated(hm_rsid)]
 }
@@ -39,18 +40,21 @@ if (stage == "instruments") {
   }
 }
 
+NUM <- c("beta.exposure", "se.exposure", "beta.outcome", "se.outcome", "eaf.exposure", "eaf.outcome", "pval.exposure", "pval.outcome",
+         "samplesize.exposure", "samplesize.outcome")
 if (stage == "harmonise") {
   inst <- lapply(setNames(studies$accession, studies$accession), function(acc) as.data.frame(fread(file.path(W, "instruments", paste0(acc, ".tsv")), sep = "\t")))
   want <- unique(unlist(lapply(inst, `[[`, "SNP")))
   for (j in seq_len(nrow(studies))) { out <- studies$accession[j]
     o <- readRDS(file.path(W, "outcome", paste0(out, ".rds"))); o <- o[hm_rsid %in% want]
     for (e in setdiff(studies$accession, out)) {
-      od <- fmt(o[hm_rsid %in% inst[[e]]$SNP], out, studies$trait[j], "outcome")
-      h <- suppressMessages(harmonise_data(inst[[e]], od, action = 2))
-      fwrite(inst[[e]], file.path(W, "pairs", sprintf("%s_%s.exposure.tsv", e, out)), sep = "\t")
-      fwrite(od, file.path(W, "pairs", sprintf("%s_%s.outcome.tsv", e, out)), sep = "\t")
-      writeLines(run_original("harmonise", harmonise_data(inst[[e]], od, action = 2)), file.path(W, "expected", sprintf("%s_%s.harmonise.txt", e, out)))
-      h <- write_input(h, file.path(W, "pairs", sprintf("%s_%s.tsv", e, out)))
+      fe <- file.path(W, "pairs", sprintf("%s_%s.exposure.tsv", e, out)); fo <- file.path(W, "pairs", sprintf("%s_%s.outcome.tsv", e, out))
+      fwrite(inst[[e]], fe, sep = "\t"); fwrite(fmt(o[hm_rsid %in% inst[[e]]$SNP], out, studies$trait[j], "outcome"), fo, sep = "\t")
+      # the two files are the input of this step; the original runs on their numbers read exactly
+      ed <- read_exact(fe, NUM); od <- read_exact(fo, NUM)
+      writeLines(run_original("harmonise", harmonise_data(ed, od, action = 2)), file.path(W, "expected", sprintf("%s_%s.harmonise.txt", e, out)))
+      h <- suppressMessages(harmonise_data(ed, od, action = 2))
+      fwrite(h, file.path(W, "pairs", sprintf("%s_%s.tsv", e, out)), sep = "\t", na = "NA")   # the input of the next step
       cat(e, out, nrow(h), "rows,", sum(h$mr_keep), "kept\n")
     }
   }
@@ -61,9 +65,7 @@ if (stage == "originals") {
   one <- function(p) {
     f <- function(part) file.path(W, "expected", paste0(p, ".", part, ".txt"))
     if (file.exists(f("presso"))) return(p)
-    d <- as.data.frame(fread(file.path(W, "pairs", paste0(p, ".tsv")), sep = "\t", na.strings = "NA"), stringsAsFactors = FALSE)
-    num <- intersect(c("beta.exposure", "se.exposure", "beta.outcome", "se.outcome", "eaf.exposure", "eaf.outcome", "pval.exposure", "pval.outcome",
-                       "samplesize.exposure", "samplesize.outcome"), names(d)); for (nm in num) d[[nm]] <- as.numeric(d[[nm]])
+    d <- read_exact(file.path(W, "pairs", paste0(p, ".tsv")), NUM)
     set.seed(42); writeLines(run_original("mr", mr(d, method_list = ALL_METHODS)), f("mr"))
     writeLines(c(run_original("heterogeneity", mr_heterogeneity(d)), run_original("pleiotropy", mr_pleiotropy_test(d)),
                  run_original("singlesnp", mr_singlesnp(d)), run_original("leaveoneout", mr_leaveoneout(d)),

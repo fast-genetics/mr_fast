@@ -2,7 +2,7 @@
 # running an original with its warnings and errors caught, and writing every number returned
 # with all its bits (C99 hexadecimal, as sprintf("%a") gives it).
 suppressMessages({library(TwoSampleMR); library(MRPRESSO); library(data.table)})
-GOLDEN_DIR <- normalizePath(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+if (!exists("GOLDEN_DIR")) GOLDEN_DIR <- normalizePath(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
 
 hex <- function(x) if (is.double(x)) sprintf("%a", x) else as.character(x)
 dump_lines <- function(tag, x) {
@@ -73,6 +73,18 @@ write_input <- function(d, path) {
   if (length(num)) writeLines(dump_lines("input", num),
     file.path(dirname(path), "expected", paste0("input.", basename(path), ".txt")))
   back
+}
+# For real data, which is not to be altered: read a table so that every number is the double
+# nearest to its text (parse_exact.py), whatever R's parsers would have made of it.
+read_exact <- function(path, numeric = character(0)) {
+  d <- as.data.frame(fread(path, sep = "\t", na.strings = "NA"), stringsAsFactors = FALSE)
+  cols <- union(names(d)[vapply(d, is.double, TRUE)], intersect(numeric, names(d)))
+  if (length(cols) && nrow(d)) {
+    ref <- system2("python3", c(file.path(GOLDEN_DIR, "parse_exact.py"), shQuote(path), shQuote(cols)), stdout = TRUE)
+    stopifnot(length(ref) == length(cols))
+    for (j in seq_along(cols)) d[[cols[j]]] <- suppressWarnings(as.numeric(strsplit(ref[j], " ", fixed = TRUE)[[1]]))
+  } else for (nm in cols) d[[nm]] <- as.numeric(d[[nm]])
+  d
 }
 new_case <- function(root, name) {
   d <- file.path(root, name); unlink(d, recursive = TRUE)
