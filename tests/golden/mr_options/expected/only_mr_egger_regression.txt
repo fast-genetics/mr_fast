@@ -1,0 +1,9 @@
+only_mr_egger_regression$id.exposure e1
+only_mr_egger_regression$id.outcome o1
+only_mr_egger_regression$outcome o1
+only_mr_egger_regression$exposure e1
+only_mr_egger_regression$method MR Egger
+only_mr_egger_regression$nsnp 0x1.8p+3
+only_mr_egger_regression$b 0x1.1e5c5b46e429cp-2
+only_mr_egger_regression$se 0x1.49250ef54e913p-1
+only_mr_egger_regression$pval 0x1.58789e90ab2bap-1

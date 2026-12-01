@@ -1,0 +1,14 @@
+all WARNING essentially perfect fit: summary may be unreliable
+all WARNING essentially perfect fit: summary may be unreliable
+all WARNING essentially perfect fit: summary may be unreliable
+all WARNING essentially perfect fit: summary may be unreliable
+all WARNING essentially perfect fit: summary may be unreliable
+all$id.exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+all$id.outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+all$outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+all$exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+all$method MR Egger Simple median Weighted median Penalised weighted median Inverse variance weighted Inverse variance weighted (multiplicative random effects) Inverse variance weighted (fixed effects) Simple mode Weighted mode Weighted mode (NOME) Simple mode (NOME) Unweighted regression MR GRIP
+all$nsnp 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2
+all$b 0x1.968c366fc9d48p+397 0x1.eb7e7e0916af9p+396 0x1.f94d0d436e4b5p+396 0x1.ecdb97f517c0dp+396 0x1.0c12ddbd8d049p+397 0x1.0c12ddbd8d049p+397 0x1.0c12ddbd8d049p+397 0x1.adb0ecaa5311dp+396 0x1.f64db7e007f4bp+396 0x1.ff1ae7c782baep+396 0x1.adb0ecaa5311dp+396 0x1.31265d1665343p+397 0x1.461995e98d386p+397
+all$se 0x1.dfde43afa7e08p+395 0x1.e2325224afaefp+393 0x1.ee7266a4bd315p+393 0x1.21f82a960814ap+394 0x1.535bb3f93d40dp+394 0x1.535bb3f93d40dp+394 0x1.9ad7eefbf7a4fp+393 0x1.da11c7e8d96c6p+394 0x1.3a170b87d8051p+394 0x1.0904e1ce13fc1p+394 0x1.817328b69f788p+394 0x1.a0718158937a9p+394 0x1.0262f9b187805p+395
+all$pval 0x1.3bf31284c4e67p-4 0x1.95127c17a1f2fp-52 0x1.535f16cfbdd1ap-52 0x1.7349cea424e27p-37 0x1.207087cede4ebp-32 0x1.207087cede4ebp-32 0x1.9360c0fdaf037p-83 0x1.27c7e96a8ac0cp-5 0x1.fb18027e9495ep-8 0x1.28c2453ea5b2cp-8 0x1.580b8ef5ecf01p-6 0x1.3a3c6d5b716cep-28 0x1.2faf3a0627993p-5

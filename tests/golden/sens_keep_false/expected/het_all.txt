@@ -1,0 +1,8 @@
+het_all$id.exposure e1 e1 e1 e1
+het_all$id.outcome o1 o1 o1 o1
+het_all$outcome o1 o1 o1 o1
+het_all$exposure e1 e1 e1 e1
+het_all$method Maximum likelihood MR Egger Inverse variance weighted Unweighted regression
+het_all$Q 0x1.66b501fbfecaap+2 0x1.89ec43d63bcd6p+2 0x1.8f8e53d53159ep+2 0x1.d579597b4ecbbp-11
+het_all$Q_df 0x1.4p+2 0x1p+2 0x1.4p+2 0x1.4p+2
+het_all$Q_pval 0x1.62e8cddcbbaaep-2 0x1.80bf390ab4986p-3 0x1.22147bb55334ap-2 0x1.fffffff50a487p-1

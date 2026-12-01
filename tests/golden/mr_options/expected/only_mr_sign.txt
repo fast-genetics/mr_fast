@@ -1,0 +1,9 @@
+only_mr_sign$id.exposure e1
+only_mr_sign$id.outcome o1
+only_mr_sign$outcome o1
+only_mr_sign$exposure e1
+only_mr_sign$method Sign concordance test
+only_mr_sign$nsnp 0x1.8p+3
+only_mr_sign$b 0x1.5555555555556p-1
+only_mr_sign$se NA
+only_mr_sign$pval 0x1.3c00000000002p-5

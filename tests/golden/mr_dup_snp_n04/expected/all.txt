@@ -1,0 +1,9 @@
+all$id.exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+all$id.outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+all$outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+all$exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+all$method Maximum likelihood MR Egger MR Egger (bootstrap) Simple median Weighted median Penalised weighted median Inverse variance weighted Inverse variance weighted (multiplicative random effects) Inverse variance weighted (fixed effects) Simple mode Weighted mode Weighted mode (NOME) Simple mode (NOME) Unweighted regression MR GRIP
+all$nsnp 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2 0x1p+2
+all$b 0x1.5b0226963fd38p-2 0x1.0673b264ec0c7p-1 0x1.057425a7ba33ap-2 0x1.3d4a4763dbbfap-2 0x1.46340ecd11e6dp-2 0x1.3e2ba541eeba6p-2 0x1.5a1ddbc06f994p-2 0x1.5a1ddbc06f994p-2 0x1.5a1ddbc06f994p-2 0x1.156477ec8a654p-2 0x1.4444b23210dc4p-2 0x1.49f344e528eacp-2 0x1.156477ec8a654p-2 0x1.89fc9145c5ac9p-2 0x1.a50928388731ep-2
+all$se 0x1.19b76049475b7p-5 0x1.35c8f014c5cf3p-3 0x1.3086ba0e8b95bp-4 0x1.3749bac0e4822p-5 0x1.3f3243ddffa3fp-5 0x1.7663005250b58p-5 0x1.b6276303417c8p-5 0x1.b6276303417c8p-5 0x1.0939a2a89c9acp-5 0x1.320a9c694491bp-4 0x1.95878a875c859p-5 0x1.562c381da26ffp-5 0x1.f1a9f56d1de26p-5 0x1.78cdad13091fcp+1 0x1.4d9c0270f7242p-4
+all$pval 0x1.3e22328113ea9p-74 0x1.3bf31284c4e6ap-4 0x0p+0 0x1.95127c17a1f2fp-52 0x1.535f16cfbdd1ap-52 0x1.7349cea424e27p-37 0x1.207087cede476p-32 0x1.207087cede476p-32 0x1.9360c0fdaefb1p-83 0x1.27c7e96a8ac26p-5 0x1.fb18027e9492fp-8 0x1.28c2453ea5afdp-8 0x1.580b8ef5ecee1p-6 0x1.cac222b917405p-1 0x1.2faf3a062799p-5

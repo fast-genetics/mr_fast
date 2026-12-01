@@ -1,0 +1,8 @@
+multiple_i0_s1_p5e-08$result$id.exposure x1 x2 x3 x4
+multiple_i0_s1_p5e-08$result$exposure trait x1 trait x2 trait x3 trait x4
+multiple_i0_s1_p5e-08$result$id.outcome o1 o1 o1 o1
+multiple_i0_s1_p5e-08$result$outcome trait o1 trait o1 trait o1 trait o1
+multiple_i0_s1_p5e-08$result$nsnp 1 1 3 2
+multiple_i0_s1_p5e-08$result$b NA NA NA NA
+multiple_i0_s1_p5e-08$result$se NA NA NA NA
+multiple_i0_s1_p5e-08$result$pval NA NA NA NA

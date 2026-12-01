@@ -1,0 +1,9 @@
+residual_i0_s0_p1$result$id.exposure x1 x2
+residual_i0_s0_p1$result$exposure trait x1 trait x2
+residual_i0_s0_p1$result$id.outcome o1 o1
+residual_i0_s0_p1$result$outcome trait o1 trait o1
+residual_i0_s0_p1$result$nsnp 30 30
+residual_i0_s0_p1$result$b 0x1.4375c6ac47474p-2 -0x1.03e185b260da4p-2
+residual_i0_s0_p1$result$se 0x1.00d6cca4139d2p-5 0x1.c4337ab89be8bp-6
+residual_i0_s0_p1$result$pval 0x1.1361ec122c5a8p-77 0x1.6166760124842p-65
+residual_i0_s0_p1$marginal_outcome [30x2] 0x1.caafb3655f86ep-5 0x1.9eae3c287220fp-5 0x1.a5ed85bb82061p-7 -0x1.526de591dc95ap-5 0x1.0a132f20de25p-8 0x1.3cd1d561f47b7p-5 0x1.96350d32d7c24p-6 -0x1.046eaf0d34c61p-7 -0x1.c541ce2526329p-5 -0x1.2fa64cc8d3aep-8 0x1.40d2f2edda364p-5 -0x1.e39edb0948292p-7 0x1.d00b65c03c716p-6 -0x1.6b2c4b57afbc2p-10 -0x1.b8fafe50e6bbep-8 -0x1.ee95ccb83d067p-7 0x1.62b37deca66ecp-7 0x1.2f399fdebc81bp-8 0x1.67d6f8a7553d6p-6 0x1.051845ab5af15p-5 -0x1.c553c30b2238ep-6 -0x1.b5e8835e63e5bp-6 0x1.20a2c41d5227p-7 -0x1.70b4f0306f442p-6 -0x1.e01589653944ep-6 -0x1.b6ae7badd2cddp-6 -0x1.9a3627c2ad30bp-7 -0x1.0498de310762p-5 -0x1.b1356d04f2fcap-8 -0x1.a6fd1bec3a538p-10 0x1.b306fc6bc9314p-6 0x1.47e701921b32ep-7 0x1.ae1e2461af535p-8 -0x1.005698e81ec66p-9 0x1.68035da530d5cp-7 -0x1.b1d4fbbf618aap-6 -0x1.03446f9f4268p-16 -0x1.bf29df37fdc3dp-8 0x1.e0674fd4d548dp-6 0x1.302ecc245a728p-6 0x1.d9eb7a30ecc75p-6 -0x1.b901f76f10fbp-5 0x1.72db438d61409p-5 0x1.b509a63f8cb1p-7 -0x1.49b666bf8de63p-6 0x1.dc3c8b6443b37p-6 0x1.1542091b18772p-6 0x1.bb00dd79ee3a8p-8 0x1.aa739ba195e06p-6 -0x1.44482d5264a04p-5 -0x1.48d1a482d1c69p-8 -0x1.7c445e324c652p-5 -0x1.0afff203d0e92p-7 0x1.df1ca98e1e09ep-8 0x1.923947f09da62p-6 0x1.a69ebd8d36c4cp-8 -0x1.0b58547009a5p-5 -0x1.49892ce25e03dp-5 -0x1.cbbe1620cc09dp-9 -0x1.e9419dacfcb34p-6

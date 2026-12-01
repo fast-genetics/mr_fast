@@ -1,0 +1,2 @@
+exit_status 5
+Error: Invalid --clump-r2 parameter '1'.

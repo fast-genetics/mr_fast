@@ -1,0 +1,3 @@
+call	fn	seed	args
+all_nboot100	mr	42	method_list=mr_wald_ratio,mr_two_sample_ml,mr_egger_regression,mr_egger_regression_bootstrap,mr_simple_median,mr_weighted_median,mr_penalised_weighted_median,mr_ivw,mr_ivw_mre,mr_ivw_fe,mr_simple_mode,mr_weighted_mode,mr_weighted_mode_nome,mr_simple_mode_nome,mr_sign,mr_uwr,mr_grip;nboot=100
+default_list	mr	1	method_list=mr_wald_ratio,mr_egger_regression,mr_weighted_median,mr_ivw,mr_simple_mode,mr_weighted_mode;nboot=100

@@ -1,0 +1,9 @@
+single_default$exposure e1 e1 e1 e1 e1
+single_default$outcome o1 o1 o1 o1 o1
+single_default$id.exposure e1 e1 e1 e1 e1
+single_default$id.outcome o1 o1 o1 o1 o1
+single_default$samplesize 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+single_default$SNP rs1 rs2 rs3 All - Inverse variance weighted All - MR Egger
+single_default$b 0x1.ccdbca3b89213p-1 -0x1.4340d6f29377fp+0 0x1.c91baec55aa43p-3 0x1.749eb1924ab6bp-3 0x1.9e099829f3559p-2
+single_default$se 0x1.20485e6162c4ep+1 0x1.6dc3bbbc03881p-1 0x1.fb52ded0ede86p-4 0x1.6e063c15ea938p-3 0x1.ae5ad059a4595p-3
+single_default$p 0x1.60fa16ff6fd5p-1 0x1.3bf36e70ad8f3p-4 0x1.2506a2cb179a3p-4 0x1.3c13a7f88f927p-2 0x1.3872551299e95p-2

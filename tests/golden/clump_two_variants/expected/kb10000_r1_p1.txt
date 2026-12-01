@@ -1,0 +1,1 @@
+kb10000_r1_p1 ERROR plink clumping failed (exit status 5). Check that bfile is the path to the .bed/.bim/.fam files without the extension, and that plink_bin is a working plink 1.9 binary.\nEnd of plink log:{log}

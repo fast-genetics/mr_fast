@@ -1,0 +1,8 @@
+het_default$id.exposure e1
+het_default$id.outcome o1
+het_default$outcome o1
+het_default$exposure e1
+het_default$method Inverse variance weighted
+het_default$Q 0x1.342be825cebc2p-8
+het_default$Q_df 0x1p+0
+het_default$Q_pval 0x1.e4022d9aa4106p-1

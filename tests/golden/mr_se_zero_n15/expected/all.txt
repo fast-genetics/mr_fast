@@ -1,0 +1,1 @@
+all ERROR NA/NaN/Inf in 'x'

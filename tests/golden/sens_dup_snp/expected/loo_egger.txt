@@ -1,0 +1,9 @@
+loo_egger$exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+loo_egger$outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+loo_egger$id.exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+loo_egger$id.outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+loo_egger$samplesize 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+loo_egger$SNP rs1 rs2 rs2 rs4 rs5 rs6 rs7 rs8 rs9 All
+loo_egger$b 0x1.36cca0a2244b1p-2 0x1.50b62fb48e86p-2 0x1.53185c0d1530ap-2 0x1.41d4625d7ae59p-2 0x1.75b07f3f9a85ep-2 0x1.98ded89cfea9ap-2 0x1.76179656a4d9cp-2 0x1.5f479aa0b6355p-2 0x1.2a1b8d92cfbdcp-2 0x1.590030a7c42a2p-2
+loo_egger$se 0x1.e895fd126b9a6p-4 0x1.98804b0c7c3a7p-4 0x1.a6af826dad813p-4 0x1.b08902a59b51p-4 0x1.8a6391422ba9dp-4 0x1.c4950f1b645f4p-4 0x1.ae5e6994b05f6p-4 0x1.38023c9e7f5e3p-4 0x1.8e5a668e62e33p-4 0x1.80f6b442a5735p-4
+loo_egger$p 0x1.66ef84b36c529p-5 0x1.0dd1a04df3308p-6 0x1.2d520aa89a7dp-6 0x1.95a080e2e19a9p-6 0x1.294bb61a96f77p-7 0x1.6e66ab426c1eep-7 0x1.b042c2e9ca0eep-7 0x1.0bf76f3019dd4p-8 0x1.8cb745a3e2483p-6 0x1.24444e751e912p-7

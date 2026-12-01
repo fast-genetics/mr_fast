@@ -1,0 +1,7 @@
+pleiotropy$id.exposure e1
+pleiotropy$id.outcome o1
+pleiotropy$outcome o1
+pleiotropy$exposure e1
+pleiotropy$egger_intercept -0x1.66afb38a515a5p-11
+pleiotropy$se 0x1.2bff272643c4cp-7
+pleiotropy$pval 0x1.e4fbcb7dc2d24p-1

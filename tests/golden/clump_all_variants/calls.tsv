@@ -1,0 +1,16 @@
+call	fn	seed	args
+kb10000_r0.001_p1	ld_clump_local		clump_kb=10000;clump_r2=0.001;clump_p=1
+kb10000_r0.01_p1	ld_clump_local		clump_kb=10000;clump_r2=0.01;clump_p=1
+kb10000_r0.1_p1	ld_clump_local		clump_kb=10000;clump_r2=0.1;clump_p=1
+kb10000_r0.5_p1	ld_clump_local		clump_kb=10000;clump_r2=0.5;clump_p=1
+kb10000_r0.8_p1	ld_clump_local		clump_kb=10000;clump_r2=0.8;clump_p=1
+kb10000_r1_p1	ld_clump_local		clump_kb=10000;clump_r2=1;clump_p=1
+kb1_r0.001_p1	ld_clump_local		clump_kb=1;clump_r2=0.001;clump_p=1
+kb10_r0.001_p1	ld_clump_local		clump_kb=10;clump_r2=0.001;clump_p=1
+kb250_r0.001_p1	ld_clump_local		clump_kb=250;clump_r2=0.001;clump_p=1
+kb100000_r0.001_p1	ld_clump_local		clump_kb=100000;clump_r2=0.001;clump_p=1
+kb10000_r0.001_p5e-08	ld_clump_local		clump_kb=10000;clump_r2=0.001;clump_p=5e-08
+kb10000_r0.001_p1e-05	ld_clump_local		clump_kb=10000;clump_r2=0.001;clump_p=1e-05
+kb10000_r0.001_p0.01	ld_clump_local		clump_kb=10000;clump_r2=0.001;clump_p=0.01
+kb250_r0.1_p1e-05	ld_clump_local		clump_kb=250;clump_r2=0.1;clump_p=1e-05
+kb1000_r0.01_p5e-08	ld_clump_local		clump_kb=1000;clump_r2=0.01;clump_p=5e-08

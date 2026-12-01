@@ -1,0 +1,9 @@
+single_other$exposure e1 e1 e1 e1 e1
+single_other$outcome o1 o1 o1 o1 o1
+single_other$id.exposure e1 e1 e1 e1 e1
+single_other$id.outcome o1 o1 o1 o1 o1
+single_other$samplesize 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+single_other$SNP rs1 rs2 rs3 All - Inverse variance weighted All - Weighted median
+single_other$b NA NA NA 0x1.749eb1924ab6bp-3 0x1.b4b4217ab0968p-3
+single_other$se NA NA NA 0x1.6e063c15ea938p-3 0x1.090dad17bc44ep-3
+single_other$p NA NA NA 0x1.3c13a7f88f927p-2 0x1.97479c59629b9p-4

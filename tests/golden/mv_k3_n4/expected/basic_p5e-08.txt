@@ -1,0 +1,33 @@
+basic_p5e-08$result$id.exposure x1 x2 x3
+basic_p5e-08$result$exposure trait x1 trait x2 trait x3
+basic_p5e-08$result$id.outcome o1 o1 o1
+basic_p5e-08$result$outcome trait o1 trait o1 trait o1
+basic_p5e-08$result$nsnp 3 3 2
+basic_p5e-08$result$b -0x1.c34d344517fe3p-12 0x1.19e78f978d8edp-8 -0x1.104394f740ae7p-5
+basic_p5e-08$result$se 0x1.c027d7981eb6p-12 0x1.d222e1757e8d4p-6 NaN
+basic_p5e-08$result$pval 0x1.4175a0cbd7b24p-2 0x1.c2784fd8cdd0fp-1 NaN
+basic_p5e-08$marginal_outcome [4x3] -0x1.114cda536fa3ep-14 0x1.121ce548b0aedp-14 0x1.e4ee97187a5afp-16 -0x1.e82ec2ed7e86fp-16 -0x1.2c8512ea947b5p-8 0x1.538b8b2bba558p-9 0x1.3b1c7521ae62bp-8 -0x1.70ba4f99ee244p-9 -0x1.33d2fb4e9ace5p-7 0x1.689db1513d4d1p-9 0x1.39ecf97c1f97ep-7 -0x1.8105aa0750737p-9
+basic_p5e-08$plots$1$data$.rownames rs1 rs2 rs3
+basic_p5e-08$plots$1$data$outcome -0x1.114cda536fa3ep-14 -0x1.121ce548b0aedp-14 0x1.e4ee97187a5afp-16
+basic_p5e-08$plots$1$data$exposure 0x1.d3bc0a06e9ff1p-4 0x1.3bed66a048098p-4 0x1.dbb05faebc409p-4
+basic_p5e-08$plots$1$theme EMPTY
+basic_p5e-08$plots$1$labels$x SNP effect on trait x1
+basic_p5e-08$plots$1$labels$y Marginal SNP effect on outcome
+basic_p5e-08$plots$1$labels$intercept intercept
+basic_p5e-08$plots$1$labels$slope slope
+basic_p5e-08$plots$2$data$.rownames rs1 rs3 rs4
+basic_p5e-08$plots$2$data$outcome -0x1.2c8512ea947b5p-8 0x1.3b1c7521ae62bp-8 0x1.70ba4f99ee244p-9
+basic_p5e-08$plots$2$data$exposure 0x1.25604189374bcp-3 0x1.375a2438c46cbp-4 0x1.7b1d0c804103p-3
+basic_p5e-08$plots$2$theme EMPTY
+basic_p5e-08$plots$2$labels$x SNP effect on trait x2
+basic_p5e-08$plots$2$labels$y Marginal SNP effect on outcome
+basic_p5e-08$plots$2$labels$intercept intercept
+basic_p5e-08$plots$2$labels$slope slope
+basic_p5e-08$plots$3$data$.rownames rs1 rs4
+basic_p5e-08$plots$3$data$outcome -0x1.33d2fb4e9ace5p-7 0x1.8105aa0750737p-9
+basic_p5e-08$plots$3$data$exposure 0x1.485172b95bp-5 0x1.3bc7f77af6406p-3
+basic_p5e-08$plots$3$theme EMPTY
+basic_p5e-08$plots$3$labels$x SNP effect on trait x3
+basic_p5e-08$plots$3$labels$y Marginal SNP effect on outcome
+basic_p5e-08$plots$3$labels$intercept intercept
+basic_p5e-08$plots$3$labels$slope slope

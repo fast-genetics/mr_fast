@@ -1,0 +1,2 @@
+call	fn	seed	args
+default_list	mr	42	method_list=mr_wald_ratio,mr_egger_regression,mr_weighted_median,mr_ivw,mr_simple_mode,mr_weighted_mode;nboot=100

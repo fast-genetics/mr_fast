@@ -1,0 +1,9 @@
+all$id.exposure 
+all$id.outcome 
+all$outcome 
+all$exposure 
+all$method 
+all$nsnp 
+all$b 
+all$se 
+all$pval 

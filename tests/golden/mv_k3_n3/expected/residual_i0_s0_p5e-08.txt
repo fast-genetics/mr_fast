@@ -1,0 +1,9 @@
+residual_i0_s0_p5e-08$result$id.exposure x1 x2 x3
+residual_i0_s0_p5e-08$result$exposure trait x1 trait x2 trait x3
+residual_i0_s0_p5e-08$result$id.outcome o1 o1 o1
+residual_i0_s0_p5e-08$result$outcome trait o1 trait o1 trait o1
+residual_i0_s0_p5e-08$result$nsnp 3 3 3
+residual_i0_s0_p5e-08$result$b NA NA NA
+residual_i0_s0_p5e-08$result$se NA NA NA
+residual_i0_s0_p5e-08$result$pval NA NA NA
+residual_i0_s0_p5e-08$marginal_outcome [3x3] 0x1.e88bd15001164p-5 -0x1.35911d10a4cd4p-6 -0x1.091aa25b2cb0fp-5 0x1.0a2ba056b146ep-7 0x1.24965563d8784p-10 0x1.8ff31a629997ep-9 -0x1.049d50003ead5p-7 0x1.6f7725cff3417p-8 -0x1.03893c1083b78p-7

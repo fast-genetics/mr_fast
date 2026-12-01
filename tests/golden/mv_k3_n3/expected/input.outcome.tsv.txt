@@ -1,0 +1,3 @@
+input$beta.outcome 0x1.3d43f87d54bf7p-5 -0x1.25b7b50d93668p-6 -0x1.24affd892d3adp-4
+input$se.outcome 0x1.8021228f7700fp-7 0x1.b4ae9de2a982fp-8 0x1.09f54c47d72f2p-6
+input$pval.outcome 0x1.f4337f4494ebap-11 0x1.d3a3d68964175p-8 0x1.67e27c066cc8ep-17

@@ -1,0 +1,3 @@
+exit_status 0
+--clump: 1 clump formed from 1 top variant.
+Results written to {in}.clumped .

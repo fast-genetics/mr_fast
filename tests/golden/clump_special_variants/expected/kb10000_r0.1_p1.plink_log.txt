@@ -1,0 +1,3 @@
+exit_status 0
+--clump: 7 clumps formed from 15 top variants.
+Results written to {in}.clumped .

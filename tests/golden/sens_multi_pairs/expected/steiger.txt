@@ -1,0 +1,8 @@
+steiger$id.exposure e1 e2 e3 e1 e2
+steiger$id.outcome o1 o1 o1 o2 o2
+steiger$exposure e1 e2 e3 e1 e2
+steiger$outcome o1 o1 o1 o2 o2
+steiger$snp_r2.exposure 0x1.1ea0ad7e81f46p-6 0x1.a99dba7b66754p-15 0x1.9b27351c1955ap-5 0x1.0b1825e962f46p-8 0x1.8e3bd6d8bd824p-13
+steiger$snp_r2.outcome 0x1.003ea9c1752b9p-8 0x1.b03614ef56d81p-14 0x1.b80bf1bdd772dp-6 0x1.3be9365ec4bc8p-17 0x1.4447424477b9ap-14
+steiger$correct_causal_direction TRUE FALSE TRUE TRUE TRUE
+steiger$steiger_pval 0x1.3a714463e4295p-71 0x1.5b5566de1b1bcp-1 0x1.9ef30d73ec387p-57 0x1.6b5fd1681b32cp-54 0x1.fa7e353f45459p-2

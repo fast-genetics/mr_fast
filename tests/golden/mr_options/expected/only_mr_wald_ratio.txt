@@ -1,0 +1,10 @@
+only_mr_wald_ratio WARNING mr_wald_ratio requires exactly one SNP, but 12 were provided. Use a method that supports multiple SNPs (e.g. mr_ivw) or subset your data to a single SNP. Returning NA.
+only_mr_wald_ratio$id.exposure 
+only_mr_wald_ratio$id.outcome 
+only_mr_wald_ratio$outcome 
+only_mr_wald_ratio$exposure 
+only_mr_wald_ratio$method 
+only_mr_wald_ratio$nsnp 
+only_mr_wald_ratio$b 
+only_mr_wald_ratio$se 
+only_mr_wald_ratio$pval 

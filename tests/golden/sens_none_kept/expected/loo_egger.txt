@@ -1,0 +1,9 @@
+loo_egger$exposure e1
+loo_egger$outcome o1
+loo_egger$id.exposure e1
+loo_egger$id.outcome o1
+loo_egger$samplesize NA
+loo_egger$SNP All
+loo_egger$b NA
+loo_egger$se NA
+loo_egger$p NA

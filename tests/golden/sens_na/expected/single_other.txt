@@ -1,0 +1,62 @@
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING NAs produced
+single_other WARNING NAs produced
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other WARNING no non-missing arguments to max; returning -Inf
+single_other$exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+single_other$outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+single_other$id.exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+single_other$id.outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+single_other$samplesize 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+single_other$SNP rs1 rs2 rs3 rs4 rs5 rs6 rs7 rs8 rs9 All - Inverse variance weighted All - Weighted median
+single_other$b NA NA NA NA NA NA NA NA NA 0x1.1efc22128b898p-2 NA
+single_other$se NA NA NA NA NA NA NA NA NA 0x1.025068ea9201bp-4 NA
+single_other$p NA NA NA NA NA NA NA NA NA 0x1.2855d0862b6fcp-17 NA

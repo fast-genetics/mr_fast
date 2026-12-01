@@ -1,0 +1,2 @@
+exit_status 0
+Warning: No significant --clump results.  Skipping.

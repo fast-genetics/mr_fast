@@ -1,0 +1,7 @@
+pleiotropy$id.exposure e1
+pleiotropy$id.outcome o1
+pleiotropy$outcome o1
+pleiotropy$exposure e1
+pleiotropy$egger_intercept NA
+pleiotropy$se NA
+pleiotropy$pval NA

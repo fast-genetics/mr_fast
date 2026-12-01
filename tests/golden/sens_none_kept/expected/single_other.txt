@@ -1,0 +1,9 @@
+single_other$exposure e1
+single_other$outcome o1
+single_other$id.exposure e1
+single_other$id.outcome o1
+single_other$samplesize NA
+single_other$SNP No available data
+single_other$b NA
+single_other$se NA
+single_other$p NA

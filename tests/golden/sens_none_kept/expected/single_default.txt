@@ -1,0 +1,9 @@
+single_default$exposure e1
+single_default$outcome o1
+single_default$id.exposure e1
+single_default$id.outcome o1
+single_default$samplesize NA
+single_default$SNP No available data
+single_default$b NA
+single_default$se NA
+single_default$p NA

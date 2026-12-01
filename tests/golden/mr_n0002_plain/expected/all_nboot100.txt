@@ -1,0 +1,9 @@
+all_nboot100$id.exposure e1 e1 e1 e1 e1
+all_nboot100$id.outcome o1 o1 o1 o1 o1
+all_nboot100$outcome o1 o1 o1 o1 o1
+all_nboot100$exposure e1 e1 e1 e1 e1
+all_nboot100$method Maximum likelihood Inverse variance weighted Inverse variance weighted (multiplicative random effects) Inverse variance weighted (fixed effects) Unweighted regression
+all_nboot100$nsnp 0x1p+1 0x1p+1 0x1p+1 0x1p+1 0x1p+1
+all_nboot100$b 0x1.0270b939bdaf7p-1 0x1.fa502e8954044p-2 0x1.fa502e8954044p-2 0x1.fa502e8954044p-2 0x1.0b1030d5266f4p-1
+all_nboot100$se 0x1.1ec1e250c7957p-1 0x1.ee96298162e9bp-2 0x1.deb76da67049cp-4 0x1.ee96298162e9bp-2 0x1.f99e1a9954a95p+4
+all_nboot100$pval 0x1.78461b67e4e24p-2 0x1.3950cc08d1e19p-2 0x1.870b2cac6135fp-16 0x1.3950cc08d1e19p-2 0x1.f941e0023a3e5p-1

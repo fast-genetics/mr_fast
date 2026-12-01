@@ -1,0 +1,10 @@
+input$beta.exposure -0x1.1917939a7c17bp-7 -0x1.e2dd8556c182cp-8 -0x1.a0a4d0af5a762p-9 0x1.bc8f3cf45221ep-8
+input$se.exposure 0x1.16a8b8f14db59p-7 0x1.82d22cde0482ap-8 0x1.97ec1a6fedceap-7 0x1.e114826e03e9ap-7
+input$beta.outcome -0x1.676534373f317p-5 0x1.48bc317416525p-6 0x1.21a80b4c645cap-4 -0x1.b25d4a5df223ap-4
+input$se.outcome 0x1.7f9c98519afd4p-7 0x1.e3e08fa249ec6p-8 0x1.30e9ed4410a61p-7 0x1.19de62f7461d2p-6
+input$pval.exposure 0x1.409e55c0fcb4fp-2 0x1.b205bc01a36e3p-3 0x1.98cf5b1c86488p-1 0x1.49c0ebedfa44p-1
+input$pval.outcome 0x1.7690e729ab864p-13 0x1.af0f77973b458p-8 0x1.0b5f90f3f8979p-45 0x1.85dbd96090435p-31
+input$samplesize.exposure 0x1.d4cp+14 0x1.d4cp+14 0x1.d4cp+14 0x1.d4cp+14
+input$samplesize.outcome 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+input$eaf.exposure 0x1.9bc77143393abp-4 0x1.bea7ef9db22d1p-1 0x1.430489d27c393p-1 0x1.595feda661284p-2
+input$eaf.outcome NA NA NA NA

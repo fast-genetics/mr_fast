@@ -1,0 +1,9 @@
+single_default$exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+single_default$outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+single_default$id.exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+single_default$id.outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+single_default$samplesize 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+single_default$SNP rs1 rs2 rs3 rs4 rs5 rs6 rs7 rs8 rs9 rs10 All - Inverse variance weighted All - MR Egger
+single_default$b 0x1.f3dbeb23b786bp-3 0x1.a2ee1e2cf5d9bp-2 0x1.666cc0641869fp-2 0x1.0ef098f871f13p-4 0x1.6b06144b5a77ep-4 0x1.6f6924c21f6c3p-3 0x1.204378374c78fp-2 -0x1.7062d08639313p+6 0x1.36eff533ecae3p-2 0x1.672463ed92b11p-2 0x1.2cb9ae8a1986p-2 0x1.51b31be3d92e8p-2
+single_default$se 0x1.d1b7ef19a49f5p-5 0x1.5bbd03d30cd3p-4 0x1.644df467a01e5p-4 0x1.a42878cf6f9fap-2 0x1.116f1897dc712p-2 0x1.5255a6995a3c3p-3 0x1.f1d783bbcf723p-5 0x1.82c8449349ccep+5 0x1.ae30780249255p-5 0x1.bdd990dd750c2p+0 0x1.cba17f0ef0683p-6 0x1.70506f99449f5p-5
+single_default$p 0x1.276f64e19a008p-16 0x1.8377b2c75fe9dp-20 0x1.e0614c6eb4f08p-15 0x1.be6d08f0053b6p-1 0x1.7adb80d00a9dcp-1 0x1.1c2a865a6fa16p-2 0x1.e59329cf46dc8p-19 0x1.d14679dcaa34dp-5 0x1.fa4353b573f16p-28 0x1.ae4908409849cp-1 0x1.2ab6df01770aap-83 0x1.542738a2718dp-14

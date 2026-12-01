@@ -1,0 +1,1 @@
+multiple_i0_s1_p0.001 ERROR NAs are not allowed in subscripted assignments

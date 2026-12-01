@@ -1,0 +1,9 @@
+steiger WARNING P-value of 0 cannot be converted to R value
+steiger$id.exposure e1
+steiger$id.outcome o1
+steiger$exposure e1
+steiger$outcome o1
+steiger$snp_r2.exposure 0x1.df8e9f63bcdc5p-1
+steiger$snp_r2.outcome 0x1.0b0a78a4d4218p-4
+steiger$correct_causal_direction TRUE
+steiger$steiger_pval 0x0p+0

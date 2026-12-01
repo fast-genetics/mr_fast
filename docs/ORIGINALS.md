@@ -95,3 +95,32 @@ two uniform numbers per normal.
   not in scope.
 * MR-PRESSO with more than one exposure is not what TwoSampleMR's wrapper runs; proposed
   out of scope for the first version.
+
+## What the originals do on unusual input (found while building the answer key)
+
+Candidates for the improved mode (step 7 of the skill). The exact mode reproduces each of
+them. None has been reported upstream.
+
+* **One pair stops all pairs.** `mr()` on a table of many pairs stops with an error, and
+  returns nothing, when a single pair has a standard error of 0 (`NA/NaN/Inf in 'x'`) or
+  effects so small that a weight overflows (`'weights' must all be finite`).
+* **Multivariable functions and collinear exposures.** With two identical exposures, or
+  more exposures than instruments, `mv_multiple`, `mv_residual`, `mv_ivw` and `mv_basic`
+  stop with `subscript out of bounds` (the regression drops a coefficient, and the code
+  reads the row that is no longer there). With missing values in the effects they stop
+  with messages about subscripts.
+* **`mr_singlesnp` with `mr_meta_fixed` or `mr_meta_random`** needs the package meta, and
+  `mr_raps` the package mr.raps: both are outside the scope, and `mr_fast` will stop with a
+  message of its own.
+* **`steiger_filtering` without sample sizes** stops with `replacement has 0 rows`, where
+  `directionality_test` returns nothing with a message.
+* **R's parsers.** Neither `as.numeric` nor `data.table::fread` always returns the double
+  nearest to a decimal text: about one six-digit number in 6,000 came out one bit off in
+  one or the other. A pipeline that reads its tables with `fread` therefore computes on
+  slightly different numbers than one that parses exactly. The bundled key avoids such
+  values; whether `mr_fast` offers `fread`'s parsing as an option, as `susie_fast` does, is
+  open.
+* **PLINK `--clump`** refuses `--clump-r2 1` and any p-value above 1 or below 0, and
+  `ld_clump_local` then reports that the panel or the binary may be wrong.
+* Warnings are frequent and uninformative on tables with missing values (`no non-missing
+  arguments to max; returning -Inf`, more than a thousand times in the bundled cases).

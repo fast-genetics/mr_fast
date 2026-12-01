@@ -1,0 +1,10 @@
+order_reversed WARNING NaNs produced
+order_reversed$id.exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+order_reversed$id.outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+order_reversed$outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+order_reversed$exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+order_reversed$method MR GRIP Unweighted regression Sign concordance test Simple mode (NOME) Weighted mode (NOME) Weighted mode Simple mode Inverse variance weighted (fixed effects) Inverse variance weighted (multiplicative random effects) Inverse variance weighted Penalised weighted median Weighted median Simple median MR Egger (bootstrap) MR Egger Maximum likelihood
+order_reversed$nsnp 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3
+order_reversed$b 0x1.960ccc4743512p-2 0x1.316f5f91a6d2ep-1 0x1.5555555555556p-1 0x1.4b0c562dfd984p-2 0x1.35e2f54fedb74p-2 0x1.35e2f54fedb74p-2 0x1.4b0c562dfd984p-2 0x1.9bca63f4d72b1p-2 0x1.9bca63f4d72b1p-2 0x1.9bca63f4d72b1p-2 0x1.36f7a4ac2960bp-2 0x1.373eccfdd8e88p-2 0x1.53b98cd40ed0ap-2 0x1.965c3dcff7722p-3 0x1.1e5c5b46e429cp-2 0x1.87b5425838d2ep-1
+order_reversed$se 0x1.26acc9e7b3201p-2 0x1.f4f49bce2ec18p+1 NA 0x1.6095de1c6515dp-5 0x1.5461f9d9d2fcap-5 0x1.ec7a28b46788cp-5 0x1.f6dfb0ae46e17p-5 0x1.134dac142f37ap-5 0x1.4fc6b6b9c3d74p-3 0x1.4fc6b6b9c3d74p-3 0x1.aa35b367c28a3p-5 0x1.fefa4166c908ep-5 0x1.2c1fa975f80a7p-4 0x1.fe3ac45cd8384p-5 0x1.49250ef54e913p-1 0x1.1772a34509475p-3
+order_reversed$pval 0x1.960c906dabb72p-3 0x1.c1f8ba2d55d0bp-1 0x1.3c00000000002p-5 0x1.8d05a5eedb04cp-17 0x1.0869a3c78d1e5p-16 0x1.90210716c398fp-12 0x1.16a768660d4a7p-12 0x1.bc01631ee2e7cp-108 0x1.d0865e6c0ae43p-7 0x1.d0865e6c0ae43p-7 0x1.6d7b819e787dep-28 0x1.2725285b022f1p-20 0x1.8ffae80b37d81p-18 0x0p+0 0x1.58789e90ab2bap-1 0x1.61e70f752a6b4p-26

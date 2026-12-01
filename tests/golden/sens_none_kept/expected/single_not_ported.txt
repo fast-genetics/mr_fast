@@ -1,0 +1,9 @@
+single_not_ported$exposure e1
+single_not_ported$outcome o1
+single_not_ported$id.exposure e1
+single_not_ported$id.outcome o1
+single_not_ported$samplesize NA
+single_not_ported$SNP No available data
+single_not_ported$b NA
+single_not_ported$se NA
+single_not_ported$p NA

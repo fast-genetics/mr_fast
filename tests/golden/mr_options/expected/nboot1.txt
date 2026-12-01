@@ -1,0 +1,9 @@
+nboot1$id.exposure e1 e1 e1 e1 e1 e1 e1
+nboot1$id.outcome o1 o1 o1 o1 o1 o1 o1
+nboot1$outcome o1 o1 o1 o1 o1 o1 o1
+nboot1$exposure e1 e1 e1 e1 e1 e1 e1
+nboot1$method MR Egger (bootstrap) Weighted median Penalised weighted median Simple mode Weighted mode Weighted mode (NOME) Simple mode (NOME)
+nboot1$nsnp 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3
+nboot1$b 0x1.52e2b3020e822p-3 0x1.373eccfdd8e88p-2 0x1.36f7a4ac2960bp-2 0x1.4b0c562dfd984p-2 0x1.35e2f54fedb74p-2 0x1.35e2f54fedb74p-2 0x1.4b0c562dfd984p-2
+nboot1$se NA NA NA 0x0p+0 0x0p+0 0x0p+0 0x0p+0
+nboot1$pval 0x0p+0 NA NA 0x0p+0 0x0p+0 0x0p+0 0x0p+0

@@ -1,0 +1,6 @@
+exit_status 0
+Warning: 'rsNOTINPANEL2' is missing from the main dataset, and is a top
+Warning: 'rsNOTINPANEL1' is missing from the main dataset, and is a top
+Warning: '1:12345' is missing from the main dataset, and is a top variant.
+--clump: 81 clumps formed from 97 top variants.
+Results written to {in}.clumped .

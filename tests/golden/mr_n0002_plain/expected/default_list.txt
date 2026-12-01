@@ -1,0 +1,9 @@
+default_list$id.exposure e1
+default_list$id.outcome o1
+default_list$outcome o1
+default_list$exposure e1
+default_list$method Inverse variance weighted
+default_list$nsnp 0x1p+1
+default_list$b 0x1.fa502e8954044p-2
+default_list$se 0x1.ee96298162e9bp-2
+default_list$pval 0x1.3950cc08d1e19p-2

@@ -1,0 +1,9 @@
+penk10$id.exposure e1 e1
+penk10$id.outcome o1 o1
+penk10$outcome o1 o1
+penk10$exposure e1 e1
+penk10$method Penalised weighted median Weighted mode
+penk10$nsnp 0x1.8p+3 0x1.8p+3
+penk10$b 0x1.372d39270a906p-2 0x1.35e2f54fedb74p-2
+penk10$se 0x1.e1f790e865d93p-5 0x1.ec7a28b46788cp-5
+penk10$pval 0x1.0204380afa3f8p-22 0x1.90210716c398fp-12

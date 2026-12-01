@@ -1,0 +1,10 @@
+only_mr_grip WARNING NaNs produced
+only_mr_grip$id.exposure e1
+only_mr_grip$id.outcome o1
+only_mr_grip$outcome o1
+only_mr_grip$exposure e1
+only_mr_grip$method MR GRIP
+only_mr_grip$nsnp 0x1.8p+3
+only_mr_grip$b 0x1.960ccc4743512p-2
+only_mr_grip$se 0x1.26acc9e7b3201p-2
+only_mr_grip$pval 0x1.960c906dabb72p-3

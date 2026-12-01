@@ -1,4 +1,4 @@
-# Interface (proposal, not decided)
+# Interface
 
 The originals are R functions that take and return data frames. `mr_fast` is one binary,
 so the data frames become tab-separated files with a header. The rule kept from the
@@ -25,14 +25,15 @@ that round-trips), and the comparison with the originals is made on the bits.
 
 * `--exact --seed S` reproduces `set.seed(S); mr(dat)`: one stream over all pairs in the
   original's order. A pair's result then depends on the pairs before it, as in R.
-* Proposed default (the improved mode): each pair gets its own stream from `--seed` and
+* Default (the improved mode): each pair gets its own stream from `--seed` and
   the pair's identifiers, so that a pair's result does not change when other pairs are
   added to or removed from the table, or when the table is split over jobs. Each pair is
   then what R gives for that pair alone with a seed that the output states.
 
-## To decide
+## Decided (1 December 2026)
 
-1. Whether a thin R function is offered as well (same arguments as `mr()`, writes the
-   table, runs the binary, reads the result), so that an existing R script changes one
-   word. The validation scripts need this code anyway.
-2. The default seeding described above.
+1. A thin R function will be offered next to the binary (same arguments as `mr()`, writes
+   the table, runs the binary, reads the result), so that an existing R script changes one
+   word. It comes after the binary; the validation scripts hold the same code.
+2. The default seeding is one stream per pair, as described above; `--exact` reproduces
+   R's single stream.

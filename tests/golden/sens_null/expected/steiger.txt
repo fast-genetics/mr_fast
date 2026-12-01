@@ -1,0 +1,8 @@
+steiger$id.exposure e1
+steiger$id.outcome o1
+steiger$exposure e1
+steiger$outcome o1
+steiger$snp_r2.exposure 0x1.3a33948b6d8a6p-4
+steiger$snp_r2.outcome 0x1.9ccb951c07116p-13
+steiger$correct_causal_direction TRUE
+steiger$steiger_pval 0x1.e42cd91ba63c7p-995

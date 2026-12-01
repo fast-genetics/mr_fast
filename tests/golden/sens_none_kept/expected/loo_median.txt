@@ -1,0 +1,9 @@
+loo_median$exposure e1
+loo_median$outcome o1
+loo_median$id.exposure e1
+loo_median$id.outcome o1
+loo_median$samplesize NA
+loo_median$SNP All
+loo_median$b NA
+loo_median$se NA
+loo_median$p NA

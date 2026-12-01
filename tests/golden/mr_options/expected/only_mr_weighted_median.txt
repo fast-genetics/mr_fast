@@ -1,0 +1,9 @@
+only_mr_weighted_median$id.exposure e1
+only_mr_weighted_median$id.outcome o1
+only_mr_weighted_median$outcome o1
+only_mr_weighted_median$exposure e1
+only_mr_weighted_median$method Weighted median
+only_mr_weighted_median$nsnp 0x1.8p+3
+only_mr_weighted_median$b 0x1.373eccfdd8e88p-2
+only_mr_weighted_median$se 0x1.dbcdc008824bdp-5
+only_mr_weighted_median$pval 0x1.65d38281d89cap-23

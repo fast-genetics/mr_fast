@@ -1,0 +1,1 @@
+ivw_p1 ERROR NAs are not allowed in subscripted assignments
