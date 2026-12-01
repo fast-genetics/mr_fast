@@ -10,9 +10,10 @@ here <- dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = T
 source(file.path(here, "..", "golden", "lib.R")); suppressMessages({library(ieugwasr); library(parallel)})
 a <- commandArgs(TRUE); D <- a[1]; plink <- a[2]; stage <- a[3]; threads <- if (length(a) > 3) as.integer(a[4]) else 1L
 studies <- fread(file.path(here, "studies.tsv"), sep = "\t")
+if (nzchar(Sys.getenv("PUBLIC_STUDIES"))) studies <- studies[accession %in% strsplit(Sys.getenv("PUBLIC_STUDIES"), ",")[[1]]]   # a subset, for a trial
 W <- file.path(D, "work"); for (s in c("instruments", "outcome", "pairs", "expected", "clumped")) dir.create(file.path(W, s), recursive = TRUE, showWarnings = FALSE)
 read_trait <- function(acc) {
-  d <- fread(file.path(D, "sumstats", paste0(acc, ".h.tsv.gz")), sep = "\t", na.strings = "NA", showProgress = FALSE,
+  d <- fread(cmd = paste("zcat", shQuote(file.path(D, "sumstats", paste0(acc, ".h.tsv.gz")))), sep = "\t", na.strings = "NA", showProgress = FALSE,
     select = c("hm_rsid", "hm_chrom", "hm_pos", "hm_other_allele", "hm_effect_allele", "hm_beta", "hm_effect_allele_frequency", "standard_error", "p_value", "n"),
     colClasses = list(character = c("hm_rsid", "hm_chrom", "hm_other_allele", "hm_effect_allele")))
   d <- d[!is.na(hm_rsid) & !is.na(hm_beta) & !is.na(standard_error) & standard_error > 0 & hm_chrom %in% as.character(1:22)]
@@ -67,10 +68,14 @@ if (stage == "originals") {
     writeLines(c(run_original("heterogeneity", mr_heterogeneity(d)), run_original("pleiotropy", mr_pleiotropy_test(d)),
                  run_original("singlesnp", mr_singlesnp(d)), run_original("leaveoneout", mr_leaveoneout(d)),
                  run_original("steiger", directionality_test(d))), f("sensitivity"))
-    k <- subset(d, mr_keep); nb <- max(1000, 100 * ceiling(nrow(k) / 0.05 / 100) + 100)     # enough simulations for the outlier test
-    writeLines(c(paste("presso_NbDistribution", nb), run_original("presso", mr_presso(BetaOutcome = "beta.outcome", BetaExposure = "beta.exposure",
-      SdOutcome = "se.outcome", SdExposure = "se.exposure", OUTLIERtest = TRUE, DISTORTIONtest = TRUE, data = k, NbDistribution = nb,
-      SignifThreshold = 0.05, seed = 42))), f("presso"))
+    # MR-PRESSO in R takes about 1.2 s per instrument per 1,000 simulations. It is run with 1,000
+    # simulations (its default) on pairs of at most 500 instruments, which is up to 10 minutes a pair;
+    # above that the original would need hours per pair, and the pair is recorded as not run.
+    k <- subset(d, mr_keep)
+    writeLines(if (nrow(k) > 500) paste("presso NOT_RUN", nrow(k), "instruments") else
+      run_original("presso", mr_presso(BetaOutcome = "beta.outcome", BetaExposure = "beta.exposure",
+        SdOutcome = "se.outcome", SdExposure = "se.exposure", OUTLIERtest = TRUE, DISTORTIONtest = TRUE, data = k, NbDistribution = 1000,
+        SignifThreshold = 0.05, seed = 42)), f("presso"))
     p
   }
   # smallest pairs first: MR-PRESSO grows with the square of the number of instruments
