@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = ["crates/base", "crates/rlib", "crates/plink", "crates/tsmr"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "GPL-3.0-only"
+repository = "https://github.com/fast-genetics/mr_fast"
+rust-version = "1.89"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+debug = false
+
+[profile.test]
+opt-level = 2

@@ -1,0 +1,11 @@
+[package]
+name = "mr_plink"
+description = "mr_fast: part plink"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+mr_base = { path = "../base" }

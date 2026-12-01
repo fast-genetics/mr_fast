@@ -1,0 +1,8 @@
+[package]
+name = "mr_base"
+description = "mr_fast: R-like values, their text form in the answer key, tables, and the test harness"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
