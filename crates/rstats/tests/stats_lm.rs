@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
-//! lm, summary.lm and predict.lm against R (fixtures/stats_lm.txt, made by
+//! lm, summary.lm and predict.lm against R (fixtures/stats_lm_*.txt, made by
 //! fixtures/stats_gen_lm.R).
 mod stats_fixture;
 use mr_rstats::linalg::Matrix;
@@ -16,7 +16,7 @@ fn opt(out: &mut Out, name: &str, v: Option<&[f64]>) {
 
 #[test]
 fn lm_matches_r() {
-    run("stats_lm", &|c, out| {
+    for name in ["stats_lm_1", "stats_lm_2", "stats_lm_3"] { run(name, &|c, out| {
         let x = design(c);
         let w = if c.has("w") { Some(c.vec("w")) } else { None };
         let fit = stats::lm(&x, c.vec("y"), w, c.flag("intercept"));
@@ -59,7 +59,7 @@ fn lm_matches_r() {
                     opt(out, "weights", s.weights.as_deref());
                 }
             },
-            "predict" => match stats::predict_lm(&fit, &c.mat("newx")) {
+            "predict" => match stats::predict_lm(&fit, &match c.arg_usize("p") { Some(p) if c.inputs["newx"].dims.is_none() => { let v = c.vec("newx"); Matrix::new(v.len() / p, p, v.to_vec()) } _ => c.mat("newx") }) {
                 Err(e) => out.err(&e),
                 Ok(p) => {
                     out.warns(&p.warnings);
@@ -71,5 +71,5 @@ fn lm_matches_r() {
             _ => return false,
         }
         true
-    });
+    }); }
 }

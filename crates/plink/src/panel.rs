@@ -11,6 +11,7 @@
 //! XY or MT, a header line, or a `.bed` file that is not variant-major can be opened, but the
 //! computations refuse it with a message (`not_ported`): the sex-dependent rules of PLINK for
 //! those chromosomes are not ported.
+use crate::numfmt::scan_double;
 use crate::wrap::wordwrap;
 use std::collections::HashMap;
 use std::fs::File;
@@ -83,6 +84,7 @@ pub struct Panel {
     founder: Vec<u64>,
     founder_ct: usize,
     sex: (usize, usize, usize),
+    pheno_without_sex: bool,
     bed: Mutex<File>,
     bed_stop: Option<Stop>,
     not_ported: Option<String>,
@@ -142,15 +144,15 @@ fn chrom_code(name: &[u8]) -> Result<u8, bool> {
     }
 }
 
-/// `scan_int_abs_defcap`: a decimal integer of absolute value at most 2^31 - 2 at the start
-/// of the token (a sign is allowed, and whatever follows the digits is not looked at
-/// when it is at most a space; anything else makes the number invalid).
+/// `scan_int_abs_defcap`: the decimal integer at the start of the token, of absolute value at
+/// most 2^31 - 2. A sign is allowed and one digit is needed; the number ends at the first
+/// character that is not a digit, whatever it is ("12x" is 12).
 fn scan_pos(tok: &[u8]) -> Option<i32> {
     let (neg, digits) = match tok.first() { Some(b'-') => (true, &tok[1..]), Some(b'+') => (false, &tok[1..]), _ => (false, tok) };
-    if digits.is_empty() { return None; }
+    if !digits.first().is_some_and(|c| c.is_ascii_digit()) { return None; }
     let mut v: i64 = 0;
     for &c in digits {
-        if !c.is_ascii_digit() { return None; }
+        if !c.is_ascii_digit() { break; }
         v = v * 10 + (c - b'0') as i64;
         if v > 0x7ffffffe { return None; }
     }
@@ -171,13 +173,18 @@ impl Panel {
         let mut p = Panel {
             prefix: prefix.to_string(), n_lines: 0, uidx: Vec::new(), chrom: Vec::new(), pos: Vec::new(),
             ids: Pool::default(), a1: Pool::default(), a2: Pool::default(), blocks: Vec::new(), block_of: Vec::new(),
-            max_id_len: 0, unsorted_bp: false, n_samples: 0, founder: Vec::new(), founder_ct: 0, sex: (0, 0, 0),
+            max_id_len: 0, unsorted_bp: false, n_samples: 0, founder: Vec::new(), founder_ct: 0, sex: (0, 0, 0), pheno_without_sex: false,
             bed: Mutex::new(bed), bed_stop: None, not_ported: None, table: Vec::new(), dups: HashMap::new(), first_dup: None,
         };
         p.load_bim(&bim)?;
         drop(bim);
-        let fam = std::fs::read(format!("{prefix}.fam")).map_err(|_| Stop::new(2, &format!("Error: Failed to open {prefix}.fam.\n")))?;
-        p.load_fam(&fam)?;
+        // the .bim file is loaded and logged before the .fam file is opened
+        let after_bim = |mut stop: Stop, p: &Panel| { stop.log.insert(0, p.bim_line()); stop };
+        let fam = match std::fs::read(format!("{prefix}.fam")) {
+            Ok(f) => f,
+            Err(_) => return Err(after_bim(Stop::new(2, &format!("Error: Failed to open {prefix}.fam.\n")), &p)),
+        };
+        if let Err(stop) = p.load_fam(&fam) { return Err(after_bim(stop, &p)); }
         p.check_bed();
         p.build_table();
         Ok(p)
@@ -270,6 +277,8 @@ impl Panel {
 
     fn load_fam(&mut self, text: &[u8]) -> Result<(), Stop> {
         let mut founder_bits: Vec<bool> = Vec::new();
+        let mut pheno: Vec<(bool, Option<f64>)> = Vec::new();
+        let mut affection = true;
         let mut line_idx = 0usize;
         for line in text.split(|&c| c == b'\n') {
             line_idx += 1;
@@ -280,7 +289,15 @@ impl Panel {
             if t[1] == b"0" { return Err(Stop::new(3, &format!("Error: Invalid IID '0' on line {line_idx} of .fam file.\n"))); }
             founder_bits.push(t[2] == b"0" && t[3] == b"0");
             match t[4] { b"1" => self.sex.0 += 1, b"2" => self.sex.1 += 1, _ => self.sex.2 += 1 }
+            // the phenotype: a case/control column as long as every value is 0, 1, 2, the
+            // missing code -9 or not a number (eval_affection)
+            let value = scan_double(t[5]);
+            if affection && !(value.is_none() || value == Some(-9.0) || (t[5].len() == 1 && matches!(t[5][0], b'0' | b'1' | b'2'))) { affection = false; }
+            pheno.push((matches!(t[4], b"1" | b"2"), value));
         }
+        // a phenotype is present when it is 1 or 2 (case/control) or any number but -9
+        self.pheno_without_sex = pheno.iter().any(|&(sex_known, value)| !sex_known
+            && match value { None => false, Some(v) => if affection { v == 1.0 || v == 2.0 } else { v != -9.0 } });
         if founder_bits.is_empty() { return Err(Stop::new(3, "Error: Nobody in .fam file.\n")); }
         self.n_samples = founder_bits.len();
         self.founder = vec![0u64; self.n_samples.div_ceil(64)];
@@ -328,6 +345,13 @@ impl Panel {
         }
     }
 
+    /// The line of the log after the `.bim` file is loaded.
+    pub(crate) fn bim_line(&self) -> String {
+        let (m, n) = (self.len(), self.n_lines);
+        let s = if n == 1 { "" } else { "s" };
+        if m == n { format!("{n} variant{s} loaded from .bim file.") } else { format!("{m} out of {n} variant{s} loaded from .bim file.") }
+    }
+
     pub fn prefix(&self) -> &str { &self.prefix }
     /// The number of variants loaded (those PLINK keeps of the `.bim` file).
     pub fn len(&self) -> usize { self.pos.len() }
@@ -338,6 +362,9 @@ impl Panel {
     pub fn founder_ct(&self) -> usize { self.founder_ct }
     /// (males, females, samples of ambiguous sex) of the `.fam` file.
     pub fn sex_counts(&self) -> (usize, usize, usize) { self.sex }
+    /// A sample without sex has a phenotype in the `.fam` file: PLINK then warns that it
+    /// ignores the phenotype.
+    pub(crate) fn pheno_without_sex(&self) -> bool { self.pheno_without_sex }
     pub fn id(&self, i: usize) -> &[u8] { self.ids.get(i) }
     pub fn allele1(&self, i: usize) -> &[u8] { self.a1.get(i) }
     pub fn allele2(&self, i: usize) -> &[u8] { self.a2.get(i) }

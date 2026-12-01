@@ -1,0 +1,3 @@
+r1$rsid TRUE FALSE
+r1$pval 0x1.2bd018abd0576p-17 0x1.20433d6c72192p-1
+r1$id x x

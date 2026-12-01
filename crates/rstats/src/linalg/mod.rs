@@ -4,6 +4,12 @@
 //! R stores a matrix), `t`, `diag` (R: src/library/base/R/diag.R, src/main/array.c), and the
 //! modules with the reference BLAS loops, the LAPACK routines behind `solve`, and R's own
 //! wrappers (`%*%`, `crossprod`, `solve`, `eigen` of a 1 x 1 matrix).
+// The loops are written as the Fortran and C originals write them (indices, comparisons that
+// are false for a NaN, the order of every operation), which is not the style clippy prefers.
+#![allow(clippy::needless_range_loop, clippy::too_many_arguments, clippy::manual_clamp, clippy::neg_cmp_op_on_partial_ord,
+         clippy::assign_op_pattern, clippy::manual_memcpy, clippy::manual_range_contains, clippy::needless_late_init,
+         clippy::excessive_precision, clippy::nonminimal_bool, clippy::collapsible_else_if, clippy::type_complexity,
+         clippy::manual_div_ceil, clippy::manual_contains)]
 pub mod blas;
 pub mod lapack;
 pub mod solve;

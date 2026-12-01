@@ -79,15 +79,110 @@ fn psort0(x: &mut [f64], lo: isize, hi: isize, ind: &[isize]) {
     }
 }
 
-/// `sort(x, partial = ind)` for a vector without NA: `ind` are 1-based positions (at most
-/// ten, as the callers here have; R sorts them first).
+/// R_qsort (qsort-body.c): Singleton's quicksort (CACM algorithm 347) of a vector without
+/// NA, increasing. It is not stable, so the order it leaves the two zeros in is its own.
+fn r_qsort(x: &mut [f64]) {
+    let n = x.len();
+    if n < 2 { return; }
+    // 1-based, as the C code after `--v`
+    let mut v = Vec::with_capacity(n + 1);
+    v.push(0.0);
+    v.extend_from_slice(x);
+    let (mut il, mut iu) = ([0usize; 40], [0usize; 40]);
+    let mut r = 0.375f64;
+    let (mut i, mut j) = (1usize, n);
+    let ii = i;
+    let mut m = 1usize;
+    let (mut k, mut l);
+    #[derive(PartialEq)]
+    enum At { L10, L20, L80, Check, L100 }
+    let mut at = At::L10;
+    loop {
+        match at {
+            At::L10 => {
+                if i < j {
+                    if r < 0.5898437 { r += 0.0390625; } else { r -= 0.21875; }
+                    at = At::L20;
+                } else {
+                    at = At::L80;
+                }
+            }
+            At::L20 => {
+                k = i;
+                let ij = i + ((j - i) as f64 * r) as usize;
+                let mut vt = v[ij];
+                if v[i] > vt { v[ij] = v[i]; v[i] = vt; vt = v[ij]; }
+                l = j;
+                if v[j] < vt {
+                    v[ij] = v[j]; v[j] = vt; vt = v[ij];
+                    if v[i] > vt { v[ij] = v[i]; v[i] = vt; vt = v[ij]; }
+                }
+                loop {
+                    loop { l -= 1; if !(v[l] > vt) { break; } }
+                    let vtt = v[l];
+                    loop { k += 1; if !(v[k] < vt) { break; } }
+                    if k > l { break; }
+                    v[l] = v[k];
+                    v[k] = vtt;
+                }
+                m += 1;
+                if l - i <= j - k {
+                    il[m] = k; iu[m] = j; j = l;
+                } else {
+                    il[m] = i; iu[m] = l; i = k;
+                }
+                at = At::Check;
+            }
+            At::L80 => {
+                if m == 1 { break; }
+                i = il[m];
+                j = iu[m];
+                m -= 1;
+                at = At::Check;
+            }
+            At::Check => {
+                // the indices are unsigned in C
+                if j.wrapping_sub(i) > 10 { at = At::L20; continue; }
+                if i == ii { at = At::L10; continue; }
+                i -= 1;
+                at = At::L100;
+            }
+            At::L100 => {
+                // insertion sort of a short segment that is not the first one
+                let vt;
+                loop {
+                    i += 1;
+                    if i == j { break; }
+                    if !(v[i] <= v[i + 1]) { break; }
+                }
+                if i == j { at = At::L80; continue; }
+                vt = v[i + 1];
+                k = i;
+                loop {
+                    v[k + 1] = v[k];
+                    k -= 1;
+                    if !(vt < v[k]) { break; }
+                }
+                v[k + 1] = vt;
+            }
+        }
+    }
+    x.copy_from_slice(&v[1..]);
+}
+
+/// `sort(x, partial = ind)` for a vector without NA: `ind` are 1-based positions. With at
+/// most ten positions R sorts partially around them (the one nearest the middle first);
+/// with more it sorts completely with its quicksort.
 pub fn sort_partial(x: &[f64], ind: &[usize]) -> Vec<f64> {
     let mut y = x.to_vec();
-    let mut p: Vec<isize> = ind.iter().map(|&i| i as isize).collect();
-    p.sort();
-    assert!(p.len() <= 10, "sort_partial: more than ten positions");
-    let hi = y.len() as isize - 1;
-    psort0(&mut y, 0, hi, &p);
+    if ind.len() <= 10 {
+        let mut p: Vec<isize> = ind.iter().map(|&i| i as isize).collect();
+        p.sort();
+        let hi = y.len() as isize - 1;
+        psort0(&mut y, 0, hi, &p);
+    } else {
+        r_qsort(&mut y);
+    }
     y
 }
 
@@ -139,12 +234,7 @@ pub fn quantile7(x: &[f64], probs: &[f64], na_rm: bool) -> Result<Vec<f64>, Stri
     for v in lo.iter().chain(hi.iter()) {
         if !v.is_nan() { let k = *v as usize; if !part.contains(&k) { part.push(k); } }
     }
-    let xs = if part.len() <= 10 { sort_partial(x, &part) } else {
-        // more than ten positions: R sorts completely (qsort; the values are those of sort)
-        let mut y = x.to_vec();
-        y.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        y
-    };
+    let xs = sort_partial(x, &part);
     Ok((0..probs.len()).map(|i| {
         if probs[i].is_nan() { return NA_REAL; }
         let qs = xs[lo[i] as usize - 1];

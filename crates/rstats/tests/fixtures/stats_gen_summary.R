@@ -1,7 +1,7 @@
 # Fixture of the summaries: sum, mean, cumsum, max, min, range, which.max, which.min, rowSums,
 # colSums, rowMeans, colMeans, weighted.mean, var, sd, cov, cor, order, sort, median, mad,
 # quantile (type 7), IQR.
-# Rscript stats_gen_summary.R   (writes stats_summary.txt)
+# Rscript stats_gen_summary.R   (writes stats_summary_1.txt and stats_summary_2.txt)
 source("stats_lib.R")
 h <- function(x) sprintf("%a", x)
 one <- function(x, big = FALSE) {
@@ -19,6 +19,7 @@ one <- function(x, big = FALSE) {
     case("mad", na.rm = narm, inputs = inp, expr = mad(v, na.rm = narm))
     case("quantile", na.rm = narm, inputs = inp, expr = quantile(v, na.rm = narm, names = FALSE))
     case("quantile9", na.rm = narm, inputs = inp, expr = quantile(v, c(0, 0.1, 0.25, 1/3, 0.5, 0.9, 0.99, 1), na.rm = narm, names = FALSE))
+    case("quantile21", na.rm = narm, inputs = inp, expr = quantile(v, (0:20) / 20, na.rm = narm, names = FALSE))
     case("IQR", na.rm = narm, inputs = inp, expr = IQR(v, na.rm = narm))
   }
   case("cumsum", inputs = inp, expr = cumsum(v))
@@ -45,11 +46,14 @@ for (n in c(1, 2, 3, 6, 9, 30)) for (s in sp) for (pos in c("first", "last", "mi
   at <- at[at >= 1 & at <= n]; x[at] <- s[seq_along(at)]
   one(x)
 }
+one(c(0, -0, 0, 1, -0, -1, 0, -0, 2, -2, -0, 0, 0, -0, 3, -0, 0, -3, 0, 0, -0, -0, 0, 4, -0, 0, -0, -4, 0, -0, 0, 0, -0)); one(rep(c(0, -0, -0, 0, 0), 9)); one(c(rep(c(-0, 0), 30), 1, -1))
 one(c(0, -0)); one(c(-0, 0)); one(c(-0, 0, -0, 0, 1, -1)); one(c(1, -0, 0, -1, 0)); one(c(0, -0, 0)); one(c(-0, -0)); one(rep(-0, 5))
 one(c(1e308, 1e308)); one(c(1e308, 1e308, -1e308)); one(c(-1e308, -1e308, 3)); one(rep(1.7e308, 7)); one(c(1.7976931348623157e308, 9.9e291)); one(c(1.7976931348623157e308, 1e292))
 one(c(1.7976931348623157e308, 1.7976931348623157e308, -1.7976931348623157e308)); one(c(5e-324, 5e-324, 1e-320)); one(c(1e-300, 1e300, -1e300, 1e-300)); one(rep(1e-310, 12)); one(c(1, 1e100, 1, -1e100))
 one(rep(3.3, 9)); one(rep(0.1, 10)); one(c(1, 2)); one(c(2, 1)); one(c(1, 1, 2, 2, 3, 3)); one(c(NA_real_, NA)); one(c(NaN, NaN, NaN)); one(rep(NA_real_, 4))
 one(c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7) * 3); one(1:20 / 7); one(c(Inf, 1, 2)); one(c(-Inf, Inf, 1)); one(c(Inf, Inf, Inf))
+
+finish("stats_summary_1")
 
 # two vectors: cov, cor with every `use`, weighted.mean
 two <- function(x, y) {
@@ -81,17 +85,20 @@ case("weighted.mean", na.rm = FALSE, inputs = list(x = c(1, 2, 3), y = c(1, 2)),
 
 # matrices: var(x), cor(x), cov(x, y), cor(x, y) with every `use`; rowSums and friends
 mat <- function(x, y) {
-  for (use in c("all.obs", "complete.obs", "pairwise.complete.obs", "everything", "na.or.complete")) {
+  uses <- c("all.obs", "complete.obs", "pairwise.complete.obs", "everything", "na.or.complete")
+  for (use in uses) {
     case("covm1", use = use, inputs = list(x = x), expr = cov(x, use = use))
     case("corm1", use = use, inputs = list(x = x), expr = cor(x, use = use))
-    case("covm2", use = use, inputs = list(x = x, y = y), expr = cov(x, y, use = use))
-    case("corm2", use = use, inputs = list(x = x, y = y), expr = cor(x, y, use = use))
   }
   for (narm in c(FALSE, TRUE)) {
     case("rowSums", na.rm = narm, inputs = list(x = x), expr = rowSums(x, na.rm = narm))
     case("colSums", na.rm = narm, inputs = list(x = x), expr = colSums(x, na.rm = narm))
     case("rowMeans", na.rm = narm, inputs = list(x = x), expr = rowMeans(x, na.rm = narm))
     case("colMeans", na.rm = narm, inputs = list(x = x), expr = colMeans(x, na.rm = narm))
+  }
+  for (use in uses) {
+    case("covm2", use = use, inputs = list(x = x, y = y), expr = cov(x, y, use = use))
+    case("corm2", use = use, inputs = list(x = x, y = y), expr = cor(x, y, use = use))
   }
 }
 for (d in list(c(1, 1, 1), c(2, 2, 1), c(3, 1, 2), c(5, 3, 2), c(10, 4, 4), c(50, 6, 3), c(0, 2, 2), c(4, 0, 1))) for (kind in c("bell", "wide", "ties")) {
@@ -106,4 +113,4 @@ for (d in list(c(1, 1, 1), c(2, 2, 1), c(3, 1, 2), c(5, 3, 2), c(10, 4, 4), c(50
     x5 <- x; x5[3, d[2]] <- Inf; mat(x5, y)
   }
 }
-finish("stats_summary")
+finish("stats_summary_2")

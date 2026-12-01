@@ -52,7 +52,7 @@ fn read_table_fields(text: &[u8]) -> Option<Vec<Vec<&[u8]>>> {
 }
 
 fn failed(status: i32) -> String {
-    (format!("plink clumping failed (exit status {status}). Check that bfile is the path to the .bed/.bim/.fam files without the extension, and that plink_bin is a working plink 1.9 binary.\nEnd of plink log:{{log}}"))
+    format!("plink clumping failed (exit status {status}). Check that bfile is the path to the .bed/.bim/.fam files without the extension, and that plink_bin is a working plink 1.9 binary.\nEnd of plink log:{{log}}")
 }
 
 /// `ld_clump_local(dat, clump_kb, clump_r2, clump_p, bfile, plink_bin)`: the rows of `dat`
@@ -104,7 +104,9 @@ fn clump_keep(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Re
         ColType::Character => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_text(t)) }).collect(),
         ColType::Logical => tokens.iter().map(|t| match *t { b"NA" => None, b"T" | b"TRUE" => Some("TRUE".to_string()), _ => Some("FALSE".to_string()) }).collect(),
         ColType::Integer => tokens.iter().map(|t| if *t == b"NA" { None } else { r_strtoi(t).map(|i| i.to_string()) }).collect(),
-        ColType::Real | ColType::Complex => return (Err(not_ported("index variants whose names all read as numbers with a fraction or an exponent (read.table turns them into numbers)")), Some(res)),
+        // match() compares the names of `dat` with the numbers as as.character() writes them
+        ColType::Real => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_character(r_strtod(t, true).0)) }).collect(),
+        ColType::Complex => return (Err(not_ported("index variants whose names all read as complex numbers (read.table turns them into numbers)")), Some(res)),
     };
     let rsid: Vec<Option<String>> = match snp {
         Some(Value::Str(s, _)) => s.clone(),

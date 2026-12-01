@@ -12,13 +12,14 @@ use mr_base::{is_na, NA_REAL};
 
 const KP_MAX: i32 = 27;
 
-/// 10^k for k from 0 to 27, exact with a 64-bit mantissa (the table `tbl` of format.c).
-fn tbl(k: i32) -> F80 {
-    let ten = F80::from_f64(10.0);
-    let mut x = F80::from_f64(1.0);
-    for _ in 0..k { x = x.mul(ten); }
-    x
-}
+/// The table `tbl` of format.c: 10^k for k from 0 to 27. Its comment calls them the "powers
+/// exactly representable with 64 bit mantissa", but the constants are written without the
+/// suffix of a long double, so each is the double nearest to 10^k, and from 10^23 on that is
+/// not the power itself.
+const TBL: [f64; 28] = [1e00, 1e01, 1e02, 1e03, 1e04, 1e05, 1e06, 1e07, 1e08, 1e09,
+    1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19,
+    1e20, 1e21, 1e22, 1e23, 1e24, 1e25, 1e26, 1e27];
+fn tbl(k: i32) -> F80 { F80::from_f64(TBL[k as usize]) }
 /// 2^e as an 80-bit number, for any e the table needs.
 fn pow2(mut e: i32) -> F80 {
     let mut x = F80::from_f64(1.0);
@@ -68,7 +69,7 @@ pub fn scientific(x: f64, digits: i32) -> (bool, i32, i32, bool) {
     if nsig == 0 && digits > 0 { nsig = 1; kp += 1; }
     let kpower = kp + digits - 1;
     let rgt = (digits - kpower).clamp(0, KP_MAX);
-    let fuzz = 0.5 / tbl(rgt).to_f64();
+    let fuzz = 0.5 / TBL[rgt as usize];
     let widens = kpower > 0 && kpower <= KP_MAX && cmp(F80::from_f64(r), tbl(kpower).sub(F80::from_f64(fuzz))) < 0.0;
     (neg, kpower, nsig, widens)
 }
@@ -181,14 +182,13 @@ pub fn r_strtod(s: &[u8], na: bool) -> (f64, usize) {
         return (sign * ans.to_f64(), p);
     }
 
-    let start = p;
     let mut ndigits = 0;
     while at(p).is_ascii_digit() { ans = f(10.0).mul(ans).add(f((at(p) - b'0') as f64)); p += 1; ndigits += 1; }
     if at(p) == b'.' {
         p += 1;
         while at(p).is_ascii_digit() { ans = f(10.0).mul(ans).add(f((at(p) - b'0') as f64)); p += 1; ndigits += 1; expn -= 1; }
     }
-    if ndigits == 0 { let _ = start; return (NA_REAL, 0); }
+    if ndigits == 0 { return (NA_REAL, 0); }
     if at(p) == b'e' || at(p) == b'E' {
         let mut expsign = 1;
         p += 1;

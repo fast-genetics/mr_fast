@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
-//! The summaries against R (fixtures/stats_summary.txt, made by fixtures/stats_gen_summary.R).
+//! The summaries against R (fixtures/stats_summary_*.txt, made by fixtures/stats_gen_summary.R).
 mod stats_fixture;
 use mr_rstats::stats::{self, Use, Warned};
 use stats_fixture::{run, Out};
@@ -21,7 +21,7 @@ fn resv(out: &mut Out, r: Result<Vec<f64>, String>) { match r { Ok(v) => out.dbl
 
 #[test]
 fn summaries_match_r() {
-    run("stats_summary", &|c, out| {
+    for name in ["stats_summary_1", "stats_summary_2"] { run(name, &|c, out| {
         let narm = c.flag("na.rm");
         let dec = c.flag("decreasing");
         match c.func.as_str() {
@@ -36,6 +36,7 @@ fn summaries_match_r() {
             "mad" => out.num("value", stats::mad(c.vec("x"), narm)),
             "quantile" => resv(out, stats::quantile7(c.vec("x"), &[0.0, 0.25, 0.5, 0.75, 1.0], narm)),
             "quantile9" => resv(out, stats::quantile7(c.vec("x"), &[0.0, 0.1, 0.25, 1.0 / 3.0, 0.5, 0.9, 0.99, 1.0], narm)),
+            "quantile21" => resv(out, stats::quantile7(c.vec("x"), &(0..=20).map(|i| i as f64 / 20.0).collect::<Vec<_>>(), narm)),
             "IQR" => res(out, stats::iqr(c.vec("x"), narm)),
             "cumsum" => out.dbl("value", &stats::cumsum(c.vec("x"))),
             "which.max" => out.int("value", &stats::which_max(c.vec("x")).map(|i| i as i64 + 1).into_iter().collect::<Vec<_>>()),
@@ -69,5 +70,5 @@ fn summaries_match_r() {
             _ => return false,
         }
         true
-    });
+    }); }
 }

@@ -175,3 +175,31 @@ R itself:
 * `rnorm` draws nothing when the standard deviation is 0 or the mean is not finite, so the
   position in the random stream depends on the data.
 * `binom.test` does not cap its two-sided p-value at 1.
+
+Clumping and the LD matrix (PLINK 1.9, `ieugwasr`):
+
+* `ld_clump_local` loses index variants whose names look like numbers. When every index name
+  in PLINK's result reads as an integer, a number or a logical value, `read.table` converts
+  the column, and names such as "007", "1e3", "T" or "NA" no longer match the input.
+* `ld_clump` keeps an id that has a single row without asking PLINK, even when the variant is
+  not in the panel; and one id that fails stops the whole call.
+* `ld_matrix_local` returns an integer matrix when every cell reads as an integer (one
+  variant, or identical variants).
+* `write.table` writes a p-value of NaN as "NA", and PLINK then skips the line.
+* PLINK's checks of p-values are uneven: a negative one stops it on any line, one above 1
+  only for a variant that is in the panel. `--clump-r2 1` is refused; a negative r2 is
+  accepted and clumps everything.
+* PLINK can crash: a variant on several lines of the `--clump` file, the last with p "nan" and
+  another at or below the threshold, makes it read past its list. The port refuses this input.
+* The window is kb x 1000 - 1 base pairs to each side.
+* `--r square` is another r than the one of `--clump`: a Pearson correlation of allele counts
+  over the founders called at both variants, against a maximum-likelihood estimate from
+  haplotype frequencies that depends on which allele is the rarer.
+* R's and the C library's number formatting are not exact: R's table of powers of ten is
+  double-rounded from 1e23, and `powl(10, k)` of glibc is not correctly rounded for 77 of the
+  exponents from -400 to 400, so `write.table` sometimes misses the 15th digit. `read.table`
+  did not return the nearest double for 209 of a million texts.
+
+Not ported in clumping and the LD matrix (the port stops with a message): panels with variants
+on X, Y, XY or MT; options of `--clump` other than the three `ieugwasr` uses; names or alleles
+with a quote, `#` or a non-ASCII character; `ld_clump` without an `id` column.

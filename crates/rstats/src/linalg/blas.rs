@@ -55,13 +55,13 @@ pub fn dnrm2(n: usize, x: &[f64]) -> f64 {
     }
     let (scl, sumsq);
     if abig > 0.0 {
-        if amed > 0.0 || amed > maxn || amed != amed {
+        if amed > 0.0 || amed > maxn || amed.is_nan() {
             abig += (amed * sbig) * sbig;
         }
         scl = 1.0 / sbig;
         sumsq = abig;
     } else if asml > 0.0 {
-        if amed > 0.0 || amed > maxn || amed != amed {
+        if amed > 0.0 || amed > maxn || amed.is_nan() {
             let amed = amed.sqrt();
             let asml = asml.sqrt() / ssml;
             let (ymin, ymax) = if asml > amed { (amed, asml) } else { (asml, amed) };

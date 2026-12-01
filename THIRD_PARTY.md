@@ -28,6 +28,34 @@ of each project are added before the first release.
   `qnorm.c` is algorithm AS 241 (Wichura); `pnorm.c` follows Cody; `qgamma.c` AS 91 and
   AS 239; `qbeta.c` AS 109.
 
+* `crates/plink/src/rnum.rs`: `src/main/format.c` (`scientific`, `formatReal`),
+  `src/main/printutils.c` (`EncodeReal0`, `EncodeRealDrop0`, `StringFromReal`),
+  `src/main/util.c` (`R_strtod5`), `src/main/scan.c` (`Strtoi`); the rules of `type.convert`
+  were written from R's behaviour.
+
+## PLINK 1.9, v1.90b7.2 (GPL-3, Shaun Purcell and Christopher Chang)
+
+* `crates/plink/src/` (`panel.rs`, `clump.rs`, `phase.rs`, `ldmat.rs`, `numfmt.rs`, `wrap.rs`):
+  `plink_ld.c` (`clump_reports`, `update_clump_histo`, `em_phase_hethet`,
+  `em_phase_hethet_nobase`, `calc_lnlike`, `ld_report`, `ld_report_matrix`, `ld_block_thread`,
+  `ld_process_load2`, `ld_dot_prod_batch`, `ld_matrix_emitn`), `plink_common.c` and `.h`
+  (`cubic_real_roots`, `dtoa_g` and its relatives, `wordwrap`, `get_chrom_code_raw`,
+  `chrom_error`, `populate_id_htable`, `scan_double`, `scan_doublex`, `scan_int_abs_bounded`,
+  `eval_affection`, `double_cmp_deref_tiebreak`, `uint32arr_greater_than`), `plink_data.c`
+  (`load_bim`, `load_fam`), `plink_filter.c` (`calc_freqs_and_hwe`,
+  `extract_exclude_flag_norange`, `extract_exclude_process_token`), `plink_misc.c`
+  (`calc_plink_maxsnp`), `plink.c` (the reading of the clumping options, the order of steps,
+  the checks of the `.bed` file, `calc_marker_reverse_bin`).
+
+## ieugwasr 1.2.1 (MIT, the MRC Integrative Epidemiology Unit)
+
+* `crates/plink/src/ieugwasr.rs`: `R/ld_clump.R`, `R/ld_matrix.R`.
+
+## glibc 2.39 (LGPL-2.1 or later)
+
+* `crates/plink/src/powl10.rs` is a table of the values `powl(10, k)` returns on the pinned
+  platform (R uses them when it writes small numbers); no code of glibc is followed.
+
 ## psych 2.4.1 (GPL-2 or later, William Revelle)
 
 * `crates/rlib/src/nmath/tests_stat.rs`: `R/r.test.R` (the branch for two independent

@@ -211,7 +211,7 @@ fn exponent(out: &mut Vec<u8>, mut xp10: u32) {
 
 /// dtoa_g(): PLINK's "%g" with six significant digits (the cells of `--r square`).
 pub fn dtoa_g(mut dxx: f64, out: &mut Vec<u8>) {
-    if dxx != dxx { out.extend_from_slice(b"nan"); return; }
+    if dxx.is_nan() { out.extend_from_slice(b"nan"); return; }
     if dxx < 0.0 { out.push(b'-'); dxx = -dxx; }
     if dxx < 9.9999949999999e-5 {
         if dxx == 0.0 { out.push(b'0'); return; }
@@ -245,7 +245,7 @@ pub fn dtoa_g(mut dxx: f64, out: &mut Vec<u8>) {
 pub fn dtoa_g_wxp3(mut dxx: f64, min_width: usize, out: &mut Vec<u8>) {
     let pad = |out: &mut Vec<u8>, n: usize| out.extend(std::iter::repeat(b' ').take(n));
     let mut wbuf: Vec<u8> = Vec::with_capacity(16);
-    if dxx != dxx { pad(out, min_width - 4); out.extend_from_slice(b" nan"); return; }
+    if dxx.is_nan() { pad(out, min_width - 4); out.extend_from_slice(b" nan"); return; }
     if dxx < 0.0 { wbuf.push(b'-'); dxx = -dxx; }
     // the mantissa in wbuf, then "e-"/"e+" and the exponent; the width counts all of it
     let finish_exp = |out: &mut Vec<u8>, wbuf: &[u8], xp10: u32, sign: &[u8; 2]| {

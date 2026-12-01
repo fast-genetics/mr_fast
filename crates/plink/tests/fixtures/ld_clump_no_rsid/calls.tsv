@@ -1,0 +1,2 @@
+call	fn	seed	args
+a	ld_clump		clump_kb=250;clump_r2=0.1;clump_p=1;panel=big

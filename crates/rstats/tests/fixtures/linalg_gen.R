@@ -1,5 +1,5 @@
 # Fixture of the linear algebra routines: %*%, crossprod, t, diag, solve, eigen of 1 x 1.
-# Rscript linalg_gen.R   (writes linalg.txt)
+# Rscript linalg_gen.R   (writes linalg_prod.txt and linalg_solve.txt)
 source("stats_lib.R")
 M <- function(kind, seed, nr, nc) matrix(gen(kind, seed, nr * nc), nr, nc)
 seed <- 100
@@ -51,6 +51,8 @@ case("crossprod1", inputs = list(x = x), expr = crossprod(x))
 # not conformable
 case("matprod", inputs = list(x = matrix(1, 2, 3), y = matrix(1, 2, 3)), expr = matrix(1, 2, 3) %*% matrix(1, 2, 3))
 case("crossprod", inputs = list(x = matrix(1, 2, 3), y = matrix(1, 3, 3)), expr = crossprod(matrix(1, 2, 3), matrix(1, 3, 3)))
+
+finish("linalg_prod")
 
 # ---- solve
 hilbert <- function(n) outer(1:n, 1:n, function(i, j) 1 / (i + j - 1))
@@ -129,4 +131,4 @@ for (v in c(3.5, -2.25, 0, 1e-300, 1e300, -0, NA, NaN, Inf)) {
   a <- matrix(v, 1, 1)
   case("eigen1", inputs = list(a = a), expr = { e <- eigen(a); list(values = e$values, vectors = e$vectors) })
 }
-finish("linalg")
+finish("linalg_solve")

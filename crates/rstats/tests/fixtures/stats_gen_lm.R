@@ -1,5 +1,5 @@
 # Fixture of lm, summary.lm and predict.lm.
-# Rscript stats_gen_lm.R   (writes stats_lm.txt)
+# Rscript stats_gen_lm.R   (writes stats_lm_1.txt, stats_lm_2.txt and stats_lm_3.txt)
 source("stats_lib.R")
 fit_of <- function(X, y, w, int) {
   if (int) { if (is.null(w)) lm(y ~ X) else lm(y ~ X, weights = w) }
@@ -15,14 +15,15 @@ sum_out <- function(s) list(residuals = unname(s$residuals), coefficients = unna
 # X: a matrix, or a generator spec with p columns; y, w: vectors or generator specs
 lmcase <- function(X, y, w = NULL, int = TRUE, p = NULL, newX = NULL) {
   inp <- list(x = X, y = y); if (!is.null(w)) inp$w <- w
+  if (!is.null(newX)) inp$newx <- newX
   Xv <- if (is.list(X) && !is.null(X$kind)) matrix(g(X), ncol = p) else X
+  if (is.list(newX)) newX <- matrix(g(newX), ncol = p)
   yv <- if (is.list(y)) g(y) else y
   wv <- if (is.list(w)) g(w) else w
   a <- list(intercept = int); if (!is.null(p)) a$p <- p
   do.call(case, c(list("lm"), a, list(inputs = inp, expr = quote(lm_out(fit_of(Xv, yv, wv, int))))), envir = environment())
   do.call(case, c(list("summary"), a, list(inputs = inp, expr = quote(sum_out(summary(fit_of(Xv, yv, wv, int)))))), envir = environment())
   if (!is.null(newX)) {
-    inp$newx <- newX
     do.call(case, c(list("predict"), a, list(inputs = inp, expr = quote({ pr <- predict(fit_of(Xv, yv, wv, int), newdata = list(X = newX))
       list(fit = as.vector(unname(pr)), nonestim = if (is.null(attr(pr, "non-estim"))) NULL else as.integer(attr(pr, "non-estim"))) }))), envir = environment())
   }
@@ -31,13 +32,14 @@ M <- function(kind, seed, n, p) matrix(gen(kind, seed, n * p), n, p)
 seed <- 500
 wkinds <- list(none = function(n, s) NULL,
                pos = function(n, s) gen("pos", s, n),
-               wide = function(n, s) abs(gen("mid", s, n)) + 2^-45,          # 1e-12 to 1e12
-               zeros = function(n, s) { w <- gen("pos", s, n); w[seq(1, n, by = 3)] <- 0; w })
+               wide = function(n, s) gen("wwide", s, n),                    # 1e-12 to 1e12
+               zeros = function(n, s) gen("wzero", s, n))
+wspec <- c(none = NA, pos = "pos", wide = "wwide", zeros = "wzero")
 # ---- full rank, 1 to 6 regressors, with and without intercept, every kind of weights
+# (the inputs are generated on both sides, which keeps the fixture small)
 for (p in 1:6) for (n in c(p, p + 1, p + 2, 2 * p + 3, 25, 60)) for (int in c(TRUE, FALSE)) for (wk in names(wkinds)) for (kind in c("bell", "mid")) {
   seed <- seed + 1
-  X <- M(kind, seed, n, p); y <- gen("bell", seed + 11, n); w <- wkinds[[wk]](n, seed + 12)
-  lmcase(X, y, w, int, newX = M(kind, seed + 13, 3, p))
+  lmcase(G(kind, seed, n * p), G("bell", seed + 11, n), if (wk == "none") NULL else G(wspec[[wk]], seed + 12, n), int, p = p, newX = G(kind, seed + 13, 3 * p))
 }
 # ---- large n (inputs generated on both sides)
 for (n in c(1000, 10007)) for (p in c(1, 2, 3, 6)) for (int in c(TRUE, FALSE)) {
@@ -46,6 +48,8 @@ for (n in c(1000, 10007)) for (p in c(1, 2, 3, 6)) for (int in c(TRUE, FALSE)) {
   lmcase(G("mid", seed + 2, n * p), G("bell", seed + 3, n), G("pos", seed + 4, n), int, p = p)
   lmcase(G("ties", seed + 5, n * p), G("ties", seed + 6, n), G("ties", seed + 7, n), int, p = p)   # ties, and weights with zeros
 }
+finish("stats_lm_1")
+
 # ---- rank deficient designs
 for (n in c(3, 4, 7, 20)) for (int in c(TRUE, FALSE)) for (wk in c("none", "wide", "zeros")) {
   seed <- seed + 1
@@ -79,6 +83,8 @@ for (int in c(TRUE, FALSE)) for (wk in c("none", "pos")) {
   lmcase(M("bell", seed, 12, 2) * 2^500, gen("bell", seed + 1, 12) * 2^500, wkinds[[wk]](12, seed + 2), int)     # large numbers
   lmcase(M("bell", seed, 12, 2) * 2^600, gen("bell", seed + 1, 12), wkinds[[wk]](12, seed + 2), int)
 }
+finish("stats_lm_2")
+
 # ---- missing values: rows are dropped
 for (n in c(6, 15)) for (int in c(TRUE, FALSE)) {
   seed <- seed + 1
@@ -107,6 +113,7 @@ for (int in c(TRUE, FALSE)) {
 }
 # ---- the regressions of the MR methods: Egger (intercept, weights 1/se^2) and IVW (no intercept)
 for (n in c(2, 3, 4, 5, 10, 50, 200, 1000)) for (r in 1:3) {
+  if (n >= 200 && r > 1) next                      # the inputs are written in full
   seed <- seed + 1
   bx <- abs(gen("bell", seed, n)) / 10 + 0.01; se <- gen("pos", seed + 1, n) / 50; by <- 0.4 * bx + gen("bell", seed + 2, n) * se
   X <- matrix(bx, n, 1)
@@ -114,4 +121,4 @@ for (n in c(2, 3, 4, 5, 10, 50, 200, 1000)) for (r in 1:3) {
   # MR-GRIP
   lmcase(matrix(bx^2, n, 1), by * bx, 1 / (bx^2 * se^2), TRUE)
 }
-finish("stats_lm")
+finish("stats_lm_3")

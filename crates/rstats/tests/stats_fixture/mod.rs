@@ -7,6 +7,7 @@
 use mr_base::{hex, NA_REAL};
 use mr_rstats::linalg::Matrix;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 /// The double a C99 hexadecimal text stands for (as `sprintf("%a")` of R writes it).
 pub fn parse_hex(s: &str) -> f64 {
@@ -60,16 +61,23 @@ pub fn gen(kind: &str, seed: u64, n: usize) -> Vec<f64> {
         }
         "ties" => u.iter().map(|&x| (x * 7.0).floor() / 4.0).collect(),
         "pos" => u.iter().map(|&x| x + 0.015625).collect(),
+        "wwide" => {
+            let k = lehmer(seed + 7919, n);
+            (0..n).map(|i| ((u[i] - 0.5) * pow2((k[i] / m * 81.0).floor() - 40.0)).abs() + pow2(-45.0)).collect()
+        }
+        "wzero" => u.iter().enumerate().map(|(i, &x)| if i % 3 == 0 { 0.0 } else { x + 0.015625 }).collect(),
         _ => panic!("unknown kind {kind}"),
     }
 }
 
 pub struct Input { pub dims: Option<Vec<usize>>, pub v: Vec<f64> }
+/// One call of a fixture: the function, its arguments, the inputs of its CASE (shared by the
+/// calls of that CASE) and the lines R gave.
 pub struct Case {
     pub id: String,
     pub func: String,
     pub args: HashMap<String, String>,
-    pub inputs: HashMap<String, Input>,
+    pub inputs: Rc<HashMap<String, Input>>,
     pub expected: Vec<String>,
 }
 impl Case {
@@ -121,14 +129,19 @@ pub fn load(name: &str) -> (usize, usize, Vec<Case>) {
     assert_eq!(head[0], "THIN");
     let (limit, stride): (usize, usize) = (head[1].parse().unwrap(), head[2].parse().unwrap());
     let mut cases: Vec<Case> = Vec::new();
+    // the CASE being read: its id, its inputs, and the number of its calls so far
+    let mut id = String::new();
+    let mut inputs: HashMap<String, Input> = HashMap::new();
+    let mut shared: Option<Rc<HashMap<String, Input>>> = None;
+    let mut ncall = 0;
     for line in lines {
         if let Some(rest) = line.strip_prefix("CASE ") {
-            let f: Vec<&str> = rest.split(' ').collect();
-            let args = f[2..].iter().filter(|s| !s.is_empty()).map(|kv| { let (k, v) = kv.split_once('=').unwrap(); (k.to_string(), v.to_string()) }).collect();
-            cases.push(Case { id: f[0].to_string(), func: f[1].to_string(), args, inputs: HashMap::new(), expected: Vec::new() });
+            id = rest.to_string();
+            inputs = HashMap::new();
+            shared = None;
+            ncall = 0;
         } else if let Some(rest) = line.strip_prefix("IN ") {
             let f: Vec<&str> = rest.split(' ').collect();
-            let c = cases.last_mut().unwrap();
             let input = if f[1] == "GEN" {
                 Input { dims: None, v: gen(f[2], f[3].parse().unwrap(), f[4].parse().unwrap()) }
             } else {
@@ -137,7 +150,13 @@ pub fn load(name: &str) -> (usize, usize, Vec<Case>) {
                 } else { (None, 2) };
                 Input { dims, v: f[start..].iter().filter(|s| !s.is_empty()).map(|s| parse_hex(s)).collect() }
             };
-            c.inputs.insert(f[0].to_string(), input);
+            inputs.insert(f[0].to_string(), input);
+        } else if let Some(rest) = line.strip_prefix("CALL ") {
+            let f: Vec<&str> = rest.split(' ').collect();
+            let args = f[1..].iter().filter(|s| !s.is_empty()).map(|kv| { let (k, v) = kv.split_once('=').unwrap(); (k.to_string(), v.to_string()) }).collect();
+            let sh = shared.get_or_insert_with(|| Rc::new(std::mem::take(&mut inputs))).clone();
+            ncall += 1;
+            cases.push(Case { id: format!("{id}.{ncall}"), func: f[0].to_string(), args, inputs: sh, expected: Vec::new() });
         } else if let Some(rest) = line.strip_prefix("OUT ") {
             cases.last_mut().unwrap().expected.push(rest.to_string());
         } else if !line.is_empty() {
@@ -174,7 +193,7 @@ pub fn run(name: &str, port: &dyn Fn(&Case, &mut Out) -> bool) {
         }
         different.push(msg);
     }
-    eprintln!("fixture `{name}`: {} cases identical, {} different, {} not ported", identical, different.len(), not_ported.len());
+    eprintln!("fixture `{name}`: {} calls identical, {} different, {} not ported", identical, different.len(), not_ported.len());
     for d in &different { eprintln!("  DIFFERENT {d}"); }
     if !not_ported.is_empty() { eprintln!("  not ported: {}", not_ported.join(", ")); }
     assert!(different.is_empty() && not_ported.is_empty(), "fixture `{name}`: {} different, {} not ported", different.len(), not_ported.len());

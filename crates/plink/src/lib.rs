@@ -9,6 +9,18 @@
 //! * `ldmat`: `plink --extract --r square --keep-allele-order` (`ld_matrix`, `plink_r_square`).
 //! * `ieugwasr`: the R functions.
 //! * `numfmt`, `wrap`: PLINK's numbers and log lines; `rnum`, `powl10`: R's numbers.
+//!
+//! What is refused with a message that starts with "mr_fast: not ported" (a PLINK status of
+//! -1), instead of being computed some other way:
+//! * a panel with a variant on X, Y, XY or MT, with a `#CHROM` header line in its `.bim` file,
+//!   or whose `.bed` file is not variant-major: PLINK's rules for these are not ported;
+//! * a `--clump` file in which a variant has several lines and the last of them has a
+//!   p-value that reads as "nan" (PLINK itself reads past the end of a list there);
+//! * a parameter that PLINK's command line would take for a flag ("-Inf"), `--clump-kb nan`;
+//! * in R: index variants whose names all read as complex numbers, names or alleles with a
+//!   quote, a `#` or a character outside ASCII (`read.table` does not return them as
+//!   written), `ld_clump` without a column `id` (the original draws one from R's random
+//!   numbers) or with a `pval` column that is not numeric.
 pub mod clump;
 pub mod ieugwasr;
 pub mod ldmat;

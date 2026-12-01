@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
-//! The linear algebra routines against R (fixtures/linalg.txt, made by fixtures/linalg_gen.R).
+//! The linear algebra routines against R (fixtures/linalg_*.txt, made by fixtures/linalg_gen.R).
 mod stats_fixture;
 use mr_rstats::linalg::{self, Matrix};
 use stats_fixture::{run, Case, Out};
@@ -14,7 +14,7 @@ fn put(out: &mut Out, r: Result<Matrix, String>) {
 
 #[test]
 fn linalg_matches_r() {
-    run("linalg", &|c, out| {
+    for name in ["linalg_prod", "linalg_solve"] { run(name, &|c, out| {
         match c.func.as_str() {
             "matprod" => put(out, linalg::matprod(&c.mat("x"), &c.mat("y"))),
             "crossprod" => put(out, linalg::crossprod(&c.mat("x"), Some(&c.mat("y")))),
@@ -37,5 +37,5 @@ fn linalg_matches_r() {
             _ => return false,
         }
         true
-    });
+    }); }
 }

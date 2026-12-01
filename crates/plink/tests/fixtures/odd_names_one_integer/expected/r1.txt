@@ -1,0 +1,3 @@
+r1$rsid 
+r1$pval 
+r1$id 

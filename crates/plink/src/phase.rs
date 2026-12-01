@@ -4,6 +4,8 @@
 //! likelihood, as `--clump` needs them for r2. Follows plink_ld.c (`em_phase_hethet_nobase`,
 //! `em_phase_hethet`, `calc_lnlike`) and plink_common.c (`cubic_real_roots`), operation for
 //! operation; `sqrt`, `acos`, `cos`, `pow` and `log` are those of the system, as in PLINK.
+//! The constants are written as plink_common.h writes them.
+#![allow(clippy::excessive_precision, clippy::approx_constant)]
 
 const EPSILON: f64 = 0.000000000931322574615478515625;
 const SMALLISH_EPSILON: f64 = 0.00000000002910383045673370361328125;
@@ -109,7 +111,7 @@ pub fn em_phase_hethet(counts: &[u32; 9]) -> Option<Freqs> {
     let center_ct_d = center_ct as i32 as f64;
     let twice_tot = known11 + known12 + known21 + known22 + 2.0 * center_ct_d;
     let mut sol_start_idx = 0usize;
-    let mut sol_end_idx = 1usize;
+    let mut sol_end_idx;
     let mut solutions = [0.0f64; 3];
     if twice_tot == 0.0 { return None; }
     let twice_tot_recip = 1.0 / twice_tot;

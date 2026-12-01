@@ -55,6 +55,8 @@ pub struct ClumpParams {
 /// The reading of `--clump-kb`, `--clump-p1` and `--clump-r2` in `main()` (PLINK handles its
 /// flags in alphabetical order, so that is the order of the errors). The texts are the
 /// parameters as they stand on the command line.
+// The tests are negated as in the C code, where a parameter that is not a number passes them.
+#[allow(clippy::neg_cmp_op_on_partial_ord)]
 pub fn parse_params(kb: &str, p1: &str, r2: &str) -> Result<ClumpParams, Stop> {
     for t in [kb, p1, r2] {
         // PLINK takes "-" followed by anything but a digit or a point for the next flag
@@ -112,10 +114,7 @@ fn and_count(a: &[u64], b: &[u64]) -> u32 { a.iter().zip(b).map(|(x, y)| (x & y)
 /// The lines PLINK logs while it loads the fileset, and the checks it makes before a
 /// computation: the common start of `--clump` and `--r`.
 pub(crate) fn load_log(panel: &Panel) -> Vec<String> {
-    let mut log = Vec::new();
-    let (m, n) = (panel.len(), panel.n_lines());
-    if m == n { log.push(format!("{n} variant{} loaded from .bim file.", if n == 1 { "" } else { "s" })); }
-    else { log.push(format!("{m} out of {n} variant{} loaded from .bim file.", if n == 1 { "" } else { "s" })); }
+    let mut log = vec![panel.bim_line()];
     let (males, females, unknown) = panel.sex_counts();
     let ns = panel.n_samples();
     let people = if ns == 1 { "person" } else { "people" };
@@ -127,7 +126,13 @@ pub(crate) fn load_log(panel: &Panel) -> Vec<String> {
 pub(crate) fn founders_line(panel: &Panel) -> Vec<String> {
     let f = panel.founder_ct();
     let nf = panel.n_samples() - f;
-    wordwrap(&format!("Before main variant filters, {f} founder{} and {nf} nonfounder{} present.\n", if f == 1 { "" } else { "s" }, if nf == 1 { "" } else { "s" }))
+    let mut log = Vec::new();
+    if panel.pheno_without_sex() {
+        log.push("Warning: Ignoring phenotypes of missing-sex samples.  If you don't want those".to_string());
+        log.push("phenotypes to be ignored, use the --allow-no-sex flag.".to_string());
+    }
+    log.extend(wordwrap(&format!("Before main variant filters, {f} founder{} and {nf} nonfounder{} present.\n", if f == 1 { "" } else { "s" }, if nf == 1 { "" } else { "s" })));
+    log
 }
 pub(crate) fn pass_line(marker_ct: usize, panel: &Panel) -> Vec<String> {
     let ns = panel.n_samples();
@@ -297,7 +302,7 @@ pub fn clump_reports(panel: &Panel, input: &[u8], in_name: &str, out_name: &str,
         let mut histo = [0u64; 5];
         // the members of the clump with p below p2: (position among the named variants, file number)
         let mut members: Vec<usize> = Vec::new();
-        let mut absorb = |k: usize, touched: &mut Vec<Touched>, histo: &mut [u64; 5], members: &mut Vec<usize>| {
+        let absorb = |k: usize, touched: &mut Vec<Touched>, histo: &mut [u64; 5], members: &mut Vec<usize>| {
             if touched[k].clumped { return; }
             let Some(cur_r2) = clump_r2(&table(ivar, k)) else { return };
             if cur_r2.abs() > r2_thresh {
@@ -400,7 +405,8 @@ pub fn clump_input(variants: &[&str], pvalues: &[f64]) -> Vec<u8> {
     for (v, &p) in variants.iter().zip(pvalues) {
         out.extend_from_slice(v.as_bytes());
         out.push(b' ');
-        out.extend_from_slice(encode_real(p, 15).as_bytes());
+        // write.table writes NA for a value that is not a number, missing or not
+        out.extend_from_slice(if p.is_nan() { "NA".to_string() } else { encode_real(p, 15) }.as_bytes());
         out.push(b'\n');
     }
     out
@@ -413,4 +419,33 @@ pub fn clump_input(variants: &[&str], pvalues: &[f64]) -> Vec<u8> {
 pub fn clump(panel: &Panel, variants: &[&str], pvalues: &[f64], p1: f64, r2: f64, kb: f64) -> ClumpResult {
     let input = clump_input(variants, pvalues);
     plink_clump(Ok(panel), &input, "{in}", "{in}", &as_character(kb), &as_character(p1), &as_character(r2))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn positions_below() {
+        let pos = [10, 20, 20, 30, 40];
+        assert_eq!(greater_than(&pos, 5), 0);
+        assert_eq!(greater_than(&pos, 20), 1);
+        assert_eq!(greater_than(&pos, 21), 3);
+        assert_eq!(greater_than(&pos, 41), 5);
+        assert_eq!(greater_than(&pos[..1], 10), 0);
+    }
+    #[test]
+    fn parameters() {
+        let p = parse_params("10000", "1", "0.001").unwrap();
+        assert_eq!((p.bp_radius, p.p1, p.p2, p.r2), (9999999, 1.0, 0.01, 0.001));
+        assert_eq!(parse_params("0.5", "1", "0.1").unwrap().bp_radius, 499);
+        assert_eq!(parse_params("1e+07", "1", "0.1").unwrap().bp_radius, 0x7ffffffe);
+        assert_eq!(parse_params("10000", "1", "1").unwrap_err().log, vec!["Error: Invalid --clump-r2 parameter '1'."]);
+        assert_eq!(parse_params("0", "2", "1").unwrap_err().log, vec!["Error: Invalid --clump-kb parameter '0'."]);
+        assert_eq!(parse_params("1", "NA", "0.1").unwrap_err().status, 5);
+        assert_eq!(parse_params("1", "1", "-Inf").unwrap_err().status, -1);
+    }
+    #[test]
+    fn the_file_r_writes() {
+        assert_eq!(clump_input(&["rs1", "rs2", "rs3"], &[2.80385e-09, 0.5, f64::NAN]), b"SNP P\nrs1 2.80385e-09\nrs2 0.5\nrs3 NA\n".to_vec());
+    }
 }
