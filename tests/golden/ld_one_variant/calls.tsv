@@ -1,0 +1,3 @@
+call	fn	seed	args
+with_alleles_TRUE	ld_matrix_local		with_alleles=TRUE
+with_alleles_FALSE	ld_matrix_local		with_alleles=FALSE

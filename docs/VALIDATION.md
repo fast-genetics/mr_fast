@@ -16,6 +16,7 @@ it (about 40 minutes on four cores, almost all of it MR-PRESSO):
 ```bash
 Rscript validation/golden/make_golden.R tests/golden
 Rscript validation/golden/make_golden_clump.R tests/golden /usr/bin/plink1.9
+Rscript validation/golden/make_golden_ld.R tests/golden /usr/bin/plink1.9
 python3 validation/golden/check_inputs.py tests/golden
 ```
 
@@ -27,6 +28,7 @@ python3 validation/golden/check_inputs.py tests/golden
 | `mv_*` | 11 | `mv_multiple`, `mv_residual`, `mv_ivw`, `mv_basic` with 1 to 5 exposures and 3 to 200 instruments, with and without intercept, instrument-specific or not, three p-value thresholds; collinear exposures, an exposure without effect, missing values, more exposures than instruments |
 | `presso_*` | 15 | `mr_presso` at 4 to 80 instruments with 0 to 4 outliers: the global test alone, with the outlier test, with the distortion test; thresholds; `NbDistribution` at and around its limits; its own `seed` and the global stream; TwoSampleMR's wrapper `run_mr_presso` on one and several pairs; missing values, `mr_keep`, every instrument an outlier; the errors for too few instruments and too few simulations |
 | `clump_*` | 17 | PLINK 1.9 `--clump` as `ld_clump_local` runs it, on a panel of 120 samples and 900 variants on three chromosomes with missing calls, two variants without variation and two identical ones: `r2` from 0.001 to 1, windows from 1 kb to 100 Mb, `p1` from 5e-8 to 1; a subset, another input order, tied p-values, variants not in the panel, duplicated identifiers, p-values of 0, 1, 1e-300 and the smallest positive number, missing p-values; nothing significant, nothing in the panel, an empty input; PLINK's errors for a p-value above 1, a negative one and `r2` of 1 |
+| `ld_*` | 12 | PLINK 1.9 `--r square` as `ld_matrix_local` runs it, on the same panel: a stretch of one chromosome, variants of three chromosomes, shuffled and duplicated input, variants absent from the panel (all of them: an error), one and two variants, variants without variation (`nan`), many missing calls, an empty list; with and without alleles in the names |
 
 Where the original stops with an error or warns, the key holds the message, and the port
 has to give the same. What the originals do on these inputs that looks like an error of

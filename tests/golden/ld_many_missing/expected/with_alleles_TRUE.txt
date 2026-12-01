@@ -1,0 +1,2 @@
+with_alleles_TRUE [5x5] 0x1p+0 0x1.1d3804534bd77p-2 0x1.b27ed84d338f8p-3 -0x1.41feddc110d6ep-5 0x1.2fe6c82095a1cp-4 0x1.1d3804534bd77p-2 0x1p+0 0x1.eeae5bc87db2bp-1 -0x1.2b8696879661dp-8 -0x1.2fba8826aa8ebp-3 0x1.b27ed84d338f8p-3 0x1.eeae5bc87db2bp-1 0x1p+0 0x1.4ce08362f66f6p-6 -0x1.2fcce1c58255bp-3 -0x1.41feddc110d6ep-5 -0x1.2b8696879661dp-8 0x1.4ce08362f66f6p-6 0x1p+0 0x1.f54b05b7cfe58p-2 0x1.2fe6c82095a1cp-4 -0x1.2fba8826aa8ebp-3 -0x1.2fcce1c58255bp-3 0x1.f54b05b7cfe58p-2 0x1p+0
+with_alleles_TRUE_names rs10015_C_T rs10016_A_T rs10017_C_G rs10018_C_T rs10019_C_G

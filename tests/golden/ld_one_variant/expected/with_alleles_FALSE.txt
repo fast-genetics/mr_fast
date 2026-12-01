@@ -1,0 +1,2 @@
+with_alleles_FALSE [1x1] 1
+with_alleles_FALSE_names rs20200
