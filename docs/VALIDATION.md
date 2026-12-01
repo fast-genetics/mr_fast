@@ -51,7 +51,7 @@ The originals ran once, on the platform of `docs/ORIGINALS.md`, in about 2.5 hou
 threads, nearly all of it MR-PRESSO. The cap of 500 instruments is a limit of the original's
 cost, not of the port.
 
-The key is in `validation/public/key/` as three archives (4.3 MB): `expected.tar.xz` (the
+The key is in `validation/public/key/` as three archives (8.5 MB): `expected.tar.xz` (the
 results, in the format of `tests/golden`), `pairs.tar.xz` (the harmonised tables and the
 exposure and outcome tables they came from, the inputs of the port) and `instruments.tar.xz`
 (the input and the result of clumping). To rebuild it from the downloads:
