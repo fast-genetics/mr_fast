@@ -11,4 +11,4 @@ rust-version.workspace = true
 mr_base = { path = "../base" }
 mr_rlib = { path = "../rlib" }
 mr_rstats = { path = "../rstats" }
-mr_tsmr = { path = "../tsmr" }
+mr_plink = { path = "../plink" }

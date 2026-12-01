@@ -11,9 +11,9 @@ name = "mr_mv"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+ "mr_plink",
  "mr_rlib",
  "mr_rstats",
- "mr_tsmr",
 ]
 
 [[package]]
@@ -28,9 +28,9 @@ name = "mr_presso"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+ "mr_plink",
  "mr_rlib",
  "mr_rstats",
- "mr_tsmr",
 ]
 
 [[package]]
@@ -52,6 +52,7 @@ name = "mr_tsmr"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+ "mr_plink",
  "mr_rlib",
  "mr_rstats",
 ]
