@@ -35,7 +35,7 @@ fn finish(neg: bool, wide: u128, sticky: bool, exp_bit0: i32) -> F80 {
 
 impl F80 {
     pub const ZERO: F80 = F80 { kind: Kind::Zero, neg: false, exp: 0, man: 0 };
-    const NAN: F80 = F80 { kind: Kind::Nan, neg: false, exp: 0, man: 0 };
+    const NAN: F80 = F80 { kind: Kind::Nan, neg: true, exp: 0, man: 1 << 51 };
     fn inf(neg: bool) -> F80 { F80 { kind: Kind::Inf, neg, exp: 0, man: 0 } }
 
     pub fn from_f64(x: f64) -> F80 {
@@ -81,13 +81,57 @@ impl F80 {
     }
 
     pub fn neg(self) -> F80 { F80 { neg: !self.neg, ..self } }
+
+    /// The NaN an operation returns when at least one operand is a NaN, by the rules of the
+    /// x87 unit. A signalling NaN (R's NA is one: its quiet bit is clear) comes back quiet with
+    /// its payload. Of a quiet and a signalling NaN the quiet one is returned, of two of the
+    /// same kind the one with the larger significand. This is why `sum(c(NaN, NA))` is NaN
+    /// and `sum(c(NA, NaN))` is NA in R on this platform.
+    fn nan_of(a: F80, b: F80) -> F80 {
+        const QUIET: u64 = 1 << 51;
+        let quiet = |x: F80| F80 { man: x.man | QUIET, ..x };
+        match (a.kind == Kind::Nan, b.kind == Kind::Nan) {
+            (true, false) => quiet(a),
+            (false, true) => quiet(b),
+            _ => {
+                let (qa, qb) = (a.man & QUIET != 0, b.man & QUIET != 0);
+                if qa != qb { if qa { a } else { b } }
+                else if (a.man | QUIET) >= (b.man | QUIET) { quiet(a) } else { quiet(b) }
+            }
+        }
+    }
+
+    /// Comparison as C compares two `long double`: None when either is a NaN; the two zeros
+    /// are equal.
+    pub fn partial_cmp(self, b: F80) -> Option<std::cmp::Ordering> {
+        use std::cmp::Ordering::*;
+        let a = self;
+        if a.kind == Kind::Nan || b.kind == Kind::Nan { return None; }
+        // the sign of a value: -1, 0, 1
+        let sg = |x: F80| if x.kind == Kind::Zero { 0 } else if x.neg { -1 } else { 1 };
+        let (sa, sb) = (sg(a), sg(b));
+        if sa != sb { return Some(sa.cmp(&sb)); }
+        if sa == 0 { return Some(Equal); }
+        // same sign, neither zero: compare the magnitudes
+        let mag = match (a.kind, b.kind) {
+            (Kind::Inf, Kind::Inf) => Equal,
+            (Kind::Inf, _) => Greater,
+            (_, Kind::Inf) => Less,
+            _ => (a.exp, a.man).cmp(&(b.exp, b.man)),
+        };
+        Some(if sa > 0 { mag } else { mag.reverse() })
+    }
+    pub fn gt(self, b: F80) -> bool { self.partial_cmp(b) == Some(std::cmp::Ordering::Greater) }
+    pub fn lt(self, b: F80) -> bool { self.partial_cmp(b) == Some(std::cmp::Ordering::Less) }
+    pub fn ge(self, b: F80) -> bool { matches!(self.partial_cmp(b), Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)) }
+    pub fn le(self, b: F80) -> bool { matches!(self.partial_cmp(b), Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)) }
+    pub fn is_zero(self) -> bool { self.kind == Kind::Zero }
     pub fn is_nan(self) -> bool { self.kind == Kind::Nan }
 
     pub fn add(self, b: F80) -> F80 {
         let a = self;
         match (a.kind, b.kind) {
-            (Kind::Nan, _) => return a,
-            (_, Kind::Nan) => return b,
+            (Kind::Nan, _) | (_, Kind::Nan) => return F80::nan_of(a, b),
             (Kind::Inf, Kind::Inf) => return if a.neg == b.neg { a } else { F80::NAN },
             (Kind::Inf, _) => return a,
             (_, Kind::Inf) => return b,
@@ -110,8 +154,7 @@ impl F80 {
     pub fn mul(self, b: F80) -> F80 {
         let a = self; let neg = a.neg != b.neg;
         match (a.kind, b.kind) {
-            (Kind::Nan, _) => return a,
-            (_, Kind::Nan) => return b,
+            (Kind::Nan, _) | (_, Kind::Nan) => return F80::nan_of(a, b),
             (Kind::Inf, Kind::Zero) | (Kind::Zero, Kind::Inf) => return F80::NAN,
             (Kind::Inf, _) | (_, Kind::Inf) => return F80::inf(neg),
             (Kind::Zero, _) | (_, Kind::Zero) => return F80 { kind: Kind::Zero, neg, exp: 0, man: 0 },
@@ -123,8 +166,7 @@ impl F80 {
     pub fn div(self, b: F80) -> F80 {
         let a = self; let neg = a.neg != b.neg;
         match (a.kind, b.kind) {
-            (Kind::Nan, _) => return a,
-            (_, Kind::Nan) => return b,
+            (Kind::Nan, _) | (_, Kind::Nan) => return F80::nan_of(a, b),
             (Kind::Inf, Kind::Inf) | (Kind::Zero, Kind::Zero) => return F80::NAN,
             (Kind::Inf, _) | (_, Kind::Zero) => return F80::inf(neg),
             (Kind::Zero, _) | (_, Kind::Inf) => return F80 { kind: Kind::Zero, neg, exp: 0, man: 0 },
@@ -140,7 +182,8 @@ impl F80 {
 
     pub fn sqrt(self) -> F80 {
         match self.kind {
-            Kind::Nan | Kind::Zero => return self,
+            Kind::Nan => return F80::nan_of(self, self),
+            Kind::Zero => return self,
             Kind::Inf => return if self.neg { F80::NAN } else { self },
             Kind::Finite => if self.neg { return F80::NAN },
         }

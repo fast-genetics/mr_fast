@@ -8,6 +8,4 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-mr_rlib = { path = "../rlib" }
-mr_rstats = { path = "../rstats" }
 mr_base = { path = "../base" }

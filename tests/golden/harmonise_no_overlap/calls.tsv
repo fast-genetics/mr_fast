@@ -1,2 +1,2 @@
 call	fn	seed	args
-action2	harmonise_data		action=2
+action2	harmonise_data		action=2;action_type=double

@@ -133,7 +133,8 @@ if ("harmonise" %in% parts) {
     for (a in actions) {
       nm <- paste0("action", paste(a, collapse = "_"))
       writeLines(run_original(nm, harmonise_data(e, o, action = a)), file.path(dir, "expected", paste0(nm, ".txt")))
-      calls[[nm]] <- list(fn = "harmonise_data", args = paste0("action=", paste(a, collapse = ",")))
+      # the type of `action` passes into the result (its column `action`), so it is part of the call
+      calls[[nm]] <- list(fn = "harmonise_data", args = paste0("action=", paste(a, collapse = ","), ";action_type=", typeof(a)))
     }
     save_calls(dir, calls); cat(name, "\n")
   }
