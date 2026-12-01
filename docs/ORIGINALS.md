@@ -51,12 +51,13 @@ first appearance in the data, and inside a pair over the methods in the order of
 method list, and every random method takes its numbers from R's one global stream. The
 result of a pair therefore depends on the seed set before `mr()`, on which pairs came
 before it, and on the list of methods. To reproduce `set.seed(s); mr(dat)` the port has to
-consume the stream in that order. The number of draws of each call is known in advance,
-so the stream can be laid out first and the pairs then computed in parallel.
+consume the stream in that order. The number of draws of a call follows from its data (not from its size alone: see the end
+of this file), so the stream can be laid out first and the pairs then computed in parallel.
 
 | Function | Draws |
 |---|---|
-| `mr_weighted_median`, `mr_penalised_weighted_median` | `rnorm`, 2 x nboot x instruments (exposure matrix, then outcome matrix), for the standard error |
+| `mr_weighted_median` | `rnorm`, 2 x nboot x instruments (exposure matrix, then outcome matrix), for the standard error |
+| `mr_penalised_weighted_median` | `rnorm`, 4 x nboot x instruments: it runs `mr_weighted_median` with its bootstrap inside, then its own |
 | `mr_egger_regression_bootstrap` | `rnorm`, 2 x nboot x instruments |
 | `mr_simple_mode`, `mr_weighted_mode` and their NOME variants | `rnorm`, 2 x nboot x instruments, per call |
 | `mr_presso` | per simulation `rnorm` for the exposure, then one `rnorm` per instrument for the outcome; in the distortion test `sample()` of the non-outliers. It has its own `seed` argument |
