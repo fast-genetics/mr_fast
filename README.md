@@ -12,3 +12,9 @@ numbers the originals return.
 What the originals cost today is measured in [validation/cost](validation/cost/README.md).
 
 The methods are those of the original authors; cite them, not this repository.
+
+## Licence
+
+GPL-3.0-only (the text is in `LICENSE`): version 3 of the GNU General Public License, and no
+later version. The reason is MR-PRESSO, whose code the port follows and which is licensed
+under version 3 only. The sister tools `cojo_fast` and `susie_fast` are GPL-3.0-or-later.
