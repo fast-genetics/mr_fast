@@ -264,7 +264,7 @@ fn directionality_inner(dat: &Frame, warnings: &mut Vec<String>) -> Result<Value
 fn n_unique(v: Option<&Value>) -> Result<usize, String> {
     match v {
         None => Ok(0),
-        Some(v) => { let mut k = frame_ops::own_keys(v)?; k.sort_by(|a, b| format!("{a:?}").cmp(&format!("{b:?}"))); k.dedup(); Ok(k.len()) }
+        Some(v) => Ok(frame_ops::own_keys(v)?.into_iter().collect::<std::collections::HashSet<Key>>().len()),
     }
 }
 fn wrong_rows(len: usize, n: usize) -> String { format!("replacement has {} {}, data has {}", len, if len == 1 { "row" } else { "rows" }, n) }

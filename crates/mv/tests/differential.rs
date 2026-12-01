@@ -28,7 +28,7 @@ fn column(fields: &[&str]) -> Value {
     let v = &fields[1..];
     let na = |s: &&str| **s == *"NA";
     match fields[0] {
-        "chr" => Value::Str(v.iter().map(|s| if na(s) { None } else { Some(s.to_string()) }).collect(), None),
+        "chr" => Value::Str(v.iter().map(|s| if *s == "<NA>" { None } else { Some(s.to_string()) }).collect(), None),
         "int" => Value::Int(v.iter().map(|s| s.parse().ok()).collect(), None),
         "lgl" => Value::Lgl(v.iter().map(|s| if na(s) { None } else { Some(*s == "TRUE") }).collect(), None),
         "dbl" => Value::dbl(v.iter().map(|s| unhex(s)).collect()),
@@ -122,7 +122,7 @@ fn against_the_original_on_random_inputs() {
     for f in &files {
         let (cases, calls, identical, different) = run_file(Path::new(f));
         eprintln!("differential {}: {cases} inputs, {calls} calls: {identical} identical, {} different", Path::new(f).file_name().unwrap().to_string_lossy(), different.len());
-        for d in different.iter().take(15) { eprintln!("  DIFFERENT {d}"); }
+        for d in different.iter().take(if std::env::var("MR_FAST_MV_ALL").is_ok() { usize::MAX } else { 15 }) { eprintln!("  DIFFERENT {d}"); }
         failed += different.len();
         all_cases += cases; all_calls += calls;
     }

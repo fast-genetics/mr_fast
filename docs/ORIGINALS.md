@@ -249,3 +249,29 @@ Not ported: `mr_presso` with several exposures (the port stops with a message).
 Kept from the original's result but computed once: the leave-one-out regressions of
 `getRandomData` do not depend on the random draws, and the original repeats them in every
 replicate.
+
+Multivariable functions (`mv_multiple`, `mv_residual`, `mv_ivw`, `mv_basic`):
+
+* A wrong coefficient is reported without an error. The functions read row i of the
+  coefficient table of `summary.lm`, which lists estimated coefficients only. When an exposure
+  is aliased (all zero, constant with an intercept, collinear with others), the exposures
+  after it get the estimate of another exposure, and only the last ones stop with
+  `subscript out of bounds`.
+* With one exposure, `mv_residual` and `mv_basic` always stop (`subscript out of bounds`).
+* A missing exposure effect stops all four functions, in the code that prepares a plot, even
+  with `plots = FALSE` (`NAs are not allowed in subscripted assignments`).
+* `mv_residual` and `mv_basic` with a missing value in a regression row: the residuals are
+  shorter than the column they go into; when the lengths happen to divide, they are recycled
+  silently into the wrong variants.
+* No variant below the threshold for one exposure stops the whole call, for the other
+  exposures too.
+* `mv_residual` asks for more variants than its second regression needs and returns NA where
+  an estimate exists.
+* An `outcome_se` of 0 stops the call; a missing or infinite one silently drops the variant.
+* The result is ordered by exposure id as text ("x10" before "x2"); an exposure missing from
+  `expname` disappears from it without a message.
+* The p-value is from the normal distribution, although the standard error is that of a
+  regression with few degrees of freedom.
+
+Not ported: `plots = TRUE`, `mv_harmonise_data`, `mv_extract_exposures_local` (the answer key
+builds the input of the four functions directly).

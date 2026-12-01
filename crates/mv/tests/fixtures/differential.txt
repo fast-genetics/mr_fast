@@ -1423,7 +1423,7 @@ CASE 6
 DIM 8 6
 NOSNP
 IDS	x3	x4	x12	x5	x1	x11
-EXPNAME_ID	chr	x4	x12	x1	x3	x11	x5	NA
+EXPNAME_ID	chr	x4	x12	x1	x3	x11	x5	<NA>
 EXPNAME_NAME	chr	trait x4	trait x12	trait x1	trait x3	trait x11	trait x5	trait x4
 OUTNAME_ID	chr	o1
 OUTNAME_NAME	chr	trait o 1
@@ -2954,7 +2954,7 @@ DIM 8 3
 SNP	rs1	rs2	rs3	rs4	rs5	rs6	rs7	rs8
 IDS	x2	x10	x8
 EXPNAME_ID	chr	x2	x10	x8
-EXPNAME_NAME	chr	NA	t x2	t x10
+EXPNAME_NAME	chr	<NA>	t x2	t x10
 OUTNAME_ID	chr	o1
 OUTNAME_NAME	chr	trait o 1
 BETA -0x1.47ae147ae147bp-3 -0x1.1eb851eb851ecp-4 -0x1.47ae147ae147bp-3 -0x1.3333333333333p-3 0x1.eb851eb851eb8p-4 0x1.5c28f5c28f5c3p-3 -0x1.999999999999ap-5 -0x1.0a3d70a3d70a4p-3 0x1.47ae147ae147bp-6 -0x1.47ae147ae147bp-4 0x1.eb851eb851eb8p-5 -0x1.47ae147ae147bp-7 -0x0p+0 0x1.5c28f5c28f5c3p-3 0x1.999999999999ap-5 -0x1.70a3d70a3d70ap-4 -0x1.47ae147ae147bp-6 -0x1.5c28f5c28f5c3p-3 0x1.47ae147ae147bp-6 0x1.1eb851eb851ecp-3 0x1.eb851eb851eb8p-6 -0x1.47ae147ae147bp-5 0x1.47ae147ae147bp-7 0x1.1eb851eb851ecp-4

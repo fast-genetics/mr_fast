@@ -224,7 +224,9 @@ pub fn mr_two_sample_ml(b_exp: &[f64], b_out: &[f64], se_exp: &[f64], se_out: &[
             let e = b_out[i] - last * param[i];
             t2[i] = e * e / se_out2[i];
         }
-        0.5 * stats::sum(&t1, false) + 0.5 * stats::sum(&t2, false)
+        // sum() in long double: the terms are positive numbers but for degenerate input
+        let ld_sum = |t: &[f64]| ops::sum_positive(t).unwrap_or_else(|| stats::sum(t, false));
+        0.5 * ld_sum(&t1) + 0.5 * ld_sum(&t2)
     };
     let num: Vec<f64> = (0..n).map(|i| div(mul(b_exp[i], b_out[i]), sq(se_out[i]))).collect();
     let den: Vec<f64> = (0..n).map(|i| div(sq(b_exp[i]), sq(se_out[i]))).collect();

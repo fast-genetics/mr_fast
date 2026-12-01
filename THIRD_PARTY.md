@@ -9,6 +9,7 @@ of each project are added before the first release.
 
 * `crates/tsmr/src/harmonise.rs`: `R/harmonise.R`.
 
+* `crates/mv/src/lib.rs`: `R/multivariable_mr.R` (`mv_multiple`, `mv_residual`, `mv_basic`, `mv_ivw`).
 * `crates/presso/src/wrapper.rs`: `R/other_formats.R` (`run_mr_presso`).
 
 ## MRPRESSO 1.0 (GPL-3, Marie Verbanck)
@@ -20,6 +21,10 @@ of each project are added before the first release.
 * `crates/tsmr/src/frame_ops.rs`: `src/library/base/R/merge.R`, `src/main/util.c` (`do_merge`,
   `isort_with_index`, `R_strtod5`, `isBlankString`), `src/main/coerce.c` (`RealFromString`),
   `src/library/base/R/sort.R`.
+* `crates/mv/src/lib.rs`: `src/library/stats/src/model.c` (`modelframe`),
+  `src/library/stats/R/nafns.R`, `src/main/subassign.c`, `src/main/array.c` (`DropDims`),
+  `src/library/base/R/dataframe.R`, `src/main/unique.c` (`make.unique`),
+  `src/library/base/R/merge.R`.
 * `crates/rlib/src/rng.rs`: `src/main/RNG.c`, `src/main/random.c` (`do_sample`),
   `src/main/unique.c` (`do_sample2`), `src/library/base/R/sample.R`,
   `src/library/stats/src/random.c`, `src/nmath/snorm.c`, `rnorm.c`, `runif.c`.

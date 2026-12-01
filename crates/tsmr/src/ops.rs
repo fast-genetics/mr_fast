@@ -69,3 +69,79 @@ pub fn at(x: &[f64], i: f64) -> f64 {
     let k = i as usize;
     if k > x.len() { NA_REAL } else { x[k - 1] }
 }
+
+/// `sum(x)` for positive normal numbers, with the bits of `mr_rstats::stats::sum` (R's
+/// accumulation in long double, rounded to double at the end), in integer arithmetic on the
+/// 64-bit mantissa. None when an element is not a positive normal number: the caller then
+/// takes the general routine. The objective of `mr_two_sample_ml` is summed millions of
+/// times for its Hessian, and this path is several times faster.
+pub fn sum_positive(x: &[f64]) -> Option<f64> {
+    // the running sum is m * 2^(e - 63) with the top bit of m set; m == 0 before the first term
+    let (mut m, mut e) = (0u64, 0i32);
+    // one more than m, renormalised when the mantissa overflows
+    #[inline] fn up(m: u64, e: i32) -> (u64, i32) { let r = m.wrapping_add(1); if r == 0 { (1 << 63, e + 1) } else { (r, e) } }
+    for &v in x {
+        let bits = v.to_bits();
+        let be = (bits >> 52) as i32;                 // sign and exponent: 1..=2046 for a positive normal number
+        if !(1..=2046).contains(&be) { return None; }
+        let vm = ((bits & 0x000F_FFFF_FFFF_FFFF) | (1 << 52)) << 11;
+        let ve = be - 1023;
+        if m == 0 { m = vm; e = ve; continue; }
+        let (hm, he, lm, le) = if e >= ve { (m, e, vm, ve) } else { (vm, ve, m, e) };
+        let d = (he - le) as u32;
+        // the smaller term aligned: the bits kept, and whether the bits lost are more than,
+        // exactly, or less than half a unit of the last place
+        let (kept, more, half) = if d == 0 { (lm, false, false) }
+            else if d < 64 { let rem = lm & ((1u64 << d) - 1); let h = 1u64 << (d - 1); (lm >> d, rem > h, rem == h) }
+            else if d == 64 { (0, lm > 1 << 63, lm == 1 << 63) }
+            else { (0, false, false) };
+        let (s, carry) = hm.overflowing_add(kept);
+        if !carry {
+            (m, e) = if more || (half && s & 1 == 1) { up(s, he) } else { (s, he) };
+        } else {
+            // 65 bits: one more bit is lost, and it leads the ones lost before
+            let r = (1u64 << 63) | (s >> 1);
+            let lost_any = d > 0 && (lm << (64 - d.min(64)) != 0 || d > 64);
+            let (more2, half2) = if s & 1 == 1 { (lost_any, !lost_any) } else { (false, false) };
+            (m, e) = if more2 || (half2 && r & 1 == 1) { up(r, he + 1) } else { (r, he + 1) };
+        }
+    }
+    if m == 0 { return Some(0.0); }
+    // a long double above the largest double is Inf for R's sum, also where rounding would not say so
+    if e > 1023 || (e == 1023 && m > 0xFFFF_FFFF_FFFF_F800) { return Some(f64::INFINITY); }
+    // 64 bits to 53, to nearest even
+    let (mut k, rem) = (m >> 11, m & 0x7FF);
+    if rem > 0x400 || (rem == 0x400 && k & 1 == 1) { k += 1; }
+    if k == 1 << 53 { k >>= 1; e += 1; }
+    if e > 1023 { return Some(f64::INFINITY); }
+    Some(f64::from_bits((((e + 1023) as u64) << 52) | (k & 0x000F_FFFF_FFFF_FFFF)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    /// The fast sum against the general one, on terms of every relative size.
+    #[test]
+    fn sum_positive_is_the_long_double_sum() {
+        let mut state = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = || { state ^= state << 13; state ^= state >> 7; state ^= state << 17; state };
+        for round in 0..200_000 {
+            let n = 1 + (next() % 12) as usize;
+            let spread = [1u64, 3, 60, 70, 130, 2000][round % 6];
+            let x: Vec<f64> = (0..n).map(|_| {
+                let exp = 1023 - spread / 2 + next() % spread.max(1);
+                let exp = exp.clamp(1, 2046);
+                // mantissas with long runs of zeros and ones make the ties
+                let man = match next() % 4 { 0 => 0, 1 => (1 << 52) - 1, 2 => 1u64 << (next() % 52), _ => next() } & 0x000F_FFFF_FFFF_FFFF;
+                f64::from_bits((exp << 52) | man)
+            }).collect();
+            let want = mr_rstats::stats::sum(&x, false);
+            let got = sum_positive(&x).unwrap();
+            assert_eq!(got.to_bits(), want.to_bits(), "{x:?}");
+        }
+        assert_eq!(sum_positive(&[1.0, -1.0]), None);
+        assert_eq!(sum_positive(&[1.0, f64::NAN]), None);
+        assert_eq!(sum_positive(&[f64::MAX, f64::MAX]), Some(f64::INFINITY));
+        assert_eq!(sum_positive(&[]), Some(0.0));
+    }
+}

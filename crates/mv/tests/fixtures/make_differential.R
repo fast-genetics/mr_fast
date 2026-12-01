@@ -41,10 +41,12 @@ run_original <- function(tag, expr) {
 
 chance <- function(p) runif(1) < p
 one_of <- function(x) x[[sample.int(length(x), 1)]]
-# a typed column of the fixture: its type, then its values
+# a typed column of the fixture: its type, then its values. A missing text is written <NA>,
+# since "NA" can be a name.
 column <- function(tag, v) {
   type <- if (is.character(v)) "chr" else if (is.integer(v)) "int" else if (is.logical(v)) "lgl" else "dbl"
-  paste(c(tag, type, if (is.double(v)) ifelse(is.na(v) & !is.nan(v), "NA", sprintf("%a", v)) else ifelse(is.na(v), "NA", as.character(v))), collapse = "\t")
+  paste(c(tag, type, if (is.double(v)) ifelse(is.na(v) & !is.nan(v), "NA", sprintf("%a", v))
+                     else ifelse(is.na(v), if (is.character(v)) "<NA>" else "NA", as.character(v))), collapse = "\t")
 }
 numbers <- function(tag, v) paste(tag, paste(ifelse(is.na(v) & !is.nan(v), "NA", sprintf("%a", v)), collapse = " "))
 
