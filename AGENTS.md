@@ -35,8 +35,8 @@ The commands, their options, the tables they read and write and the exit statuse
 * `validation/cost/`: the measurements of step 1 (what the originals cost), with their
   scripts.
 * The originals are read and followed under their licences (TwoSampleMR and ieugwasr MIT,
-  MRPRESSO and PLINK 1.9 GPL-3). Every file of theirs that is followed gets its notice in
-  `THIRD_PARTY.md` when the port is written.
+  MRPRESSO and PLINK 1.9 GPL-3). Every file of theirs that is followed is listed in
+  `THIRD_PARTY.md`; the full notices are added before the first release.
 
 ## What must never be written here
 
