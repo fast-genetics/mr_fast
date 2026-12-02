@@ -44,6 +44,8 @@ fixes! {
         "a variant without an r for the outcome is left out, as one without an r for the exposure is, and stops nothing";
     STEIGER_ALIGNMENT = "steiger-alignment", "mr",
         "values computed for some variants stay with those variants";
+    STEIGER_R_FROM_BETA = "steiger-r-from-beta", "mr",
+        "where a p-value is 0, a variant's r comes from its effect, standard error and sample size, as in steiger_filtering";
     // TwoSampleMR: harmonise_data().
     HARMONISE_COLUMN_NAMES = "harmonise-column-names", "harmonise",
         "an input column named remove, palindromic or ambiguous does not keep every variant";
