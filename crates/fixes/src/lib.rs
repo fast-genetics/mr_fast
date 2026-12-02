@@ -56,8 +56,8 @@ fixes! {
         "an exposure the regression cannot estimate is NA, and the others keep their own estimate";
     MV_RESIDUAL_ALIGNMENT = "mv-residual-alignment", "mv",
         "residuals stay with their variants when a row has a missing value";
-    MV_HARMONISE_EXPOSURES = "mv-harmonise-exposures", "mv",
-        "every exposure is harmonised with the outcome, not only the first";
+    MV_PLOT_MISSING_EFFECT = "mv-plot-missing-effect", "mv",
+        "a missing effect on an exposure does not stop the function where it prepares a plot";
     // MR-PRESSO.
     PRESSO_SAMPLE_ONE = "presso-sample-one", "presso",
         "with one variant left that is not an outlier, that variant is drawn";
