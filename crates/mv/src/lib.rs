@@ -76,13 +76,11 @@ impl MvDat {
 
 // ---- the changes of the default mode ----
 
-/// A change that is judged to be an error of the original and has no name in `mr_fixes` yet:
-/// a missing effect on an exposure stops the four functions in the statements that prepare the
-/// data of a plot, also when no plot was asked for (`mv_multiple` and `mv_residual` with
-/// `plots = FALSE`, where the prepared data is never used). `None`: the change is off in every
-/// set; map it to its `Fix` here once it has one (proposed name: `mv-plot-missing-effect`).
+/// `mv-plot-missing-effect`: a missing effect on an exposure stops the four functions in the
+/// statements that prepare the data of a plot, also when no plot was asked for (`mv_multiple`
+/// and `mv_residual` with `plots = FALSE`, where the prepared data is never used).
 pub const MV_PLOT_MISSING_EFFECT: Option<Fix> = Some(mr_fixes::MV_PLOT_MISSING_EFFECT);
-/// The name the messages of that change carry until it has a `Fix`.
+/// The name the messages of that change carry.
 pub const MV_PLOT_MISSING_EFFECT_NAME: &str = "mv-plot-missing-effect";
 
 /// The changes of the default mode that the four functions know, one switch each.

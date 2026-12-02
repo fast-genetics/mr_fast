@@ -22,6 +22,7 @@ How often each change acts, counted through the commands on the whole answer key
 | `seed-per-pair` | `mr`, `presso` | One random stream runs through all pairs, so a pair's bootstrap results depend on the pairs before it | Each pair has its own stream from `--seed` and the pair's ids; the output states the seed, so one pair can be repeated in R | [cli](notes/cli.md) |
 | `pair-isolation` | all | One pair, id or exposure on which a function stops takes the whole call with it | That unit has no rows and a line in the messages; the others run | [cli](notes/cli.md) |
 | `steiger-r-from-beta` | `mr` | `directionality_test` takes each variant's r from its p-value; a p-value of 0 gives none, and the stored p-value need not match the effect | r comes from effect, standard error and sample size, as in the package's `steiger_filtering`; from the p-value only where those are unusable. **A choice of method: the Steiger figures differ from the original's for every pair** | [tsmr](notes/tsmr.md) |
+| `steiger-kept-variants` | `mr` | `directionality_test` takes every row of a pair, also the variants that harmonisation marked as not to be used, which `mr()` leaves out | It runs on the rows `mr()` uses; a pair without such a row has no row, as in `mr()`. **A decision** | [tsmr](notes/tsmr.md) |
 | `steiger-outcome-r` | `mr` | The outcome's r is summed over all variants, because the mask was built from a variable already replaced by one number | Both sums run over the same variants | [tsmr](notes/tsmr.md) |
 | `steiger-p-zero` | `mr` | A variant without an r for the outcome stops the test | It is left out, as one without an r for the exposure is | [tsmr](notes/tsmr.md) |
 | `steiger-alignment` | `mr` | Values computed for some variants are recycled onto others | They stay with their variants | [tsmr](notes/tsmr.md) |
@@ -36,7 +37,7 @@ How often each change acts, counted through the commands on the whole answer key
 | `clump-single-variant` | `clump` | An id with a single row keeps it without asking PLINK, also when the variant is not in the panel | The row is clumped as any other. **A decision, not a slip of the original** | [low](notes/low.md) |
 | `clump-tiny-p` | `clump` | P-values written below the smallest double read as 0; PLINK ties them and takes the first in the panel | They are ordered as written, and those written as 0 by effect over standard error. **A decision; needs the p-values as the source file has them, or the effects** | [low](notes/low.md) |
 
-Three of these are choices and not corrections of a slip, and are marked so: they were
+Four of these are choices and not corrections of a slip, and are marked so: they were
 decided by the maintainer on measurements that the long forms give.
 
 ## Looked at and left as the originals have it
@@ -59,8 +60,6 @@ Both modes do the same here. The reasons are in the long forms.
 
 ## Open
 
-* `directionality_test` uses every row of a pair, also variants that harmonisation marked
-  as not to be used (`mr_keep` FALSE), which `mr()` leaves out. Waiting for a decision.
 * Candidates found and not changed, none on input of the usual kind: `steiger_filtering`
   writing p-values below 1e-300 back as 1e-300; `mr_heterogeneity` stopping for the IVW
   methods when fewer than two rows are complete; `nsnp` and degrees of freedom counting
