@@ -296,6 +296,10 @@ options (names and defaults of ld_clump)
                             with a single row keeps it without asking PLINK, as in R.
                             ld_clump_local: one clumping of the whole table, whatever its ids.
   --clump-kb 10000  --clump-r2 0.001  --clump-p 0.99
+  --beta-col beta  --se-col se
+                            the columns of effect and standard error, for clump-tiny-p (below).
+                            They are read under these names and written as the input has them;
+                            without such columns nothing is asked of them.
   --plink-files             with ld_clump_local: also PREFIX.clumped, PLINK's own file byte for
                             byte, and PREFIX.plink.log, the lines of PLINK's log that do not
                             depend on the machine ({in} stands for the name of the temporary
@@ -309,13 +313,23 @@ options (names and defaults of ld_clump)
 In the message of ld_clump_local when PLINK fails, {log} stands for the end of PLINK's log.
 
 ", mode_help!(), "
+P-values that a double cannot hold (clump-tiny-p). A p-value below 4.9e-324 reads as 0, so
+the strongest variants of a large study are tied and PLINK takes the first in the panel. In
+the default mode such p-values are put in the order in which they are written. For that the
+table must hold the p-values as the source file has them (3.9E-1243, as text). A table that
+went through R holds 0 there, and then only effect and standard error can help: rows
+written as 0 are taken by the larger |beta / se| (--beta-col, --se-col).
+
 In the default mode (pair-isolation) every id of ld_clump is clumped as a table of its rows
 alone. An id on which the original stops has no rows; its message and the warnings of every
 id are in PREFIX.messages.tsv (command, analysis, id, kind, text), stderr has one line per
 distinct text with the number of ids, and the exit status is 1. With --exact the first id
 that stops stops the call (exit status 3). ld_clump_local is one clumping: when it stops,
-the exit status is 3 in both modes. Where clump-names altered what --exact gives, the id has
-a line of the kind changed (ld_clump_local: a line mr_fast: clump-names: ... on stderr).
+the exit status is 3 in both modes. Where a correction (clump-names, clump-single-variant,
+clump-tiny-p) altered what --exact gives, the id has a line of the kind changed
+(ld_clump_local: a line mr_fast: <name>: ... on stderr). With clump-single-variant an id with
+one row is clumped as any other: its row is kept only when PLINK makes it an index variant,
+and an impossible p-value stops that id (and no other).
 ");
 
 pub const LD_HELP: &str = concat!("mr_fast ld: ieugwasr::ld_matrix_local(), that is PLINK 1.9 --r square
@@ -1280,7 +1294,7 @@ fn plink_files(s: &mut Session, out: &str, suffix: &str, file: Option<&[u8]>, st
 }
 
 pub fn clump(argv: &[String], s: &mut Session) -> Result<(), String> {
-    let a = Args::parse(argv, &[&["bfile", "in", "out", "function", "clump-kb", "clump-r2", "clump-p", "threads"][..], &MODE_VALUES[..]].concat(), &[&["plink-files", "plain"][..], &MODE_FLAGS[..]].concat())?;
+    let a = Args::parse(argv, &[&["bfile", "in", "out", "function", "clump-kb", "clump-r2", "clump-p", "beta-col", "se-col", "threads"][..], &MODE_VALUES[..]].concat(), &[&["plink-files", "plain"][..], &MODE_FLAGS[..]].concat())?;
     let (bfile, input, out) = (a.need("bfile")?, a.need("in")?, a.need("out")?);
     let local = match a.get("function").unwrap_or("ld_clump") {
         "ld_clump" => false,
@@ -1301,26 +1315,52 @@ pub fn clump(argv: &[String], s: &mut Session) -> Result<(), String> {
     };
     let raw = raw?;
     let dat = raw.typed(&DOUBLES);
+    // --beta-col, --se-col: the columns that clump-tiny-p reads as effect and standard error.
+    // The library looks for columns named beta and se; columns of other names are shown to
+    // it under these names, and the table that comes back has the names of the input again.
+    let mut renames: Vec<(String, String)> = Vec::new();
+    for (option, name) in [("beta-col", "beta"), ("se-col", "se")] {
+        let Some(given) = a.get(option).filter(|g| *g != name) else { continue };
+        if !raw.names.iter().any(|n| n == given) { return Err(format!("--{option}: --in has no column {given}")); }
+        if ["rsid", "pval", "p", "id"].contains(&given) { return Err(format!("--{option}: {given} is not a column of effects or standard errors")); }
+        // a column that has the library's name already is put aside under a name of its own
+        if raw.names.iter().any(|n| n == name) {
+            let mut aside = format!("{name}.of.the.input");
+            while raw.names.iter().any(|n| *n == aside) { aside.push('.'); }
+            renames.push((name.to_string(), aside));
+        }
+        renames.push((given.to_string(), name.to_string()));
+    }
+    if a.get("beta-col").is_some() && a.get("beta-col") == a.get("se-col") { return Err("--beta-col and --se-col name the same column".into()); }
+    let shown = |mut f: Frame| -> Frame { for (from, to) in &renames { for (n, _) in f.cols.iter_mut() { if n == from { *n = to.clone(); break; } } } f };
+    let back = |mut o: Outcome| -> Outcome {
+        if let Ok(Value::Frame(f)) = &mut o.value { for (from, to) in renames.iter().rev() { for (n, _) in f.cols.iter_mut() { if n == to { *n = from.clone(); break; } } } }
+        o
+    };
+    // clump-tiny-p: the p-value of every row as the file writes it (the column pval, or p
+    // when there is no pval); a field without a value is no text
+    let p_text: Option<Vec<Option<String>>> = raw.col("pval").or_else(|| raw.col("p")).map(|c| c.iter().map(|x| if x.text.is_empty() || (x.text == "NA" && !x.quoted) { None } else { Some(x.text.clone()) }).collect());
+    let texts_of = |rows: Option<&[usize]>| -> Option<Vec<Option<String>>> { p_text.as_ref().map(|t| match rows { Some(r) if !r.is_empty() => r.iter().map(|&i| t[i].clone()).collect(), _ => t.clone() }) };
     let panel = match panel { Some(p) => p, None => open_panel(bfile, run) }?;
     prepare(out, &["clumped.tsv", "clumped", "plink.log"])?;
     let path = format!("{out}.clumped.tsv");
     // ld_clump on one table: the one place where the library is called for it
-    let ld_clump_call = |dat: &Frame, run: mr_plink::Run| -> Called {
-        // clump-names
-        let (outcome, changed) = mr_plink::ld_clump_fixes(dat, kb, r2, p, &panel, run, mode.fixes);
-        Called { outcome, note: None, changed }
+    let ld_clump_call = |dat: Frame, rows: Option<&[usize]>, run: mr_plink::Run| -> Called {
+        // clump-names, clump-single-variant, clump-tiny-p
+        let (outcome, changed) = mr_plink::ld_clump_fixes_texts(&shown(dat), kb, r2, p, &panel, run, mode.fixes, texts_of(rows).as_deref());
+        Called { outcome: back(outcome), note: None, changed }
     };
     const CALL: &str = "ld_clump(dat, clump_kb, clump_r2, clump_p, bfile)";
     if local {
         // one clumping of the whole table: there are no units to keep apart
-        // clump-names: what it changed is said on stderr and in the log
-        let (o, plink, changed) = mr_plink::ld_clump_local_fixes(&dat, kb, r2, p, Ok(&panel), run, mode.fixes);
+        // clump-names, clump-tiny-p: what they changed is said on stderr and in the log
+        let (o, plink, changed) = mr_plink::ld_clump_local_fixes_texts(&shown(dat.clone()), kb, r2, p, Ok(&panel), run, mode.fixes, texts_of(None).as_deref());
         for line in &changed { s.say(changed_text(line)); }
-        emit(s, "ld_clump_local(dat, clump_kb, clump_r2, clump_p, bfile)", o, &path)?;
+        emit(s, "ld_clump_local(dat, clump_kb, clump_r2, clump_p, bfile)", back(o), &path)?;
         if let Some(res) = plink.filter(|_| with_files) { plink_files(s, out, "clumped", res.clumped.as_deref(), res.status, &res.log)?; }
     } else if !mode.isolated() || dat.get("id").is_none() {
         // (without a column id the original stops, or the port refuses: said as in the exact mode)
-        let c = ld_clump_call(&dat, run);
+        let c = ld_clump_call(dat.clone(), None, run);
         say_beside(s, &c);
         emit(s, CALL, c.outcome, &path)?;
     } else {
@@ -1329,7 +1369,7 @@ pub fn clump(argv: &[String], s: &mut Session) -> Result<(), String> {
         s.note(&format!("call: {CALL} for each of {} ids", units.len()));
         let (workers, inner) = share(run.threads, run.plain, units.len());
         let results: Vec<Called> = each(units.len(), workers, &|u| {
-            ld_clump_call(&unit_table(&raw, &dat, &units[u].1), mr_plink::Run::new(inner, run.plain))
+            ld_clump_call(unit_table(&raw, &dat, &units[u].1), Some(&units[u].1), mr_plink::Run::new(inner, run.plain))
         });
         let mut stack = Stack::default();
         let mut messages = Messages::new("clump", &["id"], "ids");

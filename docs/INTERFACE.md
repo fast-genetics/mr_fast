@@ -101,7 +101,7 @@ Options carry the names of the R arguments, with `-` for `_` where R has one:
 | `mr` | `--seed S` (default mode: 1 when not given; `--exact`: required when a method draws), `--method-list` (default R's six methods; `all` for every method but `mr_raps` and `mr_ivw_radial`), `--nboot 1000`, `--phi 1`, `--penk 20`, `--alpha 0.05`, `--mr false` to leave `mr()` out; `--heterogeneity` (`--heterogeneity-method-list`), `--pleiotropy`, `--singlesnp` (`--single-method`, `--all-method`), `--leaveoneout` (`--leaveoneout-method`), `--directionality`, `--steiger-filtering`; `--threads N` (default: what the process may use) and `--plain` (one thread, none of the shortcuts that keep the result: the code that follows the originals line by line), neither of which changes a result, a message or a file |
 | `presso` | `--seed S` (default mode: 1 when not given; `--exact`: required), `--OUTLIERtest false`, `--DISTORTIONtest false`, `--NbDistribution 1000`, `--SignifThreshold 0.05`, `--all-rows`, `--run-mr-presso`; `--threads N` (default: all the process may use; the pairs side by side, and the simulations of a pair on the threads that are left; the output does not depend on it), `--plain` (one thread, none of the shortcuts that keep the result: the reference they are tested against) |
 | `mv` | `--function mv_multiple`, `--intercept false`, `--instrument-specific false`, `--pval-threshold 5e-08`, `--harmonise`, `--harmonise-strictness 2` |
-| `clump` | `--function ld_clump`, `--clump-kb 10000`, `--clump-r2 0.001`, `--clump-p 0.99`, `--plink-files`; `--threads N` (default: all the process may use; nothing written depends on it), `--plain` (one thread and none of the shortcuts that keep the result: slower, the same files) |
+| `clump` | `--function ld_clump`, `--clump-kb 10000`, `--clump-r2 0.001`, `--clump-p 0.99`, `--plink-files`; `--beta-col beta`, `--se-col se` (the columns of effect and standard error that `clump-tiny-p` reads; they are written back under the names of the input); `--threads N` (default: all the process may use; nothing written depends on it), `--plain` (one thread and none of the shortcuts that keep the result: slower, the same files) |
 | `ld` | `--with-alleles true`, `--plink-files`; `--threads N` and `--plain` as for `clump` |
 
 Nothing is read from stdin, there is no configuration file, nothing is asked. An unknown
@@ -110,6 +110,20 @@ when given alone or with `true`, off with `false`. Every command takes `--exact`
 `--without LIST`. `harmonise`, `mr`, `presso`, `clump` and `ld` take
 `--threads N` and `--plain`; neither changes a result, a message or a file, in either mode.
 In the default mode the units run side by side on the threads.
+
+## P-values that a double cannot hold (`clump`)
+
+A p-value below 4.9e-324 reads as 0, so the strongest variants of a large study are tied
+and PLINK takes the first of them in the panel. In the default mode (`clump-tiny-p`) such
+p-values are put in the order in which they are written. For that the table must hold the
+p-values as the source file has them (`3.9E-1243`, as text). A table that went through R
+holds 0 there, and then only effect and standard error can help: rows written as 0 are
+taken by the larger |beta / se|, from the columns `--beta-col` and `--se-col`.
+
+The column `pval` of `PREFIX.clumped.tsv` is the double in both modes (0 for such a row),
+and the columns of effect and standard error keep the names and the place they have in
+the input, in both modes. Without `--beta-col` and `--se-col` the columns named `beta` and
+`se` are read, when the table has them and they are numbers.
 
 ## Tables
 

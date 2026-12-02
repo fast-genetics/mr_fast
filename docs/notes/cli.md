@@ -208,3 +208,10 @@ in the notes of its part (`docs/notes/`). On the command line they share three t
 (`crates/cli/src/corrected.rs`): the default mode must give the right value, which is what
 the exact mode gives on a second input where the error cannot arise, and the exact mode
 must not.
+
+One correction needs something from the command line. `clump-tiny-p` puts p-values that a
+double cannot hold in the order in which they are written, so `mr_fast clump` hands the
+library the text of every p-value field beside the number read from it. Where the table
+holds 0 (it went through R), the order comes from effect over standard error, read from
+the columns `--beta-col` and `--se-col` (default `beta` and `se`); the table that is
+written has the columns of the input under their own names, in both modes.

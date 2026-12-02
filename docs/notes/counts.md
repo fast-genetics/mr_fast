@@ -42,6 +42,9 @@ and are counted as units in which the single corrections change nothing.
 | `steiger-alignment` | `mr` | bundled | 341 | 1 | 1 | 0 | 1 | none | a warning is gone: 1; fewer rows than the baseline (directionality): 1; stops where the baseline does not: 1 |
 | `steiger-alignment` | `mr` | public, QTL | 80442 | 0 | 0 | 0 | 0 | none | none |
 | `steiger-alignment` | `mr` | public, traits | 180 | 0 | 0 | 0 | 0 | none | none |
+| `steiger-r-from-beta` | `mr` | bundled | 341 | 2 | 2 | 0 | 0 | 7.762e-2 (directionality: snp_r2.exposure) | a new warning: 1; a warning is gone: 1; another value (directionality: steiger_pval): 1 |
+| `steiger-r-from-beta` | `mr` | public, QTL | 80442 | 3 | 3 | 3 | 0 | none | a warning is gone: 3; an error is gone: 3; rows where the baseline has fewer (directionality): 3 |
+| `steiger-r-from-beta` | `mr` | public, traits | 180 | 43 | 43 | 9 | 0 | 2.088e-1 (directionality: snp_r2.exposure) | a warning is gone: 43; an error is gone: 9; rows where the baseline has fewer (directionality): 9 |
 | `harmonise-column-names` | `harmonise` | bundled | 67 | 0 | 0 | 0 | 0 | none | none |
 | `harmonise-column-names` | `harmonise` | public, QTL | 40221 | 0 | 0 | 0 | 0 | none | none |
 | `harmonise-column-names` | `harmonise` | public, traits | 90 | 0 | 0 | 0 | 0 | none | none |
@@ -60,15 +63,21 @@ and are counted as units in which the single corrections change nothing.
 | `clump-names` | `clump` | bundled | 90 | 0 | 0 | 0 | 0 | none | none |
 | `clump-names` | `clump` | public, QTL | 4564 | 0 | 0 | 0 | 0 | none | none |
 | `clump-names` | `clump` | public, traits | 10 | 0 | 0 | 0 | 0 | none | none |
+| `clump-single-variant` | `clump` | bundled | 90 | 0 | 0 | 0 | 0 | none | none |
+| `clump-single-variant` | `clump` | public, QTL | 4564 | 88 | 88 | 0 | 0 | none | fewer rows than the baseline (clumped): 88 |
+| `clump-single-variant` | `clump` | public, traits | 10 | 0 | 0 | 0 | 0 | none | none |
+| `clump-tiny-p` | `clump` | bundled | 90 | 0 | 0 | 0 | 0 | none | none |
+| `clump-tiny-p` | `clump` | public, QTL | 4564 | 0 | 0 | 0 | 0 | none | none |
+| `clump-tiny-p` | `clump` | public, traits | 10 | 0 | 0 | 0 | 0 | none | none |
 | all together | `clump` | bundled | 90 | 0 | 0 | 0 | 0 | none | none |
-| all together | `clump` | public, QTL | 4564 | 0 | 0 | 0 | 0 | none | none |
+| all together | `clump` | public, QTL | 4564 | 88 | 88 | 0 | 0 | none | fewer rows than the baseline (clumped): 88 |
 | all together | `clump` | public, traits | 10 | 0 | 0 | 0 | 0 | none | none |
 | all together | `harmonise` | bundled | 67 | 0 | 0 | 0 | 0 | none | none |
 | all together | `harmonise` | public, QTL | 40221 | 0 | 0 | 0 | 0 | none | none |
 | all together | `harmonise` | public, traits | 90 | 0 | 0 | 0 | 0 | none | none |
-| all together | `mr` | bundled | 341 | 2 | 2 | 0 | 0 | 4.849e-1 (directionality: snp_r2.outcome) | a warning is gone: 1 |
-| all together | `mr` | public, QTL | 80442 | 3 | 3 | 3 | 0 | none | an error is gone: 3; rows where the baseline has fewer (directionality): 3 |
-| all together | `mr` | public, traits | 180 | 42 | 42 | 9 | 0 | 2.078e-1 (directionality: snp_r2.outcome) | an error is gone: 9; rows where the baseline has fewer (directionality): 9 |
+| all together | `mr` | bundled | 341 | 2 | 2 | 0 | 0 | 9.188e-2 (directionality: snp_r2.outcome) | a new warning: 1; a warning is gone: 1; another value (directionality: steiger_pval): 1 |
+| all together | `mr` | public, QTL | 80442 | 3 | 3 | 3 | 0 | none | a warning is gone: 3; an error is gone: 3; rows where the baseline has fewer (directionality): 3 |
+| all together | `mr` | public, traits | 180 | 43 | 43 | 9 | 0 | 2.088e-1 (directionality: snp_r2.exposure) | a warning is gone: 43; an error is gone: 9; rows where the baseline has fewer (directionality): 9 |
 | all together | `mv` | bundled | 418 | 72 | 72 | 72 | 0 | none | an error is gone: 72; rows where the baseline has fewer (mv): 72; rows where the baseline has fewer (mv_marginal_outcome): 24; rows where the baseline has fewer (mv_plots): 13 |
 | all together | `presso` | bundled | 75 | 2 | 2 | 0 | 0 | none | a number where the baseline has NA (presso: Causal Estimate): 2; a number where the baseline has NA (presso: P-value): 2; a number where the baseline has NA (presso: Sd): 2; a number where the baseline has NA (presso: T-stat): 2; a warning is gone: 2 |
 | all together | `presso` | public, QTL | 11080 | 7 | 6 | 0 | 0 | none | a number where the baseline has NA (presso: Causal Estimate): 6; a number where the baseline has NA (presso: P-value): 6; a number where the baseline has NA (presso: Sd): 6; a number where the baseline has NA (presso: T-stat): 6; a warning is gone: 6 |

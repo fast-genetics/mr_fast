@@ -855,28 +855,59 @@ fn each_correction_has_its_switch() {
         run(&a, &out);
         out
     };
-    assert_eq!(cases.len(), mr_fixes::ALL.len() - 2);
+    for f in mr_fixes::ALL { assert!(f.name == "seed-per-pair" || f.name == "pair-isolation" || cases.iter().any(|c| c.change == f.name), "no case for {}", f.name); }
     for case in &cases {
-        let n = case.change;
-        let right = match &case.right { Right::Exact(args) => cells(case, &go(args, &[], &format!("{n}.right"))), Right::Cells(c) => Some(c.iter().map(|r| r.iter().map(|x| x.to_string()).collect()).collect()) };
-        assert!(right.as_ref().map(|r| !r.is_empty()).unwrap_or(false), "{n}: no right value");
-        let all = go(&case.run, &[], &format!("{n}.all"));
-        assert!(said(&all, n) && cells(case, &all) == right, "{n}: every change on");
-        let without = go(&case.run, &strs(&["--without", n]), &format!("{n}.without"));
-        assert!(!said(&without, n), "{n}: --without {n} still says it");
-        let only = go(&case.run, &strs(&["--without", &all_but(&["seed-per-pair", "pair-isolation", n])]), &format!("{n}.only"));
-        assert!(said(&only, n), "{n}: alone it does not say it");
-        let none = go(&case.run, &two_only(), &format!("{n}.none"));
-        assert!(!said(&none, n), "{n}: with every correction off");
+        let (n, t) = (case.change, case.tag);
+        let right = match &case.right { Right::Exact(args) => cells(case, &go(args, &[], &format!("{t}.right"))), Right::Cells(c) => Some(c.iter().map(|r| r.iter().map(|x| x.to_string()).collect()).collect()) };
+        assert!(right.as_ref().map(|r| !r.is_empty()).unwrap_or(false), "{t}: no right value");
+        let all = go(&case.run, &[], &format!("{t}.all"));
+        assert!(said(&all, n) && cells(case, &all) == right, "{t}: every change on");
+        let without = go(&case.run, &strs(&["--without", n]), &format!("{t}.without"));
+        assert!(!said(&without, n), "{t}: --without {n} still says it");
+        let only = go(&case.run, &strs(&["--without", &all_but(&["seed-per-pair", "pair-isolation", n])]), &format!("{t}.only"));
+        assert!(said(&only, n), "{t}: alone it does not say it");
+        let none = go(&case.run, &two_only(), &format!("{t}.none"));
+        assert!(!said(&none, n), "{t}: with every correction off");
         if let Some(exact) = &case.exact {
-            let exact = go(exact, &[], &format!("{n}.exact"));
-            assert!(cells(case, &without) != right, "{n}: --without {n} gives the corrected value");
-            assert!(cells(case, &none) == cells(case, &exact) && cells(case, &exact) != right, "{n}: with every correction off the value is not the exact mode's");
+            let exact = go(exact, &[], &format!("{t}.exact"));
+            assert!(cells(case, &without) != right, "{t}: --without {n} gives the corrected value");
+            assert!(cells(case, &none) == cells(case, &exact) && cells(case, &exact) != right, "{t}: with every correction off the value is not the exact mode's");
         } else {
             // the one change that alters no result
-            assert!(cells(case, &without) == right && cells(case, &none) == right, "{n}");
+            assert!(cells(case, &without) == right && cells(case, &none) == right, "{t}");
         }
     }
+}
+
+/// `clump-single-variant` makes an id with one row go through PLINK, so such an id can now
+/// stop: a negative p-value stops PLINK. It is isolated like any other id: no rows for it,
+/// its error and the line of the change in messages.tsv, exit status 1, the other ids kept.
+/// The exact mode keeps the row without asking PLINK.
+#[test]
+fn a_single_row_that_stops_is_isolated() {
+    let dir = scratch("default_single_stops");
+    let bim = std::fs::read_to_string(format!("{}.bim", panel())).unwrap();
+    let names: Vec<&str> = bim.lines().filter_map(|l| l.split_whitespace().nth(1)).collect();
+    let input = dir.join("in.tsv");
+    std::fs::write(&input, format!("rsid\tpval\tid\n{}\t1e-6\ta\n{}\t-0.5\tnegative\n{}\t1e-7\tc\n{}\t1e-8\tc\n", names[10], names[300], names[650], names[800])).unwrap();
+    let go = |more: &[&str], name: &str| {
+        let out = dir.join(name).to_str().unwrap().to_string();
+        let (ran, stderr) = run(&[strs(&["clump", "--bfile", &panel(), "--in", input.to_str().unwrap(), "--clump-kb", "250", "--clump-r2", "0.1", "--clump-p", "1"]), strs(more)].concat(), &out);
+        let rsid: Vec<String> = read(&format!("{out}.clumped.tsv")).map(|t| t.col("rsid").unwrap().iter().map(|c| c.text.clone()).collect()).unwrap_or_default();
+        (ran.status, stderr, rsid, out)
+    };
+    let (status, _, rsid, _) = go(&["--exact"], "exact");
+    assert_eq!((status, rsid), (0, strs(&[names[10], names[300], names[650], names[800]])));
+    let (status, stderr, rsid, out) = go(&[], "default");
+    assert_eq!((status, rsid), (1, strs(&[names[10], names[650], names[800]])), "{stderr}");
+    let m = read(&format!("{out}.messages.tsv")).unwrap();
+    let lines: Vec<(String, String, String)> = (0..m.nrow()).map(|r| (m.col("id").unwrap()[r].text.clone(), m.col("kind").unwrap()[r].text.clone(), m.col("text").unwrap()[r].text.clone())).collect();
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert!(lines[0].0 == "negative" && lines[0].1 == "changed" && lines[0].2.starts_with("clump-single-variant: id negative: its one row") && lines[0].2.contains("stops the call"), "{lines:?}");
+    assert!(lines[1].0 == "negative" && lines[1].1 == "error" && lines[1].2.starts_with("plink clumping failed (exit status "), "{lines:?}");
+    // without the change the id keeps its row, as in the exact mode
+    let (status, _, rsid, _) = go(&["--without", "clump-single-variant"], "without");
+    assert_eq!((status, rsid.len()), (0, 4));
 }
 
 #[test]

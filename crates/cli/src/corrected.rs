@@ -25,6 +25,8 @@ pub enum Right {
 pub struct Case {
     /// The name of the change.
     pub change: &'static str,
+    /// The name of the case in its files (a change can have more than one case).
+    pub tag: &'static str,
     /// The command of the default mode, without `--out`; `@` stands for the directory.
     pub run: String,
     /// The same call in the exact mode: it must not give the right value (None for the one
@@ -47,12 +49,17 @@ fn text(s: &str) -> String { s.to_string() }
 
 /// A harmonised table of one pair with what `directionality_test` reads; `skip` leaves a
 /// variant out.
-fn steiger(p_exp: [f64; 4], p_out: [f64; 4], n_out: [f64; 4], r: Option<([f64; 4], [f64; 4])>, skip: Option<usize>) -> String {
+fn steiger(p_exp: [f64; 4], p_out: [f64; 4], n_out: [f64; 4], r: Option<([f64; 4], [f64; 4])>, skip: Option<usize>) -> String { steiger_with(p_exp, p_out, n_out, r, skip, None) }
+/// The same with the effects and standard errors of the exposure (those of the outcome are
+/// the same for every variant).
+fn steiger_with(p_exp: [f64; 4], p_out: [f64; 4], n_out: [f64; 4], r: Option<([f64; 4], [f64; 4])>, skip: Option<usize>, effects: Option<([f64; 4], [f64; 4])>) -> String {
     let mut header = vec!["SNP", "id.exposure", "exposure", "id.outcome", "outcome", "pval.exposure", "pval.outcome", "samplesize.exposure", "samplesize.outcome"];
     if r.is_some() { header.extend(["r.exposure", "r.outcome"]); }
+    if effects.is_some() { header.extend(["beta.exposure", "se.exposure", "beta.outcome", "se.outcome"]); }
     let rows = (0..4).filter(|i| Some(*i) != skip).map(|i| {
         let mut row = vec![format!("rs{}", i + 1), text("e1"), text("e1"), text("o1"), text("o1"), fmt_f64(p_exp[i]), fmt_f64(p_out[i]), text("30000"), fmt_f64(n_out[i])];
         if let Some((re, ro)) = r { row.extend([fmt_f64(re[i]), fmt_f64(ro[i])]); }
+        if let Some((b, se)) = effects { row.extend([fmt_f64(b[i]), fmt_f64(se[i]), text("0.01"), text("0.005")]); }
         row
     }).collect();
     table(&header, rows)
@@ -97,10 +104,11 @@ pub fn cases() -> (Vec<(String, Vec<u8>)>, Vec<Case>) {
     // ---- the Steiger test (tsmr: steiger_outcome_r, steiger_p_zero, steiger_alignment) ----
     let (p_exp, p_out, n_out) = ([1e-12, 3e-9, 2e-10, 5e-8], [0.03, 1e-4, 0.2, 0.01], [50000.0; 4]);
     let steiger_columns = vec!["snp_r2.exposure", "snp_r2.outcome", "correct_causal_direction", "steiger_pval"];
+    let steiger_columns = steiger_columns;
     let mut steiger_case = |change: &'static str, a: String, b: String| {
         file(&format!("fix.{change}.tsv"), a);
         file(&format!("fix.{change}.right.tsv"), b);
-        cases.push(Case { change, run: format!("mr --mr false --directionality --dat @/fix.{change}.tsv"), exact: Some(format!("mr --exact --mr false --directionality --dat @/fix.{change}.tsv")),
+        cases.push(Case { change, tag: change, run: format!("mr --mr false --directionality --dat @/fix.{change}.tsv"), exact: Some(format!("mr --exact --mr false --directionality --dat @/fix.{change}.tsv")),
             right: Right::Exact(format!("mr --exact --mr false --directionality --dat @/fix.{change}.right.tsv")), table: "directionality.tsv", rows: None, columns: steiger_columns.clone() });
     };
     // a p-value of 0 at the exposure in the second variant: right is the table without it
@@ -113,6 +121,18 @@ pub fn cases() -> (Vec<(String, Vec<u8>)>, Vec<Case>) {
     let (r_exp, r_out, no_p) = ([0.05, NA, NA, 0.03], [0.01, 0.02, 0.005, 0.012], { let mut p = p_exp; p[2] = NA; p });
     steiger_case("steiger-alignment", steiger(no_p, p_out, n_out, Some((r_exp, r_out)), None), steiger(no_p, p_out, n_out, Some((r_exp, r_out)), Some(2)));
 
+    // A p-value of 0 at the exposure in the second variant, with its effect and standard
+    // error. The original gives the variant no r. Right: the original on the table in which
+    // the r of that variant is given, computed here by the formula of get_r_from_bsen:
+    // F = (b / se)^2, r = sqrt(F / (n - 2 + F)).
+    let (b_exp, se_exp): ([f64; 4], [f64; 4]) = ([0.07, 0.2, 0.06, 0.05], [0.01, 0.004, 0.01, 0.01]);
+    let f: f64 = (b_exp[1] / se_exp[1]) * (b_exp[1] / se_exp[1]);
+    let r = (f / (30000.0 - 2.0 + f)).sqrt();
+    file("fix.steiger-r-from-beta.tsv", steiger_with(zero_exp, p_out, n_out, None, None, Some((b_exp, se_exp))));
+    file("fix.steiger-r-from-beta.right.tsv", steiger_with(zero_exp, p_out, n_out, Some(([NA, r, NA, NA], [NA; 4])), None, Some((b_exp, se_exp))));
+    cases.push(Case { change: "steiger-r-from-beta", tag: "steiger-r-from-beta", run: text("mr --mr false --directionality --dat @/fix.steiger-r-from-beta.tsv"), exact: Some(text("mr --exact --mr false --directionality --dat @/fix.steiger-r-from-beta.tsv")),
+        right: Right::Exact(text("mr --exact --mr false --directionality --dat @/fix.steiger-r-from-beta.right.tsv")), table: "directionality.tsv", rows: None, columns: steiger_columns.clone() });
+
     // ---- harmonise_data (tsmr: harmonise_column_names, harmonise_text_alleles) ----
     // four variants: alleles that do not fit, a palindrome near one half, a clear palindrome;
     // with a column named `remove` the original keeps all four
@@ -121,7 +141,7 @@ pub fn cases() -> (Vec<(String, Vec<u8>)>, Vec<Case>) {
     file("fix.harmonise-column-names.exposure.tsv", e);
     file("fix.harmonise-column-names.right.exposure.tsv", e_right);
     file("fix.harmonise-column-names.outcome.tsv", o);
-    cases.push(Case { change: "harmonise-column-names", run: text("harmonise --exposure @/fix.harmonise-column-names.exposure.tsv --outcome @/fix.harmonise-column-names.outcome.tsv"),
+    cases.push(Case { change: "harmonise-column-names", tag: "harmonise-column-names", run: text("harmonise --exposure @/fix.harmonise-column-names.exposure.tsv --outcome @/fix.harmonise-column-names.outcome.tsv"),
         exact: Some(text("harmonise --exact --exposure @/fix.harmonise-column-names.exposure.tsv --outcome @/fix.harmonise-column-names.outcome.tsv")),
         right: Right::Exact(text("harmonise --exact --exposure @/fix.harmonise-column-names.right.exposure.tsv --outcome @/fix.harmonise-column-names.outcome.tsv")),
         table: "harmonised.tsv", rows: None, columns: vec!["SNP", "mr_keep"] });
@@ -132,7 +152,7 @@ pub fn cases() -> (Vec<(String, Vec<u8>)>, Vec<Case>) {
     file("fix.harmonise-text-alleles.exposure.tsv", e);
     file("fix.harmonise-text-alleles.right.exposure.tsv", e_right);
     file("fix.harmonise-text-alleles.outcome.tsv", o);
-    cases.push(Case { change: "harmonise-text-alleles", run: text("harmonise --exposure @/fix.harmonise-text-alleles.exposure.tsv --outcome @/fix.harmonise-text-alleles.outcome.tsv"),
+    cases.push(Case { change: "harmonise-text-alleles", tag: "harmonise-text-alleles", run: text("harmonise --exposure @/fix.harmonise-text-alleles.exposure.tsv --outcome @/fix.harmonise-text-alleles.outcome.tsv"),
         exact: Some(text("harmonise --exact --exposure @/fix.harmonise-text-alleles.exposure.tsv --outcome @/fix.harmonise-text-alleles.outcome.tsv")),
         right: Right::Exact(text("harmonise --exact --exposure @/fix.harmonise-text-alleles.right.exposure.tsv --outcome @/fix.harmonise-text-alleles.outcome.tsv")),
         table: "harmonised.tsv", rows: None, columns: vec!["SNP", "effect_allele.exposure", "effect_allele.outcome", "beta.outcome", "eaf.outcome", "mr_keep"] });
@@ -141,7 +161,7 @@ pub fn cases() -> (Vec<(String, Vec<u8>)>, Vec<Case>) {
     let mut mv_case = |change: &'static str, function: &str, tables: (String, String), right: (String, String), rows: Option<(&'static str, Vec<&'static str>)>| {
         for (name, content) in [("exposures", tables.0), ("outcome", tables.1), ("right.exposures", right.0), ("right.outcome", right.1)] { file(&format!("fix.{change}.{name}.tsv"), content); }
         let call = |mode: &str, which: &str| format!("mv{mode} --function {function} --exposures @/fix.{change}.{which}exposures.tsv --outcome @/fix.{change}.{which}outcome.tsv");
-        cases.push(Case { change, run: call("", ""), exact: Some(call(" --exact", "")), right: Right::Exact(call(" --exact", "right.")), table: "mv.tsv", rows, columns: vec!["id.exposure", "b", "se", "pval"] });
+        cases.push(Case { change, tag: change, run: call("", ""), exact: Some(call(" --exact", "")), right: Right::Exact(call(" --exact", "right.")), table: "mv.tsv", rows, columns: vec!["id.exposure", "b", "se", "pval"] });
     };
     // three exposures; A has no effect at the instruments of B, so the regression on them
     // cannot estimate A and the original reports C's estimate for B. Right: B without A.
@@ -166,13 +186,13 @@ pub fn cases() -> (Vec<(String, Vec<u8>)>, Vec<Case>) {
     // original gives NA for the outlier-corrected estimate; right is the run with it.
     file("fix.presso-corrected-estimate.tsv", presso(&[0.5, -0.4, 0.06, 0.055, 0.07, 0.06, 0.07, 0.05, 0.06, 0.065]));
     let call = |more: &str| format!("presso {more} --OUTLIERtest --NbDistribution 400 --dat @/fix.presso-corrected-estimate.tsv");
-    cases.push(Case { change: "presso-corrected-estimate", run: call("--seed 1"), exact: Some(call(&format!("--exact --seed {s}"))), right: Right::Exact(call(&format!("--exact --seed {s} --DISTORTIONtest"))),
+    cases.push(Case { change: "presso-corrected-estimate", tag: "presso-corrected-estimate", run: call("--seed 1"), exact: Some(call(&format!("--exact --seed {s}"))), right: Right::Exact(call(&format!("--exact --seed {s} --DISTORTIONtest"))),
         table: "presso.tsv", rows: Some(("MR Analysis", vec!["Outlier-corrected"])), columns: main.clone() });
     // six variants, five of them outliers: the one that is left is drawn. The result is the
     // original's (the random stream is left in another state), and the run says so.
     file("fix.presso-sample-one.tsv", presso(&[1.0, -1.0, 0.5, 0.06, -0.5, 0.3]));
     let call = |more: &str| format!("presso {more} --OUTLIERtest --DISTORTIONtest --NbDistribution 50 --dat @/fix.presso-sample-one.tsv");
-    cases.push(Case { change: "presso-sample-one", run: call("--seed 1"), exact: None, right: Right::Exact(call(&format!("--exact --seed {s}"))), table: "presso.tsv", rows: None, columns: main });
+    cases.push(Case { change: "presso-sample-one", tag: "presso-sample-one", run: call("--seed 1"), exact: None, right: Right::Exact(call(&format!("--exact --seed {s}"))), table: "presso.tsv", rows: None, columns: main });
 
     // ---- clumping (plink: tests/fixes.rs, the panel whose variants have odd names) ----
     files.push(("fix.odd.bed".into(), include_bytes!("../../plink/tests/fixtures/odd_panel/panel.bed").to_vec()));
@@ -183,7 +203,46 @@ pub fn cases() -> (Vec<(String, Vec<u8>)>, Vec<Case>) {
     // reads PLINK's names T and F back as TRUE and FALSE and loses both rows.
     files.push(("fix.clump-names.tsv".into(), b"rsid\tpval\tid\nT\t1e-8\tc\nF\t2e-8\tc\nrsA\t3e-8\tb\n1:1000\t4e-8\tb\n".to_vec()));
     let call = |mode: &str| format!("clump{mode} --bfile @/fix.odd --in @/fix.clump-names.tsv --clump-r2 0.99 --clump-p 1");
-    cases.push(Case { change: "clump-names", run: call(""), exact: Some(call(" --exact")), right: Right::Cells(vec![vec!["T"], vec!["F"], vec!["rsA"], vec!["1:1000"]]), table: "clumped.tsv", rows: None, columns: vec!["rsid"] });
+    cases.push(Case { change: "clump-names", tag: "clump-names", run: call(""), exact: Some(call(" --exact")), right: Right::Cells(vec![vec!["T"], vec!["F"], vec!["rsA"], vec!["1:1000"]]), table: "clumped.tsv", rows: None, columns: vec!["rsid"] });
+
+    // ---- clumping on the panel of the bundled key (plink: tests/fixes.rs, tests/tiny.rs) ----
+    files.push(("fix.big.bed".into(), include_bytes!("../../../tests/golden/clump_panel/panel.bed").to_vec()));
+    files.push(("fix.big.bim".into(), include_bytes!("../../../tests/golden/clump_panel/panel.bim").to_vec()));
+    files.push(("fix.big.fam".into(), include_bytes!("../../../tests/golden/clump_panel/panel.fam").to_vec()));
+    let names: Vec<&str> = include_str!("../../../tests/golden/clump_panel/panel.bim").lines().filter_map(|l| l.split_whitespace().nth(1)).collect();
+    // An id with one row whose variant no panel has, one with a row of the panel, one with two
+    // rows. The original keeps a single row without asking PLINK. Right: the original itself
+    // when each id with one row has a second row that PLINK cannot use (a variant of no
+    // panel), so that the id goes through PLINK as an id with several rows does.
+    let single = |second: bool| {
+        let mut t = String::from("rsid\tpval\tid\n");
+        for (id, variant, p) in [("in_panel", names[10], "1e-6"), ("not_in_panel", "rs_nowhere", "1e-9"), ("two_rows", names[650], "1e-7"), ("two_rows", names[800], "1e-8")] {
+            t.push_str(&format!("{variant}\t{p}\t{id}\n"));
+            if second && id != "two_rows" { t.push_str(&format!("rs_of_no_panel\t1e-3\t{id}\n")); }
+        }
+        t.into_bytes()
+    };
+    files.push(("fix.clump-single-variant.tsv".into(), single(false)));
+    files.push(("fix.clump-single-variant.right.tsv".into(), single(true)));
+    let call = |mode: &str, which: &str| format!("clump{mode} --bfile @/fix.big --in @/fix.clump-single-variant.{which}tsv --clump-kb 250 --clump-r2 0.1 --clump-p 0.01");
+    cases.push(Case { change: "clump-single-variant", tag: "clump-single-variant", run: call("", ""), exact: Some(call(" --exact", "")), right: Right::Exact(call(" --exact", "right.")), table: "clumped.tsv", rows: None, columns: vec!["rsid"] });
+    // Three neighbours of one clump (r2 0.001: one of them is kept). Their p-values are below
+    // the smallest double and all read as 0, so the original keeps the first in the panel.
+    // Right: the original on the table whose p-values are doubles in the order as written.
+    let tiny = |p: [&str; 3], effects: Option<[&str; 3]>| {
+        let mut t = String::from(if effects.is_some() { "rsid\tpval\tid\tb\tstderr\n" } else { "rsid\tpval\tid\n" });
+        for i in 0..3 { t.push_str(&format!("{}\t{}\tx{}\n", names[100 + i], p[i], effects.map(|e| format!("\t{}\t0.01", e[i])).unwrap_or_default())); }
+        t.into_bytes()
+    };
+    files.push(("fix.clump-tiny-p.tsv".into(), tiny(["3E-400", "1E-500", "2.2E-328"], None)));
+    files.push(("fix.clump-tiny-p.right.tsv".into(), tiny(["2e-300", "1e-300", "3e-300"], None)));
+    let call = |mode: &str, which: &str| format!("clump{mode} --bfile @/fix.big --in @/fix.clump-tiny-p.{which}tsv --clump-p 1");
+    cases.push(Case { change: "clump-tiny-p", tag: "clump-tiny-p", run: call("", ""), exact: Some(call(" --exact", "")), right: Right::Exact(call(" --exact", "right.")), table: "clumped.tsv", rows: None, columns: vec!["rsid"] });
+    // The same three written as 0, as a table that went through R has them, with effects
+    // over standard errors of 10, 30 and 20 in columns of other names than beta and se.
+    files.push(("fix.clump-tiny-p-effects.tsv".into(), tiny(["0", "0", "0"], Some(["0.10", "-0.30", "0.20"]))));
+    let call = |mode: &str| format!("clump{mode} --bfile @/fix.big --in @/fix.clump-tiny-p-effects.tsv --clump-p 1 --beta-col b --se-col stderr");
+    cases.push(Case { change: "clump-tiny-p", tag: "clump-tiny-p-effects", run: call(""), exact: Some(call(" --exact")), right: Right::Exact(text("clump --exact --bfile @/fix.big --in @/fix.clump-tiny-p.right.tsv --clump-p 1")), table: "clumped.tsv", rows: None, columns: vec!["rsid"] });
     (files, cases)
 }
 
@@ -213,14 +272,14 @@ pub fn run_in(dir: &str) -> Result<(usize, Vec<String>), String> {
     let go = |args: &str, out: &str| { let mut a: Vec<String> = args.split(' ').filter(|x| !x.is_empty()).map(|x| x.replace('@', dir)).collect(); a.extend(["--out".to_string(), out.to_string()]); crate::run(&a, true).0 };
     let mut failures = Vec::new();
     for case in &cases {
-        let out = |what: &str| format!("{dir}/fix.{}.{what}", case.change);
+        let out = |what: &str| format!("{dir}/fix.{}.{what}", case.tag);
         go(&case.run, &out("default"));
         let got = cells(case, &out("default"));
         let right: Option<Vec<Vec<String>>> = match &case.right {
             Right::Exact(args) => { go(args, &out("right_run")); cells(case, &out("right_run")) }
             Right::Cells(c) => Some(c.iter().map(|r| r.iter().map(|x| x.to_string()).collect()).collect()),
         };
-        let fail = |what: &str, failures: &mut Vec<String>| failures.push(format!("{}: {what}", case.change));
+        let fail = |what: &str, failures: &mut Vec<String>| failures.push(format!("{}: {what}", case.tag));
         if right.as_ref().map(|r| r.is_empty()).unwrap_or(true) { fail("no right value to compare with", &mut failures); continue; }
         if got != right { fail("the default mode does not give the corrected value", &mut failures); }
         if !said(&out("default"), case.change) { fail("the run does not say that the change altered it", &mut failures); }
@@ -235,15 +294,15 @@ pub fn run_in(dir: &str) -> Result<(usize, Vec<String>), String> {
 
 #[cfg(test)]
 mod tests {
-    /// Every change that corrects an original has a case (the two changes of the layout are
+    /// Every change that corrects an original has a case, and every case a name of its own (the two changes of the layout are
     /// checked by `selftest::default_mode`).
     #[test]
     fn a_case_for_every_correction() {
         let (_, cases) = super::cases();
         for f in mr_fixes::ALL {
             if f.name == "seed-per-pair" || f.name == "pair-isolation" { continue; }
-            assert_eq!(cases.iter().filter(|c| c.change == f.name).count(), 1, "{}", f.name);
+            assert!(cases.iter().any(|c| c.change == f.name), "{}", f.name);
         }
-        assert_eq!(cases.len(), mr_fixes::ALL.len() - 2);
+        for c in &cases { assert_eq!(cases.iter().filter(|d| d.tag == c.tag).count(), 1, "{}", c.tag); }
     }
 }

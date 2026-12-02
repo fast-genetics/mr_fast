@@ -215,7 +215,7 @@ pub fn selftest(argv: &[String]) -> i32 {
     if !a.has("keep") { let _ = std::fs::remove_dir_all(&dir); }
     match result {
         Err(e) => { eprintln!("mr_fast selftest: {e}"); 2 }
-        Ok((units, corrections, f)) if f.is_empty() => { println!("selftest: ok ({} calls of the answer key in the exact mode, identical on the bits; the default mode on {units} pairs and ids, each as the exact mode gives it alone with its seed; {corrections} corrections, each with the right value on a small case where the exact mode shows the error)", steps().len()); 0 }
+        Ok((units, corrections, f)) if f.is_empty() => { println!("selftest: ok ({} calls of the answer key in the exact mode, identical on the bits; the default mode on {units} pairs and ids, each as the exact mode gives it alone with its seed; {corrections} small cases of the corrections, each with the right value where the exact mode shows the error)", steps().len()); 0 }
         Ok((_, _, f)) => { for line in &f { println!("selftest: DIFFERENT {line}"); } println!("selftest: {} checks differ", f.len()); 1 }
     }
 }
