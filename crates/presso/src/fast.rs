@@ -5,9 +5,10 @@
 //! and the same random numbers taken from the stream in the same order. The plain path
 //! (`crate::presso::mr_presso`) is the reference: the tests require the same result, the same
 //! warnings and the same error from both.
-use crate::presso::{format_results, pvalue_or_below, transform, Data, Results};
+use crate::presso::{format_results, pvalue_or_below, sampled_population, transform, Data, Results};
 use crate::stream::{finish_norm, rnorm_case, RnormCase, Stream};
 use mr_base::{is_na, Frame, Outcome, Value, NA_REAL};
+use mr_fixes::Fixes;
 use mr_rlib::nmath::r_pow;
 use mr_rlib::rng::WARN_NAS;
 use mr_rstats::linalg::Matrix;
@@ -116,16 +117,27 @@ fn part_size(threads: usize, nrep: usize, cost: usize) -> usize {
 pub fn mr_presso_fast(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &str, sd_exposure: &[&str],
                       outlier_test: bool, distortion_test: bool, signif_threshold: f64, nb_distribution: f64,
                       seed: Option<i32>, stream: &mut Stream, threads: usize) -> Outcome {
+    mr_presso_fast_fixes(data, beta_outcome, beta_exposure, sd_outcome, sd_exposure, outlier_test, distortion_test,
+                         signif_threshold, nb_distribution, seed, stream, threads, Fixes::none()).0
+}
+
+/// [`mr_presso_fast`] with the changes `fixes` of the default mode: the result, the warnings,
+/// the error, the messages and the state of the stream of `crate::presso::mr_presso_fixes`.
+#[allow(clippy::too_many_arguments)]
+pub fn mr_presso_fast_fixes(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &str, sd_exposure: &[&str],
+                            outlier_test: bool, distortion_test: bool, signif_threshold: f64, nb_distribution: f64,
+                            seed: Option<i32>, stream: &mut Stream, threads: usize, fixes: Fixes) -> (Outcome, Vec<String>) {
     let mut warnings = Vec::new();
+    let mut notes = Vec::new();
     let value = run(data, beta_outcome, beta_exposure, sd_outcome, sd_exposure, outlier_test, distortion_test,
-                    signif_threshold, nb_distribution, seed, stream, threads.max(1), &mut warnings);
-    Outcome { warnings, value }
+                    signif_threshold, nb_distribution, seed, stream, threads.max(1), fixes, &mut warnings, &mut notes);
+    (Outcome { warnings, value }, notes)
 }
 
 #[allow(clippy::too_many_arguments)]
 fn run(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &str, sd_exposure: &[&str],
        outlier_test: bool, distortion_test: bool, thr: f64, nb: f64,
-       seed: Option<i32>, stream: &mut Stream, threads: usize, warnings: &mut Vec<String>) -> Result<Value, String> {
+       seed: Option<i32>, stream: &mut Stream, threads: usize, fixes: Fixes, warnings: &mut Vec<String>, notes: &mut Vec<String>) -> Result<Value, String> {
     if let Some(s) = seed { *stream = Stream::set_seed(s); }
     let Data { bx_name, rownames, n, by, bx, sy, sx, w, sqw, nrep } = transform(data, beta_outcome, beta_exposure, sd_outcome, sd_exposure, thr, nb)?;
     let mut outlier_test = outlier_test;
@@ -245,7 +257,7 @@ fn run(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &st
             // getRandomBias, as the plain path: per replicate n - k permutations of which the
             // first element is kept, and the regression on the first n - k of
             // c(refOutlier, draws). Only those of the draws that the regression uses are stored.
-            let population: Vec<usize> = if others.len() == 1 { (0..=others[0]).collect() } else { others.clone() };
+            let population = sampled_population(&others, fixes, notes);
             let m = population.len();
             let used = (n - k).saturating_sub(k);
             let start = stream.clone();

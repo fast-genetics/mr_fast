@@ -4,6 +4,7 @@
 //! the outlier test, the distortion test, and the list it returns. The steps keep the
 //! numbers of the comments of the original (0 to 5).
 use mr_base::{is_na, Frame, Outcome, Value, NA_REAL};
+use mr_fixes::{Fixes, PRESSO_SAMPLE_ONE};
 use mr_plink::rnum::as_character;
 use mr_rlib::nmath::{pt, r_pow};
 use mr_rlib::rng::{Rng, WARN_NAS};
@@ -137,16 +138,46 @@ pub(crate) fn transform<'a>(data: &Frame, beta_outcome: &str, beta_exposure: &[&
 pub fn mr_presso(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &str, sd_exposure: &[&str],
                  outlier_test: bool, distortion_test: bool, signif_threshold: f64, nb_distribution: f64,
                  seed: Option<i32>, rng: &mut Rng) -> Outcome {
+    mr_presso_fixes(data, beta_outcome, beta_exposure, sd_outcome, sd_exposure, outlier_test, distortion_test,
+                    signif_threshold, nb_distribution, seed, rng, Fixes::none()).0
+}
+
+/// [`mr_presso`] with the changes `fixes` of the default mode (of them `presso-sample-one`
+/// is this function's). Beside the result come the messages `mr_fast: <name>: ...` of the
+/// changes that made this call differ from the original; without changes there is none and
+/// the result is that of [`mr_presso`].
+#[allow(clippy::too_many_arguments)]
+pub fn mr_presso_fixes(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &str, sd_exposure: &[&str],
+                       outlier_test: bool, distortion_test: bool, signif_threshold: f64, nb_distribution: f64,
+                       seed: Option<i32>, rng: &mut Rng, fixes: Fixes) -> (Outcome, Vec<String>) {
     let mut warnings = Vec::new();
+    let mut notes = Vec::new();
     let value = run(data, beta_outcome, beta_exposure, sd_outcome, sd_exposure, outlier_test, distortion_test,
-                    signif_threshold, nb_distribution, seed, rng, &mut warnings);
-    Outcome { warnings, value }
+                    signif_threshold, nb_distribution, seed, rng, fixes, &mut warnings, &mut notes);
+    (Outcome { warnings, value }, notes)
+}
+
+/// The variants `sample(setdiff(1:nrow(data), refOutlier))` permutes, numbered from 0, and
+/// the message of `presso-sample-one` when the change made them other than the original's.
+///
+/// With one variant left that is not an outlier, `sample()` is given a single number v and
+/// permutes 1 .. v (R's `sample(x)` with `x` of length one). With the change that variant is
+/// drawn, as `x[sample.int(length(x))]` draws it (the form that R's help of `sample` gives
+/// for this case): one number of the stream per draw. The two are the same when v is 1.
+pub(crate) fn sampled_population(others: &[usize], fixes: Fixes, notes: &mut Vec<String>) -> Vec<usize> {
+    if others.len() != 1 { return others.to_vec(); }
+    if !fixes.has(PRESSO_SAMPLE_ONE) { return (0..=others[0]).collect(); }
+    if others[0] > 0 {
+        notes.push(format!("mr_fast: {}: one variant (row {}) is not an outlier: the distortion test drew that variant, where the original draws among rows 1 to {}. The result of this call is the same (the draw is not among the rows of the regression); the random stream is left in another state.",
+                           PRESSO_SAMPLE_ONE.name, others[0] + 1, others[0] + 1));
+    }
+    others.to_vec()
 }
 
 #[allow(clippy::too_many_arguments)]
 fn run(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &str, sd_exposure: &[&str],
        outlier_test: bool, distortion_test: bool, thr: f64, nb: f64,
-       seed: Option<i32>, rng: &mut Rng, warnings: &mut Vec<String>) -> Result<Value, String> {
+       seed: Option<i32>, rng: &mut Rng, fixes: Fixes, warnings: &mut Vec<String>, notes: &mut Vec<String>) -> Result<Value, String> {
     if let Some(s) = seed { *rng = Rng::set_seed(s); }
     let Data { bx_name, rownames, n, by, bx, sy, sx, w, sqw, nrep } = transform(data, beta_outcome, beta_exposure, sd_outcome, sd_exposure, thr, nb)?;
     let mut outlier_test = outlier_test;
@@ -233,10 +264,11 @@ fn run(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &st
         } else {
             // getRandomBias: n - k times sample(setdiff(1:nrow(data), refOutlier))[1]. The whole
             // permutation is drawn each time and its first element kept. With a single variant
-            // that is not an outlier, sample() permutes 1 .. that variant's number instead.
+            // that is not an outlier, sample() permutes 1 .. that variant's number instead
+            // (unless the change presso-sample-one is on: see sampled_population).
             // The regression then takes the first n - k of c(refOutlier, draws): the outliers
             // themselves and n - 2k of the draws.
-            let population: Vec<usize> = if others.len() == 1 { (0..=others[0]).collect() } else { others.clone() };
+            let population = sampled_population(&others, fixes, notes);
             let m = population.len();
             let mut bias_exp = Vec::with_capacity(nrep);
             let mut indices: Vec<usize> = Vec::with_capacity(n);

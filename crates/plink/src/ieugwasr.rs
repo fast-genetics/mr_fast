@@ -19,6 +19,7 @@ use crate::ldmat::{extract_step, plink_r_square, plink_r_square_with, LdResult};
 use crate::panel::{Panel, Stop};
 use crate::rnum::{as_character, encode_real, encode_real_to, r_strtod, r_strtod_value, r_strtoi, type_convert, ColType};
 use mr_base::{Frame, Outcome, Value};
+use mr_fixes::{Fixes, CLUMP_NAMES};
 
 fn not_ported(what: &str) -> String { format!("mr_fast: not ported: {what}") }
 
@@ -57,6 +58,48 @@ fn read_table_fields(text: &[u8]) -> Option<Vec<Vec<&[u8]>>> {
         .filter(|f| !f.is_empty()).collect())
 }
 
+/// The change `clump-names`: the rows whose name is an index variant of PLINK's result, the
+/// names being text on both sides. `tokens` are the fields SNP of the `.clumped` file as they
+/// are written, `snp` the column `rsid`, `n` the number of rows and `row(j)` the place of row
+/// j in the column. A missing name is no variant (it was written as "NA" for PLINK, but it is
+/// not the text "NA"). None when the column is neither character nor integer.
+///
+/// The original reads the file with `read.table(header = TRUE)`, which converts the column
+/// when every field reads as a logical value, an integer, a number or a complex number, and
+/// turns "NA" into a missing value; `%in%` then compares the names with the converted values
+/// written back as text ("007" with "7", "T" with "TRUE", "1e3" with "1000").
+fn keep_by_text(tokens: &[&[u8]], snp: Option<&Value>, n: usize, row: &dyn Fn(usize) -> usize) -> Option<Vec<usize>> {
+    let set: std::collections::HashSet<&[u8]> = tokens.iter().copied().collect();
+    match snp {
+        Some(Value::Str(s, _)) => Some((0..n).filter(|&j| s[row(j)].as_deref().is_some_and(|x| set.contains(x.as_bytes()))).collect()),
+        Some(Value::Int(x, _)) => Some((0..n).filter(|&j| x[row(j)].is_some_and(|i| set.contains(i.to_string().as_bytes()))).collect()),
+        _ => None,
+    }
+}
+
+/// The message of `clump-names` when the rows kept with names as text (`text`) are not those
+/// the original keeps (`original`; an error where the port does not follow the original).
+fn names_note(tokens: &[&[u8]], text: &[usize], original: &Result<Vec<usize>, String>) -> Option<String> {
+    let read_as = match type_convert(tokens) {
+        ColType::Character => "text, with \"NA\" as a missing value",
+        ColType::Logical => "logical values",
+        ColType::Integer => "integers",
+        ColType::Real => "numbers",
+        ColType::Complex => "complex numbers",
+    };
+    match original {
+        Ok(original) if original == text => None,
+        Ok(original) => {
+            let was: std::collections::HashSet<usize> = original.iter().copied().collect();
+            let is: std::collections::HashSet<usize> = text.iter().copied().collect();
+            Some(format!("mr_fast: {}: the names of PLINK's {} index variants were taken as text, where read.table reads them as {}: {} rows are kept that the original loses, {} rows that it keeps are not ({} kept)",
+                         CLUMP_NAMES.name, tokens.len(), read_as, is.difference(&was).count(), was.difference(&is).count(), text.len()))
+        }
+        Err(_) => Some(format!("mr_fast: {}: the names of PLINK's {} index variants were taken as text, where read.table reads them as {} (what the original keeps then is not ported): {} rows are kept",
+                               CLUMP_NAMES.name, tokens.len(), read_as, text.len())),
+    }
+}
+
 fn failed(status: i32) -> String {
     format!("plink clumping failed (exit status {status}). Check that bfile is the path to the .bed/.bim/.fam files without the extension, and that plink_bin is a working plink 1.9 binary.\nEnd of plink log:{{log}}")
 }
@@ -65,12 +108,24 @@ fn failed(status: i32) -> String {
 /// whose variant (`rsid`) is an index variant of PLINK's clumping of the p-values (`pval`).
 /// `panel` stands for `bfile`: the fileset, or how PLINK stops when it cannot load it.
 pub fn ld_clump_local_with(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>) -> (Outcome, Option<ClumpResult>) {
-    let (keep, res) = clump_keep(dat, clump_kb, clump_r2, clump_p, panel);
+    let (keep, res) = clump_keep(dat, clump_kb, clump_r2, clump_p, panel, Fixes::none(), &mut None);
     (match keep { Ok(keep) => Outcome::ok(Value::Frame(rows(dat, &keep))), Err(message) => Outcome::err(message) }, res)
 }
 
-/// The work of `ld_clump_local`: the rows it keeps, or the message it stops with.
-fn clump_keep(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>) -> (Result<Vec<usize>, String>, Option<ClumpResult>) {
+/// `ld_clump_local` with the changes `fixes` of the default mode (of them `clump-names` is
+/// this function's), on the fast path unless `run` is plain. Third come the messages
+/// `mr_fast: <name>: ...` of the changes that made this call differ from the original;
+/// without changes there is none and the result is that of [`ld_clump_local_run`].
+pub fn ld_clump_local_fixes(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, run: Run, fixes: Fixes) -> (Outcome, Option<ClumpResult>, Vec<String>) {
+    let mut note = None;
+    let (keep, res) = if run.plain { clump_keep(dat, clump_kb, clump_r2, clump_p, panel, fixes, &mut note) }
+                      else { clump_keep_fast(dat, None, clump_kb, clump_r2, clump_p, panel, run.threads, None, true, fixes, &mut note) };
+    (match keep { Ok(keep) => Outcome::ok(Value::Frame(rows(dat, &keep))), Err(message) => Outcome::err(message) }, res, note.into_iter().collect())
+}
+
+/// The work of `ld_clump_local`: the rows it keeps, or the message it stops with. `note` is
+/// set to the message of a change that made the rows differ from the original's.
+fn clump_keep(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, fixes: Fixes, note: &mut Option<String>) -> (Result<Vec<usize>, String>, Option<ClumpResult>) {
     // data.frame(SNP = dat[["rsid"]], P = dat[["pval"]]), written with a header line
     let n = dat.nrow();
     let (snp, p) = (dat.get("rsid"), dat.get("pval"));
@@ -104,24 +159,35 @@ fn clump_keep(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Re
     };
     let snp_col = fields[0].iter().position(|f| *f == b"SNP").unwrap();
     let tokens: Vec<&[u8]> = fields[1..].iter().map(|f| f[snp_col]).collect();
-    let as_text = |t: &[u8]| String::from_utf8_lossy(t).into_owned();
-    // what the names are after the conversion, as text for the comparison; None is NA
-    let kept: Vec<Option<String>> = match type_convert(&tokens) {
-        ColType::Character => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_text(t)) }).collect(),
-        ColType::Logical => tokens.iter().map(|t| match *t { b"NA" => None, b"T" | b"TRUE" => Some("TRUE".to_string()), _ => Some("FALSE".to_string()) }).collect(),
-        ColType::Integer => tokens.iter().map(|t| if *t == b"NA" { None } else { r_strtoi(t).map(|i| i.to_string()) }).collect(),
-        // match() compares the names of `dat` with the numbers as as.character() writes them
-        ColType::Real => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_character(r_strtod(t, true).0)) }).collect(),
-        ColType::Complex => return (Err(not_ported("index variants whose names all read as complex numbers (read.table turns them into numbers)")), Some(res)),
+    // what the original keeps: the names after read.table's conversion
+    let original = || -> Result<Vec<usize>, String> {
+        let as_text = |t: &[u8]| String::from_utf8_lossy(t).into_owned();
+        // what the names are after the conversion, as text for the comparison; None is NA
+        let kept: Vec<Option<String>> = match type_convert(&tokens) {
+            ColType::Character => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_text(t)) }).collect(),
+            ColType::Logical => tokens.iter().map(|t| match *t { b"NA" => None, b"T" | b"TRUE" => Some("TRUE".to_string()), _ => Some("FALSE".to_string()) }).collect(),
+            ColType::Integer => tokens.iter().map(|t| if *t == b"NA" { None } else { r_strtoi(t).map(|i| i.to_string()) }).collect(),
+            // match() compares the names of `dat` with the numbers as as.character() writes them
+            ColType::Real => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_character(r_strtod(t, true).0)) }).collect(),
+            ColType::Complex => return Err(not_ported("index variants whose names all read as complex numbers (read.table turns them into numbers)")),
+        };
+        let rsid: Vec<Option<String>> = match snp {
+            Some(Value::Str(s, _)) => s.clone(),
+            Some(Value::Int(x, _)) => x.iter().map(|x| x.map(|i| i.to_string())).collect(),
+            _ => return Err(not_ported("a column rsid that is neither character nor integer")),
+        };
+        let set: std::collections::HashSet<&Option<String>> = kept.iter().collect();
+        Ok((0..n).filter(|&i| set.contains(&rsid[i])).collect())
     };
-    let rsid: Vec<Option<String>> = match snp {
-        Some(Value::Str(s, _)) => s.clone(),
-        Some(Value::Int(x, _)) => x.iter().map(|x| x.map(|i| i.to_string())).collect(),
-        _ => return (Err(not_ported("a column rsid that is neither character nor integer")), Some(res)),
-    };
-    let set: std::collections::HashSet<&Option<String>> = kept.iter().collect();
-    let keep: Vec<usize> = (0..n).filter(|&i| set.contains(&rsid[i])).collect();
-    (Ok(keep), Some(res))
+    if fixes.has(CLUMP_NAMES) {
+        // names are text
+        let Some(keep) = keep_by_text(&tokens, snp, n, &|j| j) else {
+            return (Err(not_ported("a column rsid that is neither character nor integer")), Some(res));
+        };
+        *note = names_note(&tokens, &keep, &original());
+        return (Ok(keep), Some(res));
+    }
+    (original(), Some(res))
 }
 
 /// `ld_clump_local` on an opened panel.
@@ -176,6 +242,29 @@ fn warn_tied_pval(pval: &Value, clump_p: f64, id: &str) -> Result<Option<String>
 /// each value of the column `id`, in the order in which the values first appear; an id with
 /// one row keeps it without asking PLINK.
 pub fn ld_clump(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel) -> Outcome {
+    ld_clump_plain(dat, clump_kb, clump_r2, clump_p, panel, Fixes::none(), &mut Vec::new())
+}
+
+/// `ld_clump` with the changes `fixes` of the default mode in every clumping, on the fast
+/// path unless `run` is plain. Second come the messages of the changes that made an id
+/// differ from the original, each with its id; without changes there is none and the result
+/// is that of [`ld_clump_run`].
+pub fn ld_clump_fixes(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, run: Run, fixes: Fixes) -> (Outcome, Vec<String>) {
+    let mut notes = Vec::new();
+    let out = if run.plain { ld_clump_plain(dat, clump_kb, clump_r2, clump_p, panel, fixes, &mut notes) }
+              else { ld_clump_fast(dat, clump_kb, clump_r2, clump_p, panel, run, fixes, &mut notes) };
+    (out, notes)
+}
+
+/// "mr_fast: <name>: <what>" of one id becomes "mr_fast: <name>: id <id>: <what>".
+fn note_of_id(note: String, id: &str) -> String {
+    match note.match_indices(": ").nth(1) {
+        Some((at, _)) => format!("{}: id {}: {}", &note[..at], id, &note[at + 2..]),
+        None => note,
+    }
+}
+
+fn ld_clump_plain(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, fixes: Fixes, notes: &mut Vec<String>) -> Outcome {
     let mut warnings: Vec<String> = Vec::new();
     if dat.get("rsid").is_none() { return Outcome::err("\"rsid\" %in% names(dat) is not TRUE"); }
     let mut dat = dat.clone();
@@ -225,7 +314,10 @@ pub fn ld_clump(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: 
             Ok(None) => {}
             Err(()) => return Outcome { warnings, value: Err("mr_fast: not ported: ld_clump with a column pval that is not numeric".into()) },
         }
-        match clump_keep(&x, clump_kb, clump_r2, clump_p, Ok(panel)).0 {
+        let mut note = None;
+        let kept = clump_keep(&x, clump_kb, clump_r2, clump_p, Ok(panel), fixes, &mut note).0;
+        notes.extend(note.map(|m| note_of_id(m, &label)));
+        match kept {
             Err(e) => return Outcome { warnings, value: Err(e) },
             Ok(kept) => keep.extend(kept.into_iter().map(|j| members[j])),
         }
@@ -239,7 +331,7 @@ pub fn ld_clump(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: 
 /// them: the places, among those rows, of the ones `ld_clump_local` keeps. `whole_log` is
 /// false when the caller does not look at the PLINK run that comes back (`plink_clump_fast`).
 #[allow(clippy::too_many_arguments)]
-fn clump_keep_fast(dat: &Frame, members: Option<&[usize]>, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, threads: usize, cache: Option<&GenoCache>, whole_log: bool) -> (Result<Vec<usize>, String>, Option<ClumpResult>) {
+fn clump_keep_fast(dat: &Frame, members: Option<&[usize]>, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, threads: usize, cache: Option<&GenoCache>, whole_log: bool, fixes: Fixes, note: &mut Option<String>) -> (Result<Vec<usize>, String>, Option<ClumpResult>) {
     let n = members.map_or(dat.nrow(), |m| m.len());
     let row = |j: usize| members.map_or(j, |m| m[j]);
     let (snp, p) = (dat.get("rsid"), dat.get("pval"));
@@ -288,27 +380,38 @@ fn clump_keep_fast(dat: &Frame, members: Option<&[usize]>, clump_kb: f64, clump_
     };
     let snp_col = fields[0].iter().position(|f| *f == b"SNP").unwrap();
     let tokens: Vec<&[u8]> = fields[1..].iter().map(|f| f[snp_col]).collect();
-    let as_text = |t: &[u8]| String::from_utf8_lossy(t).into_owned();
-    let kept: Vec<Option<String>> = match type_convert(&tokens) {
-        ColType::Character => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_text(t)) }).collect(),
-        ColType::Logical => tokens.iter().map(|t| match *t { b"NA" => None, b"T" | b"TRUE" => Some("TRUE".to_string()), _ => Some("FALSE".to_string()) }).collect(),
-        ColType::Integer => tokens.iter().map(|t| if *t == b"NA" { None } else { r_strtoi(t).map(|i| i.to_string()) }).collect(),
-        ColType::Real => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_character(r_strtod(t, true).0)) }).collect(),
-        ColType::Complex => return (Err(not_ported("index variants whose names all read as complex numbers (read.table turns them into numbers)")), Some(res)),
+    // what the original keeps: the names after read.table's conversion
+    let original = || -> Result<Vec<usize>, String> {
+        let as_text = |t: &[u8]| String::from_utf8_lossy(t).into_owned();
+        let kept: Vec<Option<String>> = match type_convert(&tokens) {
+            ColType::Character => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_text(t)) }).collect(),
+            ColType::Logical => tokens.iter().map(|t| match *t { b"NA" => None, b"T" | b"TRUE" => Some("TRUE".to_string()), _ => Some("FALSE".to_string()) }).collect(),
+            ColType::Integer => tokens.iter().map(|t| if *t == b"NA" { None } else { r_strtoi(t).map(|i| i.to_string()) }).collect(),
+            ColType::Real => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_character(r_strtod(t, true).0)) }).collect(),
+            ColType::Complex => return Err(not_ported("index variants whose names all read as complex numbers (read.table turns them into numbers)")),
+        };
+        let set: std::collections::HashSet<&Option<String>> = kept.iter().collect();
+        match snp {
+            Some(Value::Str(s, _)) => Ok((0..n).filter(|&j| set.contains(&s[row(j)])).collect()),
+            Some(Value::Int(x, _)) => Ok((0..n).filter(|&j| set.contains(&x[row(j)].map(|i| i.to_string()))).collect()),
+            _ => Err(not_ported("a column rsid that is neither character nor integer")),
+        }
     };
-    let set: std::collections::HashSet<&Option<String>> = kept.iter().collect();
-    let keep: Vec<usize> = match snp {
-        Some(Value::Str(s, _)) => (0..n).filter(|&j| set.contains(&s[row(j)])).collect(),
-        Some(Value::Int(x, _)) => (0..n).filter(|&j| set.contains(&x[row(j)].map(|i| i.to_string()))).collect(),
-        _ => return (Err(not_ported("a column rsid that is neither character nor integer")), Some(res)),
-    };
-    (Ok(keep), Some(res))
+    if fixes.has(CLUMP_NAMES) {
+        // names are text
+        let Some(keep) = keep_by_text(&tokens, snp, n, &row) else {
+            return (Err(not_ported("a column rsid that is neither character nor integer")), Some(res));
+        };
+        *note = names_note(&tokens, &keep, &original());
+        return (Ok(keep), Some(res));
+    }
+    (original(), Some(res))
 }
 
 /// `ld_clump_local_with`, on the fast path unless `run` is plain.
 pub fn ld_clump_local_run(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, run: Run) -> (Outcome, Option<ClumpResult>) {
     if run.plain { return ld_clump_local_with(dat, clump_kb, clump_r2, clump_p, panel); }
-    let (keep, res) = clump_keep_fast(dat, None, clump_kb, clump_r2, clump_p, panel, run.threads, None, true);
+    let (keep, res) = clump_keep_fast(dat, None, clump_kb, clump_r2, clump_p, panel, run.threads, None, true, Fixes::none(), &mut None);
     (match keep { Ok(keep) => Outcome::ok(Value::Frame(rows(dat, &keep))), Err(message) => Outcome::err(message) }, res)
 }
 
@@ -316,6 +419,11 @@ pub fn ld_clump_local_run(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f6
 /// their rows, warnings and the first error are put together in the order of the ids.
 pub fn ld_clump_run(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, run: Run) -> Outcome {
     if run.plain { return ld_clump(dat, clump_kb, clump_r2, clump_p, panel); }
+    ld_clump_fast(dat, clump_kb, clump_r2, clump_p, panel, run, Fixes::none(), &mut Vec::new())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn ld_clump_fast(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, run: Run, fixes: Fixes, notes: &mut Vec<String>) -> Outcome {
     // the steps of ld_clump up to the loop over the ids
     let mut warnings: Vec<String> = Vec::new();
     if dat.get("rsid").is_none() { return Outcome::err("\"rsid\" %in% names(dat) is not TRUE"); }
@@ -398,14 +506,19 @@ pub fn ld_clump_run(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, pan
             Value::Int(x, _) => warn_tied_pval(&Value::Int(members.iter().map(|&i| x[i]).collect(), None), clump_p, &label),
             other => warn_tied_pval(other, clump_p, &label),
         };
-        if warning.is_err() { return (warning, None); }
-        (warning, Some(clump_keep_fast(dat, Some(members), clump_kb, clump_r2, clump_p, Ok(panel), inner, cache.as_ref(), false).0))
+        if warning.is_err() { return (warning, None, None); }
+        let mut note = None;
+        let kept = clump_keep_fast(dat, Some(members), clump_kb, clump_r2, clump_p, Ok(panel), inner, cache.as_ref(), false, fixes, &mut note).0;
+        (warning, Some(kept), note.map(|m| note_of_id(m, &label)))
     });
     let mut done = done.into_iter();
     let mut keep: Vec<usize> = Vec::new();
     for (_, members) in &ids {
         if members.len() == 1 { keep.push(members[0]); continue; }
-        match done.next().unwrap() {
+        // the messages of the ids up to the one that stops the call, as on the plain path
+        let (warning, kept, note) = done.next().unwrap();
+        notes.extend(note);
+        match (warning, kept) {
             (Ok(Some(w)), kept) => { warnings.push(w); match kept.unwrap() { Err(e) => return Outcome { warnings, value: Err(e) }, Ok(kept) => keep.extend(kept.into_iter().map(|j| members[j])) } }
             (Ok(None), kept) => match kept.unwrap() { Err(e) => return Outcome { warnings, value: Err(e) }, Ok(kept) => keep.extend(kept.into_iter().map(|j| members[j])) },
             (Err(()), _) => return Outcome { warnings, value: Err("mr_fast: not ported: ld_clump with a column pval that is not numeric".into()) },

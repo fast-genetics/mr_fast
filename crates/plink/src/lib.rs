@@ -38,6 +38,6 @@ pub mod rnum;
 pub mod wrap;
 
 pub use clump::{clump, plink_clump, plink_clump_with, ClumpResult, GenoCache};
-pub use ieugwasr::{ld_clump, ld_clump_local, ld_clump_local_bfile, ld_clump_local_run, ld_clump_local_with, ld_clump_run, ld_matrix_local, ld_matrix_local_run, ld_matrix_local_with, LdMatrix};
+pub use ieugwasr::{ld_clump, ld_clump_fixes, ld_clump_local, ld_clump_local_bfile, ld_clump_local_fixes, ld_clump_local_run, ld_clump_local_with, ld_clump_run, ld_matrix_local, ld_matrix_local_run, ld_matrix_local_with, LdMatrix};
 pub use ldmat::{ld_matrix, plink_r_square, plink_r_square_with, LdResult, Triangle};
 pub use panel::{Panel, Run, Stop};
