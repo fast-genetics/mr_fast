@@ -19,8 +19,9 @@
 //! 3. handing out: the function runs again and takes the results in the order of its calls,
 //!    so that warnings, errors, rows and the state of the stream are those of the plain path.
 //!    An error stops it where it stops the original, with the stream as that call left it.
-use crate::mr::{Ctx, Effects, Method, MethodResult, Parameters, Speed};
+use crate::mr::{Corrected, Ctx, Effects, Method, MethodResult, Parameters, Speed};
 use mr_base::{Outcome, Value};
+use mr_fixes::Fixes;
 use mr_rlib::rng::Rng;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -42,6 +43,8 @@ pub(crate) struct Job {
 pub(crate) struct Done {
     result: Result<MethodResult, String>,
     warnings: Vec<String>,
+    /// What the changes of the default mode did in this call (`Ctx::notes`).
+    notes: Vec<String>,
     end: Option<Rng>,
 }
 
@@ -55,11 +58,12 @@ pub(crate) enum Plan {
 
 /// `Effects::call` when the calls are listed or handed out.
 pub(crate) fn call(x: &Effects, m: Method, par: &Parameters, ctx: &mut Ctx) -> Result<MethodResult, String> {
-    let Ctx { rng, warnings, plan, .. } = ctx;
+    let Ctx { rng, warnings, notes, plan, fixes, .. } = ctx;
     match plan {
         Plan::Direct => unreachable!("a direct call is made by Effects::call"),
         Plan::Listing(jobs, held) => {
             let mut c = Ctx::with(rng, Plan::Direct);
+            c.fixes = *fixes;
             c.count = Some(0);
             // what the method returns here is not its result
             let _ = x.direct(m, par, &mut c);
@@ -75,6 +79,7 @@ pub(crate) fn call(x: &Effects, m: Method, par: &Parameters, ctx: &mut Ctx) -> R
             Some(d) => {
                 *taken += 1;
                 warnings.extend(d.warnings);
+                notes.extend(d.notes);
                 if let Some(end) = d.end { **rng = end; *stopped = true; }
                 d.result
             }
@@ -111,16 +116,18 @@ fn fingerprint(rng: &Rng) -> [u64; 8] {
 }
 
 /// One call from the state `start`, with the shortcuts that keep the result.
-fn run_one(job: &Job, start: &Rng, threads: usize, idle: Option<&AtomicUsize>) -> (Done, [u64; 8]) {
+fn run_one(job: &Job, start: &Rng, threads: usize, idle: Option<&AtomicUsize>, fixes: Fixes) -> (Done, [u64; 8]) {
     let mut rng = start.clone();
     let mut ctx = Ctx::with(&mut rng, Plan::Direct);
     ctx.fast = true;
     ctx.threads = threads;
     ctx.idle = idle;
+    ctx.fixes = fixes;
     let result = job.x.direct(job.m, &job.par, &mut ctx);
     let warnings = std::mem::take(&mut ctx.warnings);
+    let notes = std::mem::take(&mut ctx.notes);
     let print = fingerprint(&rng);
-    (Done { end: if result.is_err() { Some(rng) } else { None }, result, warnings }, print)
+    (Done { end: if result.is_err() { Some(rng) } else { None }, result, warnings, notes }, print)
 }
 
 /// How many calls are laid out and run at a time (a state of the generator is 2.5 kB).
@@ -128,7 +135,7 @@ const BATCH: usize = 512;
 
 /// The calls on threads. Returns the results up to the first error, and the state of the
 /// stream after the last call; or what did not check.
-fn run_jobs(jobs: &[Job], rng: &Rng, threads: usize) -> Result<(Vec<Done>, Rng), Not> {
+fn run_jobs(jobs: &[Job], rng: &Rng, threads: usize, fixes: Fixes) -> Result<(Vec<Done>, Rng), Not> {
     let mut layout = rng.clone();
     let mut done: Vec<Done> = Vec::with_capacity(jobs.len());
     for batch in jobs.chunks(BATCH) {
@@ -148,7 +155,7 @@ fn run_jobs(jobs: &[Job], rng: &Rng, threads: usize) -> Result<(Vec<Done>, Rng),
         // left is counted, and a call that uses threads takes those that are counted
         let workers = if heavy.is_empty() { threads.min(light.len()) } else { (threads - 1).min(light.len()) };
         if workers <= 1 && heavy.is_empty() {
-            for &i in &light { results[i] = Some(run_one(&batch[i], &starts[i], 1, None)); }
+            for &i in &light { results[i] = Some(run_one(&batch[i], &starts[i], 1, None, fixes)); }
         } else {
             let next = AtomicUsize::new(0);
             let idle = AtomicUsize::new(threads - 1 - if heavy.is_empty() { 0 } else { workers });
@@ -159,14 +166,14 @@ fn run_jobs(jobs: &[Job], rng: &Rng, threads: usize) -> Result<(Vec<Done>, Rng),
                         let k = next.fetch_add(1, Ordering::Relaxed);
                         if k >= light.len() { break; }
                         let i = light[k];
-                        mine.push((i, run_one(&batch[i], &starts[i], 1, None)));
+                        mine.push((i, run_one(&batch[i], &starts[i], 1, None, fixes)));
                     }
                     idle.fetch_add(1, Ordering::Relaxed);
                     mine
                 })).collect();
                 // with one thread there is no other thread for the other calls
-                let mut own: Vec<_> = if workers == 0 { light.iter().map(|&i| (i, run_one(&batch[i], &starts[i], 1, None))).collect() } else { Vec::new() };
-                own.extend(heavy.iter().map(|&i| (i, run_one(&batch[i], &starts[i], threads, Some(&idle)))));
+                let mut own: Vec<_> = if workers == 0 { light.iter().map(|&i| (i, run_one(&batch[i], &starts[i], 1, None, fixes))).collect() } else { Vec::new() };
+                own.extend(heavy.iter().map(|&i| (i, run_one(&batch[i], &starts[i], threads, Some(&idle), fixes))));
                 (handles.into_iter().map(|h| h.join().expect("a thread of the calls")).collect(), own)
             });
             for (i, r) in parts.into_iter().flatten().chain(own) { results[i] = Some(r); }
@@ -189,36 +196,47 @@ fn run_jobs(jobs: &[Job], rng: &Rng, threads: usize) -> Result<(Vec<Done>, Rng),
 /// plain path, or laid out and on threads with the same outcome. The second value is a line
 /// for the user when the layout did not check and the plain path was taken.
 pub(crate) fn drive(rng: &mut Rng, speed: &Speed, inner: &dyn Fn(&mut Ctx) -> Result<Value, String>) -> (Outcome, Option<String>) {
-    let mut note = None;
+    let c = drive_fixes(rng, speed, Fixes::none(), inner);
+    (c.outcome, c.layout)
+}
+
+/// The same with the changes of the default mode that `fixes` holds. What they did comes
+/// back in `notes`, in the order of the calls, on the plain path and on threads alike.
+pub(crate) fn drive_fixes(rng: &mut Rng, speed: &Speed, fixes: Fixes, inner: &dyn Fn(&mut Ctx) -> Result<Value, String>) -> Corrected {
+    let mut layout = None;
     if !speed.plain {
-        match planned(rng, speed, inner) {
-            Ok(o) => return (o, None),
+        match planned(rng, speed, fixes, inner) {
+            Ok((outcome, notes)) => return Corrected { outcome, notes, layout: None },
             Err(Not::TooLarge) => {}
-            Err(Not::Wrong(why)) => note = Some(format!("{why}: the call is run again on the plain path")),
+            Err(Not::Wrong(why)) => layout = Some(format!("{why}: the call is run again on the plain path")),
         }
     }
     let mut ctx = Ctx::new(rng);
+    ctx.fixes = fixes;
     let value = inner(&mut ctx);
-    (Outcome { warnings: ctx.warnings, value }, note)
+    Corrected { outcome: Outcome { warnings: ctx.warnings, value }, notes: ctx.notes, layout }
 }
 
-fn planned(rng: &mut Rng, speed: &Speed, inner: &dyn Fn(&mut Ctx) -> Result<Value, String>) -> Result<Outcome, Not> {
+fn planned(rng: &mut Rng, speed: &Speed, fixes: Fixes, inner: &dyn Fn(&mut Ctx) -> Result<Value, String>) -> Result<(Outcome, Vec<String>), Not> {
     // 1. the calls (the generator is not drawn from)
     let mut state = rng.clone();
     let jobs = {
         let mut ctx = Ctx::with(&mut state, Plan::Listing(Vec::new(), 0));
+        ctx.fixes = fixes;
         let _ = inner(&mut ctx);
         match ctx.plan { Plan::Listing(jobs, held) if held <= HELD => jobs, Plan::Listing(..) => return Err(Not::TooLarge), _ => unreachable!() }
     };
     // 2. on threads
-    let (done, end) = run_jobs(&jobs, rng, speed.threads)?;
+    let (done, end) = run_jobs(&jobs, rng, speed.threads, fixes)?;
     let run = done.len();
     // 3. in their order
     let mut ctx = Ctx::with(&mut state, Plan::HandingOut { done: done.into_iter(), taken: 0, stopped: false, short: false });
+    ctx.fixes = fixes;
     let value = inner(&mut ctx);
     let Plan::HandingOut { taken, stopped, short, .. } = ctx.plan else { unreachable!() };
     if short { return Err(Not::Wrong("the function made a call that was not listed".to_string())); }
     let warnings = ctx.warnings;
+    let notes = ctx.notes;
     // the stream after the last call the function made
     if !stopped {
         if taken == run && run == jobs.len() {
@@ -230,5 +248,55 @@ fn planned(rng: &mut Rng, speed: &Speed, inner: &dyn Fn(&mut Ctx) -> Result<Valu
         }
     }
     *rng = state;
-    Ok(Outcome { warnings, value })
+    Ok((Outcome { warnings, value }, notes))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mr::note;
+    use crate::ops::NA;
+    use mr_fixes::SIGN_PVALUE_CAP;
+
+    /// A method that draws, warns, and leaves a note when the set holds a change.
+    fn noting(b_exp: &[f64], _b_out: &[f64], _se_exp: &[f64], _se_out: &[f64], _par: &Parameters, ctx: &mut Ctx) -> Result<MethodResult, String> {
+        if let Some(c) = ctx.count.as_mut() { *c += 2 * b_exp.len() as u64; return Ok(MethodResult::na()); }
+        let mut b = 0.0;
+        for _ in 0..2 * b_exp.len() { b += ctx.rng.unif_rand(); }
+        ctx.warn(format!("a warning of {} variants", b_exp.len()));
+        if ctx.fixes.has(SIGN_PVALUE_CAP) { ctx.notes.push(note(SIGN_PVALUE_CAP, &format!("a note of {} variants", b_exp.len()))); }
+        if b_exp.len() == 9 { return Err("nine variants".to_string()); }
+        Ok(MethodResult { b, se: NA, pval: NA, nsnp: b_exp.len() as f64, q: None, egger: None, adj: None })
+    }
+
+    /// The notes of the calls come back in the order of the calls, with the warnings, on the
+    /// plain path and on threads alike, up to the call that stops; without a change there
+    /// is none.
+    #[test]
+    fn notes_are_those_of_the_plain_path() {
+        for stop in [false, true] {
+            let sizes: Vec<usize> = (1..40).filter(|n| stop || *n != 9).collect();
+            let inner = |ctx: &mut Ctx| -> Result<Value, String> {
+                let mut out = Vec::new();
+                for &n in &sizes {
+                    let x = Effects { b_exp: vec![n as f64; n], b_out: vec![1.0; n], se_exp: vec![1.0; n], se_out: vec![1.0; n] };
+                    out.push(x.call(noting, &Parameters::default(), ctx)?.b);
+                }
+                Ok(Value::dbl(out))
+            };
+            for fixes in [Fixes::none(), Fixes::all(), Fixes::none().with(SIGN_PVALUE_CAP)] {
+                let run = |speed: Speed| { let mut rng = Rng::set_seed(3); let c = drive_fixes(&mut rng, &speed, fixes, &inner); (c, fingerprint(&rng)) };
+                let (plain, end) = run(Speed::plain());
+                assert_eq!(plain.outcome.value.is_err(), stop);
+                assert_eq!(plain.notes.len(), if fixes.has(SIGN_PVALUE_CAP) { plain.outcome.warnings.len() } else { 0 });
+                assert_eq!(plain.outcome.warnings.len(), if stop { 9 } else { sizes.len() });
+                for threads in [1, 4] {
+                    let (fast, fast_end) = run(Speed::new(false, threads));
+                    assert_eq!(fast, plain);
+                    assert_eq!(fast_end, end);
+                    assert_eq!(fast.layout, None);
+                }
+            }
+        }
+    }
 }

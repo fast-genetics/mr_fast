@@ -8,10 +8,11 @@
 //! `effective_n`, `compareNA`), and psych 2.4.1, R/r.test.R (the test of the difference
 //! between two independent correlations).
 use crate::frame_ops::{self, not_ported, Key};
-use crate::mr::{as_double, pairs};
+use crate::mr::{as_double, note, pairs, Corrected};
 use crate::ops::{self, abs, add, div, mul, neg, sq, sub, NA};
 use mr_base::f80::F80;
 use mr_base::{Frame, Outcome, Value};
+use mr_fixes::{Fixes, STEIGER_ALIGNMENT, STEIGER_OUTCOME_R, STEIGER_P_ZERO};
 use mr_rlib::nmath;
 use mr_rstats::stats::{self, OptimControl};
 
@@ -185,48 +186,135 @@ fn replace_where(x: &mut [f64], index: &[bool], value: &[f64], warnings: &mut Ve
 /// `mr_steiger(p_exp, p_out, n_exp, n_out, r_exp, r_out)` with `r_xxo = r_yyo = 1`. The
 /// sample sizes are given as the columns they are, because `mean` depends on their type.
 pub fn mr_steiger(p_exp: &[f64], p_out: &[f64], n_exp: &Value, n_out: &Value, r_exp: &[f64], r_out: &[f64], warnings: &mut Vec<String>) -> Result<Steiger, String> {
-    let (ne, no) = (as_double(n_exp, "samplesize.exposure")?, as_double(n_out, "samplesize.outcome")?);
-    let mut r_exp: Vec<f64> = r_exp.iter().map(|&v| abs(v)).collect();
-    let mut r_out: Vec<f64> = r_out.iter().map(|&v| abs(v)).collect();
-    let fill = |r: &mut Vec<f64>, p: &[f64], n: &[f64], warnings: &mut Vec<String>| -> Result<(), String> {
-        let ir: Vec<bool> = r.iter().map(|v| v.is_nan()).collect();
-        if !ir.iter().any(|&b| b) { return Ok(()); }
-        let sel: Vec<usize> = (0..r.len()).filter(|&i| ir[i] && !(p[i].is_nan() || n[i].is_nan())).collect();
-        let pv: Vec<f64> = sel.iter().map(|&i| p[i]).collect();
-        let nv: Vec<f64> = sel.iter().map(|&i| n[i]).collect();
-        let got = get_r_from_pn(&pv, &nv, warnings)?;
-        replace_where(r, &ir, &got, warnings)
-    };
-    fill(&mut r_exp, p_exp, &ne, warnings)?;
-    fill(&mut r_out, p_out, &no, warnings)?;
+    mr_steiger_fixes(p_exp, p_out, n_exp, n_out, r_exp, r_out, Fixes::none(), warnings, &mut Vec::new())
+}
 
-    // r_exp <- sqrt(sum((r_exp[!is.na(r_exp) | is.na(r_out)])^2)), then the same line for r_out
-    // with the r_exp it has just replaced by one number
-    let sel: Vec<f64> = (0..r_exp.len()).filter(|&i| !r_exp[i].is_nan() || r_out[i].is_nan()).map(|i| sq(r_exp[i])).collect();
-    let re = ops::sqrt1(stats::sum(&sel, false), warnings);
-    let sel: Vec<f64> = (0..r_out.len()).filter(|&i| !re.is_nan() || r_out[i].is_nan()).map(|i| sq(r_out[i])).collect();
-    let ro = ops::sqrt1(stats::sum(&sel, false), warnings);
+/// The variants whose r goes into the exposure's sum and into the outcome's, and the
+/// exposure's r between the two. The original's two lines are
+///
+/// ```text
+/// r_exp <- sqrt(sum((r_exp[!is.na(r_exp) | is.na(r_out)])^2))
+/// r_out <- sqrt(sum((r_out[!is.na(r_exp) | is.na(r_out)])^2))
+/// ```
+///
+/// `same_mask` (`steiger-outcome-r`): the second line reads the `r_exp` of the variants, not
+/// the one number the first line has just put in its place. `drop_missing_out`
+/// (`steiger-p-zero`): the condition reads `!is.na(r_exp) & !is.na(r_out)`, so that a variant
+/// without an r for the outcome is left out as one without an r for the exposure is.
+fn steiger_sums(r_exp: &[f64], r_out: &[f64], same_mask: bool, drop_missing_out: bool) -> (Vec<usize>, f64, Vec<usize>) {
+    let mask = |e_na: bool, o_na: bool| if drop_missing_out { !e_na && !o_na } else { !e_na || o_na };
+    let first: Vec<usize> = (0..r_exp.len()).filter(|&i| mask(r_exp[i].is_nan(), r_out[i].is_nan())).collect();
+    // a sum of squares is never negative: this sqrt does not warn
+    let re = ops::sqrt1(stats::sum(&first.iter().map(|&i| sq(r_exp[i])).collect::<Vec<f64>>(), false), &mut Vec::new());
+    let second: Vec<usize> = (0..r_out.len()).filter(|&i| mask(if same_mask { r_exp[i].is_nan() } else { re.is_nan() }, r_out[i].is_nan())).collect();
+    (first, re, second)
+}
 
-    let re_adj = ops::sqrt1(div(sq(re), sq(1.0)), warnings);
-    let ro_adj = ops::sqrt1(div(sq(ro), sq(1.0)), warnings);
+/// `mr_steiger` with the changes of the default mode that `fixes` holds; with
+/// `Fixes::none()` it is the original. A change that altered the result (its value, its
+/// error or its warnings: the call is made again without that change to know) says so in
+/// `notes`.
+///
+/// * `steiger-alignment`: `r[ir] <- get_r_from_pn(p[ir & !ip], n[ir & !ip])` puts the values
+///   computed for the variants that have a p-value and a sample size into all the variants
+///   without r. With the change they go to the variants they were computed for, and a
+///   variant that has neither keeps no r.
+/// * `steiger-outcome-r` and `steiger-p-zero`: see `steiger_sums`.
+pub fn mr_steiger_fixes(p_exp: &[f64], p_out: &[f64], n_exp: &Value, n_out: &Value, r_exp: &[f64], r_out: &[f64], fixes: Fixes, warnings: &mut Vec<String>, notes: &mut Vec<String>) -> Result<Steiger, String> {
+    let run = |fixes: Fixes| { let mut w = Vec::new(); let (value, seen) = steiger_with(p_exp, p_out, n_exp, n_out, r_exp, r_out, fixes, &mut w); (value, w, seen) };
+    let bits = |v: &Result<Steiger, String>| v.clone().map(|s| (s.r2_exp.to_bits(), s.r2_out.to_bits(), s.correct_causal_direction, s.steiger_test.to_bits()));
+    let (value, w, seen) = run(fixes);
+    for fix in [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT] {
+        if !fixes.has(fix) { continue; }
+        let (other, other_w, _) = run(fixes.without(fix));
+        if bits(&other) == bits(&value) && other_w == w { continue; }
+        let stops = |v: &Result<Steiger, String>| match v { Err(m) => format!("stops here ({m})"), Ok(_) => "gives another result".to_string() };
+        notes.push(note(fix, &if fix == STEIGER_OUTCOME_R {
+            format!("{} variant(s) without an r for the exposure are left out of the outcome's sum as they are of the exposure's; the original counts them for the outcome only", seen.only_out)
+        } else if fix == STEIGER_P_ZERO {
+            format!("{} variant(s) without an r for the outcome (a p-value of 0, or no p-value or sample size) are left out of both sums; the original {}{}", seen.no_r_out, stops(&other),
+                if seen.left == 0 { "; no variant is left, and both snp_r2 are 0" } else { "" })
+        } else {
+            format!("{} variant(s) without r have no p-value or no sample size and keep no r, and the r computed from p and n stay with their own variants; the original {}", seen.no_p_or_n, stops(&other))
+        }));
+    }
+    warnings.extend(w);
+    value
+}
 
-    // steiger_sensitivity(r_exp, r_out): `if (rgy_o > rgx_o)`, then seq(rgx_o, 1, length.out = 50)
-    if re.is_nan() || ro.is_nan() { return Err(NOT_TRUE_OR_FALSE.to_string()); }
-    if !re.is_finite() || !ro.is_finite() { return Err("'from' must be a finite number".to_string()); }
+/// What `steiger_with` met, for the notes.
+#[derive(Default)]
+struct Seen {
+    /// Variants without r and without a p-value or a sample size, exposure and outcome together.
+    no_p_or_n: usize,
+    /// Variants whose r for the outcome is missing after it was computed.
+    no_r_out: usize,
+    /// Variants in the outcome's sum of the original that are not in the exposure's.
+    only_out: usize,
+    /// Variants in the outcome's sum.
+    left: usize,
+}
 
-    let (mn, mn2) = (mean_col(n_exp)?, mean_col(n_out)?);
-    let z = r_test_z(&[mn], &[mn2], &[re], &[ro], warnings);
-    let _ = r_test_z(&[mn], &[mn2], &[re_adj], &[ro_adj], warnings);
-    Ok(Steiger { r2_exp: sq(re), r2_out: sq(ro), correct_causal_direction: re > ro, steiger_test: two_sided(z[0]) })
+fn steiger_with(p_exp: &[f64], p_out: &[f64], n_exp: &Value, n_out: &Value, r_exp: &[f64], r_out: &[f64], fixes: Fixes, warnings: &mut Vec<String>) -> (Result<Steiger, String>, Seen) {
+    let mut seen = Seen::default();
+    let value = (|| {
+        let (ne, no) = (as_double(n_exp, "samplesize.exposure")?, as_double(n_out, "samplesize.outcome")?);
+        let mut r_exp: Vec<f64> = r_exp.iter().map(|&v| abs(v)).collect();
+        let mut r_out: Vec<f64> = r_out.iter().map(|&v| abs(v)).collect();
+        let aligned = fixes.has(STEIGER_ALIGNMENT);
+        let mut fill = |r: &mut Vec<f64>, p: &[f64], n: &[f64], warnings: &mut Vec<String>| -> Result<(), String> {
+            let ir: Vec<bool> = r.iter().map(|v| v.is_nan()).collect();
+            if !ir.iter().any(|&b| b) { return Ok(()); }
+            let sel: Vec<usize> = (0..r.len()).filter(|&i| ir[i] && !(p[i].is_nan() || n[i].is_nan())).collect();
+            seen.no_p_or_n += ir.iter().filter(|&&b| b).count() - sel.len();
+            let pv: Vec<f64> = sel.iter().map(|&i| p[i]).collect();
+            let nv: Vec<f64> = sel.iter().map(|&i| n[i]).collect();
+            let got = get_r_from_pn(&pv, &nv, warnings)?;
+            if !aligned { return replace_where(r, &ir, &got, warnings); }
+            for (k, &i) in sel.iter().enumerate() { r[i] = got[k]; }
+            Ok(())
+        };
+        fill(&mut r_exp, p_exp, &ne, warnings)?;
+        fill(&mut r_out, p_out, &no, warnings)?;
+
+        // r_exp <- sqrt(sum((r_exp[!is.na(r_exp) | is.na(r_out)])^2)), then the same line for r_out
+        // with the r_exp it has just replaced by one number
+        let (first, _, second) = steiger_sums(&r_exp, &r_out, fixes.has(STEIGER_OUTCOME_R), fixes.has(STEIGER_P_ZERO));
+        seen.no_r_out = r_out.iter().filter(|v| v.is_nan()).count();
+        seen.left = second.len();
+        seen.only_out = steiger_sums(&r_exp, &r_out, false, fixes.has(STEIGER_P_ZERO)).2.iter().filter(|i| !second.contains(i)).count();
+        let sel: Vec<f64> = first.iter().map(|&i| sq(r_exp[i])).collect();
+        let re = ops::sqrt1(stats::sum(&sel, false), warnings);
+        let sel: Vec<f64> = second.iter().map(|&i| sq(r_out[i])).collect();
+        let ro = ops::sqrt1(stats::sum(&sel, false), warnings);
+
+        let re_adj = ops::sqrt1(div(sq(re), sq(1.0)), warnings);
+        let ro_adj = ops::sqrt1(div(sq(ro), sq(1.0)), warnings);
+
+        // steiger_sensitivity(r_exp, r_out): `if (rgy_o > rgx_o)`, then seq(rgx_o, 1, length.out = 50)
+        if re.is_nan() || ro.is_nan() { return Err(NOT_TRUE_OR_FALSE.to_string()); }
+        if !re.is_finite() || !ro.is_finite() { return Err("'from' must be a finite number".to_string()); }
+
+        let (mn, mn2) = (mean_col(n_exp)?, mean_col(n_out)?);
+        let z = r_test_z(&[mn], &[mn2], &[re], &[ro], warnings);
+        let _ = r_test_z(&[mn], &[mn2], &[re_adj], &[ro_adj], warnings);
+        Ok(Steiger { r2_exp: sq(re), r2_out: sq(ro), correct_causal_direction: re > ro, steiger_test: two_sided(z[0]) })
+    })();
+    (value, seen)
 }
 
 /// `directionality_test(dat)`.
-pub fn directionality_test(dat: &Frame) -> Outcome {
-    let mut warnings = Vec::new();
-    let value = directionality_inner(dat, &mut warnings);
-    Outcome { warnings, value }
+pub fn directionality_test(dat: &Frame) -> Outcome { directionality_test_fixes(dat, Fixes::none()).outcome }
+
+/// `directionality_test(dat)` with the changes of the default mode that `fixes` holds
+/// (`steiger-outcome-r`, `steiger-p-zero`, `steiger-alignment`: see `mr_steiger_fixes`). The
+/// notes end with the pair they are about.
+pub fn directionality_test_fixes(dat: &Frame, fixes: Fixes) -> Corrected {
+    let (mut warnings, mut notes) = (Vec::new(), Vec::new());
+    let value = directionality_inner(dat, fixes, &mut warnings, &mut notes);
+    Corrected { outcome: Outcome { warnings, value }, notes, layout: None }
 }
-fn directionality_inner(dat: &Frame, warnings: &mut Vec<String>) -> Result<Value, String> {
+fn directionality_inner(dat: &Frame, fixes: Fixes, warnings: &mut Vec<String>, notes: &mut Vec<String>) -> Result<Value, String> {
     let has = |c: &str| dat.get(c).is_some();
     let need = ["pval.exposure", "pval.outcome", "samplesize.exposure", "samplesize.outcome"];
     if !(has("r.exposure") && has("r.outcome")) && !need.iter().all(|c| has(c)) { return Ok(Value::Null); }
@@ -244,7 +332,14 @@ fn directionality_inner(dat: &Frame, warnings: &mut Vec<String>) -> Result<Value
     let mut frames: Vec<Frame> = Vec::new();
     for p in &ps {
         let pick = |v: &[f64]| -> Vec<f64> { p.rows.iter().map(|&i| v[i]).collect() };
-        let b = mr_steiger(&pick(&p_exp), &pick(&p_out), &frame_ops::take(n_exp, &p.rows), &frame_ops::take(n_out, &p.rows), &pick(&r_exp), &pick(&r_out), warnings)?;
+        let mut own: Vec<String> = Vec::new();
+        let b = mr_steiger_fixes(&pick(&p_exp), &pick(&p_out), &frame_ops::take(n_exp, &p.rows), &frame_ops::take(n_out, &p.rows), &pick(&r_exp), &pick(&r_out), fixes, warnings, &mut own);
+        if !own.is_empty() {
+            let id = |name: &str| -> String { dat.get(name).and_then(|v| frame_ops::as_character(&frame_ops::take(v, &[p.first])).ok()).and_then(|v| v.into_iter().next().flatten()).unwrap_or_else(|| "NA".to_string()) };
+            let pair = format!(" (id.exposure {}, id.outcome {})", id("id.exposure"), id("id.outcome"));
+            notes.extend(own.into_iter().map(|n| n + &pair));
+        }
+        let b = b?;
         let mut f = Frame::new();
         f.push("id.exposure", frame_ops::take(&text("id.exposure")?, &[p.first]));
         f.push("id.outcome", frame_ops::take(&text("id.outcome")?, &[p.first]));

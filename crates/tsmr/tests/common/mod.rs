@@ -85,7 +85,7 @@ pub fn all_methods() -> Vec<&'static str> { METHOD_LIST.iter().map(|m| m.obj).fi
 const NUM: [&str; 10] = ["beta.exposure", "se.exposure", "beta.outcome", "se.outcome", "eaf.exposure", "eaf.outcome", "pval.exposure", "pval.outcome", "samplesize.exposure", "samplesize.outcome"];
 
 /// A harmonised table as `fwrite` wrote it (character fields in double quotes).
-fn read_pairs(path: &Path) -> Frame {
+pub fn read_pairs(path: &Path) -> Frame {
     let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let doubles: HashSet<String> = NUM.iter().map(|s| s.to_string()).collect();
     Table::parse(&text.replace('"', "")).unwrap_or_else(|e| panic!("{}: {e}", path.display())).typed(&doubles)

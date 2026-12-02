@@ -12,7 +12,9 @@
 //! The reference platform runs R in the C locale, where `toupper`, `nchar` and `chartr` work
 //! on bytes and leave everything outside ASCII alone. So does this.
 use crate::frame_ops::{as_character, as_numeric, dollar, drop_col, merge, na_at, order, own_keys, rbind, set_col, take, take_rows, Key};
+use crate::mr::{note, Corrected};
 use mr_base::{Frame, Outcome, Value};
+use mr_fixes::{Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES};
 use std::collections::HashMap;
 
 type Str = Option<String>;
@@ -27,9 +29,21 @@ pub fn harmonise_data(exposure: &Frame, outcome: &Frame, action: &[i32]) -> Outc
 /// The same with `action` as an R vector: `Value::Int` for `action = 2L` or `1:3`,
 /// `Value::Dbl` for `action = 2`.
 pub fn harmonise_data_typed(exposure: &Frame, outcome: &Frame, action: &Value) -> Outcome {
-    let mut warnings = Vec::new();
-    let value = run(exposure, outcome, action, &mut warnings).map(Value::Frame);
-    Outcome { warnings, value }
+    harmonise_data_fixes(exposure, outcome, action, Fixes::none()).outcome
+}
+
+/// `harmonise_data` with the changes of the default mode that `fixes` holds; with
+/// `Fixes::none()` it is `harmonise_data_typed`.
+///
+/// * `harmonise-column-names`: `harmonise` reads its own columns `remove`, `palindromic` and
+///   `ambiguous` after a merge with the input, where an input column of the same name has
+///   renamed them (see `harmonise`). With the change it reads its own.
+/// * `harmonise-text-alleles`: an allele column that was read as logical values (every allele
+///   of the column `T`, or `F`, `TRUE`, `FALSE`) is the text `T` and `F`, not `TRUE` and `FALSE`.
+pub fn harmonise_data_fixes(exposure: &Frame, outcome: &Frame, action: &Value, fixes: Fixes) -> Corrected {
+    let (mut warnings, mut notes) = (Vec::new(), Vec::new());
+    let value = run(exposure, outcome, action, fixes, &mut warnings, &mut notes).map(Value::Frame);
+    Corrected { outcome: Outcome { warnings, value }, notes, layout: None }
 }
 
 fn check_required_columns(dat: &Frame, kind: &str) -> Result<(), String> {
@@ -45,7 +59,7 @@ fn first_places(k: &[Key]) -> Vec<usize> {
     (0..k.len()).filter(|&i| seen.insert(&k[i], ()).is_none()).collect()
 }
 
-fn run(exposure: &Frame, outcome: &Frame, action: &Value, warnings: &mut Vec<String>) -> Result<Frame, String> {
+fn run(exposure: &Frame, outcome: &Frame, action: &Value, fixes: Fixes, warnings: &mut Vec<String>, notes: &mut Vec<String>) -> Result<Frame, String> {
     // stopifnot(all(action %in% 1:3))
     let in_1_3 = match action {
         Value::Int(a, _) => a.iter().all(|x| matches!(x, Some(1..=3))),
@@ -64,7 +78,7 @@ fn run(exposure: &Frame, outcome: &Frame, action: &Value, warnings: &mut Vec<Str
         return Err("Action argument must be of length 1 (where the same action will be used for all outcomes), or number of unique id.outcome values (where each outcome will use a different action value)".to_string());
     } else { action.clone() };
 
-    harmonise_cleanup_variables(&mut res, warnings)?;
+    harmonise_cleanup_variables(&mut res, fixes, warnings, notes)?;
     if res.nrow() == 0 { return Ok(res); }
 
     // d <- data.frame(id.outcome = unique(res.tab$id.outcome), action = action); merge by id.outcome
@@ -92,7 +106,14 @@ fn run(exposure: &Frame, outcome: &Frame, action: &Value, warnings: &mut Vec<Str
             Value::Int(a, _) => a.first().copied().flatten().map(|a| a as f64),
             _ => None,
         });
-        let mut x = harmonise(x, 0.08, act, warnings)?;
+        let mut own: Vec<String> = Vec::new();
+        let harmonised = harmonise(x, 0.08, act, fixes, warnings, &mut own);
+        if !own.is_empty() {
+            let id = |k: &Key| match k { Key::Na => "NA".to_string(), Key::S(s) => s.clone(), Key::I(i) => i.to_string(), Key::D(d) => f64::from_bits(*d).to_string() };
+            let pair = format!(" (id.exposure {}, id.outcome {})", id(&pairs[c].0), id(&pairs[c].1));
+            notes.extend(own.into_iter().map(|n| n + &pair));
+        }
+        let mut x = harmonised?;
         if mr_cols.iter().any(|c| x.get(c).is_none()) { return Err("undefined columns selected".to_string()); }
         let n = x.nrow();
         let incomplete: Vec<bool> = (0..n).map(|i| mr_cols.iter().any(|c| na_at(x.get(c).unwrap(), i))).collect();
@@ -114,7 +135,7 @@ fn run(exposure: &Frame, outcome: &Frame, action: &Value, warnings: &mut Vec<Str
 
 fn upper(s: Vec<Str>) -> Vec<Str> { s.into_iter().map(|x| x.map(|x| x.to_ascii_uppercase())).collect() }
 
-fn harmonise_cleanup_variables(res: &mut Frame, warnings: &mut Vec<String>) -> Result<(), String> {
+fn harmonise_cleanup_variables(res: &mut Frame, fixes: Fixes, warnings: &mut Vec<String>, notes: &mut Vec<String>) -> Result<(), String> {
     let coercion = "NAs introduced by coercion";
     for name in ["beta.exposure", "beta.outcome", "eaf.exposure"] {
         let mut warned = false;
@@ -135,7 +156,15 @@ fn harmonise_cleanup_variables(res: &mut Frame, warnings: &mut Vec<String>) -> R
     set_col(res, "eaf.outcome", Value::dbl(v))?;
 
     for name in ["effect_allele.exposure", "other_allele.exposure", "effect_allele.outcome", "other_allele.outcome"] {
-        let v = match dollar(res, name) { Some(v) => upper(as_character(v)?), None => Vec::new() };
+        let v = match dollar(res, name) {
+            // toupper(as.character(TRUE)) is "TRUE"; the allele that was read is T
+            Some(Value::Lgl(b, _)) if fixes.has(HARMONISE_TEXT_ALLELES) && b.iter().any(|x| x.is_some()) => {
+                notes.push(note(HARMONISE_TEXT_ALLELES, &format!("the column {name} was read as logical values and is taken as the alleles T and F; the original harmonises the words TRUE and FALSE")));
+                b.iter().map(|x| x.map(|x| if x { "T" } else { "F" }.to_string())).collect()
+            }
+            Some(v) => upper(as_character(v)?),
+            None => Vec::new(),
+        };
         set_col(res, name, Value::Str(v, None))?;
     }
     if let Some((_, Value::Str(s, _))) = res.cols.iter_mut().find(|(c, _)| c == "other_allele.outcome") {
@@ -306,7 +335,14 @@ fn flags(d: &Frame, name: &str) -> Option<Vec<bool>> {
 
 /// `harmonise(dat, tolerance, action)`. `action` is None when `x$action` is NULL in the
 /// original, Some(None) when it is NA.
-fn harmonise(mut dat: Frame, tolerance: f64, action: Option<Option<f64>>, warnings: &mut Vec<String>) -> Result<Frame, String> {
+///
+/// `harmonise-column-names`: the original builds a table `d` with the columns `remove`,
+/// `palindromic` and `ambiguous`, merges it with the rest of the input (`merge(d, dat, by =
+/// "SNP")`) and then reads `d$remove`, `d$palindromic`, `d$ambiguous`. When the input has a
+/// column of one of these names, the merge has renamed the function's own to `remove.x`, and
+/// `d$remove` is NULL (two columns begin with `remove`), so that no variant is left out for
+/// it. With the change the function's own column is read, under the name the merge gave it.
+fn harmonise(mut dat: Frame, tolerance: f64, action: Option<Option<f64>>, fixes: Fixes, warnings: &mut Vec<String>, notes: &mut Vec<String>) -> Result<Frame, String> {
     let n = dat.nrow();
     let snp_col = dat.get("SNP").unwrap().clone();
     set_col(&mut dat, "orig_SNP", snp_col.clone())?;
@@ -388,6 +424,8 @@ fn harmonise(mut dat: Frame, tolerance: f64, action: Option<Option<f64>>, warnin
     d.push("palindromic", Value::lgl(rows.iter().map(|r| r.palindromic).collect()));
     d.push("ambiguous", Value::lgl(rows.iter().map(|r| r.ambiguous).collect()));
 
+    // the names of the three that the input holds too: the merge gives the function's own `.x`
+    let taken: Vec<&str> = ["remove", "palindromic", "ambiguous"].into_iter().filter(|c| dat.get(c).is_some()).collect();
     let mut d = merge(&d, &dat, "SNP", warnings)?;
     let orig = d.get("orig_SNP").unwrap().clone();
     set_col(&mut d, "SNP", orig)?;
@@ -396,20 +434,34 @@ fn harmonise(mut dat: Frame, tolerance: f64, action: Option<Option<f64>>, warnin
     let ord = match dollar(&d, "id.outcome") { Some(v) => order(v)?, None => Vec::new() };
     let mut d = take_rows(&d, &ord);
     let m = d.nrow();
-    let mut mr_keep = vec![true; m];
     // d$remove and the like are NULL when an input column of that name made the name ambiguous;
     // the condition then has length 0 and nothing is set
-    let (remove, palindromic, ambiguous) = (flags(&d, "remove"), flags(&d, "palindromic"), flags(&d, "ambiguous"));
-    let mut unset = |parts: &[&Option<Vec<bool>>]| {
-        if parts.iter().all(|p| p.is_some()) { for i in 0..m { if parts.iter().any(|p| p.as_ref().unwrap()[i]) { mr_keep[i] = false; } } }
+    let keep = |own: bool| -> Result<Vec<bool>, String> {
+        let flag = |name: &str| if own && taken.contains(&name) { flags(&d, &format!("{name}.x")) } else { flags(&d, name) };
+        let (remove, palindromic, ambiguous) = (flag("remove"), flag("palindromic"), flag("ambiguous"));
+        let mut mr_keep = vec![true; m];
+        let mut unset = |parts: &[&Option<Vec<bool>>]| {
+            if parts.iter().all(|p| p.is_some()) { for i in 0..m { if parts.iter().any(|p| p.as_ref().unwrap()[i]) { mr_keep[i] = false; } } }
+        };
+        if act == 3.0 {
+            unset(&[&palindromic, &remove, &ambiguous]);
+            // any(d$ambiguous & !d$palindromic) with d$palindromic NULL
+            if palindromic.is_none() { return Err("invalid argument type".to_string()); }
+        }
+        if act == 2.0 { unset(&[&remove, &ambiguous]); }
+        if act == 1.0 { unset(&[&remove]); }
+        Ok(mr_keep)
     };
-    if act == 3.0 {
-        unset(&[&palindromic, &remove, &ambiguous]);
-        // any(d$ambiguous & !d$palindromic) with d$palindromic NULL
-        if palindromic.is_none() { return Err("invalid argument type".to_string()); }
-    }
-    if act == 2.0 { unset(&[&remove, &ambiguous]); }
-    if act == 1.0 { unset(&[&remove]); }
+    let mr_keep = if fixes.has(HARMONISE_COLUMN_NAMES) && !taken.is_empty() {
+        let (with, without) = (keep(true)?, keep(false));
+        let names = taken.join(", ");
+        match without {
+            Ok(k) if k == with => {}
+            Ok(k) => notes.push(note(HARMONISE_COLUMN_NAMES, &format!("the input has a column named {names}; {} variant(s) that the original keeps for that reason are not kept", (0..m).filter(|&i| k[i] && !with[i]).count()))),
+            Err(e) => notes.push(note(HARMONISE_COLUMN_NAMES, &format!("the input has a column named {names}; the original stops here ({e})"))),
+        }
+        with
+    } else { keep(false)? };
     set_col(&mut d, "mr_keep", Value::lgl(mr_keep))?;
     Ok(d)
 }

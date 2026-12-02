@@ -4,7 +4,8 @@
 //! R/heterogeneity.R (`mr_heterogeneity`, `mr_pleiotropy_test`), R/singlesnp.R
 //! (`mr_singlesnp`) and R/leaveoneout.R (`mr_leaveoneout`).
 use crate::frame_ops::{self, not_ported};
-use crate::mr::{self, kept, method_fn, method_name, outcome, pairs, rep_at, text_col, Ctx, Effects, MethodResult, Parameters, Speed};
+use crate::mr::{self, kept, method_fn, method_name, outcome, pairs, rep_at, text_col, Corrected, Ctx, Effects, MethodResult, Parameters, Speed};
+use mr_fixes::Fixes;
 use mr_base::{Frame, Outcome, Value};
 use mr_rlib::rng::Rng;
 
@@ -35,6 +36,11 @@ pub fn mr_heterogeneity(dat: &Frame, parameters: &Parameters, method_list: &[&st
 /// The same with the shortcuts and the threads `speed` allows (see `mr::mr_with`).
 pub fn mr_heterogeneity_with(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
     crate::plan::drive(rng, speed, &|ctx| heterogeneity_inner(dat, parameters, method_list, ctx))
+}
+/// The same with the changes of the default mode that `fixes` holds. None of them reaches a
+/// method that has a Q, so the outcome is that of `mr_heterogeneity_with`.
+pub fn mr_heterogeneity_fixes(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng, speed: &Speed, fixes: Fixes) -> Corrected {
+    crate::plan::drive_fixes(rng, speed, fixes, &|ctx| heterogeneity_inner(dat, parameters, method_list, ctx))
 }
 fn heterogeneity_inner(dat: &Frame, parameters: &Parameters, method_list: &[&str], ctx: &mut Ctx) -> Result<Value, String> {
     let ps = frame_pairs(dat)?;
@@ -159,6 +165,11 @@ pub fn mr_singlesnp(dat: &Frame, parameters: &Parameters, single_method: &str, a
 pub fn mr_singlesnp_with(dat: &Frame, parameters: &Parameters, single_method: &str, all_method: &[&str], rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
     crate::plan::drive(rng, speed, &|ctx| singlesnp_inner(dat, parameters, single_method, all_method, ctx))
 }
+/// The same with the changes of the default mode that `fixes` holds (`sign-pvalue-cap`, when
+/// `mr_sign` is among the methods).
+pub fn mr_singlesnp_fixes(dat: &Frame, parameters: &Parameters, single_method: &str, all_method: &[&str], rng: &mut Rng, speed: &Speed, fixes: Fixes) -> Corrected {
+    crate::plan::drive_fixes(rng, speed, fixes, &|ctx| singlesnp_inner(dat, parameters, single_method, all_method, ctx))
+}
 fn singlesnp_inner(dat: &Frame, parameters: &Parameters, single_method: &str, all_method: &[&str], ctx: &mut Ctx) -> Result<Value, String> {
     need_columns(dat)?;
     let ps = pairs(dat).map_err(|_| not_ported("a table without id.exposure and id.outcome"))?;
@@ -187,6 +198,11 @@ pub fn mr_leaveoneout(dat: &Frame, parameters: &Parameters, method: &str, rng: &
 /// The same with the shortcuts and the threads `speed` allows (see `mr::mr_with`).
 pub fn mr_leaveoneout_with(dat: &Frame, parameters: &Parameters, method: &str, rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
     crate::plan::drive(rng, speed, &|ctx| leaveoneout_inner(dat, parameters, method, ctx))
+}
+/// The same with the changes of the default mode that `fixes` holds (`sign-pvalue-cap`, when
+/// the method is `mr_sign`).
+pub fn mr_leaveoneout_fixes(dat: &Frame, parameters: &Parameters, method: &str, rng: &mut Rng, speed: &Speed, fixes: Fixes) -> Corrected {
+    crate::plan::drive_fixes(rng, speed, fixes, &|ctx| leaveoneout_inner(dat, parameters, method, ctx))
 }
 fn leaveoneout_inner(dat: &Frame, parameters: &Parameters, method: &str, ctx: &mut Ctx) -> Result<Value, String> {
     need_columns(dat)?;
