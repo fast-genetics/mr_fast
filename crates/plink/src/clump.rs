@@ -153,6 +153,14 @@ pub(crate) fn not_ported(what: &str) -> Stop { Stop { status: -1, log: vec![form
 /// or how PLINK stopped when it could not load it. A status of -1 marks a case this port
 /// refuses (the log then holds one line starting with "mr_fast: not ported").
 pub fn plink_clump(panel: Result<&Panel, &Stop>, input: &[u8], in_name: &str, out_name: &str, kb: &str, p1: &str, r2: &str) -> ClumpResult {
+    plink_clump_ordered(panel, input, in_name, out_name, kb, p1, r2, None)
+}
+
+/// [`plink_clump`] with the order of the change `clump-tiny-p` among the index candidates
+/// (`ranks`, by the number of a variant in the panel: see `crate::tiny`). Only the order in
+/// which the candidates are taken changes; without ranks it is PLINK's.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn plink_clump_ordered(panel: Result<&Panel, &Stop>, input: &[u8], in_name: &str, out_name: &str, kb: &str, p1: &str, r2: &str, ranks: Option<&HashMap<usize, u32>>) -> ClumpResult {
     let params = match parse_params(kb, p1, r2) { Ok(p) => p, Err(stop) => return ClumpResult::stop(Vec::new(), stop) };
     let panel = match panel { Ok(p) => p, Err(stop) => return ClumpResult::stop(Vec::new(), stop.clone()) };
     let mut log = load_log(panel);
@@ -163,11 +171,15 @@ pub fn plink_clump(panel: Result<&Panel, &Stop>, input: &[u8], in_name: &str, ou
     if panel.unsorted_bp() {
         return ClumpResult::stop(log, Stop::new(5, "Error: --clump requires a sorted .bim.  Retry this command after using\n--make-bed to sort your data.\n"));
     }
-    clump_reports(panel, input, in_name, out_name, &params, log)
+    clump_reports_ordered(panel, input, in_name, out_name, &params, log, ranks)
 }
 
 /// `clump_reports()`.
-pub fn clump_reports(panel: &Panel, input: &[u8], in_name: &str, out_name: &str, params: &ClumpParams, mut log: Vec<String>) -> ClumpResult {
+pub fn clump_reports(panel: &Panel, input: &[u8], in_name: &str, out_name: &str, params: &ClumpParams, log: Vec<String>) -> ClumpResult {
+    clump_reports_ordered(panel, input, in_name, out_name, params, log, None)
+}
+
+fn clump_reports_ordered(panel: &Panel, input: &[u8], in_name: &str, out_name: &str, params: &ClumpParams, mut log: Vec<String>, ranks: Option<&HashMap<usize, u32>>) -> ClumpResult {
     let ClumpParams { p1: p1_thresh, p2: p2_thresh, r2: r2_thresh, bp_radius } = *params;
     if panel.founder_ct() == 0 {
         log.extend(wordwrap("Warning: Skipping --clump since there are no founders.  (--make-founders may\ncome in handy here.)\n"));
@@ -257,10 +269,14 @@ pub fn clump_reports(panel: &Panel, input: &[u8], in_name: &str, out_name: &str,
         log.push("Warning: No significant --clump results.  Skipping.".into());
         return ClumpResult { status: 0, log, clumped: None, kept: Vec::new() };
     }
-    order.sort_by(|a, b| {
-        let cc = a.0 - b.0;
-        if cc > 0.0 { std::cmp::Ordering::Greater } else if cc < 0.0 { std::cmp::Ordering::Less } else { touched[a.1].marker.cmp(&touched[b.1].marker) }
-    });
+    match ranks {
+        // the change clump-tiny-p
+        Some(ranks) => crate::tiny::sort_candidates(&mut order, &|k| touched[k].marker, ranks),
+        None => order.sort_by(|a, b| {
+            let cc = a.0 - b.0;
+            if cc > 0.0 { std::cmp::Ordering::Greater } else if cc < 0.0 { std::cmp::Ordering::Less } else { touched[a.1].marker.cmp(&touched[b.1].marker) }
+        }),
+    }
 
     // the genotypes of every variant named, with the alleles as PLINK has them without
     // --keep-allele-order (PLINK reads them from the file when a window needs them)
@@ -465,14 +481,14 @@ fn two_fields(line: &[u8], a: usize, b: usize) -> Option<(&[u8], &[u8])> {
 #[allow(clippy::too_many_arguments)]
 pub fn plink_clump_with(panel: Result<&Panel, &Stop>, input: &[u8], in_name: &str, out_name: &str, kb: &str, p1: &str, r2: &str, run: Run, cache: Option<&GenoCache>) -> ClumpResult {
     if run.plain { return plink_clump(panel, input, in_name, out_name, kb, p1, r2); }
-    plink_clump_fast(panel, input, in_name, out_name, kb, p1, r2, run.threads, cache, true)
+    plink_clump_fast(panel, input, in_name, out_name, kb, p1, r2, run.threads, cache, true, None)
 }
 
 /// The fast path of `plink_clump`. Without `whole_log`, the log of a run that writes a
 /// `.clumped` file stops before the lines of `--clump` (the warnings of top variants that the
 /// panel does not have, and the two closing lines): for a caller that reads the file only.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn plink_clump_fast(panel: Result<&Panel, &Stop>, input: &[u8], in_name: &str, out_name: &str, kb: &str, p1: &str, r2: &str, threads: usize, cache: Option<&GenoCache>, whole_log: bool) -> ClumpResult {
+pub(crate) fn plink_clump_fast(panel: Result<&Panel, &Stop>, input: &[u8], in_name: &str, out_name: &str, kb: &str, p1: &str, r2: &str, threads: usize, cache: Option<&GenoCache>, whole_log: bool, ranks: Option<&HashMap<usize, u32>>) -> ClumpResult {
     // the steps of plink_clump
     let params = match parse_params(kb, p1, r2) { Ok(p) => p, Err(stop) => return ClumpResult::stop(Vec::new(), stop) };
     let panel = match panel { Ok(p) => p, Err(stop) => return ClumpResult::stop(Vec::new(), stop.clone()) };
@@ -484,7 +500,7 @@ pub(crate) fn plink_clump_fast(panel: Result<&Panel, &Stop>, input: &[u8], in_na
     if panel.unsorted_bp() {
         return ClumpResult::stop(log, Stop::new(5, "Error: --clump requires a sorted .bim.  Retry this command after using\n--make-bed to sort your data.\n"));
     }
-    clump_reports_fast(panel, input, in_name, out_name, &params, log, threads, cache, whole_log)
+    clump_reports_fast(panel, input, in_name, out_name, &params, log, threads, cache, whole_log, ranks)
 }
 
 /// A variant of the panel that the input file names, on the fast path: its lines that were
@@ -635,7 +651,7 @@ fn entries_min(e: &[f64]) -> f64 {
 /// `clump_reports` on the fast path: the same steps in the same order up to the clumps, which
 /// are formed chromosome by chromosome on `threads` threads. `whole_log`: see `plink_clump_fast`.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-pub(crate) fn clump_reports_fast(panel: &Panel, input: &[u8], in_name: &str, out_name: &str, params: &ClumpParams, mut log: Vec<String>, threads: usize, cache: Option<&GenoCache>, whole_log: bool) -> ClumpResult {
+pub(crate) fn clump_reports_fast(panel: &Panel, input: &[u8], in_name: &str, out_name: &str, params: &ClumpParams, mut log: Vec<String>, threads: usize, cache: Option<&GenoCache>, whole_log: bool, ranks: Option<&HashMap<usize, u32>>) -> ClumpResult {
     let ClumpParams { p1: p1_thresh, p2: p2_thresh, .. } = *params;
     if panel.founder_ct() == 0 {
         log.extend(wordwrap("Warning: Skipping --clump since there are no founders.  (--make-founders may\ncome in handy here.)\n"));
@@ -746,7 +762,10 @@ pub(crate) fn clump_reports_fast(panel: &Panel, input: &[u8], in_name: &str, out
     // values is the order of their bit patterns (0 and -0, which are equal, as one). Every
     // candidate is another variant, so there is one sorted order, and it is found sooner
     // with whole numbers as keys.
-    if order.iter().all(|&(p, _)| (0.0..=1.0).contains(&p)) {
+    if let Some(ranks) = ranks {
+        // the change clump-tiny-p
+        crate::tiny::sort_candidates(&mut order, &|k| named[k].marker as usize, ranks);
+    } else if order.iter().all(|&(p, _)| (0.0..=1.0).contains(&p)) {
         let mut keys: Vec<(u64, usize)> = order.iter().map(|&(p, k)| ((if p == 0.0 { 0.0f64 } else { p }).to_bits(), k)).collect();
         keys.sort_unstable();
         order = keys.into_iter().map(|(_, k)| (entries_min(&entries[start[k]..start[k + 1]]), k)).collect();
@@ -779,7 +798,7 @@ pub(crate) fn clump_reports_fast(panel: &Panel, input: &[u8], in_name: &str, out
         }
     };
     // a file that cannot be read: the plain path says what follows from that
-    if read.is_err() { return clump_reports(panel, input, in_name, out_name, params, log_at_start); }
+    if read.is_err() { return clump_reports_ordered(panel, input, in_name, out_name, params, log_at_start, ranks); }
 
 
     // 5. the clumps. A clump holds variants of the chromosome of its index variant only, so

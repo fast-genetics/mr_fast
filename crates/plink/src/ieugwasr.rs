@@ -13,13 +13,14 @@
 //! them; otherwise they give the same values sooner (the same text for PLINK and the same
 //! reading of its files, without a copy of the table per id, the genotypes read once for all
 //! ids, and the ids, whose clumpings do not depend on each other, side by side).
-use crate::clump::{plink_clump, plink_clump_fast, ClumpResult, GenoCache};
+use crate::clump::{plink_clump_fast, plink_clump_ordered, ClumpResult, GenoCache};
 use crate::panel::Run;
 use crate::ldmat::{extract_step, plink_r_square, plink_r_square_with, LdResult};
 use crate::panel::{Panel, Stop};
 use crate::rnum::{as_character, encode_real, encode_real_to, r_strtod, r_strtod_value, r_strtoi, type_convert, ColType};
 use mr_base::{Frame, Outcome, Value};
-use mr_fixes::{Fixes, CLUMP_NAMES, CLUMP_SINGLE_VARIANT};
+use mr_fixes::{Fixes, CLUMP_NAMES, CLUMP_SINGLE_VARIANT, CLUMP_TINY_P};
+use std::collections::HashMap;
 
 fn not_ported(what: &str) -> String { format!("mr_fast: not ported: {what}") }
 
@@ -108,24 +109,72 @@ fn failed(status: i32) -> String {
 /// whose variant (`rsid`) is an index variant of PLINK's clumping of the p-values (`pval`).
 /// `panel` stands for `bfile`: the fileset, or how PLINK stops when it cannot load it.
 pub fn ld_clump_local_with(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>) -> (Outcome, Option<ClumpResult>) {
-    let (keep, res) = clump_keep(dat, clump_kb, clump_r2, clump_p, panel, Fixes::none(), &mut None);
+    let (keep, res) = clump_keep(dat, clump_kb, clump_r2, clump_p, panel, Fixes::none(), &mut None, None);
     (match keep { Ok(keep) => Outcome::ok(Value::Frame(rows(dat, &keep))), Err(message) => Outcome::err(message) }, res)
 }
 
-/// `ld_clump_local` with the changes `fixes` of the default mode (of them `clump-names` is
-/// this function's), on the fast path unless `run` is plain. Third come the messages
-/// `mr_fast: <name>: ...` of the changes that made this call differ from the original;
-/// without changes there is none and the result is that of [`ld_clump_local_run`].
+/// `ld_clump_local` with the changes `fixes` of the default mode (of them `clump-names` and
+/// `clump-tiny-p` are this function's), on the fast path unless `run` is plain. Third come
+/// the messages `mr_fast: <name>: ...` of the changes that made this call differ from the
+/// original; without changes there is none and the result is that of [`ld_clump_local_run`].
 pub fn ld_clump_local_fixes(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, run: Run, fixes: Fixes) -> (Outcome, Option<ClumpResult>, Vec<String>) {
+    ld_clump_local_fixes_texts(dat, clump_kb, clump_r2, clump_p, panel, run, fixes, None)
+}
+
+/// [`ld_clump_local_fixes`] with the p-values as they are written in the input: `pval_text[i]`
+/// is the text of the p-value of row i of `dat` (None where there is none), for the change
+/// `clump-tiny-p`, which orders the p-values that the column `pval` holds as 0 or as a
+/// subnormal number by what was written (see `crate::tiny`). The columns `beta` and `se` of
+/// `dat`, when it has them, order the rows whose p-value is written as 0. Without texts
+/// (None) the change still acts on what the frame holds.
+#[allow(clippy::too_many_arguments)]
+pub fn ld_clump_local_fixes_texts(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, run: Run, fixes: Fixes, pval_text: Option<&[Option<String>]>) -> (Outcome, Option<ClumpResult>, Vec<String>) {
+    let plan = match panel { Ok(p) if fixes.has(CLUMP_TINY_P) => crate::tiny::plan(dat, None, pval_text, p), _ => None };
+    let mut notes = Vec::new();
+    let (keep, res) = with_tiny_order(plan.as_ref(), false, &mut notes, &|ranks, note| {
+        if run.plain { clump_keep(dat, clump_kb, clump_r2, clump_p, panel, fixes, note, ranks) }
+        else { clump_keep_fast(dat, None, clump_kb, clump_r2, clump_p, panel, run.threads, None, true, fixes, note, ranks) }
+    });
+    (match keep { Ok(keep) => Outcome::ok(Value::Frame(rows(dat, &keep))), Err(message) => Outcome::err(message) }, res, notes)
+}
+
+type Kept = (Result<Vec<usize>, String>, Option<ClumpResult>);
+/// One clumping with the candidates in a given order (PLINK's own when None).
+type OneClumping<'a> = &'a dyn Fn(Option<&HashMap<usize, u32>>, &mut Option<String>) -> Kept;
+
+/// One clumping with the change `clump-tiny-p`. `one(ranks, note)` is the clumping with the
+/// candidates in the order `ranks` (PLINK's own when None). When the plan orders the
+/// variants as PLINK does, the clumping is run once, as the original's. Otherwise it is run
+/// with the plan, and once more without, to say how many index variants are others. The
+/// message of the change is added to `notes` (after that of the clumping itself) when the
+/// rows kept differ, or when `warning_dropped` says that the original's warning of tied
+/// smallest p-values was not given.
+fn with_tiny_order(plan: Option<&crate::tiny::Plan>, warning_dropped: bool, notes: &mut Vec<String>, one: OneClumping) -> Kept {
     let mut note = None;
-    let (keep, res) = if run.plain { clump_keep(dat, clump_kb, clump_r2, clump_p, panel, fixes, &mut note) }
-                      else { clump_keep_fast(dat, None, clump_kb, clump_r2, clump_p, panel, run.threads, None, true, fixes, &mut note) };
-    (match keep { Ok(keep) => Outcome::ok(Value::Frame(rows(dat, &keep))), Err(message) => Outcome::err(message) }, res, note.into_iter().collect())
+    let line = |plan: &crate::tiny::Plan, others: usize| format!(
+        "mr_fast: {}: {} p-values below the smallest double were put in order ({} as written, {} by effect over standard error, {} left as the original ties them); {} index variants are others than the original's{}",
+        CLUMP_TINY_P.name, plan.n, plan.as_written, plan.by_z, plan.left, others, if warning_dropped { "; the warning of tied smallest p-values is not given" } else { "" });
+    let Some(plan) = plan.filter(|p| p.reorders) else {
+        let out = one(None, &mut note);
+        notes.extend(note);
+        if let (Some(plan), true) = (plan, warning_dropped) { notes.push(line(plan, 0)); }
+        return out;
+    };
+    let out = one(Some(&plan.order), &mut note);
+    notes.extend(note);
+    let original = one(None, &mut None);
+    let others = match (&out.0, &original.0) {
+        (Ok(is), Ok(was)) => { let was: std::collections::HashSet<usize> = was.iter().copied().collect(); is.iter().filter(|i| !was.contains(i)).count() }
+        _ => 0,
+    };
+    if out.0 != original.0 || warning_dropped { notes.push(line(plan, others)); }
+    out
 }
 
 /// The work of `ld_clump_local`: the rows it keeps, or the message it stops with. `note` is
 /// set to the message of a change that made the rows differ from the original's.
-fn clump_keep(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, fixes: Fixes, note: &mut Option<String>) -> (Result<Vec<usize>, String>, Option<ClumpResult>) {
+#[allow(clippy::too_many_arguments)]
+fn clump_keep(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, fixes: Fixes, note: &mut Option<String>, ranks: Option<&HashMap<usize, u32>>) -> (Result<Vec<usize>, String>, Option<ClumpResult>) {
     // data.frame(SNP = dat[["rsid"]], P = dat[["pval"]]), written with a header line
     let n = dat.nrow();
     let (snp, p) = (dat.get("rsid"), dat.get("pval"));
@@ -146,7 +195,7 @@ fn clump_keep(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Re
             input.push(b'\n');
         }
     }
-    let res = plink_clump(panel, &input, "{in}", "{in}", &as_character(clump_kb), &as_character(clump_p), &as_character(clump_r2));
+    let res = plink_clump_ordered(panel, &input, "{in}", "{in}", &as_character(clump_kb), &as_character(clump_p), &as_character(clump_r2), ranks);
     if res.status == -1 { return (Err(res.log.join("\n")), Some(res)); }
     let Some(clumped) = res.clumped.as_deref() else {
         // plink writes no .clumped file if no variants pass clumping, or if it fails
@@ -242,7 +291,7 @@ fn warn_tied_pval(pval: &Value, clump_p: f64, id: &str) -> Result<Option<String>
 /// each value of the column `id`, in the order in which the values first appear; an id with
 /// one row keeps it without asking PLINK.
 pub fn ld_clump(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel) -> Outcome {
-    ld_clump_plain(dat, clump_kb, clump_r2, clump_p, panel, Fixes::none(), &mut Vec::new())
+    ld_clump_plain(dat, clump_kb, clump_r2, clump_p, panel, Fixes::none(), &mut Vec::new(), None)
 }
 
 /// `ld_clump` with the changes `fixes` of the default mode in every clumping, on the fast
@@ -250,10 +299,31 @@ pub fn ld_clump(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: 
 /// differ from the original, each with its id; without changes there is none and the result
 /// is that of [`ld_clump_run`].
 pub fn ld_clump_fixes(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, run: Run, fixes: Fixes) -> (Outcome, Vec<String>) {
+    ld_clump_fixes_texts(dat, clump_kb, clump_r2, clump_p, panel, run, fixes, None)
+}
+
+/// [`ld_clump_fixes`] with the p-values as they are written in the input, for the change
+/// `clump-tiny-p`: `pval_text[i]` is the text of the p-value of row i of `dat`, that is of
+/// its column `pval`, or of its column `p` when it has no `pval` (see
+/// [`ld_clump_local_fixes_texts`]). The texts are not looked at when the table has neither.
+#[allow(clippy::too_many_arguments)]
+pub fn ld_clump_fixes_texts(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, run: Run, fixes: Fixes, pval_text: Option<&[Option<String>]>) -> (Outcome, Vec<String>) {
+    let pval_text = pval_text.filter(|_| dat.get("pval").is_some() || dat.get("p").is_some());
     let mut notes = Vec::new();
-    let out = if run.plain { ld_clump_plain(dat, clump_kb, clump_r2, clump_p, panel, fixes, &mut notes) }
-              else { ld_clump_fast(dat, clump_kb, clump_r2, clump_p, panel, run, fixes, &mut notes) };
+    let out = if run.plain { ld_clump_plain(dat, clump_kb, clump_r2, clump_p, panel, fixes, &mut notes, pval_text) }
+              else { ld_clump_fast(dat, clump_kb, clump_r2, clump_p, panel, run, fixes, &mut notes, pval_text) };
     (out, notes)
+}
+
+/// The warning of `warn_tied_pval` with the change `clump-tiny-p`: it is not given when the
+/// smallest p-value is one of those the change puts in order and one row alone then stands
+/// first, because the lead variant is then not "chosen arbitrarily". Returns the warning to
+/// give, and whether the original's was dropped.
+fn tied_warning(warning: Option<String>, plan: Option<&crate::tiny::Plan>) -> (Option<String>, bool) {
+    match (warning, plan) {
+        (Some(_), Some(p)) if p.smallest_is_tiny && p.top_unique => (None, true),
+        (w, _) => (w, false),
+    }
 }
 
 /// "mr_fast: <name>: <what>" of one id becomes "mr_fast: <name>: id <id>: <what>".
@@ -279,7 +349,8 @@ fn single_note(dat: &Frame, row: usize, panel: &Panel, kept: &Result<Vec<usize>,
     Some(format!("mr_fast: {}: id {}: its one row (variant {}) {}. The original keeps a single row without asking PLINK.", CLUMP_SINGLE_VARIANT.name, id, name, what))
 }
 
-fn ld_clump_plain(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, fixes: Fixes, notes: &mut Vec<String>) -> Outcome {
+#[allow(clippy::too_many_arguments)]
+fn ld_clump_plain(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, fixes: Fixes, notes: &mut Vec<String>, pval_text: Option<&[Option<String>]>) -> Outcome {
     let mut warnings: Vec<String> = Vec::new();
     if dat.get("rsid").is_none() { return Outcome::err("\"rsid\" %in% names(dat) is not TRUE"); }
     let mut dat = dat.clone();
@@ -326,14 +397,14 @@ fn ld_clump_plain(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel
         if single && !fixes.has(CLUMP_SINGLE_VARIANT) { keep.push(members[0]); continue; }
         let x = rows(&dat, members);
         let label = match (k, members.first()) { (Some(_), Some(&i)) => shown(&id, i), _ => "NA".to_string() };
-        match warn_tied_pval(x.get("pval").unwrap(), clump_p, &label) {
-            Ok(Some(w)) => warnings.push(w),
-            Ok(None) => {}
+        let plan = if fixes.has(CLUMP_TINY_P) { crate::tiny::plan(&dat, Some(members), pval_text, panel) } else { None };
+        let dropped = match warn_tied_pval(x.get("pval").unwrap(), clump_p, &label) {
+            Ok(w) => { let (w, dropped) = tied_warning(w, plan.as_ref()); warnings.extend(w); dropped }
             Err(()) => return Outcome { warnings, value: Err("mr_fast: not ported: ld_clump with a column pval that is not numeric".into()) },
-        }
-        let mut note = None;
-        let kept = clump_keep(&x, clump_kb, clump_r2, clump_p, Ok(panel), fixes, &mut note).0;
-        notes.extend(note.map(|m| note_of_id(m, &label)));
+        };
+        let mut said = Vec::new();
+        let kept = with_tiny_order(plan.as_ref(), dropped, &mut said, &|ranks, note| clump_keep(&x, clump_kb, clump_r2, clump_p, Ok(panel), fixes, note, ranks)).0;
+        notes.extend(said.into_iter().map(|m| note_of_id(m, &label)));
         if single { notes.extend(single_note(&dat, members[0], panel, &kept, &label)); }
         match kept {
             Err(e) => return Outcome { warnings, value: Err(e) },
@@ -349,7 +420,7 @@ fn ld_clump_plain(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel
 /// them: the places, among those rows, of the ones `ld_clump_local` keeps. `whole_log` is
 /// false when the caller does not look at the PLINK run that comes back (`plink_clump_fast`).
 #[allow(clippy::too_many_arguments)]
-fn clump_keep_fast(dat: &Frame, members: Option<&[usize]>, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, threads: usize, cache: Option<&GenoCache>, whole_log: bool, fixes: Fixes, note: &mut Option<String>) -> (Result<Vec<usize>, String>, Option<ClumpResult>) {
+fn clump_keep_fast(dat: &Frame, members: Option<&[usize]>, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, threads: usize, cache: Option<&GenoCache>, whole_log: bool, fixes: Fixes, note: &mut Option<String>, ranks: Option<&HashMap<usize, u32>>) -> (Result<Vec<usize>, String>, Option<ClumpResult>) {
     let n = members.map_or(dat.nrow(), |m| m.len());
     let row = |j: usize| members.map_or(j, |m| m[j]);
     let (snp, p) = (dat.get("rsid"), dat.get("pval"));
@@ -387,7 +458,7 @@ fn clump_keep_fast(dat: &Frame, members: Option<&[usize]>, clump_kb: f64, clump_
             input.push(b'\n');
         }
     }
-    let res = plink_clump_fast(panel, &input, "{in}", "{in}", &as_character(clump_kb), &as_character(clump_p), &as_character(clump_r2), threads, cache, whole_log);
+    let res = plink_clump_fast(panel, &input, "{in}", "{in}", &as_character(clump_kb), &as_character(clump_p), &as_character(clump_r2), threads, cache, whole_log, ranks);
     if res.status == -1 { return (Err(res.log.join("\n")), Some(res)); }
     let Some(clumped) = res.clumped.as_deref() else {
         if res.log.iter().any(|l| l.contains("No significant --clump results")) { return (Ok(Vec::new()), Some(res)); }
@@ -429,7 +500,7 @@ fn clump_keep_fast(dat: &Frame, members: Option<&[usize]>, clump_kb: f64, clump_
 /// `ld_clump_local_with`, on the fast path unless `run` is plain.
 pub fn ld_clump_local_run(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, run: Run) -> (Outcome, Option<ClumpResult>) {
     if run.plain { return ld_clump_local_with(dat, clump_kb, clump_r2, clump_p, panel); }
-    let (keep, res) = clump_keep_fast(dat, None, clump_kb, clump_r2, clump_p, panel, run.threads, None, true, Fixes::none(), &mut None);
+    let (keep, res) = clump_keep_fast(dat, None, clump_kb, clump_r2, clump_p, panel, run.threads, None, true, Fixes::none(), &mut None, None);
     (match keep { Ok(keep) => Outcome::ok(Value::Frame(rows(dat, &keep))), Err(message) => Outcome::err(message) }, res)
 }
 
@@ -437,11 +508,11 @@ pub fn ld_clump_local_run(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f6
 /// their rows, warnings and the first error are put together in the order of the ids.
 pub fn ld_clump_run(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, run: Run) -> Outcome {
     if run.plain { return ld_clump(dat, clump_kb, clump_r2, clump_p, panel); }
-    ld_clump_fast(dat, clump_kb, clump_r2, clump_p, panel, run, Fixes::none(), &mut Vec::new())
+    ld_clump_fast(dat, clump_kb, clump_r2, clump_p, panel, run, Fixes::none(), &mut Vec::new(), None)
 }
 
 #[allow(clippy::too_many_arguments)]
-fn ld_clump_fast(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, run: Run, fixes: Fixes, notes: &mut Vec<String>) -> Outcome {
+fn ld_clump_fast(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, run: Run, fixes: Fixes, notes: &mut Vec<String>, pval_text: Option<&[Option<String>]>) -> Outcome {
     // the steps of ld_clump up to the loop over the ids
     let mut warnings: Vec<String> = Vec::new();
     if dat.get("rsid").is_none() { return Outcome::err("\"rsid\" %in% names(dat) is not TRUE"); }
@@ -526,10 +597,13 @@ fn ld_clump_fast(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel:
             Value::Int(x, _) => warn_tied_pval(&Value::Int(members.iter().map(|&i| x[i]).collect(), None), clump_p, &label),
             other => warn_tied_pval(other, clump_p, &label),
         };
-        if warning.is_err() { return (warning, None, Vec::new()); }
-        let mut note = None;
-        let kept = clump_keep_fast(dat, Some(members), clump_kb, clump_r2, clump_p, Ok(panel), inner, cache.as_ref(), false, fixes, &mut note).0;
-        let mut said: Vec<String> = note.map(|m| note_of_id(m, &label)).into_iter().collect();
+        let Ok(warning) = warning else { return (Err(()), None, Vec::new()); };
+        let plan = if fixes.has(CLUMP_TINY_P) { crate::tiny::plan(dat, Some(members), pval_text, panel) } else { None };
+        let (warning, dropped) = tied_warning(warning, plan.as_ref());
+        let warning: Result<Option<String>, ()> = Ok(warning);
+        let mut said = Vec::new();
+        let kept = with_tiny_order(plan.as_ref(), dropped, &mut said, &|ranks, note| clump_keep_fast(dat, Some(members), clump_kb, clump_r2, clump_p, Ok(panel), inner, cache.as_ref(), false, fixes, note, ranks)).0;
+        let mut said: Vec<String> = said.into_iter().map(|m| note_of_id(m, &label)).collect();
         if members.len() == 1 { said.extend(single_note(dat, members[0], panel, &kept, &label)); }
         (warning, Some(kept), said)
     });

@@ -1,6 +1,6 @@
 # The changes of the default mode in MR-PRESSO and in clumping
 
-Four changes. Each has a name, can be switched off alone, and is off in the exact mode. When a
+Five changes. Each has a name, can be switched off alone, and is off in the exact mode. When a
 change made a call differ from the original, a message `mr_fast: <name>: ...` says so.
 
 ### presso-sample-one
@@ -226,3 +226,66 @@ campaigns: the ten traits, never. The table of 4,564 genes: 292 genes have one r
 of them the variant is not in the panel. Exactly these 88 rows are no longer kept (6,618 rows
 kept, against 6,706), and no other row changes. Without the change these 88 were the only kept
 variants that the panel does not have.
+
+### clump-tiny-p
+
+**What the original does.** PLINK 1.9, `plink_ld.c`, `clump_reports`, takes the candidates for
+index variant by increasing p-value, and equal p-values by their place in the panel:
+
+```c
+// determinism fix (6 Jun 2021): if p-values match, use marker_idx to sort
+// instead of letting result vary by OS
+if (qsort_ext((char*)sorted_pvals, index_ct, sizeof(double), double_cmp_deref_tiebreak, (char*)pval_map, sizeof(int32_t))) {
+```
+
+A table of a large study writes p-values such as 3.9E-1243. A double holds nothing below
+4.9E-324, so every reader of numbers returns 0 for them, and the strongest signals of the
+table are all tied: the first in the panel leads its clump, whatever its strength. `ieugwasr`
+warns of such a tie in `ld_clump` (`warn_tied_pval`: "The lead variant among them will be
+chosen arbitrarily, not by strength of association"), not in `ld_clump_local`.
+
+This is not an error of a line of the originals. It is what a double cannot hold, and the
+change was decided by the person who directs the work.
+
+**What mr_fast does by default.** Among the candidates whose p-value, as a double, is below the
+smallest normal number (2.2E-308: zero or a subnormal number):
+
+1. a p-value whose text in the input is a positive decimal is taken by the value as written,
+   the smaller first, compared exactly as decimals at any exponent (2.2E-328 before 2.3E-328);
+2. a p-value written as 0, or without a text when the double is 0, comes before every
+   positive one; among such rows the larger |beta / se| first, when the table has numeric
+   columns `beta` and `se`, finite and with `se` above 0 for the row; rows without them after;
+3. what is still tied goes by the original's rule, the place in the panel.
+
+All of them come before every normal double, as they do in the original. Nothing else
+changes: `clump_p` is compared with the double, PLINK's files show the double, r2 is the
+same arithmetic. The warning of `ld_clump` about tied smallest p-values is not given when the
+change left one row alone in first place; when a tie is left, it is given in the original's
+words.
+
+**Example.** Three variants in LD on the panel of the tests, in the order of the panel, with
+`clump_r2 = 0.001`, so that one of them is kept:
+
+| variant | p as written | as a double | original | mr_fast by default |
+|---|---|---|---|---|
+| first in the panel | 3E-400 | 0 | kept (first of the tie) | clumped |
+| second | 1E-500 | 0 | clumped | kept (smallest as written) |
+| third | 2.2E-328 | 0 | clumped | clumped |
+
+With the three written as 0 and effects over standard errors of 10, 30 and 20, the second is
+kept by default too. With neither texts nor effects the tie is the original's.
+
+The message, given when the rows kept differ from the exact mode: `mr_fast: clump-tiny-p: 6
+p-values below the smallest double were put in order (6 as written, 0 by effect over standard
+error, 0 left as the original ties them); 1 index variants are others than the original's`.
+
+**How often it mattered.** Bundled answer key and the tests' calls of `ld_clump` (58 calls,
+some with p-values of 0): never, they have neither texts nor effects. The table of 4,564
+genes: never, its smallest p-value is 2.1e-175. Of the ten public traits, four have p-values
+below the smallest double in their source tables (36, 376, 58 and 151 rows; 30, 251, 6 and 150
+of them read as 0). Given the p-values as the source writes them, the change replaces 4, 32,
+1 and 20 of the 434, 599, 480 and 863 index variants of the original (the larger numbers
+because a new lead variant changes the clumps around it at r2 0.001 within 10 Mb), and the
+index variants are, line for line, those that PLINK 1.9 itself gives when these rows are
+handed to it with replacement p-values in the written order. Without the texts but with
+effects and standard errors: 4, 32, 1 and 20 again, also equal to PLINK's own run.
