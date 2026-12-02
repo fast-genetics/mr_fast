@@ -12,33 +12,41 @@
 //!   plink_check numbers                           reads doubles as hexadecimal bit patterns, prints R's write.table text,
 //!                                                 R's format() text, PLINK's two formats
 //!   plink_check strtod                            reads texts, prints the bits R's read.table gives them
+//!
+//! The environment variable MR_FAST_RUN chooses the path of the first four: `plain`, or a
+//! number of threads for the fast path (default: the fast path on four threads).
 use mr_base::{Table, Value};
-use mr_plink::{numfmt, rnum, Panel};
+use mr_plink::{numfmt, rnum, Panel, Run};
 use std::io::{BufRead, Write};
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    let run = match std::env::var("MR_FAST_RUN").ok().as_deref() {
+        Some("plain") => Run::PLAIN,
+        Some(n) => Run::new(n.parse().expect("MR_FAST_RUN: plain or a number of threads"), false),
+        None => Run::new(4, false),
+    };
     let out = std::io::stdout();
     let mut out = std::io::BufWriter::new(out.lock());
     match a.get(1).map(|s| s.as_str()) {
         Some("clump") => {
-            let panel = Panel::open(&a[2]);
+            let panel = Panel::open_with(&a[2], run);
             let input = std::fs::read(&a[3]).expect("the --clump file");
-            let res = mr_plink::plink_clump(panel.as_ref(), &input, &a[3], &a[7], &a[4], &a[5], &a[6]);
+            let res = mr_plink::plink_clump_with(panel.as_ref(), &input, &a[3], &a[7], &a[4], &a[5], &a[6], run, None);
             if let Some(c) = &res.clumped { std::fs::write(format!("{}.clumped", a[7]), c).unwrap(); }
             std::fs::write(format!("{}.portlog", a[7]), res.log.join("\n") + "\n").unwrap();
             writeln!(out, "{}", res.status).unwrap();
         }
         Some("r") => {
-            let panel = Panel::open(&a[2]);
+            let panel = Panel::open_with(&a[2], run);
             let input = std::fs::read(&a[3]).expect("the --extract file");
-            let res = mr_plink::plink_r_square(panel.as_ref(), &input, &a[4]);
+            let res = mr_plink::plink_r_square_with(panel.as_ref(), &input, &a[4], run).0;
             if let Some(c) = &res.ld { std::fs::write(format!("{}.ld", a[4]), c).unwrap(); }
             std::fs::write(format!("{}.portlog", a[4]), res.log.join("\n") + "\n").unwrap();
             writeln!(out, "{}", res.status).unwrap();
         }
         Some(which @ ("ld_clump" | "ld_clump_local")) => {
-            let panel = Panel::open(&a[2]).unwrap_or_else(|s| panic!("{:?}", s));
+            let panel = Panel::open_with(&a[2], run).unwrap_or_else(|s| panic!("{:?}", s));
             let dat = Table::read(std::path::Path::new(&a[3])).unwrap().typed(&["pval".to_string()].into_iter().collect());
             // rsid and id stay text whatever they look like
             let mut dat = dat;
@@ -47,7 +55,7 @@ fn main() {
                 if name == "rsid" || name == "id" { *v = Value::Str(t.col(name).unwrap().iter().map(|s| Some(s.clone())).collect(), None); }
             }
             let (kb, r2, p): (f64, f64, f64) = (a[4].parse().unwrap(), a[5].parse().unwrap(), a[6].parse().unwrap());
-            let res = if which == "ld_clump" { mr_plink::ld_clump(&dat, kb, r2, p, &panel) } else { mr_plink::ld_clump_local(&dat, kb, r2, p, &panel) };
+            let res = if which == "ld_clump" { mr_plink::ld_clump_run(&dat, kb, r2, p, &panel, run) } else { mr_plink::ld_clump_local_run(&dat, kb, r2, p, Ok(&panel), run).0 };
             for w in &res.warnings { eprintln!("WARNING {w}"); }
             match res.value {
                 Ok(Value::Frame(f)) => {

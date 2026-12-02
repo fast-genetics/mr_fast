@@ -8,10 +8,16 @@
 //! Two texts of the originals cannot be reproduced, because they hold the name of a
 //! temporary file or the end of PLINK's log (host, directory, times). In their place stand
 //! `{tmp}` and `{log}`, as in the bundled answer key.
-use crate::clump::{plink_clump, ClumpResult};
-use crate::ldmat::{extract_step, plink_r_square, LdResult};
+//!
+//! The functions whose names end in `_run` take a `Run`: plain, they are the functions above
+//! them; otherwise they give the same values sooner (the same text for PLINK and the same
+//! reading of its files, without a copy of the table per id, the genotypes read once for all
+//! ids, and the ids, whose clumpings do not depend on each other, side by side).
+use crate::clump::{plink_clump, plink_clump_fast, ClumpResult, GenoCache};
+use crate::panel::Run;
+use crate::ldmat::{extract_step, plink_r_square, plink_r_square_with, LdResult};
 use crate::panel::{Panel, Stop};
-use crate::rnum::{as_character, encode_real, r_strtod, r_strtoi, type_convert, ColType};
+use crate::rnum::{as_character, encode_real, encode_real_to, r_strtod, r_strtod_value, r_strtoi, type_convert, ColType};
 use mr_base::{Frame, Outcome, Value};
 
 fn not_ported(what: &str) -> String { format!("mr_fast: not ported: {what}") }
@@ -227,6 +233,187 @@ pub fn ld_clump(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: 
     Outcome { warnings, value: Ok(Value::Frame(rows(&dat, &keep))) }
 }
 
+// ---- the fast path ----
+
+/// `clump_keep` on the rows `members` of `dat` (all of them when None) without a copy of
+/// them: the places, among those rows, of the ones `ld_clump_local` keeps. `whole_log` is
+/// false when the caller does not look at the PLINK run that comes back (`plink_clump_fast`).
+#[allow(clippy::too_many_arguments)]
+fn clump_keep_fast(dat: &Frame, members: Option<&[usize]>, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, threads: usize, cache: Option<&GenoCache>, whole_log: bool) -> (Result<Vec<usize>, String>, Option<ClumpResult>) {
+    let n = members.map_or(dat.nrow(), |m| m.len());
+    let row = |j: usize| members.map_or(j, |m| m[j]);
+    let (snp, p) = (dat.get("rsid"), dat.get("pval"));
+    // the lengths of the two columns of the rows taken
+    let len = |v: Option<&Value>| v.map_or(0, |v| match (members, v) {
+        (Some(m), Value::Dbl(..) | Value::Int(..) | Value::Lgl(..) | Value::Str(..)) => m.len(),
+        _ => v.len(),
+    });
+    let lens = (len(snp), len(p));
+    if (snp.is_none() || p.is_none()) && lens.0 != lens.1 {
+        return (Err(format!("arguments imply differing number of rows: {}, {}", lens.0, lens.1)), None);
+    }
+    let cols: Vec<(&str, &Value)> = [("SNP", snp), ("P", p)].into_iter().filter_map(|(h, v)| v.map(|v| (h, v))).collect();
+    if cols.iter().any(|(_, v)| !matches!(v, Value::Dbl(..) | Value::Int(..) | Value::Lgl(..) | Value::Str(..))) {
+        return (Err(not_ported("a column rsid or pval that is not a vector of numbers, strings or logical values")), None);
+    }
+    // what written() and write.table give, cell by cell
+    let mut input: Vec<u8> = Vec::with_capacity(16 + 32 * n);
+    input.extend_from_slice(cols.iter().map(|c| c.0).collect::<Vec<_>>().join(" ").as_bytes());
+    input.push(b'\n');
+    if !cols.is_empty() {
+        let mut scratch = String::new();
+        for j in 0..n {
+            let i = row(j);
+            for (c, (_, v)) in cols.iter().enumerate() {
+                if c > 0 { input.push(b' '); }
+                match v {
+                    Value::Str(s, _) => input.extend_from_slice(s[i].as_deref().unwrap_or("NA").as_bytes()),
+                    Value::Dbl(x, _) => if x[i].is_nan() { input.extend_from_slice(b"NA") } else { encode_real_to(x[i], 15, &mut scratch, &mut input) },
+                    Value::Int(x, _) => match x[i] { Some(k) => input.extend_from_slice(k.to_string().as_bytes()), None => input.extend_from_slice(b"NA") },
+                    Value::Lgl(x, _) => input.extend_from_slice(match x[i] { Some(true) => b"TRUE", Some(false) => b"FALSE", None => b"NA" }),
+                    _ => {}
+                }
+            }
+            input.push(b'\n');
+        }
+    }
+    let res = plink_clump_fast(panel, &input, "{in}", "{in}", &as_character(clump_kb), &as_character(clump_p), &as_character(clump_r2), threads, cache, whole_log);
+    if res.status == -1 { return (Err(res.log.join("\n")), Some(res)); }
+    let Some(clumped) = res.clumped.as_deref() else {
+        if res.log.iter().any(|l| l.contains("No significant --clump results")) { return (Ok(Vec::new()), Some(res)); }
+        return (Err(failed(res.status)), Some(res));
+    };
+    let Some(fields) = read_table_fields(clumped) else {
+        return (Err(not_ported("a variant name with a quote, a '#' or a character outside ASCII in the .clumped file (read.table does not read it as it is written)")), Some(res));
+    };
+    let snp_col = fields[0].iter().position(|f| *f == b"SNP").unwrap();
+    let tokens: Vec<&[u8]> = fields[1..].iter().map(|f| f[snp_col]).collect();
+    let as_text = |t: &[u8]| String::from_utf8_lossy(t).into_owned();
+    let kept: Vec<Option<String>> = match type_convert(&tokens) {
+        ColType::Character => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_text(t)) }).collect(),
+        ColType::Logical => tokens.iter().map(|t| match *t { b"NA" => None, b"T" | b"TRUE" => Some("TRUE".to_string()), _ => Some("FALSE".to_string()) }).collect(),
+        ColType::Integer => tokens.iter().map(|t| if *t == b"NA" { None } else { r_strtoi(t).map(|i| i.to_string()) }).collect(),
+        ColType::Real => tokens.iter().map(|t| if *t == b"NA" { None } else { Some(as_character(r_strtod(t, true).0)) }).collect(),
+        ColType::Complex => return (Err(not_ported("index variants whose names all read as complex numbers (read.table turns them into numbers)")), Some(res)),
+    };
+    let set: std::collections::HashSet<&Option<String>> = kept.iter().collect();
+    let keep: Vec<usize> = match snp {
+        Some(Value::Str(s, _)) => (0..n).filter(|&j| set.contains(&s[row(j)])).collect(),
+        Some(Value::Int(x, _)) => (0..n).filter(|&j| set.contains(&x[row(j)].map(|i| i.to_string()))).collect(),
+        _ => return (Err(not_ported("a column rsid that is neither character nor integer")), Some(res)),
+    };
+    (Ok(keep), Some(res))
+}
+
+/// `ld_clump_local_with`, on the fast path unless `run` is plain.
+pub fn ld_clump_local_run(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: Result<&Panel, &Stop>, run: Run) -> (Outcome, Option<ClumpResult>) {
+    if run.plain { return ld_clump_local_with(dat, clump_kb, clump_r2, clump_p, panel); }
+    let (keep, res) = clump_keep_fast(dat, None, clump_kb, clump_r2, clump_p, panel, run.threads, None, true);
+    (match keep { Ok(keep) => Outcome::ok(Value::Frame(rows(dat, &keep))), Err(message) => Outcome::err(message) }, res)
+}
+
+/// `ld_clump`, on the fast path unless `run` is plain: the ids are clumped side by side, and
+/// their rows, warnings and the first error are put together in the order of the ids.
+pub fn ld_clump_run(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, run: Run) -> Outcome {
+    if run.plain { return ld_clump(dat, clump_kb, clump_r2, clump_p, panel); }
+    // the steps of ld_clump up to the loop over the ids
+    let mut warnings: Vec<String> = Vec::new();
+    if dat.get("rsid").is_none() { return Outcome::err("\"rsid\" %in% names(dat) is not TRUE"); }
+    let mut with_pval: Option<Frame> = None;
+    if dat.get("pval").is_none() {
+        let mut d = dat.clone();
+        if let Some(p) = d.get("p").cloned() {
+            warnings.push("No 'pval' column found in dat object. Using 'p' column.".into());
+            d.push("pval", p);
+        } else {
+            warnings.push("No 'pval' column found in dat object. Setting p-values for all SNPs to clump_p parameter.".into());
+            if d.nrow() == 0 { return Outcome { warnings, value: Err("replacement has 1 row, data has 0".into()) }; }
+            let n = d.nrow();
+            d.push("pval", Value::dbl(vec![clump_p; n]));
+        }
+        with_pval = Some(d);
+    }
+    let dat = with_pval.as_ref().unwrap_or(dat);
+    let Some(id) = dat.get("id") else {
+        return Outcome { warnings, value: Err("mr_fast: not ported: ld_clump without a column id (the original gives every row an id drawn from R's random numbers)".into()) };
+    };
+    let n = dat.nrow();
+    if !matches!(id, Value::Str(..) | Value::Int(..) | Value::Lgl(..) | Value::Dbl(..)) {
+        return Outcome { warnings, value: Err("mr_fast: not ported: a column id that is not a vector".into()) };
+    }
+    // unique(dat[["id"]]) and the rows of each (a missing id matches no row); the ids are
+    // told apart as ld_clump tells them apart
+    let mut ids: Vec<(bool, Vec<usize>)> = Vec::new();
+    {
+        let mut slot_of = |slot: Option<&mut usize>, known: bool, i: usize| {
+            let j = match slot { Some(s) if *s != usize::MAX => *s, other => { ids.push((known, Vec::new())); if let Some(s) = other { *s = ids.len() - 1; } ids.len() - 1 } };
+            if known { ids[j].1.push(i); }
+        };
+        match id {
+            Value::Str(s, _) => {
+                let mut where_is: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+                let mut missing = usize::MAX;
+                for (i, x) in s.iter().enumerate() {
+                    match x { Some(x) => slot_of(Some(where_is.entry(x.as_str()).or_insert(usize::MAX)), true, i), None => slot_of(Some(&mut missing), false, i) }
+                }
+            }
+            _ => {
+                // numbers and logical values by their text (a double by its bits, -0 as 0)
+                let key = |i: usize| -> Option<String> {
+                    match id {
+                        Value::Int(x, _) => x[i].map(|k| k.to_string()),
+                        Value::Lgl(x, _) => x[i].map(|k| k.to_string()),
+                        Value::Dbl(x, _) => if x[i].is_nan() { None } else { Some(format!("{:x}", (if x[i] == 0.0 { 0.0f64 } else { x[i] }).to_bits())) },
+                        _ => None,
+                    }
+                };
+                let mut where_is: std::collections::HashMap<Option<String>, usize> = std::collections::HashMap::new();
+                for i in 0..n {
+                    let k = key(i);
+                    let known = k.is_some();
+                    slot_of(Some(where_is.entry(k).or_insert(usize::MAX)), known, i);
+                }
+            }
+        }
+    }
+    if ids.is_empty() { return Outcome { warnings, value: Ok(Value::Frame(Frame::new())) }; }
+    let pval = dat.get("pval").unwrap();
+    let jobs: Vec<usize> = (0..ids.len()).filter(|&k| ids[k].1.len() != 1).collect();
+    // the genotypes of every variant the runs will name, read once
+    let cache = match (dat.get("rsid"), panel.bed_stop().is_none() && panel.not_ported().is_none() && panel.founder_ct() != 0 && !panel.unsorted_bp() && panel.first_duplicate().is_none()) {
+        (Some(Value::Str(s, _)), true) if jobs.len() > 1 => {
+            let mut wanted = vec![false; panel.len()];
+            for &k in &jobs { for &i in &ids[k].1 { if let Some(m) = s[i].as_ref().and_then(|x| panel.find(x.as_bytes())) { wanted[m] = true; } } }
+            let markers: Vec<u32> = (0..panel.len()).filter(|&m| wanted[m]).map(|m| m as u32).collect();
+            if markers.len() as u64 * panel.words() as u64 * 24 <= 2 << 30 { GenoCache::load(panel, &markers, run.threads) } else { None }
+        }
+        _ => None,
+    };
+    let inner = (run.threads / jobs.len().max(1)).max(1);
+    let done = crate::par::map(jobs.len(), run.threads, &|j| {
+        let (known, members) = &ids[jobs[j]];
+        let label = match (known, members.first()) { (true, Some(&i)) => shown(id, i), _ => "NA".to_string() };
+        let warning = match pval {
+            Value::Dbl(x, _) => warn_tied_pval(&Value::Dbl(members.iter().map(|&i| x[i]).collect(), None), clump_p, &label),
+            Value::Int(x, _) => warn_tied_pval(&Value::Int(members.iter().map(|&i| x[i]).collect(), None), clump_p, &label),
+            other => warn_tied_pval(other, clump_p, &label),
+        };
+        if warning.is_err() { return (warning, None); }
+        (warning, Some(clump_keep_fast(dat, Some(members), clump_kb, clump_r2, clump_p, Ok(panel), inner, cache.as_ref(), false).0))
+    });
+    let mut done = done.into_iter();
+    let mut keep: Vec<usize> = Vec::new();
+    for (_, members) in &ids {
+        if members.len() == 1 { keep.push(members[0]); continue; }
+        match done.next().unwrap() {
+            (Ok(Some(w)), kept) => { warnings.push(w); match kept.unwrap() { Err(e) => return Outcome { warnings, value: Err(e) }, Ok(kept) => keep.extend(kept.into_iter().map(|j| members[j])) } }
+            (Ok(None), kept) => match kept.unwrap() { Err(e) => return Outcome { warnings, value: Err(e) }, Ok(kept) => keep.extend(kept.into_iter().map(|j| members[j])) },
+            (Err(()), _) => return Outcome { warnings, value: Err("mr_fast: not ported: ld_clump with a column pval that is not numeric".into()) },
+        }
+    }
+    Outcome { warnings, value: Ok(Value::Frame(rows(dat, &keep))) }
+}
+
 /// What `ld_matrix_local` returns: the matrix (its dimensions are in the value; integer when
 /// every cell of PLINK's file reads as an integer, as R makes it), and the names of its rows,
 /// which are also those of its columns.
@@ -289,4 +476,68 @@ pub fn ld_matrix_local_with(variants: &[&str], with_alleles: bool, panel: Result
 /// `ld_matrix_local` on an opened panel.
 pub fn ld_matrix_local(variants: &[&str], with_alleles: bool, panel: &Panel) -> LdMatrix {
     ld_matrix_local_with(variants, with_alleles, Ok(panel))
+}
+
+/// `ld_matrix_local_with`, on the fast path unless `run` is plain: the cells of PLINK's file
+/// are read back as `read.table` reads them, each text once for a cell and its mirror image.
+pub fn ld_matrix_local_run(variants: &[&str], with_alleles: bool, panel: Result<&Panel, &Stop>, run: Run) -> LdMatrix {
+    if run.plain { return ld_matrix_local_with(variants, with_alleles, panel); }
+    // the steps of ld_matrix_local_with
+    let cannot_open = |ext: &str, plink: Option<LdResult>| LdMatrix {
+        outcome: Outcome { warnings: vec![format!("cannot open file '{{tmp}}.{ext}': No such file or directory")], value: Err("cannot open the connection".into()) },
+        names: Vec::new(), plink,
+    };
+    let refused = |what: &str| LdMatrix { outcome: Outcome::err(what.to_string()), names: Vec::new(), plink: None };
+    let mut file = Vec::new();
+    for v in variants { file.extend_from_slice(v.as_bytes()); file.push(b'\n'); }
+    let kept = match extract_step(panel, &file) {
+        Ok((_, kept)) => kept,
+        Err(r) if r.status == -1 => return refused(&r.log.join("\n")),
+        Err(_) => return cannot_open("bim", None),
+    };
+    let panel = panel.ok().unwrap();
+    let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+    let special = |b: &[u8]| b.iter().any(|&c| c == b'"' || c == b'\'' || c == b'#' || c >= 0x80);
+    let mut names = Vec::with_capacity(kept.len());
+    for &i in &kept {
+        if special(panel.id(i)) || special(panel.allele1(i)) || special(panel.allele2(i)) {
+            return refused("mr_fast: not ported: a variant name or allele with a quote, a '#' or a character outside ASCII (read.table does not read it as it is written)");
+        }
+        names.push(if with_alleles { format!("{}_{}_{}", text(panel.id(i)), text(panel.allele1(i)), text(panel.allele2(i))) } else { text(panel.id(i)) });
+    }
+    let (res, triangle) = plink_r_square_with(Ok(panel), &file, "{in}", run);
+    // without the cells as texts, the plain path ran: its file is read as the plain path reads it
+    let Some(cells) = triangle else {
+        let Some(ld) = res.ld.as_deref() else { return cannot_open("ld", Some(res)) };
+        let fields = read_table_fields(ld).unwrap_or_default();
+        let m = fields.len();
+        let mut int_cols = true;
+        for j in 0..m {
+            let col: Vec<&[u8]> = fields.iter().map(|r| r[j]).collect();
+            if type_convert(&col) != ColType::Integer { int_cols = false; break; }
+        }
+        let value = if int_cols {
+            Value::Int((0..m).flat_map(|j| fields.iter().map(move |r| r_strtoi(r[j]))).collect(), Some(vec![m, m]))
+        } else {
+            Value::Dbl((0..m).flat_map(|j| fields.iter().map(move |r| r_strtod(r[j], true).0)).collect(), Some(vec![m, m]))
+        };
+        return LdMatrix { outcome: Outcome::ok(value), names, plink: Some(res) };
+    };
+    // the columns of read.table: integer only when every column is
+    let m = cells.len();
+    let mut int_cols = true;
+    for j in 0..m {
+        let col: Vec<&[u8]> = (0..m).map(|i| cells.cell(i, j)).collect();
+        if type_convert(&col) != ColType::Integer { int_cols = false; break; }
+    }
+    let value = if int_cols {
+        Value::Int((0..m).flat_map(|j| { let cells = &cells; (0..m).map(move |i| r_strtoi(cells.cell(i, j))) }).collect(), Some(vec![m, m]))
+    } else {
+        // each text once: row y of `upper` holds the cells (y, y), ..., (y, m - 1)
+        let upper = crate::par::map(m, run.threads, &|y| (y..m).map(|x| r_strtod_value(cells.cell(y, x))).collect::<Vec<f64>>());
+        let mut v = vec![0.0f64; m * m];
+        for j in 0..m { for i in 0..m { v[j * m + i] = if i <= j { upper[i][j - i] } else { upper[j][i - j] }; } }
+        Value::Dbl(v, Some(vec![m, m]))
+    };
+    LdMatrix { outcome: Outcome::ok(value), names, plink: Some(res) }
 }

@@ -10,6 +10,11 @@
 //! * `ieugwasr`: the R functions.
 //! * `numfmt`, `wrap`: PLINK's numbers and log lines; `rnum`, `powl10`: R's numbers.
 //!
+//! Every computation has a plain path, which follows the originals step by step on one
+//! thread, and a fast path that gives the same bytes sooner; a `Run` chooses (`Panel::open_with`,
+//! `plink_clump_with`, `plink_r_square_with`, `ld_clump_run`, `ld_clump_local_run`,
+//! `ld_matrix_local_run`). The fast path is tested against the plain one (`tests/fast.rs`).
+//!
 //! What is refused with a message that starts with "mr_fast: not ported" (a PLINK status of
 //! -1), instead of being computed some other way:
 //! * a panel with a variant on X, Y, XY or MT, with a `#CHROM` header line in its `.bim` file,
@@ -26,12 +31,13 @@ pub mod ieugwasr;
 pub mod ldmat;
 pub mod numfmt;
 pub mod panel;
+mod par;
 pub mod phase;
 mod powl10;
 pub mod rnum;
 pub mod wrap;
 
-pub use clump::{clump, plink_clump, ClumpResult};
-pub use ieugwasr::{ld_clump, ld_clump_local, ld_clump_local_bfile, ld_clump_local_with, ld_matrix_local, ld_matrix_local_with, LdMatrix};
-pub use ldmat::{ld_matrix, plink_r_square, LdResult};
-pub use panel::{Panel, Stop};
+pub use clump::{clump, plink_clump, plink_clump_with, ClumpResult, GenoCache};
+pub use ieugwasr::{ld_clump, ld_clump_local, ld_clump_local_bfile, ld_clump_local_run, ld_clump_local_with, ld_clump_run, ld_matrix_local, ld_matrix_local_run, ld_matrix_local_with, LdMatrix};
+pub use ldmat::{ld_matrix, plink_r_square, plink_r_square_with, LdResult, Triangle};
+pub use panel::{Panel, Run, Stop};

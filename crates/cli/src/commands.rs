@@ -210,6 +210,11 @@ options (names and defaults of ld_clump)
                             byte, and PREFIX.plink.log, the lines of PLINK's log that do not
                             depend on the machine ({in} stands for the name of the temporary
                             file ieugwasr gives PLINK)
+  --threads N               how many threads may be used (default: all the process may use);
+                            the ids, and within one clumping the chromosomes, are worked on
+                            side by side. Nothing that is written depends on N.
+  --plain                   one thread and none of the shortcuts that keep the result (the
+                            path the shortcuts are tested against); slower, the same files
 
 In the message of ld_clump_local when PLINK fails, {log} stands for the end of PLINK's log.
 ";
@@ -226,6 +231,10 @@ options
                             their name alone (false)
   --plink-files             also PREFIX.ld, PLINK's own file byte for byte (six significant
                             digits), and PREFIX.plink.log
+  --threads N               how many threads may be used (default: all the process may use).
+                            Nothing that is written depends on N.
+  --plain                   one thread and none of the shortcuts that keep the result (the
+                            path the shortcuts are tested against); slower, the same files
 
 PREFIX.ld.tsv has the names in its first column and in its header; the variants are those the
 panel has, in the order of the panel. The numbers are what R reads from PLINK's file. In the
@@ -741,8 +750,8 @@ pub fn mv(argv: &[String], s: &mut Session) -> Result<(), String> {
 
 // ---- clump, ld ----
 
-fn open_panel(bfile: &str) -> Result<Panel, String> {
-    Panel::open(bfile).map_err(|stop| format!("--bfile {bfile}: PLINK would stop with exit status {}:\n{}", stop.status, stop.log.join("\n")))
+fn open_panel(bfile: &str, run: mr_plink::Run) -> Result<Panel, String> {
+    Panel::open_with(bfile, run).map_err(|stop| format!("--bfile {bfile}: PLINK would stop with exit status {}:\n{}", stop.status, stop.log.join("\n")))
 }
 
 /// PLINK's own files on request: the file it wrote, and the lines of its log.
@@ -760,7 +769,7 @@ fn plink_files(s: &mut Session, out: &str, suffix: &str, file: Option<&[u8]>, st
 }
 
 pub fn clump(argv: &[String], s: &mut Session) -> Result<(), String> {
-    let a = Args::parse(argv, &["bfile", "in", "out", "function", "clump-kb", "clump-r2", "clump-p"], &["plink-files"])?;
+    let a = Args::parse(argv, &["bfile", "in", "out", "function", "clump-kb", "clump-r2", "clump-p", "threads"], &["plink-files", "plain"])?;
     let (bfile, input, out) = (a.need("bfile")?, a.need("in")?, a.need("out")?);
     let local = match a.get("function").unwrap_or("ld_clump") {
         "ld_clump" => false,
@@ -770,36 +779,87 @@ pub fn clump(argv: &[String], s: &mut Session) -> Result<(), String> {
     let with_files = a.flag("plink-files", false);
     if with_files && !local { return Err("--plink-files needs --function ld_clump_local (ld_clump runs PLINK once per id)".into()); }
     let (kb, r2, p) = (a.f64("clump-kb", 10000.0)?, a.f64("clump-r2", 0.001)?, a.f64("clump-p", 0.99)?);
-    let dat = read_frame(input)?;
-    let panel = open_panel(bfile)?;
+    let run = mr_plink::Run::new(a.threads()?, a.plain());
+    // the table and the panel are read side by side; what is said of them keeps its order
+    let (dat, panel) = if run.plain || run.threads == 1 { (read_frame(input), None) } else {
+        std::thread::scope(|scope| {
+            let panel = scope.spawn(|| open_panel(bfile, run));
+            (read_frame(input), panel.join().ok())
+        })
+    };
+    let dat = dat?;
+    let panel = match panel { Some(p) => p, None => open_panel(bfile, run) }?;
     prepare(out, &["clumped.tsv", "clumped", "plink.log"])?;
     let path = format!("{out}.clumped.tsv");
     if local {
-        let (o, plink) = mr_plink::ld_clump_local_with(&dat, kb, r2, p, Ok(&panel));
+        let (o, plink) = mr_plink::ld_clump_local_run(&dat, kb, r2, p, Ok(&panel), run);
         emit(s, "ld_clump_local(dat, clump_kb, clump_r2, clump_p, bfile)", o, &path)?;
         if let Some(res) = plink.filter(|_| with_files) { plink_files(s, out, "clumped", res.clumped.as_deref(), res.status, &res.log)?; }
     } else {
-        emit(s, "ld_clump(dat, clump_kb, clump_r2, clump_p, bfile)", mr_plink::ld_clump(&dat, kb, r2, p, &panel), &path)?;
+        emit(s, "ld_clump(dat, clump_kb, clump_r2, clump_p, bfile)", mr_plink::ld_clump_run(&dat, kb, r2, p, &panel, run), &path)?;
     }
     s.write_log(out)
 }
 
 pub fn ld(argv: &[String], s: &mut Session) -> Result<(), String> {
-    let a = Args::parse(argv, &["bfile", "variants", "out"], &["with-alleles", "plink-files"])?;
+    let a = Args::parse(argv, &["bfile", "variants", "out", "threads"], &["with-alleles", "plink-files", "plain"])?;
     let (bfile, list, out) = (a.need("bfile")?, a.need("variants")?, a.need("out")?);
+    let run = mr_plink::Run::new(a.threads()?, a.plain());
     let text = std::fs::read_to_string(list).map_err(|e| format!("{list}: {e}"))?;
     let variants: Vec<&str> = text.lines().map(|l| l.strip_suffix('\r').unwrap_or(l)).filter(|l| !l.is_empty()).collect();
-    let panel = open_panel(bfile)?;
+    let panel = open_panel(bfile, run)?;
     prepare(out, &["ld.tsv", "ld", "plink.log"])?;
-    let res = mr_plink::ld_matrix_local(&variants, a.flag("with-alleles", true), &panel);
+    let res = mr_plink::ld_matrix_local_run(&variants, a.flag("with-alleles", true), Ok(&panel), run);
     if a.flag("plink-files", false) {
         // the second of ieugwasr's two PLINK runs; when the first one stopped, what PLINK says of the list
-        let run = match &res.plink { Some(p) => p.clone(), None => mr_plink::ld_matrix(&panel, &variants) };
-        plink_files(s, out, "ld", run.ld.as_deref(), run.status, &run.log)?;
+        let alone;
+        let plink = match &res.plink { Some(p) => p, None => { alone = mr_plink::ld_matrix(&panel, &variants); &alone } };
+        plink_files(s, out, "ld", plink.ld.as_deref(), plink.status, &plink.log)?;
     }
     let call = "ld_matrix_local(variants, bfile, with_alleles)";
     let path = format!("{out}.ld.tsv");
     match s.take(call, res.outcome) {
+        Some(Value::Dbl(x, Some(d))) if !run.plain => {
+            // what write_cells writes for this matrix. A cell and its mirror image hold the
+            // same number: it is formatted once (the cells on and above the diagonal, row by
+            // row), and the rows are put together side by side.
+            let m = d[0];
+            let mut bytes = std::iter::once("variant").chain(res.names.iter().map(|n| n.as_str())).map(fmt_text).collect::<Vec<_>>().join("\t").into_bytes();
+            bytes.push(b'\n');
+            let pieces = run.threads.min(m / 64).max(1);
+            fn side_by_side<T: Send>(m: usize, pieces: usize, row: &(dyn Fn(usize) -> T + Sync)) -> Vec<T> {
+                std::thread::scope(|scope| {
+                    let handles: Vec<_> = (0..pieces).map(|k| scope.spawn(move || (m * k / pieces..m * (k + 1) / pieces).map(row).collect::<Vec<T>>())).collect();
+                    handles.into_iter().flat_map(|h| h.join().expect("a thread of the table")).collect()
+                })
+            }
+            // row i: the texts of the cells (i, i), ..., (i, m - 1) end to end, and where each starts
+            let upper: Vec<(String, Vec<u32>)> = side_by_side(m, pieces, &|i| {
+                let (mut text, mut at) = (String::new(), Vec::with_capacity(m - i + 1));
+                for j in i..m { at.push(text.len() as u32); text.push_str(&fmt_f64(x[j * m + i])); }
+                at.push(text.len() as u32);
+                (text, at)
+            });
+            let parts: Vec<Vec<u8>> = side_by_side(m, pieces, &|i| {
+                let mut to: Vec<u8> = Vec::with_capacity(upper[i].0.len() * m / (m - i) + 64);
+                to.extend_from_slice(fmt_text(&res.names[i]).as_bytes());
+                for j in 0..m {
+                    to.push(b'\t');
+                    let (a, b) = if i <= j { (i, j) } else { (j, i) };
+                    if x[j * m + i].to_bits() == x[b * m + a].to_bits() {
+                        let (text, at) = &upper[a];
+                        to.extend_from_slice(&text.as_bytes()[at[b - a] as usize..at[b - a + 1] as usize]);
+                    } else {
+                        to.extend_from_slice(fmt_f64(x[j * m + i]).as_bytes());
+                    }
+                }
+                to.push(b'\n');
+                to
+            });
+            for part in parts { bytes.extend_from_slice(&part); }
+            std::fs::write(&path, bytes).map_err(|e| format!("{path}: {e}"))?;
+            s.wrote(&path, m);
+        }
         Some(v) => {
             let (m, at): (usize, Box<dyn Fn(usize) -> String>) = match &v {
                 Value::Int(x, Some(d)) => { let x = x.clone(); (d[0], Box::new(move |i| x[i].map(|k| k.to_string()).unwrap_or_else(|| "NA".into()))) }

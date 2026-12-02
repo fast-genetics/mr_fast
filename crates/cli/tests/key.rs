@@ -322,3 +322,95 @@ fn ld() {
     });
     done(&rep, 24);
 }
+
+/// The plain path against the shortcuts, for clumping and the LD matrix: every call of the
+/// bundled key (and `ld_clump` on each of its tables, one clumping per id), a larger matrix
+/// and a table of many ids are run with
+/// `--plain`, without it, and with `--threads 1` and `--threads 4`; every file written and
+/// stderr must have the same bytes in the four runs. Only the line of `PREFIX.log` that
+/// repeats the command line is left out, since the command lines differ.
+#[test]
+fn plain_and_shortcuts_write_the_same() {
+    let dir = scratch("key_plain");
+    let lists = scratch("key_plain_lists");
+    let mut jobs: Vec<(String, Vec<String>)> = Vec::new();
+    for case in golden::cases("clump_") {
+        if !case.dir.join("in.tsv").exists() { continue; }
+        for call in case.calls() {
+            for function in ["ld_clump_local", "ld_clump"] {
+                let mut args = strs(&["clump", "--function", function, "--bfile", &panel(), "--in", &file(&case, "in.tsv")]);
+                if function == "ld_clump_local" { args.push("--plink-files".into()); }
+                pass(&call, &mut args, &["clump_kb", "clump_r2", "clump_p"]);
+                jobs.push((format!("{}.{}.{function}", case.name, call.name), args));
+            }
+        }
+    }
+    for case in golden::cases("ld_") {
+        let list = lists.join(format!("{}.txt", case.name));
+        let text: String = std::fs::read_to_string(case.dir.join("in.tsv")).unwrap().lines().skip(1).map(|l| format!("{l}\n")).collect();
+        std::fs::write(&list, text).unwrap();
+        for call in case.calls() {
+            let alleles = if call.arg("with_alleles") == Some("TRUE") { "true" } else { "false" };
+            jobs.push((format!("{}.{}", case.name, call.name), strs(&["ld", "--bfile", &panel(), "--variants", list.to_str().unwrap(), "--with-alleles", alleles, "--plink-files"])));
+        }
+    }
+    // and beyond the key: the matrix of 300 variants of the panel (its rows are then formatted
+    // on several threads), and a table of every variant under 40 ids (clumped side by side)
+    let bim = std::fs::read_to_string(format!("{}.bim", panel())).unwrap();
+    let names: Vec<&str> = bim.lines().filter_map(|l| l.split_whitespace().nth(1)).collect();
+    let list = lists.join("many.txt");
+    std::fs::write(&list, names.iter().skip(200).take(300).map(|n| format!("{n}\n")).collect::<String>()).unwrap();
+    jobs.push(("many.ld".into(), strs(&["ld", "--bfile", &panel(), "--variants", list.to_str().unwrap(), "--plink-files"])));
+    let table = lists.join("many.tsv");
+    std::fs::write(&table, format!("rsid\tpval\tid\n{}", names.iter().enumerate().map(|(i, n)| format!("{n}\t{}e-{}\tid{}\n", 1 + i % 9, 1 + (i * 7) % 23, (i * 13) % 40)).collect::<String>())).unwrap();
+    for (name, r2) in [("many.clump_r0.001", "0.001"), ("many.clump_r0.5", "0.5")] {
+        jobs.push((name.into(), strs(&["clump", "--bfile", &panel(), "--in", table.to_str().unwrap(), "--clump-r2", r2, "--clump-p", "1", "--clump-kb", "250"])));
+    }
+    let key_jobs = jobs.len() - 3;
+    let modes: [(&str, &[&str]); 4] = [("plain", &["--plain"]), ("default", &[]), ("threads1", &["--threads", "1"]), ("threads4", &["--threads", "4"])];
+    /// The files of a run by suffix, the log without its command line.
+    fn files(dir: &std::path::Path, name: &str) -> Vec<(String, Vec<u8>)> {
+        let mut v: Vec<(String, Vec<u8>)> = std::fs::read_dir(dir).unwrap().filter_map(|e| e.ok()).filter_map(|e| {
+            let f = e.file_name().to_string_lossy().into_owned();
+            let suffix = f.strip_prefix(&format!("{name}."))?.to_string();
+            let mut bytes = std::fs::read(e.path()).unwrap();
+            if suffix == "log" { bytes = String::from_utf8(bytes).unwrap().lines().filter(|l| !l.starts_with("command: ")).map(|l| format!("{l}\n")).collect::<String>().into_bytes(); }
+            Some((suffix, bytes))
+        }).collect();
+        v.sort();
+        v
+    }
+    let results = parallel(jobs.len(), &|i| {
+        let (name, args) = &jobs[i];
+        let mut first: Option<(i32, String, Vec<(String, Vec<u8>)>)> = None;
+        for (mode, extra) in modes {
+            // the four runs write to the same prefix, one after the other (a run removes what
+            // an earlier one left), so that the file names in stderr and in the log are the same
+            for e in std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()) {
+                if e.file_name().to_string_lossy().starts_with(&format!("{name}.")) { std::fs::remove_file(e.path()).unwrap(); }
+            }
+            let mut a = args.clone();
+            a.extend(strs(extra));
+            let (ran, stderr) = run(&a, dir.join(name).to_str().unwrap());
+            let got = (ran.status, stderr, files(&dir, name));
+            if got.2.is_empty() { return Err(format!("{name} ({mode}): no file written")); }
+            if name.starts_with("many.") && (got.0 != 0 || !got.2.iter().any(|f| f.0.ends_with(".tsv"))) { return Err(format!("{name} ({mode}): no table written")); }
+            match &first {
+                None => first = Some(got),
+                Some(want) => {
+                    if want.0 != got.0 { return Err(format!("{name}: exit status {} with --plain, {} with {mode}", want.0, got.0)); }
+                    if want.1 != got.1 { return Err(format!("{name}: stderr differs between --plain and {mode}")); }
+                    if want.2.iter().map(|f| &f.0).collect::<Vec<_>>() != got.2.iter().map(|f| &f.0).collect::<Vec<_>>() { return Err(format!("{name}: other files with --plain than with {mode}")); }
+                    if let Some(f) = want.2.iter().zip(&got.2).find(|(a, b)| a.1 != b.1) { return Err(format!("{name}: PREFIX.{} differs between --plain and {mode}", f.0 .0)); }
+                }
+            }
+        }
+        Ok(first.unwrap().2.len())
+    });
+    let different: Vec<&String> = results.iter().filter_map(|r| r.as_ref().err()).collect();
+    let files_compared: usize = results.iter().filter_map(|r| r.as_ref().ok()).sum();
+    eprintln!("plain path against the shortcuts: {} command lines in 4 modes, {} identical ({files_compared} files each time), {} different", jobs.len(), jobs.len() - different.len(), different.len());
+    for d in &different { eprintln!("  DIFFERENT {d}"); }
+    assert!(different.is_empty());
+    assert_eq!(key_jobs, 2 * 45 + 24);
+}

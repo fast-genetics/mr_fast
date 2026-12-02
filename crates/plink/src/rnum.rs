@@ -116,6 +116,35 @@ pub fn encode_real(x: f64, digits: i32) -> String {
     format!("{s:>w$}")
 }
 
+/// `encode_real` appended to `out`, with fewer steps between the number and its bytes
+/// (`scratch` is a text to work in). The same bytes: the test below compares the two.
+pub fn encode_real_to(x: f64, digits: i32, scratch: &mut String, out: &mut Vec<u8>) {
+    use std::fmt::Write;
+    if is_na(x) { return out.extend_from_slice(b"NA"); }
+    if x.is_nan() { return out.extend_from_slice(b"NaN"); }
+    if x.is_infinite() { return out.extend_from_slice(if x > 0.0 { b"Inf" } else { b"-Inf" }); }
+    let (w, d, e) = format_real(x, digits);
+    let x = if x == 0.0 { 0.0 } else { x };
+    scratch.clear();
+    if e != 0 {
+        // c_exp(): the mantissa, then the exponent with its sign and at least two digits
+        let _ = write!(scratch, "{:.*e}", d, x);
+        let (m, e) = scratch.split_once('e').unwrap();
+        let (sign, exp) = match e.strip_prefix('-') { Some(rest) => (b'-', rest), None => (b'+', e) };
+        let len = m.len() + 2 + exp.len().max(2);
+        for _ in len..w { out.push(b' '); }
+        out.extend_from_slice(m.as_bytes());
+        out.push(b'e');
+        out.push(sign);
+        if exp.len() < 2 { out.push(b'0'); }
+        out.extend_from_slice(exp.as_bytes());
+    } else {
+        let _ = write!(scratch, "{:.*}", d, x);
+        for _ in scratch.len()..w { out.push(b' '); }
+        out.extend_from_slice(scratch.as_bytes());
+    }
+}
+
 /// `as.character(x)` of one double, as `paste0` applies it: 15 significant digits, and the
 /// zeros at the end of the mantissa dropped (`EncodeRealDrop0`).
 pub fn as_character(x: f64) -> String {
@@ -130,6 +159,35 @@ pub fn as_character(x: f64) -> String {
         q += 1;
     }
     format!("{}{}", &s[..replace], &s[q..])
+}
+
+/// The value `r_strtod(s, true)` reads, sooner for the texts PLINK writes most: an optional
+/// minus sign, digits, and digits after a point, at most fifteen digits in all and nothing
+/// else. `R_strtod5` gathers such digits into a whole number, which its long double holds
+/// exactly, and divides it by the power of ten of the digits after the point, which is exact
+/// as well: so the whole number and the power can be made at once, and the one division,
+/// the only step that rounds, is the same. Any other text goes through `r_strtod`.
+pub fn r_strtod_value(s: &[u8]) -> f64 {
+    let (neg, digits) = match s.first() { Some(b'-') => (true, &s[1..]), _ => (false, s) };
+    let mut whole: u64 = 0;
+    let (mut ndigits, mut after_point, mut point) = (0u32, 0u32, false);
+    for &c in digits {
+        if c.is_ascii_digit() {
+            whole = whole * 10 + (c - b'0') as u64;
+            ndigits += 1;
+            if point { after_point += 1; }
+            if ndigits > 15 { return r_strtod(s, true).0; }
+        } else if c == b'.' && !point {
+            point = true;
+        } else {
+            return r_strtod(s, true).0;
+        }
+    }
+    if ndigits == 0 { return r_strtod(s, true).0; }
+    let sign = if neg { -1.0 } else { 1.0 };
+    let mut ans = F80::from_f64(whole as f64);
+    if after_point != 0 { ans = ans.div(F80::from_f64(TBL[after_point as usize])); }
+    sign * ans.to_f64()
 }
 
 fn is_space(c: u8) -> bool { matches!(c, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r') }
@@ -285,6 +343,57 @@ mod tests {
         assert_eq!(as_character(10000.0), "10000");
         assert_eq!(as_character(0.001), "0.001");
         assert_eq!(as_character(5e-8), "5e-08");
+    }
+    /// The shorter way to the bytes of a number gives the bytes of the longer one: on
+    /// numbers of every size and with every count of digits, and on the special values.
+    #[test]
+    fn the_two_ways_to_write_a_number() {
+        let mut scratch = String::new();
+        let mut same = |x: f64, digits: i32| {
+            let mut out = b"<".to_vec();
+            encode_real_to(x, digits, &mut scratch, &mut out);
+            assert_eq!(String::from_utf8(out).unwrap(), format!("<{}", encode_real(x, digits)), "{x:e} with {digits} digits");
+        };
+        let mut seed: u64 = 99;
+        let mut next = || { seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); seed };
+        for k in 0..400000u32 {
+            let bits = next();
+            let x = match k % 5 {
+                0 => f64::from_bits(bits),                                                   // any double
+                1 => (bits >> 11) as f64 / (1u64 << 53) as f64,                              // a p-value
+                2 => 10f64.powi((bits % 330) as i32 - 320) * ((bits >> 20) % 1000) as f64,   // few digits, any size
+                3 => ((bits >> 40) as f64 / 1e4) * 10f64.powi((bits % 40) as i32 - 30),
+                _ => f64::from_bits(bits).abs().min(1.0) * 10f64.powi(-((bits % 300) as i32)),
+            };
+            same(x, 15);
+            if k % 8 == 0 { same(x, 7); same(-x, 15); }
+        }
+        for x in [0.0, -0.0, 1.0, -1.0, 0.1, 1e5, 123456.0, 1e15, 1e16, 999999999999999.9, 0.3, 1e-5, 1e-300, 5e-324, f64::MAX, f64::MIN_POSITIVE,
+                  f64::NAN, NA_REAL, f64::INFINITY, f64::NEG_INFINITY, 1e22, 1e23, 99999.5, 1.0 - f64::EPSILON / 2.0, 1e-7] {
+            for digits in [1, 7, 15] { same(x, digits); }
+        }
+    }
+    /// The shorter way to read a number reads what the longer one reads, bit for bit.
+    #[test]
+    fn the_two_ways_to_read_a_number() {
+        let same = |t: &str| assert_eq!(r_strtod_value(t.as_bytes()).to_bits(), r_strtod(t.as_bytes(), true).0.to_bits(), "{t}");
+        let mut seed: u64 = 5;
+        let mut next = || { seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); seed >> 20 };
+        for k in 0..300000u32 {
+            let x = next();
+            let sign = if x & 1 == 1 { "-" } else { "" };
+            let t = match k % 6 {
+                0 => format!("{sign}0.{:06}", x % 1000000),                  // what PLINK writes for r
+                1 => format!("{sign}0.{:0w$}", x % 10u64.pow(1 + (k % 15)), w = 1 + (k % 15) as usize),
+                2 => format!("{sign}{}.{}", x % 1000, (x >> 12) % 100000000),
+                3 => format!("{sign}{}", x % 10u64.pow(1 + (k % 17))),
+                4 => format!("{sign}{}e-{}", x % 1000000, x % 40),
+                _ => format!("{sign}{}.{:07}{}", x % 100, x % 9999999, ["", "0", "00", "e3", "x", " "][(x % 6) as usize]),
+            };
+            same(&t);
+        }
+        for t in ["0", "-0", "1", "-1", "0.5", ".5", "5.", ".", "-", "", "nan", "-nan", "NA", "NaN", "Inf", "-inf", "0x1p3", "1e5", "1e-05", "007", "00.10", "1..2", "1.2.3", "+1", " 1", "1 ",
+                  "123456789012345", "1234567890123456", "0.123456789012345", "0.1234567890123456", "0.000000000000001", "999999999999999", "0.999999999999999", "1.00000000000000"] { same(t); }
     }
     #[test]
     fn read_table_numbers() {
