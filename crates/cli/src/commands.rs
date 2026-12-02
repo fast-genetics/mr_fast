@@ -10,7 +10,7 @@
 //! R/steiger.R, R/steiger_filtering.R, R/other_formats.R, R/multivariable_mr.R; MR-PRESSO:
 //! R/mr_presso.R; ieugwasr: R/ld_clump.R, R/ld_matrix.R).
 use crate::args::Args;
-use crate::mode::{each, frame_rows, groups, id_field, id_text, key_at, pair_seed, share, unit_table, Line, Messages, Mode, Stack, CHANGED, DEFAULT_SEED, ERROR, MODE_FLAGS, MODE_VALUES, WARNING};
+use crate::mode::{each, frame_rows, groups, id_field, key_at, pair_seed, share, unit_table, Line, Messages, Mode, Stack, CHANGED, DEFAULT_SEED, ERROR, MODE_FLAGS, MODE_VALUES, WARNING};
 use crate::session::{Message, Session, SOME_PAIRS_FAILED};
 use crate::tables::{cell, fmt_f64, fmt_text, read_frame, write_cells, write_frame, Raw, DOUBLES};
 use mr_base::{Frame, Outcome, Value};
@@ -19,7 +19,7 @@ use mr_mv::MvDat;
 use mr_plink::Panel;
 use mr_rlib::rng::Rng;
 use mr_rstats::linalg::Matrix;
-use mr_tsmr::frame_ops::{self, Key};
+use mr_tsmr::frame_ops;
 use mr_tsmr::mr::{default_heterogeneity_methods, default_methods, Parameters, Speed, METHOD_LIST};
 use std::collections::HashMap;
 
@@ -116,15 +116,18 @@ the default mode
   a table that holds the rows of that pair alone (the pair is read as a table of its own).
   seed-per-pair: each analysis of a pair is  set.seed(s); f(dat of the pair)  with the seed
   s of the pair, which the last column 'seed' of every table states. s is made from --seed
-  and the two ids: FNV-1a (64 bits) of the text '<seed><tab><id.exposure><tab><id.outcome>',
-  its upper 32 bits xor its lower 32 bits, and of that the lowest 31 bits. So a pair gives
+  and the two ids as the file has them (text: 007 is not 7): FNV-1a (64 bits) of the text
+  '<seed><tab><id.exposure><tab><id.outcome>', its upper 32 bits xor its lower 32 bits, and
+  of that the lowest 31 bits. So a pair gives
   the same numbers whatever other pairs are in the table, in any order, on any threads, and
   mr_fast mr --exact --seed s  on the rows of the pair gives them again, as does R.
   pair-isolation: a pair on which the original stops in an analysis has no rows in the table
   of that analysis and a line in PREFIX.messages.tsv (command, analysis, id.exposure,
   id.outcome, kind, text; kind is error, warning or changed), and the exit status is 1. The
-  warnings of every pair are in the same table. stderr has one line per distinct text with
-  the number of pairs. A table is written for every analysis asked for, also when it is empty.
+  warnings of every pair are in the same table, and a line of the kind changed where a
+  correction altered what --exact gives for the pair (the text starts with its name). stderr
+  has one line per distinct text with the number of pairs. A table is written for every
+  analysis asked for, also when it is empty.
   The pairs follow one another in the order of their first rows, as in mr().
   --seed S          default 1
 
@@ -276,7 +279,8 @@ exposure ids are not missing and there is one outcome.
 ", mode_help!(), "
 A call of these functions is one outcome with all its exposures: there are no pairs to keep
 apart and no random numbers. When the original stops, its message is printed and nothing is
-written (exit status 3), in both modes.
+written (exit status 3), in both modes. In the default mode a correction that altered the
+result says so on stderr and in the log: mr_fast: <name>: <what was done>.
 ");
 
 pub const CLUMP_HELP: &str = concat!("mr_fast clump: ieugwasr::ld_clump() and ld_clump_local(), that is PLINK 1.9 --clump
@@ -310,7 +314,8 @@ alone. An id on which the original stops has no rows; its message and the warnin
 id are in PREFIX.messages.tsv (command, analysis, id, kind, text), stderr has one line per
 distinct text with the number of ids, and the exit status is 1. With --exact the first id
 that stops stops the call (exit status 3). ld_clump_local is one clumping: when it stops,
-the exit status is 3 in both modes.
+the exit status is 3 in both modes. Where clump-names altered what --exact gives, the id has
+a line of the kind changed (ld_clump_local: a line mr_fast: clump-names: ... on stderr).
 ");
 
 pub const LD_HELP: &str = concat!("mr_fast ld: ieugwasr::ld_matrix_local(), that is PLINK 1.9 --r square
@@ -372,7 +377,7 @@ struct Called {
 }
 impl Called {
     fn of(outcome: Outcome) -> Called { Called { outcome, note: None, changed: Vec::new() } }
-    fn noted((outcome, note): (Outcome, Option<String>)) -> Called { Called { outcome, note, changed: Vec::new() } }
+    fn corrected(c: mr_tsmr::mr::Corrected) -> Called { Called { outcome: c.outcome, note: c.layout, changed: c.notes } }
 }
 
 /// A line of a change as the library returns it, without the name of the tool in front.
@@ -421,9 +426,8 @@ fn parse_action(text: &str) -> Result<Value, String> {
 const HARMONISE_CALL: &str = "harmonise_data(exposure_dat, outcome_dat, action)";
 
 fn harmonise_call(e: &Frame, o: &Frame, action: &Value, fixes: Fixes) -> Called {
-    let _ = fixes;
-    // FIXES: harmonise_data takes the set here (harmonise-column-names, harmonise-text-alleles)
-    Called::of(mr_tsmr::harmonise::harmonise_data_typed(e, o, action))
+    // harmonise-column-names, harmonise-text-alleles
+    Called::corrected(mr_tsmr::harmonise::harmonise_data_fixes(e, o, action, fixes))
 }
 
 pub fn harmonise(argv: &[String], s: &mut Session) -> Result<(), String> {
@@ -444,18 +448,17 @@ pub fn harmonise(argv: &[String], s: &mut Session) -> Result<(), String> {
     }
     // pair-isolation: every pair of an exposure and an outcome that share a variant is
     // harmonise_data() on the rows of that exposure and of that outcome alone.
-    let units = match harmonise_units(&e, &o, &action) {
+    let units = match harmonise_units(&eraw, &oraw, &e, &o, &action) {
         Ok(u) => u,
         // what stops the call before it looks at a pair: said as the exact mode says it
         Err(HarmoniseStop::Original(m)) => { s.note(&format!("call: {HARMONISE_CALL}")); s.stop(&m); s.say(&format!("{HARMONISE_CALL} stopped: {path} is not written")); return s.write_log(out); }
-        Err(HarmoniseStop::Tool(m)) => return Err(m),
     };
     s.note(&format!("call: {HARMONISE_CALL} for each of {} pairs of an exposure and an outcome", units.len()));
     let (workers, _) = share(threads, plain, units.len());
     let results: Vec<Called> = each(units.len(), workers, &|u| {
         let unit = &units[u];
         let (eu, ou) = match (&unit.exposure_rows, &unit.outcome_rows) {
-            (Some(er), Some(or)) => (unit_table(&eraw, &e, er, &["id.exposure"]), unit_table(&oraw, &o, or, &["id.outcome"])),
+            (Some(er), Some(or)) => (unit_table(&eraw, &e, er), unit_table(&oraw, &o, or)),
             _ => (e.clone(), o.clone()),
         };
         harmonise_call(&eu, &ou, &unit.action, mode.fixes)
@@ -479,35 +482,34 @@ pub fn harmonise(argv: &[String], s: &mut Session) -> Result<(), String> {
 }
 
 struct HarmoniseUnit {
-    ids: (Option<String>, Option<String>),
+    /// The two ids as the files have them.
+    ids: (String, String),
     /// None: the two tables as they are (when they cannot be taken apart by id).
     exposure_rows: Option<Vec<usize>>,
     outcome_rows: Option<Vec<usize>>,
     action: Value,
 }
-enum HarmoniseStop { Original(String), Tool(String) }
+enum HarmoniseStop { Original(String) }
 
 /// The pairs of the default mode of `harmonise`: every exposure (in the order of its first
 /// row in the exposure table) with every outcome (in the order of its first row in the
-/// outcome table) that has a variant of it, variants being compared as `merge()` compares
-/// them. An action per outcome goes to the outcomes in the order the original gives them:
-/// that of their first rows in the two tables merged by variant.
-fn harmonise_units(e: &Frame, o: &Frame, action: &Value) -> Result<Vec<HarmoniseUnit>, HarmoniseStop> {
-    let whole = |action: &Value| vec![HarmoniseUnit { ids: (None, None), exposure_rows: None, outcome_rows: None, action: action.clone() }];
+/// outcome table) that has a variant of it. Ids and variant names are compared as the text
+/// the files have, so that the pairs do not depend on how the tables are split. An action
+/// per outcome goes to the outcomes in the order the original gives them: that of their
+/// first rows in the two tables merged by variant.
+fn harmonise_units(eraw: &Raw, oraw: &Raw, e: &Frame, o: &Frame, action: &Value) -> Result<Vec<HarmoniseUnit>, HarmoniseStop> {
+    let whole = |action: &Value| vec![HarmoniseUnit { ids: ("NA".into(), "NA".into()), exposure_rows: None, outcome_rows: None, action: action.clone() }];
     // a table that lacks a column the pairs are made from is one unit: the original says what is missing
-    let (Some(esnp), Some(osnp), Some(eid), Some(oid)) = (e.get("SNP"), o.get("SNP"), e.get("id.exposure"), o.get("id.outcome")) else { return Ok(whole(action)); };
-    let tool = HarmoniseStop::Tool;
-    let to = frame_ops::rank(esnp).map_err(tool)?.max(frame_ops::rank(osnp).map_err(tool)?);
-    let (ek, ok) = (frame_ops::keys(esnp, to).map_err(tool)?, frame_ops::keys(osnp, to).map_err(tool)?);
-    let (ne, no) = (e.nrow(), o.nrow());
+    let (Some(esnp), Some(osnp), Some(eid), Some(oid)) = (eraw.col("SNP"), oraw.col("SNP"), eraw.col("id.exposure"), oraw.col("id.outcome")) else { return Ok(whole(action)); };
+    let (ne, no) = (eraw.nrow(), oraw.nrow());
     // the exposures and the outcomes in the order of their first rows
-    let by_id = |col: &Value, n: usize| -> (Vec<(Option<String>, Vec<usize>)>, Vec<usize>) {
-        let mut ids: Vec<(Option<String>, Vec<usize>)> = Vec::new();
-        let mut place: HashMap<Option<String>, usize> = HashMap::new();
+    let by_id = |col: &Vec<crate::tables::Cell>, n: usize| -> (Vec<(String, Vec<usize>)>, Vec<usize>) {
+        let mut ids: Vec<(String, Vec<usize>)> = Vec::new();
+        let mut place: HashMap<&str, usize> = HashMap::new();
         let mut of_row = Vec::with_capacity(n);
         for i in 0..n {
-            let k = key_at(col, i);
-            let p = *place.entry(k.clone()).or_insert_with(|| { ids.push((k, Vec::new())); ids.len() - 1 });
+            let k = col[i].text.as_str();
+            let p = *place.entry(k).or_insert_with(|| { ids.push((k.to_string(), Vec::new())); ids.len() - 1 });
             ids[p].1.push(i);
             of_row.push(p);
         }
@@ -517,6 +519,7 @@ fn harmonise_units(e: &Frame, o: &Frame, action: &Value) -> Result<Vec<Harmonise
     let (outcomes, o_of_row) = by_id(oid, no);
     // one action for all, or one per outcome as the original deals them out
     let action_of: Vec<Value> = if action.len() == 1 { vec![action.clone(); outcomes.len()] } else {
+        let (Some(osnp), Some(esnp), Some(oid)) = (o.get("SNP"), e.get("SNP"), o.get("id.outcome")) else { return Ok(whole(action)); };
         let mut small_o = Frame::new();
         small_o.push("SNP", osnp.clone());
         small_o.push("id.outcome", oid.clone());
@@ -528,16 +531,17 @@ fn harmonise_units(e: &Frame, o: &Frame, action: &Value) -> Result<Vec<Harmonise
         if action.len() != order.len() {
             return Err(HarmoniseStop::Original("Action argument must be of length 1 (where the same action will be used for all outcomes), or number of unique id.outcome values (where each outcome will use a different action value)".to_string()));
         }
-        // an outcome without a variant of any exposure is in no pair; it gets the first action
-        outcomes.iter().map(|(id, _)| frame_ops::take(action, &[order.iter().position(|k| k == id).unwrap_or(0)])).collect()
+        // an outcome is found in that order by its first row, as R compares the ids; one
+        // without a variant of any exposure is in no pair and gets the first action
+        outcomes.iter().map(|(_, rows)| frame_ops::take(action, &[order.iter().position(|k| *k == key_at(oid, rows[0])).unwrap_or(0)])).collect()
     };
     // which outcomes have a variant of which exposure
-    let mut exposures_of: HashMap<&Key, Vec<usize>> = HashMap::new();
-    for i in 0..ne { let v = exposures_of.entry(&ek[i]).or_default(); if !v.contains(&e_of_row[i]) { v.push(e_of_row[i]); } }
+    let mut exposures_of: HashMap<&str, Vec<usize>> = HashMap::new();
+    for i in 0..ne { let v = exposures_of.entry(esnp[i].text.as_str()).or_default(); if !v.contains(&e_of_row[i]) { v.push(e_of_row[i]); } }
     let mut pairs: Vec<(usize, usize)> = Vec::new();
     let mut seen: std::collections::HashSet<(usize, usize)> = std::collections::HashSet::new();
     for j in 0..no {
-        if let Some(es) = exposures_of.get(&ok[j]) { for &x in es { if seen.insert((x, o_of_row[j])) { pairs.push((x, o_of_row[j])); } } }
+        if let Some(es) = exposures_of.get(osnp[j].text.as_str()) { for &x in es { if seen.insert((x, o_of_row[j])) { pairs.push((x, o_of_row[j])); } } }
     }
     pairs.sort();
     if pairs.is_empty() { return Ok(whole(action)); }
@@ -590,21 +594,17 @@ struct MrArgs {
 /// One R call on one table: the one place where each function of the library is called for
 /// `mr_fast mr`, in both modes.
 fn mr_call(which: Analysis, dat: &Frame, p: &MrArgs, rng: &mut Rng, speed: &Speed, fixes: Fixes) -> Called {
-    let _ = fixes;
     match which {
-        // FIXES: mr() takes the set here (sign-pvalue-cap)
-        Analysis::Mr => Called::noted(mr_tsmr::mr::mr_with(dat, &p.par, &refs(&p.method_list), rng, speed)),
-        // FIXES: mr_heterogeneity() takes the set here
-        Analysis::Heterogeneity => Called::noted(mr_tsmr::sensitivity::mr_heterogeneity_with(dat, &p.par, &refs(&p.het_list), rng, speed)),
-        // FIXES: mr_pleiotropy_test() takes the set here
+        // no change of the list reaches mr(), mr_heterogeneity(), mr_singlesnp() and
+        // mr_leaveoneout() today; they take the set all the same
+        Analysis::Mr => Called::corrected(mr_tsmr::mr::mr_fixes(dat, &p.par, &refs(&p.method_list), rng, speed, fixes)),
+        Analysis::Heterogeneity => Called::corrected(mr_tsmr::sensitivity::mr_heterogeneity_fixes(dat, &p.par, &refs(&p.het_list), rng, speed, fixes)),
+        // mr_pleiotropy_test() and steiger_filtering(): no change reaches them
         Analysis::Pleiotropy => Called::of(mr_tsmr::sensitivity::mr_pleiotropy_test(dat)),
-        // FIXES: mr_singlesnp() takes the set here (sign-pvalue-cap)
-        Analysis::SingleSnp => Called::noted(mr_tsmr::sensitivity::mr_singlesnp_with(dat, &p.par, &p.single, &refs(&p.all_method), rng, speed)),
-        // FIXES: mr_leaveoneout() takes the set here (sign-pvalue-cap)
-        Analysis::LeaveOneOut => Called::noted(mr_tsmr::sensitivity::mr_leaveoneout_with(dat, &p.par, &p.loo, rng, speed)),
-        // FIXES: directionality_test() takes the set here (steiger-outcome-r, steiger-p-zero, steiger-alignment)
-        Analysis::Directionality => Called::of(mr_tsmr::steiger::directionality_test(dat)),
-        // FIXES: steiger_filtering() takes the set here (steiger-p-zero, steiger-alignment)
+        Analysis::SingleSnp => Called::corrected(mr_tsmr::sensitivity::mr_singlesnp_fixes(dat, &p.par, &p.single, &refs(&p.all_method), rng, speed, fixes)),
+        Analysis::LeaveOneOut => Called::corrected(mr_tsmr::sensitivity::mr_leaveoneout_fixes(dat, &p.par, &p.loo, rng, speed, fixes)),
+        // steiger-outcome-r, steiger-p-zero, steiger-alignment
+        Analysis::Directionality => Called::corrected(mr_tsmr::steiger::directionality_test_fixes(dat, fixes)),
         Analysis::SteigerFiltering => Called::of(mr_tsmr::steiger::steiger_filtering(dat)),
     }
 }
@@ -672,9 +672,9 @@ pub fn mr(argv: &[String], s: &mut Session) -> Result<(), String> {
         return s.write_log(out);
     }
     // The pairs one by one: a pair is the R calls on a table that holds its rows alone.
-    let units = groups(&dat, &["id.exposure", "id.outcome"]).map_err(|e| format!("--dat: {e}"))?;
-    let seed_of = |u: usize| pair_seed(seed, id_text(&units[u].0[0]), id_text(&units[u].0[1]));
-    let table_of = |u: usize| unit_table(&raw, &dat, &units[u].1, &["id.exposure", "id.outcome"]);
+    let units = groups(&raw, &["id.exposure", "id.outcome"]).map_err(|e| format!("--dat: {e}"))?;
+    let seed_of = |u: usize| pair_seed(seed, &units[u].0[0], &units[u].0[1]);
+    let table_of = |u: usize| unit_table(&raw, &dat, &units[u].1);
     if mode.isolated() { for x in &asked { s.note(&format!("call: {} for each of {} pairs", x.call, units.len())); } }
     let results: Vec<Vec<Called>> = if mode.seeded() {
         // seed-per-pair: every analysis of a pair is set.seed(s); f(dat of the pair). The
@@ -852,8 +852,9 @@ const WRAPPER_CALL: &str = "run_mr_presso(dat, NbDistribution, SignifThreshold)"
 /// What the exact mode does with one table: `mr_presso(..., seed = seed)` on every pair of it
 /// (or `set.seed(seed); run_mr_presso(dat)`), the messages to `s`, the results as tables.
 /// None when `run_mr_presso` stopped.
-fn presso_table(dat: &Frame, p: &PressoArgs, seed: i32, threads: usize, plain: bool, fixes: Fixes, s: &mut Session, shared: Option<&mut SharedStream>) -> Result<Option<PressoTables>, String> {
-    let _ = fixes;
+fn presso_table(dat: &Frame, p: &PressoArgs, seed: i32, threads: usize, plain: bool, fixes: Fixes, s: &mut Session, shared: Option<&mut SharedStream>) -> Result<(Option<PressoTables>, Vec<String>), String> {
+    // the lines `mr_fast: <name>: ...` of the changes, in the order of the pairs
+    let mut changed: Vec<String> = Vec::new();
     let n = dat.nrow();
     let (Some(id_e), Some(id_o)) = (dat.get("id.exposure"), dat.get("id.outcome")) else { return Err("--dat: the columns id.exposure and id.outcome are needed".into()); };
     let keep: Vec<bool> = match dat.get("mr_keep") {
@@ -880,27 +881,28 @@ fn presso_table(dat: &Frame, p: &PressoArgs, seed: i32, threads: usize, plain: b
     }
     let (nb, thr) = (p.nb, p.thr);
     if p.wrapper {
-        // FIXES: run_mr_presso takes the set here (presso-sample-one)
-        let o = match shared {
+        // presso-sample-one, presso-corrected-estimate
+        let (o, notes) = match shared {
             // one stream through the tables of several calls
-            Some(SharedStream::Plain(rng)) => mr_presso::run_mr_presso(dat, nb, thr, rng),
-            Some(SharedStream::Fast(stream)) => mr_presso::run_mr_presso_fast(dat, nb, thr, stream, threads),
-            None if plain => mr_presso::run_mr_presso(dat, nb, thr, &mut Rng::set_seed(seed)),
-            None => mr_presso::run_mr_presso_fast(dat, nb, thr, &mut mr_presso::Stream::set_seed(seed), threads),
+            Some(SharedStream::Plain(rng)) => mr_presso::run_mr_presso_fixes(dat, nb, thr, rng, fixes),
+            Some(SharedStream::Fast(stream)) => mr_presso::run_mr_presso_fast_fixes(dat, nb, thr, stream, threads, fixes),
+            None if plain => mr_presso::run_mr_presso_fixes(dat, nb, thr, &mut Rng::set_seed(seed), fixes),
+            None => mr_presso::run_mr_presso_fast_fixes(dat, nb, thr, &mut mr_presso::Stream::set_seed(seed), threads, fixes),
         };
+        for n in &notes { s.say(changed_text(n)); }
         return match s.take(WRAPPER_CALL, o) {
             Some(Value::List(results)) => {
                 for ((_, v), (_, rows)) in results.iter().zip(&pairs) { tables.add(&ids_of(rows[0]), v, snp); }
-                Ok(Some(tables))
+                Ok((Some(tables), notes))
             }
             Some(_) => Err("run_mr_presso returned a value that is not a list".into()),
-            None => Ok(None),
+            None => Ok((None, notes)),
         };
     }
     let (outlier, distortion) = (p.outlier, p.distortion);
     // mr_presso on the rows of one pair. Every pair starts from set.seed(seed) (mr_presso sets
     // the seed itself), so a pair does not depend on the others.
-    let one = |rows: &[usize], inner: usize| -> Outcome {
+    let one = |rows: &[usize], inner: usize| -> (Outcome, Vec<String>) {
         let used: Vec<usize> = rows.iter().copied().filter(|&i| keep[i]).collect();
         let mut x = Frame::new();
         for name in ["beta.outcome", "beta.exposure", "se.outcome", "se.exposure"] {
@@ -908,15 +910,17 @@ fn presso_table(dat: &Frame, p: &PressoArgs, seed: i32, threads: usize, plain: b
         }
         // subset() keeps the row names of dat: the numbers of its rows
         x.rownames = Some(used.iter().map(|&i| (i + 1).to_string()).collect());
-        // FIXES: mr_presso takes the set here (presso-sample-one)
-        if plain { mr_presso::mr_presso(&x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], outlier, distortion, thr, nb, Some(seed), &mut Rng::set_seed(seed)) }
-        else { mr_presso::mr_presso_fast(&x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], outlier, distortion, thr, nb, Some(seed), &mut mr_presso::Stream::set_seed(seed), inner) }
+        // presso-sample-one, presso-corrected-estimate
+        if plain { mr_presso::mr_presso_fixes(&x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], outlier, distortion, thr, nb, Some(seed), &mut Rng::set_seed(seed), fixes) }
+        else { mr_presso::mr_presso_fast_fixes(&x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], outlier, distortion, thr, nb, Some(seed), &mut mr_presso::Stream::set_seed(seed), inner, fixes) }
     };
     // what a pair leaves: its line, its warnings, its rows or its message, in the order of the pairs
-    let mut done = |s: &mut Session, rows: &[usize], o: Outcome| {
+    let mut done = |s: &mut Session, rows: &[usize], (o, notes): (Outcome, Vec<String>)| {
         let ids = ids_of(rows[0]);
         // which pair the warnings that follow belong to, and which pairs stopped
-        if o.warnings.is_empty() && o.value.is_ok() { s.note(&format!("mr_fast: pair {}", ids.join("\t"))); } else { s.say(&format!("pair {}", ids.join("\t"))); }
+        if o.warnings.is_empty() && o.value.is_ok() && notes.is_empty() { s.note(&format!("mr_fast: pair {}", ids.join("\t"))); } else { s.say(&format!("pair {}", ids.join("\t"))); }
+        for n in &notes { s.say(changed_text(n)); }
+        changed.extend(notes);
         for w in &o.warnings { s.warn(w); }
         match &o.value {
             Ok(v) => tables.add(&ids, v, snp),
@@ -932,7 +936,7 @@ fn presso_table(dat: &Frame, p: &PressoArgs, seed: i32, threads: usize, plain: b
         // pairs before it are written.
         let inner = (threads / workers).max(1);
         let next = std::sync::atomic::AtomicUsize::new(0);
-        let (send, receive) = std::sync::mpsc::channel::<(usize, Outcome)>();
+        let (send, receive) = std::sync::mpsc::channel::<(usize, (Outcome, Vec<String>))>();
         std::thread::scope(|scope| {
             for _ in 0..workers {
                 let (send, next, pairs, one) = (send.clone(), &next, &pairs, &one);
@@ -943,7 +947,7 @@ fn presso_table(dat: &Frame, p: &PressoArgs, seed: i32, threads: usize, plain: b
                 });
             }
             drop(send);
-            let mut waiting: std::collections::BTreeMap<usize, Outcome> = std::collections::BTreeMap::new();
+            let mut waiting: std::collections::BTreeMap<usize, (Outcome, Vec<String>)> = std::collections::BTreeMap::new();
             let mut written = 0;
             for (i, o) in receive {
                 waiting.insert(i, o);
@@ -951,7 +955,7 @@ fn presso_table(dat: &Frame, p: &PressoArgs, seed: i32, threads: usize, plain: b
             }
         });
     }
-    Ok(Some(tables))
+    Ok((Some(tables), changed))
 }
 
 pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
@@ -973,7 +977,7 @@ pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
     prepare(out, &["presso.tsv", "presso_global.tsv", "presso_outliers.tsv"])?;
     if !mode.seeded() && !mode.isolated() {
         // the table as a whole, as the exact mode takes it
-        match presso_table(&dat, &p, seed, threads, plain, mode.fixes, s, None)? {
+        match presso_table(&dat, &p, seed, threads, plain, mode.fixes, s, None)?.0 {
             Some(tables) => tables.write(s, out)?,
             None => s.say(&format!("{WRAPPER_CALL} stopped: nothing is written")),
         }
@@ -981,9 +985,9 @@ pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
     }
     // The pairs one by one: a pair is what the exact mode gives for a table of its rows alone,
     // with the seed of the pair.
-    let units = groups(&dat, &["id.exposure", "id.outcome"]).map_err(|e| format!("--dat: {e}"))?;
-    let seed_of = |u: usize| if mode.seeded() { pair_seed(seed, id_text(&units[u].0[0]), id_text(&units[u].0[1])) } else { seed };
-    let table_of = |u: usize| unit_table(&raw, &dat, &units[u].1, &["id.exposure", "id.outcome"]);
+    let units = groups(&raw, &["id.exposure", "id.outcome"]).map_err(|e| format!("--dat: {e}"))?;
+    let seed_of = |u: usize| if mode.seeded() { pair_seed(seed, &units[u].0[0], &units[u].0[1]) } else { seed };
+    let table_of = |u: usize| unit_table(&raw, &dat, &units[u].1);
     let analysis = if wrapper { "run_mr_presso" } else { "mr_presso" };
     s.note(&format!("call: {analysis} for each of {} pairs", units.len()));
     // the rows of a pair are numbered within the table: `row` of the outlier table is put
@@ -998,7 +1002,7 @@ pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
     let seeds = |u: usize| if mode.seeded() { Some(seed_of(u)) } else { None };
     if mode.isolated() {
         let (workers, inner) = share(threads, plain, units.len());
-        let results: Vec<Result<(Option<PressoTables>, Vec<Message>), String>> = if wrapper && !mode.seeded() {
+        let results: Vec<Result<((Option<PressoTables>, Vec<String>), Vec<Message>), String>> = if wrapper && !mode.seeded() {
             // run_mr_presso without seed-per-pair: one stream through the pairs in their
             // order, as in the exact mode; a pair that stops leaves it where it stopped
             let mut shared = if plain { SharedStream::Plain(Rng::set_seed(seed)) } else { SharedStream::Fast(mr_presso::Stream::set_seed(seed)) };
@@ -1016,9 +1020,8 @@ pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
         };
         let mut messages = Messages::new("presso", &["id.exposure", "id.outcome"], "pairs");
         for (u, r) in results.into_iter().enumerate() {
-            let (tables, said) = r?;
-            let mut lines: Vec<Line> = Vec::new();
-            // FIXES: the lines `mr_fast: <name>: ...` of mr_presso go here, with the kind `changed`
+            let ((tables, changed), said) = r?;
+            let mut lines: Vec<Line> = changed.iter().map(|t| Line { analysis, kind: CHANGED, text: changed_text(t).to_string() }).collect();
             for m in &said { if let Message::Warning(w) = m { lines.push(Line { analysis, kind: WARNING, text: w.clone() }); } }
             for m in &said { if let Message::Error(e) = m { lines.push(Line { analysis, kind: ERROR, text: e.clone() }); } }
             if let Some(mut tables) = tables {
@@ -1043,7 +1046,7 @@ pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
         // the run at the first pair that stops)
         let mut stopped = false;
         for u in 0..units.len() {
-            match presso_table(&table_of(u), &p, seed_of(u), threads, plain, mode.fixes, s, None)? {
+            match presso_table(&table_of(u), &p, seed_of(u), threads, plain, mode.fixes, s, None)?.0 {
                 Some(mut tables) => {
                     renumber(&mut tables, u);
                     main.add(&tables.main.names, tables.main.rows, seeds(u));
@@ -1183,14 +1186,12 @@ pub fn mv(argv: &[String], s: &mut Session) -> Result<(), String> {
     // units to keep apart, and no random numbers
     let mode = Mode::of(&a, s, "mv")?;
     let fixes = mode.fixes;
-    let _ = fixes;
     const FILES: [&str; 7] = ["mv.tsv", "mv_marginal_outcome.tsv", "mv_plots.tsv", "mvdat_exposures.tsv", "mvdat_outcome.tsv", "mvdat_expname.tsv", "mvdat_outname.tsv"];
     let mvdat = if harmonise {
         let strictness = match a.get("harmonise-strictness").unwrap_or("2").parse::<i32>() { Ok(v) => v, Err(_) => return Err("--harmonise-strictness: not a whole number".into()) };
         let (e, o) = (read_frame(exposures)?, read_frame(outcome)?);
         prepare(out, &FILES)?;
-        // FIXES: mv_harmonise_data takes the set here (mv-harmonise-exposures); its lines
-        // `mr_fast: <name>: ...` are said with say_changed
+        // no change reaches mv_harmonise_data
         let (warnings, mvdat) = mr_mv::mv_harmonise_data(&e, &o, strictness);
         s.note("call: mv_harmonise_data(exposure_dat, outcome_dat, harmonise_strictness)");
         for w in &warnings { s.warn(w); }
@@ -1207,14 +1208,16 @@ pub fn mv(argv: &[String], s: &mut Session) -> Result<(), String> {
         write_mvdat(s, out, &mvdat)?;
         return s.write_log(out);
     }
-    // FIXES: the four functions take the set here (mv-aliased, mv-residual-alignment); their
-    // lines `mr_fast: <name>: ...` are said with say_changed before s.take
-    let (call, o) = match function {
-        "mv_multiple" => ("mv_multiple(mvdat, intercept, instrument_specific, pval_threshold)", mr_mv::mv_multiple(&mvdat, intercept, specific, threshold)),
-        "mv_residual" => ("mv_residual(mvdat, intercept, instrument_specific, pval_threshold)", mr_mv::mv_residual(&mvdat, intercept, specific, threshold)),
-        "mv_ivw" => ("mv_ivw(mvdat, pval_threshold)", mr_mv::mv_ivw(&mvdat, threshold)),
-        _ => ("mv_basic(mvdat, pval_threshold)", mr_mv::mv_basic(&mvdat, threshold)),
+    // mv-aliased, mv-residual-alignment, mv-plot-missing-effect: what they changed is said
+    // on stderr and in the log, before the messages of the original
+    let (call, c) = match function {
+        "mv_multiple" => ("mv_multiple(mvdat, intercept, instrument_specific, pval_threshold)", mr_mv::mv_multiple_fixes(&mvdat, intercept, specific, threshold, fixes)),
+        "mv_residual" => ("mv_residual(mvdat, intercept, instrument_specific, pval_threshold)", mr_mv::mv_residual_fixes(&mvdat, intercept, specific, threshold, fixes)),
+        "mv_ivw" => ("mv_ivw(mvdat, pval_threshold)", mr_mv::mv_ivw_fixes(&mvdat, threshold, fixes)),
+        _ => ("mv_basic(mvdat, pval_threshold)", mr_mv::mv_basic_fixes(&mvdat, threshold, fixes)),
     };
+    for line in &c.changes { s.say(changed_text(line)); }
+    let o = c.outcome;
     let Some(v) = s.take(call, o) else {
         s.say(&format!("{call} stopped: nothing is written"));
         return s.write_log(out);
@@ -1303,16 +1306,16 @@ pub fn clump(argv: &[String], s: &mut Session) -> Result<(), String> {
     let path = format!("{out}.clumped.tsv");
     // ld_clump on one table: the one place where the library is called for it
     let ld_clump_call = |dat: &Frame, run: mr_plink::Run| -> Called {
-        let fixes = mode.fixes;
-        let _ = fixes;
-        // FIXES: ld_clump takes the set here (clump-names)
-        Called::of(mr_plink::ld_clump_run(dat, kb, r2, p, &panel, run))
+        // clump-names
+        let (outcome, changed) = mr_plink::ld_clump_fixes(dat, kb, r2, p, &panel, run, mode.fixes);
+        Called { outcome, note: None, changed }
     };
     const CALL: &str = "ld_clump(dat, clump_kb, clump_r2, clump_p, bfile)";
     if local {
         // one clumping of the whole table: there are no units to keep apart
-        // FIXES: ld_clump_local takes the set here (clump-names)
-        let (o, plink) = mr_plink::ld_clump_local_run(&dat, kb, r2, p, Ok(&panel), run);
+        // clump-names: what it changed is said on stderr and in the log
+        let (o, plink, changed) = mr_plink::ld_clump_local_fixes(&dat, kb, r2, p, Ok(&panel), run, mode.fixes);
+        for line in &changed { s.say(changed_text(line)); }
         emit(s, "ld_clump_local(dat, clump_kb, clump_r2, clump_p, bfile)", o, &path)?;
         if let Some(res) = plink.filter(|_| with_files) { plink_files(s, out, "clumped", res.clumped.as_deref(), res.status, &res.log)?; }
     } else if !mode.isolated() || dat.get("id").is_none() {
@@ -1322,11 +1325,11 @@ pub fn clump(argv: &[String], s: &mut Session) -> Result<(), String> {
         emit(s, CALL, c.outcome, &path)?;
     } else {
         // pair-isolation: every id is ld_clump() on a table of its rows alone
-        let units = groups(&dat, &["id"]).map_err(|e| format!("--in: {e}"))?;
+        let units = groups(&raw, &["id"]).map_err(|e| format!("--in: {e}"))?;
         s.note(&format!("call: {CALL} for each of {} ids", units.len()));
         let (workers, inner) = share(run.threads, run.plain, units.len());
         let results: Vec<Called> = each(units.len(), workers, &|u| {
-            ld_clump_call(&unit_table(&raw, &dat, &units[u].1, &["id"]), mr_plink::Run::new(inner, run.plain))
+            ld_clump_call(&unit_table(&raw, &dat, &units[u].1), mr_plink::Run::new(inner, run.plain))
         });
         let mut stack = Stack::default();
         let mut messages = Messages::new("clump", &["id"], "ids");
@@ -1352,7 +1355,7 @@ pub fn ld(argv: &[String], s: &mut Session) -> Result<(), String> {
     let run = mr_plink::Run::new(a.threads()?, a.plain());
     // no change concerns the LD matrix; the mode is taken and named in the log all the same
     let mode = Mode::of(&a, s, "ld")?;
-    let _ = mode.fixes; // FIXES: ld_matrix_local would take the set below
+    let _ = mode;
     let text = std::fs::read_to_string(list).map_err(|e| format!("{list}: {e}"))?;
     let variants: Vec<&str> = text.lines().map(|l| l.strip_suffix('\r').unwrap_or(l)).filter(|l| !l.is_empty()).collect();
     let panel = open_panel(bfile, run)?;

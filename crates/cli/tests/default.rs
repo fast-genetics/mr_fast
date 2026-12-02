@@ -121,6 +121,33 @@ fn said_default(messages: &Raw, ids: &[(&str, &str)]) -> Vec<(String, String, St
 /// The default mode with the two changes of the command line and no other: what these tests
 /// run, so that they say the same when the corrections inside the library are on.
 fn two_only() -> Vec<String> { strs(&["--without", &all_but(&["seed-per-pair", "pair-isolation"])]) }
+/// The names of the changes that say they altered a unit in a call (the lines of the kind
+/// `changed` start with the name), and the other lines.
+fn changed_and_said(lines: Vec<(String, String, String)>) -> (Vec<String>, Vec<(String, String, String)>) {
+    let names = lines.iter().filter(|l| l.1 == "changed").map(|l| l.2.split(": ").next().unwrap_or("").to_string()).collect();
+    (names, lines.into_iter().filter(|l| l.1 != "changed").collect())
+}
+/// The rule of the default mode with every change on: a unit differs from the exact mode on
+/// the unit alone where, and only where, a line `changed` names a change for it. A difference
+/// without such a line fails, and so does a line without a difference. The one exception is
+/// `presso-sample-one`, whose line says that the result is the original's (only the random
+/// stream is left in another state).
+fn judge(what: &str, changed: &[String], difference: Option<String>) -> Result<(), String> {
+    for n in changed { if !mr_fixes::ALL.iter().any(|f| f.name == n) { return Err(format!("{what}: a line `changed` of the unknown change {n}")); } }
+    let altering: Vec<&String> = changed.iter().filter(|n| *n != "presso-sample-one").collect();
+    match (altering.is_empty(), difference) {
+        (true, Some(d)) => Err(format!("{d} (and no line `changed`)")),
+        (false, None) => Err(format!("{what}: a line `changed` ({}) and no difference from the exact mode", altering.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))),
+        (false, Some(_)) => { CHANGED.with(|c| c.set(c.get() + 1)); Ok(()) }
+        _ => Ok(()),
+    }
+}
+thread_local! {
+    /// How many units and calls of the run at hand differed from the exact mode with a line
+    /// `changed` that says so (a run is made on one thread).
+    static CHANGED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+fn changed_so_far() -> usize { CHANGED.with(|c| c.replace(0)) }
 fn all_but(keep: &[&str]) -> String { mr_fixes::ALL.iter().map(|f| f.name).filter(|n| !keep.contains(n)).collect::<Vec<_>>().join(",") }
 
 // ---- mr ----
@@ -133,18 +160,19 @@ const MR_FILES: [(&str, &str); 7] = [("mr", "mr("), ("heterogeneity", "mr_hetero
 /// asked for in one run must draw no random numbers when there are several of them, because
 /// the exact mode runs them on one stream and the default mode starts each from the seed.
 /// Returns the number of pairs compared.
-fn mr_pairs_alone(dat: &str, options: &[String], seed: Option<&str>, dir: &Path, name: &str) -> Result<usize, String> {
+fn mr_pairs_alone(dat: &str, options: &[String], seed: Option<&str>, dir: &Path, name: &str, full: bool) -> Result<(usize, usize), String> {
+    changed_so_far();
     let d = dir.join(format!("{name}.default")).to_str().unwrap().to_string();
     let mut args = strs(&["mr", "--dat", dat]);
     if let Some(s) = seed { args.extend(strs(&["--seed", s])); }
     args.extend(options.iter().cloned());
-    args.extend(two_only());
+    if !full { args.extend(two_only()); }
     let (ran, stderr) = run(&args, &d);
     if ran.status != 0 && ran.status != 1 { return Err(format!("default mode: exit status {}: {stderr}", ran.status)); }
     let messages = read(&format!("{d}.messages.tsv")).ok_or("no messages.tsv")?;
     let parts = split(dat, &["id.exposure", "id.outcome"]);
     let base: i32 = seed.map(|s| s.parse().unwrap()).unwrap_or(1);
-    let mut any_error = false;
+    let any_error = messages.col("kind").map(|c| c.iter().any(|k| k.text == "error")).unwrap_or(false);
     let mut rows_seen: BTreeMap<&str, usize> = BTreeMap::new();
     for (k, (ids, rows)) in parts.units.iter().enumerate() {
         let s = pair_seed(base, &ids[0], &ids[1]);
@@ -159,21 +187,28 @@ fn mr_pairs_alone(dat: &str, options: &[String], seed: Option<&str>, dir: &Path,
         // what the exact mode said, under the names of the analyses
         let said: Vec<(String, String, String)> = said_exact(&std::fs::read_to_string(format!("{e}.log")).map_err(|e| e.to_string())?).into_iter()
             .map(|(call, kind, text)| (MR_FILES.iter().find(|(_, c)| call.starts_with(c)).map(|(n, _)| n.to_string()).unwrap_or(call), kind, text)).collect();
-        if said != said_default(&messages, &key) { return Err(format!("{}: messages.tsv has {:?}, the exact mode said {said:?}", what("messages"), said_default(&messages, &key))); }
         if (exact.status == 3) != said.iter().any(|m| m.1 == "error") { return Err(format!("{}: exit status {} of the exact mode", what("status"), exact.status)); }
-        any_error |= exact.status == 3;
+        let here = said_default(&messages, &key);
         for (analysis, _) in MR_FILES {
+            let of = |v: &[(String, String, String)]| v.iter().filter(|m| m.0 == analysis).cloned().collect::<Vec<_>>();
+            let (changed, mine) = changed_and_said(of(&here));
+            let mut difference = if mine != of(&said) { Some(format!("{}: messages.tsv has {mine:?}, the exact mode said {:?}", what(analysis), of(&said))) } else { None };
             let (default_table, exact_table) = (read(&format!("{d}.{analysis}.tsv")), read(&format!("{e}.{analysis}.tsv")));
-            let Some(t) = default_table else { if exact_table.is_some() { return Err(format!("{}: no table in the default mode", what(analysis))); } continue; };
-            let got = rows_of(&t, &key, Some(s)).map_err(|m| format!("{}: {m}", what(analysis)))?;
-            *rows_seen.entry(analysis).or_insert(0) += got.1.len();
-            same_rows(&what(analysis), &got, exact_table.as_ref())?;
+            match default_table {
+                None => if exact_table.is_some() { return Err(format!("{}: no table in the default mode", what(analysis))); },
+                Some(t) => {
+                    let got = rows_of(&t, &key, Some(s)).map_err(|m| format!("{}: {m}", what(analysis)))?;
+                    *rows_seen.entry(analysis).or_insert(0) += got.1.len();
+                    if let Err(m) = same_rows(&what(analysis), &got, exact_table.as_ref()) { difference.get_or_insert(m); }
+                }
+            }
+            judge(&what(analysis), &changed, difference)?;
         }
     }
     // every row of the default mode belongs to a pair
     for (analysis, n) in rows_seen { let t = read(&format!("{d}.{analysis}.tsv")).unwrap(); if t.nrow() != n { return Err(format!("{analysis}: {} rows, {n} of them of the pairs", t.nrow())); } }
     if ran.status != any_error as i32 { return Err(format!("exit status {} of the default mode, a pair stopped: {any_error}", ran.status)); }
-    Ok(parts.units.len())
+    Ok((parts.units.len(), changed_so_far()))
 }
 
 /// The options of `mr_fast mr` for a call of the key (without `--dat`, the seed and the
@@ -219,45 +254,56 @@ fn jobs(prefix: &str) -> Vec<(Case, Call)> {
     for case in golden::cases(prefix) { for call in case.calls() { jobs.push((Case { name: case.name.clone(), dir: case.dir.clone() }, call)); } }
     jobs
 }
-fn report(what: &str, results: Vec<Result<usize, String>>, at_least: usize) {
+fn report(what: &str, results: Vec<Result<(usize, usize), String>>, at_least: usize) {
     let different: Vec<&String> = results.iter().filter_map(|r| r.as_ref().err()).collect();
-    let units: usize = results.iter().filter_map(|r| r.as_ref().ok()).sum();
-    eprintln!("{what}: {} runs of the default mode, {units} units each equal to the exact mode on the unit alone, {} runs different", results.len(), different.len());
+    let units: usize = results.iter().filter_map(|r| r.as_ref().ok()).map(|r| r.0).sum();
+    let changed: usize = results.iter().filter_map(|r| r.as_ref().ok()).map(|r| r.1).sum();
+    eprintln!("{what}: {} runs of the default mode, {units} units; in {changed} units and calls a line `changed` and a difference from the exact mode on the unit alone, everywhere else equal to it; {} runs different", results.len(), different.len());
     for d in different.iter().take(30) { eprintln!("  DIFFERENT {d}"); }
     assert!(different.is_empty());
     assert!(units >= at_least, "{units} units");
 }
 
-fn mr_group(prefix: &str) -> Vec<Result<usize, String>> {
-    let dir = scratch(&format!("default_{prefix}"));
+/// The name of a run: the two changes of the command line alone, or every change.
+fn tag(full: bool) -> &'static str { if full { "full" } else { "two" } }
+fn mode_words(full: bool) -> &'static str { if full { "every change on" } else { "the two changes of the command line" } }
+
+fn mr_group(prefix: &str, full: bool) -> Vec<Result<(usize, usize), String>> {
+    let dir = scratch(&format!("default_{}_{prefix}", tag(full)));
     let jobs = jobs(prefix);
     parallel(jobs.len(), &|i| {
         let (case, call) = &jobs[i];
-        let Some(options) = mr_options(call) else { return Ok(0) };
+        let Some(options) = mr_options(call) else { return Ok((0, 0)) };
         let at = dir.join(&case.name);
         std::fs::create_dir_all(&at).unwrap();
-        mr_pairs_alone(case.dir.join("dat.tsv").to_str().unwrap(), &options, seed_of(case, call).as_deref(), &at, &call.name).map_err(|e| format!("{}/{}: {e}", case.name, call.name))
+        mr_pairs_alone(case.dir.join("dat.tsv").to_str().unwrap(), &options, seed_of(case, call).as_deref(), &at, &call.name, full).map_err(|e| format!("{}/{}: {e}", case.name, call.name))
     })
 }
 
 /// Every call of `mr()` of the bundled key: each pair of its table in the default mode is the
 /// exact mode on the pair alone with the seed of the pair.
 #[test]
-fn mr_each_pair_is_the_exact_mode_on_the_pair_alone() { report("bundled key `mr_`", mr_group("mr_"), 95); }
+fn mr_each_pair_is_the_exact_mode_on_the_pair_alone() { report("bundled key `mr_`", mr_group("mr_", false), 95); }
+/// With every change on: the same, but for the pairs and calls that a line `changed` names.
+#[test]
+fn mr_with_every_change() { report("bundled key `mr_`, every change on", mr_group("mr_", true), 95); }
 
 /// The same for the heterogeneity, pleiotropy, single-SNP, leave-one-out and Steiger calls.
 #[test]
-fn sensitivity_each_pair_is_the_exact_mode_on_the_pair_alone() { report("bundled key `sens_`", mr_group("sens_"), 182); }
+fn sensitivity_each_pair_is_the_exact_mode_on_the_pair_alone() { report("bundled key `sens_`", mr_group("sens_", false), 182); }
+#[test]
+fn sensitivity_with_every_change() { report("bundled key `sens_`, every change on", mr_group("sens_", true), 182); }
 
 // ---- presso ----
 
 /// `mr_fast presso` in the default mode against the exact mode on each pair alone.
-fn presso_pairs_alone(dat: &str, options: &[String], seed: Option<&str>, dir: &Path, name: &str) -> Result<usize, String> {
+fn presso_pairs_alone(dat: &str, options: &[String], seed: Option<&str>, dir: &Path, name: &str, full: bool) -> Result<(usize, usize), String> {
+    changed_so_far();
     let d = dir.join(format!("{name}.default")).to_str().unwrap().to_string();
     let mut args = strs(&["presso", "--dat", dat]);
     if let Some(s) = seed { args.extend(strs(&["--seed", s])); }
     args.extend(options.iter().cloned());
-    args.extend(two_only());
+    if !full { args.extend(two_only()); }
     let (ran, stderr) = run(&args, &d);
     if ran.status != 0 && ran.status != 1 { return Err(format!("default mode: exit status {}: {stderr}", ran.status)); }
     let wrapper = options.iter().any(|o| o == "--run-mr-presso");
@@ -266,7 +312,8 @@ fn presso_pairs_alone(dat: &str, options: &[String], seed: Option<&str>, dir: &P
     if tables[1].names.iter().any(|n| n == "message") { return Err("presso_global.tsv has a column message in the default mode".into()); }
     let parts = split(dat, &["id.exposure", "id.outcome"]);
     let base: i32 = seed.map(|s| s.parse().unwrap()).unwrap_or(1);
-    let (mut any_error, mut rows_seen) = (false, [0usize; 3]);
+    let any_error = messages.col("kind").map(|c| c.iter().any(|k| k.text == "error")).unwrap_or(false);
+    let mut rows_seen = [0usize; 3];
     for (k, (ids, rows)) in parts.units.iter().enumerate() {
         let s = pair_seed(base, &ids[0], &ids[1]);
         let one = dir.join(format!("{name}.pair{k}.tsv"));
@@ -295,25 +342,29 @@ fn presso_pairs_alone(dat: &str, options: &[String], seed: Option<&str>, dir: &P
             // `row` is the number of the row in the table of the default mode's run
             if let Some(c) = o.names.iter().position(|n| n == "row") { for x in o.cols[c].iter_mut() { let r: usize = x.text.parse().map_err(|_| "row")?; x.text = (rows[r - 1] + 1).to_string(); } }
         }
-        if said != said_default(&messages, &key) { return Err(format!("{}: messages.tsv has {:?}, the exact mode said {said:?}", what("messages"), said_default(&messages, &key))); }
+        let (changed, mine) = changed_and_said(said_default(&messages, &key));
+        let mut difference = if said != mine { Some(format!("{}: messages.tsv has {mine:?}, the exact mode said {said:?}", what("messages"))) } else { None };
         let stopped = said.iter().any(|m| m.1 == "error");
         if exact.status != if !stopped { 0 } else if wrapper { 3 } else { 1 } { return Err(format!("{}: exit status {} of the exact mode", what("status"), exact.status)); }
-        any_error |= stopped;
         for (j, t) in ["presso", "presso_global", "presso_outliers"].iter().enumerate() {
             let got = rows_of(&tables[j], &key, Some(s)).map_err(|m| format!("{}: {m}", what(t)))?;
             rows_seen[j] += got.1.len();
-            same_rows(&what(t), &got, exact_tables[j].as_ref())?;
+            if let Err(m) = same_rows(&what(t), &got, exact_tables[j].as_ref()) { difference.get_or_insert(m); }
         }
+        judge(&what("mr_presso"), &changed, difference)?;
     }
     for j in 0..3 { if tables[j].nrow() != rows_seen[j] { return Err(format!("table {j}: {} rows, {} of them of the pairs", tables[j].nrow(), rows_seen[j])); } }
     if ran.status != any_error as i32 { return Err(format!("exit status {} of the default mode, a pair stopped: {any_error}", ran.status)); }
-    Ok(parts.units.len())
+    Ok((parts.units.len(), changed_so_far()))
 }
 
 /// Every call of the bundled key of MR-PRESSO, and `mr_presso` with both tests on every table.
 #[test]
-fn presso_each_pair_is_the_exact_mode_on_the_pair_alone() {
-    let dir = scratch("default_presso_");
+fn presso_each_pair_is_the_exact_mode_on_the_pair_alone() { presso_bundled(false); }
+#[test]
+fn presso_with_every_change() { presso_bundled(true); }
+fn presso_bundled(full: bool) {
+    let dir = scratch(&format!("default_{}_presso_", tag(full)));
     let mut list: Vec<(String, String, Vec<String>, Option<String>)> = Vec::new();
     for (case, call) in jobs("presso_") {
         let mut options = Vec::new();
@@ -336,9 +387,9 @@ fn presso_each_pair_is_the_exact_mode_on_the_pair_alone() {
         let (case, name, options, seed) = &list[i];
         let at = dir.join(case);
         std::fs::create_dir_all(&at).unwrap();
-        presso_pairs_alone(golden::root().join(case).join("dat.tsv").to_str().unwrap(), options, seed.as_deref(), &at, name).map_err(|e| format!("{case}/{name}: {e}"))
+        presso_pairs_alone(golden::root().join(case).join("dat.tsv").to_str().unwrap(), options, seed.as_deref(), &at, name, full).map_err(|e| format!("{case}/{name}: {e}"))
     });
-    report("bundled key `presso_`", results, 86);
+    report(&format!("bundled key `presso_`, {}", mode_words(full)), results, 86);
 }
 
 // ---- harmonise ----
@@ -346,19 +397,20 @@ fn presso_each_pair_is_the_exact_mode_on_the_pair_alone() {
 /// `mr_fast harmonise` in the default mode against the exact mode on each pair of an
 /// exposure and an outcome alone. The action of an outcome, when there is one per outcome, is
 /// read from what the exact mode wrote for the whole table.
-fn harmonise_pairs_alone(exposure: &str, outcome: &str, action: &str, dir: &Path, name: &str) -> Result<usize, String> {
+fn harmonise_pairs_alone(exposure: &str, outcome: &str, action: &str, dir: &Path, name: &str, full: bool) -> Result<(usize, usize), String> {
+    changed_so_far();
     let d = dir.join(format!("{name}.default")).to_str().unwrap().to_string();
-    let (ran, stderr) = run(&[strs(&["harmonise", "--exposure", exposure, "--outcome", outcome, "--action", action]), two_only()].concat(), &d);
+    let (ran, stderr) = run(&[strs(&["harmonise", "--exposure", exposure, "--outcome", outcome, "--action", action]), if full { Vec::new() } else { two_only() }].concat(), &d);
     let w = dir.join(format!("{name}.whole")).to_str().unwrap().to_string();
     let (whole, _) = run(&strs(&["harmonise", "--exact", "--exposure", exposure, "--outcome", outcome, "--action", action]), &w);
     let has = |file: &str, col: &str| std::fs::read_to_string(file).ok().and_then(|t| t.lines().next().map(|h| h.split('\t').any(|c| c.trim_matches('"') == col))).unwrap_or(false);
     let apart = has(exposure, "SNP") && has(outcome, "SNP") && has(exposure, "id.exposure") && has(outcome, "id.outcome");
     let several = action.contains(',');
     // tables that cannot be taken apart by id are one unit: the call as a whole
-    if !apart { return if (ran.status == 1) == (whole.status == 3) { Ok(0) } else { Err(format!("exit status {} for tables that cannot be taken apart, {} in the exact mode", ran.status, whole.status)) }; }
+    if !apart { return if (ran.status == 1) == (whole.status == 3) { Ok((0, 0)) } else { Err(format!("exit status {} for tables that cannot be taken apart, {} in the exact mode", ran.status, whole.status)) }; }
     // several actions, and the exact mode stopped on the whole table: which outcome has which
     // action cannot be read from it
-    if several && whole.status != 0 { return Ok(0); }
+    if several && whole.status != 0 { return Ok((0, 0)); }
     if ran.status != 0 && ran.status != 1 { return Err(format!("default mode: exit status {}: {stderr}", ran.status)); }
     let messages = read(&format!("{d}.messages.tsv")).ok_or("no messages.tsv")?;
     let table = read(&format!("{d}.harmonised.tsv")).ok_or("no harmonised.tsv")?;
@@ -379,7 +431,8 @@ fn harmonise_pairs_alone(exposure: &str, outcome: &str, action: &str, dir: &Path
         let r = (0..t.nrow()).find(|&r| t.col("id.outcome").unwrap()[r].text == id);
         match r { Some(r) => t.col("action").unwrap()[r].text.clone(), None => action.split(',').next().unwrap().to_string() }
     };
-    let (mut n, mut any_error, mut rows_seen) = (0, false, 0);
+    let any_error = messages.col("kind").map(|c| c.iter().any(|k| k.text == "error")).unwrap_or(false);
+    let (mut n, mut rows_seen) = (0, 0);
     for (ke, (eid, erows, esnps)) in es.iter().enumerate() {
         for (ko, (oid, orows, osnps)) in os.iter().enumerate() {
             if !esnps.iter().any(|s| osnps.contains(s)) { continue; }
@@ -392,33 +445,38 @@ fn harmonise_pairs_alone(exposure: &str, outcome: &str, action: &str, dir: &Path
             let key = [("id.exposure", eid.as_str()), ("id.outcome", oid.as_str())];
             let what = format!("pair {eid} {oid}");
             let said: Vec<(String, String, String)> = said_exact(&std::fs::read_to_string(format!("{x}.log")).map_err(|e| e.to_string())?).into_iter().map(|(_, kind, text)| ("harmonise_data".to_string(), kind, text)).collect();
-            if said != said_default(&messages, &key) { return Err(format!("{what}: messages.tsv has {:?}, the exact mode said {said:?}", said_default(&messages, &key))); }
-            any_error |= exact.status == 3;
+            let _ = exact;
+            let (changed, mine) = changed_and_said(said_default(&messages, &key));
+            let mut difference = if said != mine { Some(format!("{what}: messages.tsv has {mine:?}, the exact mode said {said:?}")) } else { None };
             let got = rows_of(&table, &key, None).map_err(|m| format!("{what}: {m}"))?;
             rows_seen += got.1.len();
-            same_rows(&what, &got, read(&format!("{x}.harmonised.tsv")).as_ref())?;
+            if let Err(m) = same_rows(&what, &got, read(&format!("{x}.harmonised.tsv")).as_ref()) { difference.get_or_insert(m); }
+            judge(&what, &changed, difference)?;
             n += 1;
         }
     }
     if n > 0 && table.nrow() != rows_seen { return Err(format!("{} rows, {rows_seen} of them of the pairs", table.nrow())); }
     if n > 0 && ran.status != any_error as i32 { return Err(format!("exit status {} of the default mode, a pair stopped: {any_error}", ran.status)); }
-    Ok(n)
+    Ok((n, changed_so_far()))
 }
 
 #[test]
-fn harmonise_each_pair_is_the_exact_mode_on_the_pair_alone() {
-    let dir = scratch("default_harmonise_");
+fn harmonise_each_pair_is_the_exact_mode_on_the_pair_alone() { harmonise_bundled(false); }
+#[test]
+fn harmonise_with_every_change() { harmonise_bundled(true); }
+fn harmonise_bundled(full: bool) {
+    let dir = scratch(&format!("default_{}_harmonise_", tag(full)));
     let jobs = jobs("harmonise_");
     let results = parallel(jobs.len(), &|i| {
         let (case, call) = &jobs[i];
-        if call.function != "harmonise_data" { return Ok(0); }
+        if call.function != "harmonise_data" { return Ok((0, 0)); }
         let l = if call.arg("action_type") == Some("integer") { "L" } else { "" };
         let action = call.arg("action").unwrap().split(',').map(|a| format!("{a}{l}")).collect::<Vec<_>>().join(",");
         let at = dir.join(&case.name);
         std::fs::create_dir_all(&at).unwrap();
-        harmonise_pairs_alone(case.dir.join("exposure.tsv").to_str().unwrap(), case.dir.join("outcome.tsv").to_str().unwrap(), &action, &at, &call.name).map_err(|e| format!("{}/{}: {e}", case.name, call.name))
+        harmonise_pairs_alone(case.dir.join("exposure.tsv").to_str().unwrap(), case.dir.join("outcome.tsv").to_str().unwrap(), &action, &at, &call.name, full).map_err(|e| format!("{}/{}: {e}", case.name, call.name))
     });
-    report("bundled key `harmonise_`", results, 40);
+    report(&format!("bundled key `harmonise_`, {}", mode_words(full)), results, 40);
 }
 
 // ---- clump ----
@@ -426,17 +484,19 @@ fn harmonise_each_pair_is_the_exact_mode_on_the_pair_alone() {
 fn panel() -> String { golden::root().join("clump_panel").join("panel").to_str().unwrap().to_string() }
 
 /// `mr_fast clump` (ld_clump) in the default mode against the exact mode on each id alone.
-fn clump_ids_alone(bfile: &str, input: &str, options: &[String], dir: &Path, name: &str) -> Result<usize, String> {
+fn clump_ids_alone(bfile: &str, input: &str, options: &[String], dir: &Path, name: &str, full: bool) -> Result<(usize, usize), String> {
+    changed_so_far();
     let d = dir.join(format!("{name}.default")).to_str().unwrap().to_string();
     let mut args = strs(&["clump", "--bfile", bfile, "--in", input]);
     args.extend(options.iter().cloned());
-    args.extend(two_only());
+    if !full { args.extend(two_only()); }
     let (ran, stderr) = run(&args, &d);
     if ran.status != 0 && ran.status != 1 { return Err(format!("default mode: exit status {}: {stderr}", ran.status)); }
     let messages = read(&format!("{d}.messages.tsv")).ok_or("no messages.tsv")?;
     let table = read(&format!("{d}.clumped.tsv")).ok_or("no clumped.tsv")?;
     let parts = split(input, &["id"]);
-    let (mut any_error, mut rows_seen) = (false, 0);
+    let any_error = messages.col("kind").map(|c| c.iter().any(|k| k.text == "error")).unwrap_or(false);
+    let mut rows_seen = 0;
     for (k, (ids, rows)) in parts.units.iter().enumerate() {
         let one = dir.join(format!("{name}.id{k}.tsv"));
         parts.write(&one, rows);
@@ -446,22 +506,27 @@ fn clump_ids_alone(bfile: &str, input: &str, options: &[String], dir: &Path, nam
         let (exact, _) = run(&args, &e);
         let key = [("id", ids[0].as_str())];
         let said: Vec<(String, String, String)> = said_exact(&std::fs::read_to_string(format!("{e}.log")).map_err(|e| e.to_string())?).into_iter().map(|(_, kind, text)| ("ld_clump".to_string(), kind, text)).collect();
-        if said != said_default(&messages, &key) { return Err(format!("id {}: messages.tsv has {:?}, the exact mode said {said:?}", ids[0], said_default(&messages, &key))); }
-        any_error |= exact.status == 3;
+        let _ = exact;
+        let (changed, mine) = changed_and_said(said_default(&messages, &key));
+        let mut difference = if said != mine { Some(format!("id {}: messages.tsv has {mine:?}, the exact mode said {said:?}", ids[0])) } else { None };
         let got = rows_of(&table, &key, None).map_err(|m| format!("id {}: {m}", ids[0]))?;
         rows_seen += got.1.len();
-        same_rows(&format!("id {}", ids[0]), &got, read(&format!("{e}.clumped.tsv")).as_ref())?;
+        if let Err(m) = same_rows(&format!("id {}", ids[0]), &got, read(&format!("{e}.clumped.tsv")).as_ref()) { difference.get_or_insert(m); }
+        judge(&format!("id {}", ids[0]), &changed, difference)?;
     }
     if table.nrow() != rows_seen { return Err(format!("{} rows, {rows_seen} of them of the ids", table.nrow())); }
     if ran.status != any_error as i32 { return Err(format!("exit status {} of the default mode, an id stopped: {any_error}", ran.status)); }
-    Ok(parts.units.len())
+    Ok((parts.units.len(), changed_so_far()))
 }
 
 /// The tables of the bundled key that have a column id, each with the arguments of its calls,
 /// and a table of every variant of the panel under 40 ids.
 #[test]
-fn clump_each_id_is_the_exact_mode_on_the_id_alone() {
-    let dir = scratch("default_clump_");
+fn clump_each_id_is_the_exact_mode_on_the_id_alone() { clump_bundled(false); }
+#[test]
+fn clump_with_every_change() { clump_bundled(true); }
+fn clump_bundled(full: bool) {
+    let dir = scratch(&format!("default_{}_clump_", tag(full)));
     let mut list: Vec<(String, String, Vec<String>)> = Vec::new();
     for (case, call) in jobs("clump_") {
         let input = case.dir.join("in.tsv");
@@ -477,9 +542,65 @@ fn clump_each_id_is_the_exact_mode_on_the_id_alone() {
     list.push(("many".into(), many.to_str().unwrap().to_string(), strs(&["--clump-r2", "0.1", "--clump-p", "1", "--clump-kb", "250"])));
     let results = parallel(list.len(), &|i| {
         let (name, input, options) = &list[i];
-        clump_ids_alone(&panel(), input, options, &dir, name).map_err(|e| format!("{name}: {e}"))
+        clump_ids_alone(&panel(), input, options, &dir, name, full).map_err(|e| format!("{name}: {e}"))
     });
-    report("bundled key `clump_`", results, 60);
+    report(&format!("bundled key `clump_`, {}", mode_words(full)), results, 60);
+}
+
+// ---- the commands without units: mv, and clump with ld_clump_local ----
+
+/// A call that is one unit as a whole (`mv`, `clump --function ld_clump_local`): the default
+/// mode against the exact mode on the same input. The lines of the changes are on stderr,
+/// `mr_fast: <name>: ...`; the same rule holds as for the units.
+fn whole_call(args: &[String], dir: &Path, name: &str) -> Result<(usize, usize), String> {
+    changed_so_far();
+    let files = |out: &str| -> BTreeMap<String, Vec<u8>> {
+        std::fs::read_dir(dir).unwrap().filter_map(|e| e.ok()).filter_map(|e| {
+            let f = e.file_name().to_string_lossy().into_owned();
+            let suffix = f.strip_prefix(&format!("{out}."))?.to_string();
+            if suffix == "log" { None } else { Some((suffix, std::fs::read(e.path()).unwrap())) }
+        }).collect()
+    };
+    let (e, d) = (format!("{name}.exact"), format!("{name}.default"));
+    let (exact, _) = run(&[args.to_vec(), strs(&["--exact"])].concat(), dir.join(&e).to_str().unwrap());
+    let (default, stderr) = run(args, dir.join(&d).to_str().unwrap());
+    let changed: Vec<String> = stderr.lines().filter_map(|l| l.strip_prefix("mr_fast: ")).filter_map(|l| mr_fixes::ALL.iter().find(|f| l.starts_with(&format!("{}: ", f.name))).map(|f| f.name.to_string())).collect();
+    let difference = if exact.status != default.status { Some(format!("exit status {} in the default mode, {} in the exact mode", default.status, exact.status)) }
+        else if exact.messages != default.messages { Some("other warnings or another error than in the exact mode".to_string()) }
+        else if files(&e) != files(&d) { Some("other files than in the exact mode".to_string()) }
+        else { None };
+    judge(name, &changed, difference.map(|m| format!("{name}: {m}")))?;
+    Ok((1, changed_so_far()))
+}
+
+#[test]
+fn mv_with_every_change() {
+    let dir = scratch("default_full_mv");
+    let mut list: Vec<(String, Vec<String>)> = Vec::new();
+    for prefix in ["mv_", "mvh_"] {
+        for (case, call) in jobs(prefix) {
+            let mut args = strs(&["mv", "--exposures", case.dir.join("exposures.tsv").to_str().unwrap(), "--outcome", case.dir.join("outcome.tsv").to_str().unwrap(), "--function", &call.function]);
+            if prefix == "mvh_" && call.function != "mv_harmonise_data" { args.push("--harmonise".into()); }
+            for (k, v) in &call.args { if ["harmonise_strictness", "intercept", "instrument_specific", "pval_threshold"].contains(&k.as_str()) { args.extend(strs(&[&format!("--{}", k.replace('_', "-")), v])); } }
+            list.push((format!("{}.{}", case.name, call.name), args));
+        }
+    }
+    let results = parallel(list.len(), &|i| whole_call(&list[i].1, &dir, &list[i].0));
+    report("bundled keys `mv_` and `mvh_`, every change on (a call is a unit)", results, 418);
+}
+
+#[test]
+fn ld_clump_local_with_every_change() {
+    let dir = scratch("default_full_clump_local");
+    let mut list: Vec<(String, Vec<String>)> = Vec::new();
+    for (case, call) in jobs("clump_") {
+        if call.function != "ld_clump_local" { continue; }
+        let mut args = strs(&["clump", "--function", "ld_clump_local", "--bfile", &panel(), "--in", case.dir.join("in.tsv").to_str().unwrap(), "--plink-files"]);
+        for (k, v) in &call.args { if ["clump_kb", "clump_r2", "clump_p"].contains(&k.as_str()) { args.extend(strs(&[&format!("--{}", k.replace('_', "-")), v])); } }
+        list.push((format!("{}.{}", case.name, call.name), args));
+    }
+    let results = parallel(list.len(), &|i| whole_call(&list[i].1, &dir, &list[i].0));
+    report("bundled key `clump_` with ld_clump_local, every change on (a call is a unit)", results, 45);
 }
 
 // ---- a unit does not depend on the other units, their order or the threads ----
@@ -687,22 +808,75 @@ fn the_changes_one_by_one() {
     assert_eq!(t.col("seed").unwrap()[0].text, pair_seed(1, &t.col("id.exposure").unwrap()[0].text, &t.col("id.outcome").unwrap()[0].text).to_string());
 }
 
-/// An id is written as it is compared in the whole table and as it goes into the seed, also
-/// when the rows of its pair alone would read as another type (007 alone is the number 7).
+/// The ids are text. The seed of a pair is made from its ids as the file has them, and the
+/// pair is read as a table of its own: so `007` gives the seed of `007` (not of 7), and the
+/// same bytes whether its rows stand beside a pair `abc` (a column of text) or alone (a
+/// column of whole numbers, in which R shows the id as 7).
 #[test]
-fn an_id_keeps_the_text_it_has_in_the_whole_table() {
+fn the_seed_is_made_from_the_id_as_the_file_has_it() {
     let dir = scratch("default_ids");
     let header = "SNP\tbeta.exposure\tse.exposure\tbeta.outcome\tse.outcome\tid.exposure\tid.outcome\texposure\toutcome\tmr_keep";
     let rows = |e: &str| -> String { (1..=4).map(|i| format!("rs{i}\t{}\t0.01\t{}\t0.02\t{e}\to\t{e}\to\tTRUE\n", 0.1 * i as f64, 0.03 * i as f64 + 0.002 * (i % 2) as f64)).collect() };
-    let dat = dir.join("dat.tsv");
-    std::fs::write(&dat, format!("{header}\n{}{}", rows("007"), rows("abc"))).unwrap();
-    let out = dir.join("x").to_str().unwrap().to_string();
-    let (ran, stderr) = run(&strs(&["mr", "--dat", dat.to_str().unwrap(), "--method-list", "mr_ivw,mr_weighted_median", "--nboot", "30"]), &out);
-    assert_eq!(ran.status, 0, "{stderr}");
-    let t = read(&format!("{out}.mr.tsv")).unwrap();
-    let col = |n: &str| -> Vec<String> { t.col(n).unwrap().iter().map(|c| c.text.clone()).collect() };
-    assert_eq!(col("id.exposure"), ["007", "007", "abc", "abc"]);
-    assert_eq!(col("seed"), [pair_seed(1, "007", "o"), pair_seed(1, "007", "o"), pair_seed(1, "abc", "o"), pair_seed(1, "abc", "o")].map(|s| s.to_string()));
+    let (both, alone) = (dir.join("both.tsv"), dir.join("alone.tsv"));
+    std::fs::write(&both, format!("{header}\n{}{}", rows("abc"), rows("007"))).unwrap();
+    std::fs::write(&alone, format!("{header}\n{}", rows("007"))).unwrap();
+    let go = |file: &Path, name: &str| -> Vec<String> {
+        let out = dir.join(name).to_str().unwrap().to_string();
+        // mr_meta_fixed stops (the package meta is not there): a line for every pair
+        let (ran, stderr) = run(&strs(&["mr", "--dat", file.to_str().unwrap(), "--method-list", "mr_ivw,mr_weighted_median", "--nboot", "30", "--singlesnp", "--single-method", "mr_meta_fixed"]), &out);
+        assert_eq!(ran.status, 1, "{stderr}");
+        // the messages name the pair as the file does
+        let m = read(&format!("{out}.messages.tsv")).unwrap();
+        assert!(m.col("id.exposure").unwrap().iter().any(|c| c.text == "007") && !m.col("id.exposure").unwrap().iter().any(|c| c.text == "7"));
+        std::fs::read_to_string(format!("{out}.mr.tsv")).unwrap().lines().filter(|l| l.ends_with(&format!("\t{}", pair_seed(1, "007", "o")))).map(|l| l.to_string()).collect()
+    };
+    let (in_both, in_alone) = (go(&both, "both"), go(&alone, "alone"));
+    assert_eq!(in_both.len(), 2);
+    assert_eq!(in_both, in_alone);
+    assert_ne!(pair_seed(1, "007", "o"), pair_seed(1, "7", "o"));
+}
+
+/// Every correction has its switch. On the small case of each (`mr_fast_cli::corrected`, the
+/// cases of `selftest`): with every change on the run gives the right value and says that
+/// the change altered it; with `--without NAME` it says nothing of NAME and gives another
+/// value; with NAME as the only correction it says so again; with every correction off it
+/// gives what the exact mode gives.
+#[test]
+fn each_correction_has_its_switch() {
+    use mr_fast_cli::corrected::{cases, cells, said, Right};
+    let dir = scratch("default_switches");
+    let at = dir.to_str().unwrap().to_string();
+    let (files, cases) = cases();
+    for (name, bytes) in &files { std::fs::write(dir.join(name), bytes).unwrap(); }
+    let go = |args: &str, more: &[String], name: &str| -> String {
+        let out = dir.join(name).to_str().unwrap().to_string();
+        let mut a: Vec<String> = args.split(' ').filter(|x| !x.is_empty()).map(|x| x.replace('@', &at)).collect();
+        a.extend(more.iter().cloned());
+        run(&a, &out);
+        out
+    };
+    assert_eq!(cases.len(), mr_fixes::ALL.len() - 2);
+    for case in &cases {
+        let n = case.change;
+        let right = match &case.right { Right::Exact(args) => cells(case, &go(args, &[], &format!("{n}.right"))), Right::Cells(c) => Some(c.iter().map(|r| r.iter().map(|x| x.to_string()).collect()).collect()) };
+        assert!(right.as_ref().map(|r| !r.is_empty()).unwrap_or(false), "{n}: no right value");
+        let all = go(&case.run, &[], &format!("{n}.all"));
+        assert!(said(&all, n) && cells(case, &all) == right, "{n}: every change on");
+        let without = go(&case.run, &strs(&["--without", n]), &format!("{n}.without"));
+        assert!(!said(&without, n), "{n}: --without {n} still says it");
+        let only = go(&case.run, &strs(&["--without", &all_but(&["seed-per-pair", "pair-isolation", n])]), &format!("{n}.only"));
+        assert!(said(&only, n), "{n}: alone it does not say it");
+        let none = go(&case.run, &two_only(), &format!("{n}.none"));
+        assert!(!said(&none, n), "{n}: with every correction off");
+        if let Some(exact) = &case.exact {
+            let exact = go(exact, &[], &format!("{n}.exact"));
+            assert!(cells(case, &without) != right, "{n}: --without {n} gives the corrected value");
+            assert!(cells(case, &none) == cells(case, &exact) && cells(case, &exact) != right, "{n}: with every correction off the value is not the exact mode's");
+        } else {
+            // the one change that alters no result
+            assert!(cells(case, &without) == right && cells(case, &none) == right, "{n}");
+        }
+    }
 }
 
 #[test]
@@ -835,7 +1009,7 @@ fn each_of_the_two_changes_against_the_exact_mode() {
 
 // ---- the public keys ----
 
-fn public(part: &str, one: &(dyn Fn(&Path, &str, &[String], &Path) -> Result<usize, String> + Sync)) {
+fn public(part: &str, full: bool, one: &(dyn Fn(&Path, &str, &[String], &Path) -> Result<(usize, usize), String> + Sync)) {
     let Ok(dirs) = std::env::var("MR_FAST_CLI_KEYS") else { eprintln!("MR_FAST_CLI_KEYS is not set: skipped"); return; };
     let only = std::env::var("MR_FAST_KEY_ONLY").ok();
     for (d, dir) in dirs.split(':').filter(|d| !d.is_empty()).enumerate() {
@@ -846,7 +1020,7 @@ fn public(part: &str, one: &(dyn Fn(&Path, &str, &[String], &Path) -> Result<usi
             .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(&suffix).map(|s| s.to_string()))
             .filter(|n| only.as_ref().map(|o| n.contains(o.as_str())).unwrap_or(true)).collect();
         names.sort();
-        let out_dir = scratch(&format!("default_public_{part}_{d}"));
+        let out_dir = scratch(&format!("default_public_{}_{part}_{d}", tag(full)));
         let results = parallel(names.len(), &|i| {
             let want: Vec<String> = std::fs::read_to_string(dir.join("expected").join(format!("{}{suffix}", names[i]))).unwrap().lines().map(|s| s.to_string()).collect();
             let at = out_dir.join(&names[i]);
@@ -856,38 +1030,50 @@ fn public(part: &str, one: &(dyn Fn(&Path, &str, &[String], &Path) -> Result<usi
             if r.is_ok() { let _ = std::fs::remove_dir_all(&at); }
             r
         });
-        report(&format!("public key {} ({part})", dir.display()), results, 1);
+        report(&format!("public key {} ({part}), {}", dir.display(), mode_words(full)), results, 1);
     }
 }
 fn pairs(dir: &Path, name: &str, kind: &str) -> String { dir.join("pairs").join(format!("{name}{kind}.tsv")).to_str().unwrap().to_string() }
 
-#[test]
-fn public_mr() {
+fn public_mr_with(full: bool) {
     if std::env::var("MR_FAST_CLI_KEYS_MR").is_err() { eprintln!("MR_FAST_CLI_KEYS_MR is not set: skipped"); return; }
-    public("mr", &|dir, name, want, at| {
+    public("mr", full, &|dir, name, want, at| {
         let all = want.first().map(|l| l.starts_with("mr$") || l.starts_with("mr ")).unwrap_or(false);
-        mr_pairs_alone(&pairs(dir, name, ""), &if all { strs(&["--method-list", "all"]) } else { Vec::new() }, Some("42"), at, "mr")
+        mr_pairs_alone(&pairs(dir, name, ""), &if all { strs(&["--method-list", "all"]) } else { Vec::new() }, Some("42"), at, "mr", full)
     });
 }
+#[test]
+fn public_mr() { public_mr_with(false); }
+#[test]
+fn public_mr_with_every_change() { public_mr_with(true); }
 
 /// The five analyses of the key in one run: with their default methods none of them draws.
-#[test]
-fn public_sensitivity() {
-    public("sensitivity", &|dir, name, _, at| {
-        mr_pairs_alone(&pairs(dir, name, ""), &strs(&["--mr", "false", "--heterogeneity", "--pleiotropy", "--singlesnp", "--leaveoneout", "--directionality"]), None, at, "sens")
+fn public_sensitivity_with(full: bool) {
+    public("sensitivity", full, &|dir, name, _, at| {
+        mr_pairs_alone(&pairs(dir, name, ""), &strs(&["--mr", "false", "--heterogeneity", "--pleiotropy", "--singlesnp", "--leaveoneout", "--directionality"]), None, at, "sens", full)
     });
 }
-
 #[test]
-fn public_presso() {
-    public("presso", &|dir, name, want, at| {
+fn public_sensitivity() { public_sensitivity_with(false); }
+#[test]
+fn public_sensitivity_with_every_change() { public_sensitivity_with(true); }
+
+fn public_presso_with(full: bool) {
+    public("presso", full, &|dir, name, want, at| {
         // the pairs the original could not afford are left out here as well
-        if want.iter().any(|l| l.starts_with("presso NOT_RUN")) { return Ok(0); }
-        presso_pairs_alone(&pairs(dir, name, ""), &strs(&["--OUTLIERtest", "--DISTORTIONtest"]), Some("42"), at, "presso")
+        if want.iter().any(|l| l.starts_with("presso NOT_RUN")) { return Ok((0, 0)); }
+        presso_pairs_alone(&pairs(dir, name, ""), &strs(&["--OUTLIERtest", "--DISTORTIONtest"]), Some("42"), at, "presso", full)
     });
 }
-
 #[test]
-fn public_harmonise() {
-    public("harmonise", &|dir, name, _, at| harmonise_pairs_alone(&pairs(dir, name, ".exposure"), &pairs(dir, name, ".outcome"), "2", at, "harmonise"));
+fn public_presso() { public_presso_with(false); }
+#[test]
+fn public_presso_with_every_change() { public_presso_with(true); }
+
+fn public_harmonise_with(full: bool) {
+    public("harmonise", full, &|dir, name, _, at| harmonise_pairs_alone(&pairs(dir, name, ".exposure"), &pairs(dir, name, ".outcome"), "2", at, "harmonise", full));
 }
+#[test]
+fn public_harmonise() { public_harmonise_with(false); }
+#[test]
+fn public_harmonise_with_every_change() { public_harmonise_with(true); }

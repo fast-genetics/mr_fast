@@ -6,6 +6,7 @@
 //! conventions are those of the sister tools susie_fast and cojo_fast.
 pub mod args;
 pub mod commands;
+pub mod corrected;
 pub mod mode;
 pub mod readback;
 pub mod selftest;
@@ -27,7 +28,7 @@ pub fn run(args: &[String], quiet: bool) -> (i32, Session) {
         Some("clump") => ("clump", commands::clump, commands::CLUMP_HELP),
         Some("ld") => ("ld", commands::ld, commands::LD_HELP),
         Some("selftest") => {
-            if help { println!("mr_fast selftest: small inputs and what the originals returned on them, compiled into the binary,\nrun through the commands in the exact mode and compared on the bits; then the default mode on the\nsame inputs: each pair must be what the exact mode gives for it alone with the seed of the pair.\nPrints 'selftest: ok' or what differs.\n\noptions\n  --keep DIR   leave the inputs and outputs in DIR"); return (0, s); }
+            if help { println!("mr_fast selftest: small inputs and what the originals returned on them, compiled into the binary,\nrun through the commands in the exact mode and compared on the bits; then the default mode on the\nsame inputs: each pair must be what the exact mode gives for it alone with the seed of the pair; and each\ncorrection on a small case of its own, where the default mode must give the right value.\nPrints 'selftest: ok' or what differs.\n\noptions\n  --keep DIR   leave the inputs and outputs in DIR"); return (0, s); }
             return (selftest::selftest(rest), s);
         }
         Some("changes") => { print!("{}", mode::changes_text()); return (0, s); }

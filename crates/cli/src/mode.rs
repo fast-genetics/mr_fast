@@ -31,7 +31,11 @@ pub struct Mode {
 }
 
 /// Whether a change belongs to a command (`part` of the change names its commands).
-fn concerns(fix: &Fix, command: &str) -> bool { fix.part == "all" || fix.part.split(", ").any(|p| p == command) }
+/// `pair-isolation` is of every command that has units to keep apart.
+fn concerns(fix: &Fix, command: &str) -> bool {
+    if fix.part == "all" { return ["harmonise", "mr", "presso", "clump"].contains(&command); }
+    fix.part.split(", ").any(|p| p == command)
+}
 
 impl Mode {
     /// The mode the options ask for; the log names it and the changes that are on.
@@ -63,10 +67,12 @@ pub fn changes_text() -> String {
 }
 
 /// The seed of a pair (`seed-per-pair`): FNV-1a of 64 bits over the bytes of
-/// `<seed>\t<id.exposure>\t<id.outcome>` (the seed in decimal, the ids as the table shows
-/// them, `NA` for a missing id), the upper half folded onto the lower with exclusive or, and
-/// the lowest 31 bits of that: a whole number from 0 to 2147483647, which `set.seed()` takes.
-/// R treats no seed specially (0 is a seed like any other), so none is left out.
+/// `<seed>\t<id.exposure>\t<id.outcome>` (the seed in decimal, each id as it is written in
+/// the file, without the quotes around it), the upper half folded onto the lower with
+/// exclusive or, and the lowest 31 bits of that: a whole number from 0 to 2147483647, which
+/// `set.seed()` takes. The ids are text, never a value read from the text, so that the seed
+/// of a pair is the same in whatever file its rows stand. R treats no seed specially (0 is a
+/// seed like any other), so none is left out.
 pub fn pair_seed(seed: i32, id_exposure: &str, id_outcome: &str) -> i32 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for b in format!("{seed}\t{id_exposure}\t{id_outcome}").bytes() {
@@ -88,18 +94,21 @@ pub fn key_at(v: &Value, i: usize) -> Option<String> {
     }
 }
 
-/// The distinct values of the id columns `names` in the order of their first row, each with
-/// its rows. A table without rows is one unit without ids, so that the call is still made.
-pub fn groups(dat: &Frame, names: &[&str]) -> Result<Vec<(Vec<Option<String>>, Vec<usize>)>, String> {
-    let cols: Vec<&Value> = names.iter().map(|n| dat.get(n).ok_or_else(|| format!("the column {n} is needed"))).collect::<Result<_, _>>()?;
-    let mut out: Vec<(Vec<Option<String>>, Vec<usize>)> = Vec::new();
-    let mut place: HashMap<Vec<Option<String>>, usize> = HashMap::new();
-    for i in 0..dat.nrow() {
-        let k: Vec<Option<String>> = cols.iter().map(|c| key_at(c, i)).collect();
-        let p = *place.entry(k.clone()).or_insert_with(|| { out.push((k, Vec::new())); out.len() - 1 });
+/// The units of a table: the rows whose fields in the id columns `names` have the same text
+/// (the text of the field as it is written, without the quotes around it), in the order of
+/// their first row. Text, not the value R would read from it, because the type fread gives a
+/// column depends on the other rows of the file, and a unit must not. A table without rows is
+/// one unit whose ids are `NA`, so that the call is still made.
+pub fn groups(raw: &Raw, names: &[&str]) -> Result<Vec<(Vec<String>, Vec<usize>)>, String> {
+    let cols: Vec<&Vec<crate::tables::Cell>> = names.iter().map(|n| raw.col(n).ok_or_else(|| format!("the column {n} is needed"))).collect::<Result<_, _>>()?;
+    let mut out: Vec<(Vec<String>, Vec<usize>)> = Vec::new();
+    let mut place: HashMap<Vec<&str>, usize> = HashMap::new();
+    for i in 0..raw.nrow() {
+        let k: Vec<&str> = cols.iter().map(|c| c[i].text.as_str()).collect();
+        let p = match place.get(&k) { Some(&p) => p, None => { out.push((k.iter().map(|t| t.to_string()).collect(), Vec::new())); place.insert(k, out.len() - 1); out.len() - 1 } };
         out[p].1.push(i);
     }
-    if out.is_empty() { out.push((vec![None; names.len()], Vec::new())); }
+    if out.is_empty() { out.push((vec!["NA".to_string(); names.len()], Vec::new())); }
     Ok(out)
 }
 
@@ -109,24 +118,16 @@ pub fn raw_rows(raw: &Raw, rows: &[usize]) -> Raw {
     Raw { names: raw.names.clone(), cols: raw.cols.iter().map(|c| rows.iter().map(|&i| c[i].clone()).collect()).collect() }
 }
 
-/// The table of one unit: its rows read as a table of their own, so that its columns have the
-/// types they would have in a file of these rows alone. The columns `ids`, which say which
-/// unit a row belongs to, keep the type they have in the whole table, so that an id is
-/// written as it is compared, shown in the messages and taken into the seed. A unit without
-/// rows is the whole (empty) table.
-pub fn unit_table(raw: &Raw, whole: &Frame, rows: &[usize], ids: &[&str]) -> Frame {
+/// The table of one unit: its rows read as a table of their own, so that every column has
+/// the type it would have in a file of these rows alone. A unit without rows is the whole
+/// (empty) table.
+pub fn unit_table(raw: &Raw, whole: &Frame, rows: &[usize]) -> Frame {
     if rows.is_empty() { return whole.clone(); }
-    let mut f = raw_rows(raw, rows).typed(&crate::tables::DOUBLES);
-    for (name, v) in f.cols.iter_mut() {
-        if ids.contains(&name.as_str()) { if let Some(w) = whole.get(name) { *v = mr_tsmr::frame_ops::take(w, rows); } }
-    }
-    f
+    raw_rows(raw, rows).typed(&crate::tables::DOUBLES)
 }
 
-/// An id as a field of a table.
-pub fn id_field(id: &Option<String>) -> String { id.as_deref().map(fmt_text).unwrap_or_else(|| "NA".into()) }
-/// An id as it goes into the seed of its pair.
-pub fn id_text(id: &Option<String>) -> &str { id.as_deref().unwrap_or("NA") }
+/// An id as a field of the table of messages: its text as the file has it (`NA` without quotes).
+pub fn id_field(id: &str) -> String { if id == "NA" { "NA".into() } else { fmt_text(id) } }
 
 /// `work(i)` for every i below `n` on `workers` threads; the results in the order of i.
 pub fn each<T: Send>(n: usize, workers: usize, work: &(dyn Fn(usize) -> T + Sync)) -> Vec<T> {
@@ -294,7 +295,6 @@ mod tests {
         assert_eq!(pair_seed(1, "e", "o"), fold(h));
         assert_eq!(pair_seed(1, "e1", "o1"), SEED_1_E1_O1);
         assert_eq!(pair_seed(42, "ieu-a-2", "ieu-a-7"), SEED_42_IEU);
-        assert_eq!(pair_seed(-7, "NA", "o"), pair_seed(-7, id_text(&None), "o"));
         // the seed, the order of the ids and the ids themselves all matter
         let seeds = [pair_seed(1, "e1", "o1"), pair_seed(2, "e1", "o1"), pair_seed(1, "o1", "e1"), pair_seed(1, "e1", "o2"), pair_seed(1, "e2", "o1")];
         for i in 0..seeds.len() { for j in 0..i { assert_ne!(seeds[i], seeds[j]); } }

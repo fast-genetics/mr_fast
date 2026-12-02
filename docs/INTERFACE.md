@@ -40,11 +40,34 @@ on the command line (`docs/notes/cli.md`). Both rest on one rule:
 > the rows of that unit and nothing else.
 
 A unit is a pair of `id.exposure` and `id.outcome` (`mr`, `presso`, `harmonise`) or a value
-of `id` (`clump` with `ld_clump`). The ids are compared as R compares them after reading the
-whole table. The rows of a unit are then read as a table of their own: a column has the type
-it would have in a file that holds these rows alone, so that a unit gives the same result
-when the table is split over several files. (The id columns keep the type of the whole
-table, so that an id is written as it is compared and as it goes into the seed.) A table without rows is one unit without ids.
+of `id` (`clump` with `ld_clump`). Two rules make a unit independent of every other row of
+the file, so that it gives the same bytes when the table is split over several files:
+
+* **The ids are text.** Rows belong to one unit when their id fields have the same text in
+  the file (the field as written, without the quotes around it). Nothing is read from the
+  text: `007` and `7` are two ids, `1` and `1.0` are two ids, and the fields `NA` and `"NA"`
+  are one. For `harmonise`, an exposure and an outcome are a pair when a variant name of the
+  one is, as text, a variant name of the other. The seed of a pair and
+  `PREFIX.messages.tsv` use the same text. (The exact mode compares ids as R does after
+  reading the whole table: in a column of numbers `1` and `1.0` are one id there.)
+* **The rows of a unit are read as a table of their own.** A column has the type
+  `fread` gives it in a file that holds these rows alone. So a unit is exactly what
+  `mr_fast <command> --exact` gives for such a file, and what R gives for it.
+
+Two consequences of the second rule, both the same when the pair is run alone:
+
+* An id is written into the result tables as R shows it for the rows of the unit. A pair
+  whose id is `007` has its seed from `007` and is named `007` in `PREFIX.messages.tsv`; in
+  the tables the id is `7`, as in R, because a column that holds only `007` is a column of
+  whole numbers.
+* A column that is empty in every row of a unit is a column of missing values for that
+  unit, also when other units have text in it. Seen once on the public data: in the clumping
+  table of 4,564 genes, the one row of a gene has an empty variant name; in the exact mode
+  the row is returned with the name `""` (the column is text in the whole table), in the
+  default mode with `NA` (one field of 6,706 rows). The two cannot both hold: keeping the
+  empty text would make the unit differ from the exact mode on its own file.
+
+A table without rows is one unit whose ids are `NA`.
 `mv` and `ld` have no units (a call is one outcome with all its exposures, or one matrix),
 and `clump --function ld_clump_local` is one clumping of the whole table.
 
@@ -166,7 +189,26 @@ number of units that have it, `mr_fast: <analysis>: <kind> in <n> of <N> pairs: 
 (`ids` for `clump`), and one line with the number of units that stopped.
 
 `mv`, `ld` and `clump --function ld_clump_local` say what the original says in both modes,
-as with `--exact`; a line of a correction is `mr_fast: <name>: <what was done>` on stderr.
+as with `--exact`.
+
+**The corrections say what they did.** Where a correction altered what the exact mode gives,
+the run says so in one line that starts with the name of the change:
+
+* `harmonise`, `mr`, `presso`, `clump` (ld_clump): a line of the kind `changed` in
+  `PREFIX.messages.tsv` for the unit and the call (text `<name>: <what was done>`), and on
+  stderr and in the log the count, `mr_fast: <analysis>: changed in <n> of <N> pairs: <name>: ...`.
+* `mv` and `clump --function ld_clump_local`: `mr_fast: <name>: <what was done>` on stderr
+  and in the log, before the messages of the original.
+
+The rule, which the tests hold the program to on every unit of the bundled and the public
+keys: a unit differs from what `--exact` gives for its rows alone (with its seed) where a
+line `changed` names a change for that unit and call, and nowhere else; and a line `changed`
+without a difference does not occur. The one exception is `presso-sample-one`: its line
+says that the result is the original's, and that only the random stream is left in another
+state (which matters for `run_mr_presso` on one stream, that is with `--without
+seed-per-pair`). A row number in a line of `presso` is the place of the row among the rows
+of its pair. With `--without NAME` the change NAME is off and says nothing. How often each change
+acts is counted in `docs/notes/counts.md`.
 
 Two texts of the originals hold what cannot be reproduced and have a placeholder instead:
 `{tmp}` for the name of R's temporary file, `{log}` for the end of PLINK's log (and `{in}`
@@ -194,8 +236,10 @@ status is 1 and the tables are empty.
   `seed`). The seed s of a pair is defined exactly:
 
   1. The text `<seed>`, a tab, `<id.exposure>`, a tab, `<id.outcome>`, as bytes (UTF-8). The
-     seed is written in decimal (`-7`, `42`). An id is written as R shows it
-     (`as.character`): a text as it is, a whole number in decimal; a missing id is `NA`.
+     seed is written in decimal (`-7`, `42`). An id is the text of its field in the file,
+     without the quotes around it. It is never a value read from the text, so that the seed
+     of a pair does not change with the other rows of the file (which decide whether R reads
+     a column as numbers or as text).
   2. h = FNV-1a of 64 bits over these bytes: h starts at 14695981039346656037; for each byte,
      h = (h xor byte) x 1099511628211 modulo 2^64.
   3. s = ((h div 2^32) xor (h mod 2^32)) mod 2^31: a whole number from 0 to 2147483647.

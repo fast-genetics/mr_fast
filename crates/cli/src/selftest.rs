@@ -4,7 +4,8 @@
 //! the pinned originals returned on them) compiled into the binary, run through the same code
 //! as the commands, and compared on the bits (`readback`). It shows that this binary, on this
 //! machine, returns what the originals returned on the reference platform. The default mode
-//! is then checked against the exact mode: each pair as the exact mode gives it alone.
+//! is then checked against the exact mode: each pair as the exact mode gives it alone, and
+//! each correction on a small case of its own (`corrected`).
 use crate::readback::{self, Ran};
 
 macro_rules! golden { ($p:literal) => { include_str!(concat!("../../../tests/golden/", $p)) }; }
@@ -209,11 +210,12 @@ pub fn selftest(argv: &[String]) -> i32 {
         Some(d) => d.to_string(),
         None => std::env::temp_dir().join(format!("mr_fast_selftest_{}", std::process::id())).to_string_lossy().into_owned(),
     };
-    let result = run_in(&dir).and_then(|f| default_mode(&dir).map(|(units, g)| (units, f.into_iter().chain(g).collect::<Vec<String>>())));
+    let result = run_in(&dir).and_then(|f| default_mode(&dir).map(|(units, g)| (units, f.into_iter().chain(g).collect::<Vec<String>>())))
+        .and_then(|(units, f)| crate::corrected::run_in(&dir).map(|(n, g)| (units, n, f.into_iter().chain(g).collect::<Vec<String>>())));
     if !a.has("keep") { let _ = std::fs::remove_dir_all(&dir); }
     match result {
         Err(e) => { eprintln!("mr_fast selftest: {e}"); 2 }
-        Ok((units, f)) if f.is_empty() => { println!("selftest: ok ({} calls of the answer key in the exact mode, identical on the bits; the default mode on {units} pairs and ids, each as the exact mode gives it alone with its seed)", steps().len()); 0 }
-        Ok((_, f)) => { for line in &f { println!("selftest: DIFFERENT {line}"); } println!("selftest: {} checks differ", f.len()); 1 }
+        Ok((units, corrections, f)) if f.is_empty() => { println!("selftest: ok ({} calls of the answer key in the exact mode, identical on the bits; the default mode on {units} pairs and ids, each as the exact mode gives it alone with its seed; {corrections} corrections, each with the right value on a small case where the exact mode shows the error)", steps().len()); 0 }
+        Ok((_, _, f)) => { for line in &f { println!("selftest: DIFFERENT {line}"); } println!("selftest: {} checks differ", f.len()); 1 }
     }
 }

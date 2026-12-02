@@ -38,7 +38,8 @@ with a column `seed` that holds s, so anyone can repeat one pair, in R or with
 `mr_fast mr --exact --seed s` on the rows of the pair. The rule for s is in
 `docs/INTERFACE.md` ("Seeds"): FNV-1a of 64 bits over the text
 `<seed><tab><id.exposure><tab><id.outcome>`, the upper 32 bits xor the lower 32 bits, and of
-that the lowest 31 bits. In R, without any package:
+that the lowest 31 bits. The ids are taken as the text the file has (`007` is not `7`), so the
+seed of a pair cannot change when the table is split. In R, without any package:
 
 ```r
 pair_seed <- function(seed, e, o) {
@@ -172,13 +173,38 @@ What differs from the exact mode beside the pair that stops:
   the exposure table and, within an exposure, the outcomes in the order of the outcome
   table. For `mr`, `presso` and `clump` the order is that of the originals (first row of
   each unit).
-* Each unit is read as a table of its own. A column that holds whole numbers in one pair
+* Each unit is read as a table of its own, and the ids are compared as the text the file
+  has (`docs/INTERFACE.md`, "The two modes"). A column that holds whole numbers in one pair
   and decimals in another is an integer column for the first pair alone, as it would be in
   a file of that pair. The columns that are numbers by their meaning are doubles in any
-  case (`docs/INTERFACE.md`, "Tables").
+  case. A column that is empty in every row of a unit is missing for that unit: the one
+  field that differs from the exact mode on the public clumping table (above). Ids that R
+  would read as the same number from different texts (`1` and `1.0`) are two units.
 * The warnings are counted per unit. Where the original warns once for the whole table,
   each unit that gives rise to the warning has it.
 * A call that returns NULL for a pair (`directionality_test` without sample sizes) gives no
   rows for that pair; the table is still written.
 * In `presso` the column `message` of `PREFIX.presso_global.tsv` is not written: a pair that
   stopped has no row.
+
+## The corrections, seen from the command line
+
+The other changes of `mr_fast changes` correct errors of the originals; each is described
+in the notes of its part (`docs/notes/`). On the command line they share three things.
+
+* Each has its switch: `--without NAME` gives the run without it, and `--exact` the run
+  without any.
+* A run says where a correction altered what the exact mode gives: a line of the kind
+  `changed` in `PREFIX.messages.tsv` for the pair (or id) and the call, or, for the commands
+  without units (`mv`, `clump --function ld_clump_local`), a line `mr_fast: <name>: ...` on
+  stderr and in the log. The tests compare every unit of the bundled and the public keys
+  with the exact mode on that unit alone: it differs where such a line names it, and
+  nowhere else. `presso-sample-one` is the one change whose line reports no difference in
+  the result (it leaves the random stream in another state).
+* How often each acts, alone and together, on the bundled key and the two public
+  campaigns, is counted by a program and written to `docs/notes/counts.md`.
+
+`mr_fast selftest` runs one small synthetic case per correction
+(`crates/cli/src/corrected.rs`): the default mode must give the right value, which is what
+the exact mode gives on a second input where the error cannot arise, and the exact mode
+must not.
