@@ -46,6 +46,8 @@ fixes! {
         "values computed for some variants stay with those variants";
     STEIGER_R_FROM_BETA = "steiger-r-from-beta", "mr",
         "a variant's r comes from its effect, standard error and sample size, as in steiger_filtering, and from its p-value only where those are missing";
+    STEIGER_KEPT_VARIANTS = "steiger-kept-variants", "mr",
+        "the Steiger test runs on the variants the MR estimate uses (mr_keep), not on every row of the pair";
     // TwoSampleMR: harmonise_data().
     HARMONISE_COLUMN_NAMES = "harmonise-column-names", "harmonise",
         "an input column named remove, palindromic or ambiguous does not keep every variant";
