@@ -64,6 +64,8 @@ fixes! {
     // ieugwasr.
     CLUMP_NAMES = "clump-names", "clump",
         "index variants whose names read as numbers or logical values are kept";
+    CLUMP_SINGLE_VARIANT = "clump-single-variant", "clump",
+        "an id with a single row is clumped as any other: its variant is kept only if it is in the panel and PLINK keeps it";
 }
 
 /// A set of changes.
