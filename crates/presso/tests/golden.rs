@@ -159,3 +159,63 @@ fn edge_cases() {
     assert!(different.is_empty(), "{} of {} different", different.len(), names.len());
     assert_eq!(names.len(), 14);
 }
+
+/// The path with the shortcuts ([`mr_presso_fast`], [`run_mr_presso_fast`]) against the plain
+/// path on every call of the bundled key and every edge case, on one thread and on three: the
+/// same lines (value, warnings, error), and the stream left in the same place (the next
+/// number drawn from it is the same).
+#[test]
+fn shortcuts_against_the_plain_path() {
+    use mr_presso::{mr_presso_fast, run_mr_presso_fast, Stream};
+    let mut compared = 0;
+    let mut same = |what: &str, plain: &dyn Fn(&mut Rng) -> Outcome, fast: &dyn Fn(&mut Stream, usize) -> Outcome, seed: i32| {
+        let mut rng = Rng::set_seed(seed);
+        let want = plain(&mut rng);
+        let next = rng.unif_rand().to_bits();
+        for threads in [1, 3] {
+            let mut stream = Stream::set_seed(seed);
+            let got = fast(&mut stream, threads);
+            assert_eq!(got.lines("x"), want.lines("x"), "{what}, {threads} threads");
+            assert_eq!(stream.unif_rand().to_bits(), next, "{what}, {threads} threads: the place in the stream");
+        }
+        compared += 1;
+    };
+    for case in golden::cases("presso_") {
+        let d = case.frame("dat.tsv");
+        for call in case.calls() {
+            let (Some(nb), Some(thr)) = (call.arg("NbDistribution").and_then(|s| s.parse::<f64>().ok()), call.arg("SignifThreshold").and_then(|s| s.parse::<f64>().ok())) else { continue };
+            let global = call.arg("global_seed").and_then(|s| s.parse().ok()).unwrap_or(0);
+            let what = format!("{}/{}", case.name, call.name);
+            match call.function.as_str() {
+                "run_mr_presso" => same(&what, &|rng| run_mr_presso(&d, nb, thr, rng), &|stream, threads| run_mr_presso_fast(&d, nb, thr, stream, threads), global),
+                "mr_presso" => {
+                    let (o, t, seed) = (call.arg("OUTLIERtest") == Some("TRUE"), call.arg("DISTORTIONtest") == Some("TRUE"), call.seed.map(|s| s as i32));
+                    same(&what, &|rng| direct(&d, o, t, thr, nb, seed, rng),
+                         &|stream, threads| mr_presso_fast(&d, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], o, t, thr, nb, seed, stream, threads), global);
+                    // and with both tests, a low number of simulations and the stream as it is
+                    same(&what, &|rng| direct(&d, true, true, 0.3, 200.0, None, rng),
+                         &|stream, threads| mr_presso_fast(&d, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], true, true, 0.3, 200.0, None, stream, threads), 3);
+                }
+                _ => {}
+            }
+        }
+    }
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/edge");
+    let mut names: Vec<String> = std::fs::read_dir(&dir).expect("tests/edge").filter_map(|e| e.ok())
+        .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".txt").map(|s| s.to_string())).collect();
+    names.sort();
+    for name in &names {
+        let text = std::fs::read_to_string(dir.join(format!("{name}.txt"))).unwrap();
+        let head = text.lines().next().unwrap().to_string();
+        let arg = |k: &str| head.split(' ').find_map(|f| f.strip_prefix(k).and_then(|f| f.strip_prefix('='))).unwrap_or_else(|| panic!("{k}")).to_string();
+        let t = Table::read(&dir.join(format!("{name}.tsv"))).unwrap_or_else(|e| panic!("{e}"));
+        let d = t.typed(&t.names.iter().cloned().collect::<HashSet<String>>());
+        let (o, dt, thr, nb, seed) = (arg("OUTLIERtest") == "TRUE", arg("DISTORTIONtest") == "TRUE", arg("SignifThreshold").parse::<f64>().unwrap(), arg("NbDistribution").parse::<f64>().unwrap(), arg("seed").parse::<i32>().unwrap());
+        for s in [Some(seed), None] {
+            same(name, &|rng| mr_presso(&d, "by", &["bx"], "sy", &["sx"], o, dt, thr, nb, s, rng),
+                 &|stream, threads| mr_presso_fast(&d, "by", &["bx"], "sy", &["sx"], o, dt, thr, nb, s, stream, threads), 21);
+        }
+    }
+    eprintln!("the shortcuts against the plain path: {compared} calls, each on 1 and on 3 threads, identical");
+    assert!(compared >= 71 + 28);
+}

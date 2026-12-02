@@ -156,6 +156,60 @@ fn presso() {
     done(&rep, 71);
 }
 
+/// The shortcuts of `presso` against the plain path: every call of the key, and `mr_presso`
+/// with both tests on every table of the key (several pairs in some), once with `--plain`,
+/// once with `--threads 1` and once with `--threads 4`. The three runs must leave the same
+/// bytes in every table, the same log but for its line `command:` and the same stderr.
+#[test]
+fn presso_plain_and_threads() {
+    let dir = scratch("key_presso_plain");
+    let mut jobs: Vec<(String, Vec<String>)> = Vec::new();
+    for case in golden::cases("presso_") {
+        let dat = file(&case, "dat.tsv");
+        for call in case.calls() {
+            let mut args = strs(&["presso", "--exact", "--dat", &dat]);
+            pass(&call, &mut args, &["NbDistribution", "SignifThreshold"]);
+            let s = seed(&case, &call).or(call.arg("global_seed").filter(|s| *s != "NA").map(|s| s.to_string())).unwrap_or_else(|| "1".into());
+            args.extend(strs(&["--seed", &s]));
+            match call.function.as_str() {
+                "mr_presso" => { pass(&call, &mut args, &["OUTLIERtest", "DISTORTIONtest"]); args.push("--all-rows".into()); }
+                "run_mr_presso" => args.push("--run-mr-presso".into()),
+                _ => continue,
+            }
+            jobs.push((format!("{}.{}", case.name, call.name), args));
+        }
+        for (name, more) in [("kept", vec![]), ("all", vec!["--all-rows"]), ("few", vec!["--NbDistribution", "90", "--SignifThreshold", "0.2"])] {
+            let mut args = strs(&["presso", "--exact", "--dat", &dat, "--seed", "7", "--OUTLIERtest", "--DISTORTIONtest"]);
+            args.extend(strs(&more));
+            jobs.push((format!("{}.both_tests_{name}", case.name), args));
+        }
+    }
+    let results = parallel(jobs.len(), &|i| {
+        let (name, args) = &jobs[i];
+        let mut runs = Vec::new();
+        for (tag, more) in [("plain", vec!["--plain"]), ("t1", vec!["--threads", "1"]), ("t4", vec!["--threads", "4"])] {
+            let out = dir.join(format!("{name}.{tag}")).to_str().unwrap().to_string();
+            let mut a = args.clone();
+            a.extend(strs(&more));
+            let (ran, stderr) = run(&a, &out);
+            let tables: Vec<Option<Vec<u8>>> = ["presso.tsv", "presso_global.tsv", "presso_outliers.tsv"].iter().map(|x| bytes(format!("{out}.{x}").into())).collect();
+            let log: Vec<String> = lines_of(bytes(format!("{out}.log").into())).into_iter().filter(|l| !l.starts_with("command: ")).map(|l| l.replace(&out, "OUT")).collect();
+            runs.push((tag, ran.status, stderr, tables, log));
+        }
+        let wrote = runs[0].3.iter().filter(|t| t.is_some()).count();
+        for r in &runs[1..] {
+            if (r.1, &r.2, &r.3, &r.4) != (runs[0].1, &runs[0].2, &runs[0].3, &runs[0].4) { return Err(format!("{name}: --{} differs from --plain\n      command: mr_fast {}", r.0, args.join(" "))); }
+        }
+        Ok(wrote)
+    });
+    let different: Vec<&String> = results.iter().filter_map(|r| r.as_ref().err()).collect();
+    let tables: usize = results.iter().filter_map(|r| r.as_ref().ok()).sum();
+    eprintln!("presso, the shortcuts against the plain path: {} command lines, each with --plain, --threads 1 and --threads 4; {} identical ({tables} tables), {} different", jobs.len(), jobs.len() - different.len(), different.len());
+    for d in &different { eprintln!("  DIFFERENT {d}"); }
+    assert!(different.is_empty());
+    assert!(jobs.len() >= 71 && tables > 200);
+}
+
 /// The multivariable functions on the tables of the key, which are harmonised already (the
 /// key builds the list mvdat from them, as `mr_fast mv` does without `--harmonise`).
 #[test]

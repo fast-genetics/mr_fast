@@ -138,6 +138,13 @@ options (names and defaults of mr_presso)
                             SignifThreshold). One random stream runs through the pairs, both tests
                             are on, the rows of a pair are selected by the columns exposure and
                             outcome, and the first pair that stops stops the call (exit status 3).
+  --threads N               how many threads may be used (default: all the process may use). The
+                            pairs are computed side by side, and a pair uses the threads that
+                            are left for its simulations; with --run-mr-presso the pairs follow
+                            one another (they share one random stream) and each uses N threads.
+                            The tables, the warnings and their order do not depend on N.
+  --plain                   one thread and none of the shortcuts that keep the result: the
+                            reference the shortcuts are tested against. Same output, slower.
 
 output
   PREFIX.presso.tsv           two rows per pair (Raw, Outlier-corrected): 'Main MR results'
@@ -453,7 +460,8 @@ impl PressoTables {
 }
 
 pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
-    let a = Args::parse(argv, &["dat", "out", "seed", "NbDistribution", "SignifThreshold"], &["exact", "OUTLIERtest", "DISTORTIONtest", "all-rows", "run-mr-presso"])?;
+    let a = Args::parse(argv, &["dat", "out", "seed", "NbDistribution", "SignifThreshold", "threads"], &["exact", "OUTLIERtest", "DISTORTIONtest", "all-rows", "run-mr-presso", "plain"])?;
+    let (threads, plain) = (a.threads()?, a.plain());
     let (dat, out) = (a.need("dat")?, a.need("out")?);
     if !a.flag("exact", false) { return Err(NOT_EXACT.into()); }
     let Some(seed) = a.seed()? else { return Err("--seed is required with --exact: mr_presso draws random numbers".into()); };
@@ -488,8 +496,8 @@ pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
         pairs[p].1.push(i);
     }
     if wrapper {
-        let mut rng = Rng::set_seed(seed);
-        let o = mr_presso::run_mr_presso(&dat, nb, thr, &mut rng);
+        let o = if plain { mr_presso::run_mr_presso(&dat, nb, thr, &mut Rng::set_seed(seed)) }
+                else { mr_presso::run_mr_presso_fast(&dat, nb, thr, &mut mr_presso::Stream::set_seed(seed), threads) };
         match s.take("run_mr_presso(dat, NbDistribution, SignifThreshold)", o) {
             Some(Value::List(results)) => {
                 for ((_, v), (_, rows)) in results.iter().zip(&pairs) { tables.add(&ids_of(rows[0]), v, snp); }
@@ -501,7 +509,9 @@ pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
         return s.write_log(out);
     }
     let (outlier, distortion) = (a.flag("OUTLIERtest", false), a.flag("DISTORTIONtest", false));
-    for (_, rows) in &pairs {
+    // mr_presso on the rows of one pair. Every pair starts from set.seed(seed) (mr_presso sets
+    // the seed itself), so a pair does not depend on the others.
+    let one = |rows: &[usize], inner: usize| -> Outcome {
         let used: Vec<usize> = rows.iter().copied().filter(|&i| keep[i]).collect();
         let mut x = Frame::new();
         for name in ["beta.outcome", "beta.exposure", "se.outcome", "se.exposure"] {
@@ -509,9 +519,11 @@ pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
         }
         // subset() keeps the row names of dat: the numbers of its rows
         x.rownames = Some(used.iter().map(|&i| (i + 1).to_string()).collect());
-        // mr_presso sets the seed itself (set.seed(seed))
-        let mut rng = Rng::set_seed(seed);
-        let o = mr_presso::mr_presso(&x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], outlier, distortion, thr, nb, Some(seed), &mut rng);
+        if plain { mr_presso::mr_presso(&x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], outlier, distortion, thr, nb, Some(seed), &mut Rng::set_seed(seed)) }
+        else { mr_presso::mr_presso_fast(&x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], outlier, distortion, thr, nb, Some(seed), &mut mr_presso::Stream::set_seed(seed), inner) }
+    };
+    // what a pair leaves: its line, its warnings, its rows or its message, in the order of the pairs
+    let mut done = |s: &mut Session, rows: &[usize], o: Outcome| {
         let ids = ids_of(rows[0]);
         // which pair the warnings that follow belong to, and which pairs stopped
         if o.warnings.is_empty() && o.value.is_ok() { s.note(&format!("mr_fast: pair {}", ids.join("\t"))); } else { s.say(&format!("pair {}", ids.join("\t"))); }
@@ -520,6 +532,34 @@ pub fn presso(argv: &[String], s: &mut Session) -> Result<(), String> {
             Ok(v) => tables.add(&ids, v, snp),
             Err(m) => { tables.failed(&ids, m); s.raise(SOME_PAIRS_FAILED); s.say(&format!("stopped: {}", m.replace('\n', "\\n"))); }
         }
+    };
+    let workers = if plain { 1 } else { threads.min(pairs.len()) };
+    if workers <= 1 {
+        for (_, rows) in &pairs { let o = one(rows, if plain { 1 } else { threads }); done(s, rows, o); }
+    } else {
+        // The pairs on `workers` threads, each pair with its share of the threads; a pair is
+        // taken by the next thread that is free, and what it leaves is written when all
+        // pairs before it are written.
+        let inner = (threads / workers).max(1);
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let (send, receive) = std::sync::mpsc::channel::<(usize, Outcome)>();
+        std::thread::scope(|scope| {
+            for _ in 0..workers {
+                let (send, next, pairs, one) = (send.clone(), &next, &pairs, &one);
+                scope.spawn(move || loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    if i >= pairs.len() { break; }
+                    if send.send((i, one(&pairs[i].1, inner))).is_err() { break; }
+                });
+            }
+            drop(send);
+            let mut waiting: std::collections::BTreeMap<usize, Outcome> = std::collections::BTreeMap::new();
+            let mut written = 0;
+            for (i, o) in receive {
+                waiting.insert(i, o);
+                while let Some(o) = waiting.remove(&written) { done(s, &pairs[written].1, o); written += 1; }
+            }
+        });
     }
     tables.write(s, out)?;
     s.write_log(out)

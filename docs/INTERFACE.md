@@ -27,7 +27,7 @@ Options carry the names of the R arguments, with `-` for `_` where R has one:
 |---|---|
 | `harmonise` | `--action 2` (`2L` for an R integer; one per outcome as `2,3,1`) |
 | `mr` | `--method-list` (default R's six methods; `all` for every method but `mr_raps` and `mr_ivw_radial`), `--nboot 1000`, `--phi 1`, `--penk 20`, `--alpha 0.05`, `--mr false` to leave `mr()` out; `--heterogeneity` (`--heterogeneity-method-list`), `--pleiotropy`, `--singlesnp` (`--single-method`, `--all-method`), `--leaveoneout` (`--leaveoneout-method`), `--directionality`, `--steiger-filtering` |
-| `presso` | `--OUTLIERtest false`, `--DISTORTIONtest false`, `--NbDistribution 1000`, `--SignifThreshold 0.05`, `--all-rows`, `--run-mr-presso` |
+| `presso` | `--OUTLIERtest false`, `--DISTORTIONtest false`, `--NbDistribution 1000`, `--SignifThreshold 0.05`, `--all-rows`, `--run-mr-presso`; `--threads N` (default: all the process may use; the pairs side by side, and the simulations of a pair on the threads that are left; the output does not depend on it), `--plain` (one thread, none of the shortcuts that keep the result: the reference they are tested against) |
 | `mv` | `--function mv_multiple`, `--intercept false`, `--instrument-specific false`, `--pval-threshold 5e-08`, `--harmonise`, `--harmonise-strictness 2` |
 | `clump` | `--function ld_clump`, `--clump-kb 10000`, `--clump-r2 0.001`, `--clump-p 0.99`, `--plink-files` |
 | `ld` | `--with-alleles true`, `--plink-files` |

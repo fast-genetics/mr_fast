@@ -364,6 +364,35 @@ pub fn lm(x: &Matrix, y: &[f64], weights: Option<&[f64]>, intercept: bool) -> Re
     Ok(fit)
 }
 
+/// [`lm`] with the same result, bit for bit, for many regressions on many rows: the rows
+/// that are dropped are listed in one pass over the rows, where `lm` looks for every row
+/// among the rows that are kept. Everything else is the code of `lm`.
+pub fn lm_one_pass(x: &Matrix, y: &[f64], weights: Option<&[f64]>, intercept: bool) -> Result<Lm, String> {
+    let n = y.len();
+    if x.nrow != n { return Err("variable lengths differ (found for 'x')".to_string()); }
+    if weights.map(|w| w.len() != n).unwrap_or(false) { return Err("variable lengths differ (found for '(weights)')".to_string()); }
+    let complete = |i: usize| !y[i].is_nan() && (0..x.ncol).all(|j| !x.data[i + j * n].is_nan()) && weights.map(|w| !w[i].is_nan()).unwrap_or(true);
+    let mut keep: Vec<usize> = Vec::with_capacity(n);
+    let mut na_action: Vec<usize> = Vec::new();
+    for i in 0..n { if complete(i) { keep.push(i); } else { na_action.push(i); } }
+    let nk = keep.len();
+    let pc = x.ncol + intercept as usize;
+    let mut design = Matrix::zeros(nk, pc);
+    if intercept { for v in design.col_mut(0).iter_mut() { *v = 1.0; } }
+    for j in 0..x.ncol {
+        let c = j + intercept as usize;
+        for (r, &i) in keep.iter().enumerate() { design.data[r + c * nk] = x.data[i + j * n]; }
+    }
+    let yk: Vec<f64> = keep.iter().map(|&i| y[i]).collect();
+    let mut fit = match weights {
+        None => lm_fit(&design, &yk)?,
+        Some(w) => { let wk: Vec<f64> = keep.iter().map(|&i| w[i]).collect(); lm_wfit(&design, &yk, &wk)? }
+    };
+    fit.intercept = intercept;
+    fit.na_action = na_action;
+    Ok(fit)
+}
+
 /// What `summary.lm` returns, without the p-values.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SummaryLm {

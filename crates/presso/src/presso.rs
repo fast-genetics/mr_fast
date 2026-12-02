@@ -74,12 +74,56 @@ fn rss_loo(y: &[f64], x: &[f64], sqw: &[f64]) -> Result<(f64, Vec<f64>), String>
 }
 
 /// `ifelse(p == 0, paste0("<", 1/NbDistribution), p)` of step 5 for one p-value.
-fn pvalue_or_below(p: Option<f64>, nb: f64) -> Value {
+pub(crate) fn pvalue_or_below(p: Option<f64>, nb: f64) -> Value {
     match p {
         None => Value::Lgl(vec![None], None),
         Some(p) if p == 0.0 => Value::str(vec![format!("<{}", as_character(1.0 / nb))]),
         Some(p) => Value::dbl(vec![p]),
     }
+}
+
+/// The data of one call after step 0 of the original: the rows without a missing value, the
+/// effects turned to a positive effect on the exposure, the weights.
+pub(crate) struct Data<'a> {
+    pub bx_name: &'a str,
+    pub rownames: Vec<String>,
+    pub n: usize,
+    pub by: Vec<f64>,
+    pub bx: Vec<f64>,
+    pub sy: Vec<f64>,
+    pub sx: Vec<f64>,
+    pub w: Vec<f64>,
+    pub sqw: Vec<f64>,
+    pub nrep: usize,
+}
+
+/// The checks of the arguments and step 0, which draw no random number.
+pub(crate) fn transform<'a>(data: &Frame, beta_outcome: &str, beta_exposure: &[&'a str], sd_outcome: &str, sd_exposure: &[&str], thr: f64, nb: f64) -> Result<Data<'a>, String> {
+    if thr.is_nan() || nb.is_nan() { return Err("missing value where TRUE/FALSE needed".to_string()); }
+    if thr > 1.0 { return Err("The significance threshold cannot be greater than 1".to_string()); }
+    if beta_exposure.len() != sd_exposure.len() { return Err("BetaExposure and SdExposure must have the same number of elements".to_string()); }
+    if beta_exposure.len() != 1 {
+        return Err(format!("mr_presso with {} exposures is not ported (only one exposure)", beta_exposure.len()));
+    }
+    let (bx_name, sx_name) = (beta_exposure[0], sd_exposure[0]);
+
+    // 0- Transforming the data + checking number of observations
+    let cols = [numeric_column(data, beta_outcome)?, numeric_column(data, bx_name)?, numeric_column(data, sd_outcome)?, numeric_column(data, sx_name)?];
+    let keep: Vec<usize> = (0..cols[0].len()).filter(|&i| cols.iter().all(|c| !c[i].is_nan())).collect();
+    let rownames: Vec<String> = keep.iter().map(|&i| match &data.rownames { Some(r) => r[i].clone(), None => (i + 1).to_string() }).collect();
+    let n = keep.len();
+    let sg: Vec<f64> = keep.iter().map(|&i| sign(cols[1][i])).collect();
+    let by: Vec<f64> = keep.iter().zip(&sg).map(|(&i, &s)| cols[0][i] * s).collect();
+    let bx: Vec<f64> = keep.iter().zip(&sg).map(|(&i, &s)| cols[1][i] * s).collect();
+    let sy: Vec<f64> = keep.iter().map(|&i| cols[2][i]).collect();
+    let sx: Vec<f64> = keep.iter().map(|&i| cols[3][i]).collect();
+    let w: Vec<f64> = sy.iter().map(|&s| 1.0 / (s * s)).collect();
+    if n <= beta_exposure.len() + 2 { return Err("Not enough intrumental variables".to_string()); }
+    if n as f64 >= nb { return Err("Not enough elements to compute empirical P-values, increase NbDistribution".to_string()); }
+    // replicate(NbDistribution, ...) runs as many times as integer(NbDistribution) is long
+    let nrep = nb as usize;
+    let sqw: Vec<f64> = w.iter().map(|v| v.sqrt()).collect();
+    Ok(Data { bx_name, rownames, n, by, bx, sy, sx, w, sqw, nrep })
 }
 
 /// `MRPRESSO::mr_presso(BetaOutcome, BetaExposure, SdOutcome, SdExposure, data, OUTLIERtest,
@@ -104,31 +148,8 @@ fn run(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &st
        outlier_test: bool, distortion_test: bool, thr: f64, nb: f64,
        seed: Option<i32>, rng: &mut Rng, warnings: &mut Vec<String>) -> Result<Value, String> {
     if let Some(s) = seed { *rng = Rng::set_seed(s); }
-    if thr.is_nan() || nb.is_nan() { return Err("missing value where TRUE/FALSE needed".to_string()); }
-    if thr > 1.0 { return Err("The significance threshold cannot be greater than 1".to_string()); }
-    if beta_exposure.len() != sd_exposure.len() { return Err("BetaExposure and SdExposure must have the same number of elements".to_string()); }
-    if beta_exposure.len() != 1 {
-        return Err(format!("mr_presso with {} exposures is not ported (only one exposure)", beta_exposure.len()));
-    }
-    let (bx_name, sx_name) = (beta_exposure[0], sd_exposure[0]);
+    let Data { bx_name, rownames, n, by, bx, sy, sx, w, sqw, nrep } = transform(data, beta_outcome, beta_exposure, sd_outcome, sd_exposure, thr, nb)?;
     let mut outlier_test = outlier_test;
-
-    // 0- Transforming the data + checking number of observations
-    let cols = [numeric_column(data, beta_outcome)?, numeric_column(data, bx_name)?, numeric_column(data, sd_outcome)?, numeric_column(data, sx_name)?];
-    let keep: Vec<usize> = (0..cols[0].len()).filter(|&i| cols.iter().all(|c| !c[i].is_nan())).collect();
-    let rownames: Vec<String> = keep.iter().map(|&i| match &data.rownames { Some(r) => r[i].clone(), None => (i + 1).to_string() }).collect();
-    let n = keep.len();
-    let sg: Vec<f64> = keep.iter().map(|&i| sign(cols[1][i])).collect();
-    let by: Vec<f64> = keep.iter().zip(&sg).map(|(&i, &s)| cols[0][i] * s).collect();
-    let bx: Vec<f64> = keep.iter().zip(&sg).map(|(&i, &s)| cols[1][i] * s).collect();
-    let sy: Vec<f64> = keep.iter().map(|&i| cols[2][i]).collect();
-    let sx: Vec<f64> = keep.iter().map(|&i| cols[3][i]).collect();
-    let w: Vec<f64> = sy.iter().map(|&s| 1.0 / (s * s)).collect();
-    if n <= beta_exposure.len() + 2 { return Err("Not enough intrumental variables".to_string()); }
-    if n as f64 >= nb { return Err("Not enough elements to compute empirical P-values, increase NbDistribution".to_string()); }
-    // replicate(NbDistribution, ...) runs as many times as integer(NbDistribution) is long
-    let nrep = nb as usize;
-    let sqw: Vec<f64> = w.iter().map(|v| v.sqrt()).collect();
     let all: Vec<usize> = (0..n).collect();
 
     // 1- Computing the observed residual sum of squares (RSS)
@@ -249,10 +270,31 @@ fn run(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &st
         });
     }
 
+    format_results(Results { bx_name, rownames, n, rss_obs, global_p, outlier: if outlier_test { Some((outlier_rss, outlier_p)) } else { None },
+                             bias_test, distortion_test, mod_all, mod_no_outliers }, thr, nb, warnings)
+}
+
+/// What steps 1 to 4 leave for step 5. `outlier` is there when the outlier test was run.
+pub(crate) struct Results<'a> {
+    pub bx_name: &'a str,
+    pub rownames: Vec<String>,
+    pub n: usize,
+    pub rss_obs: f64,
+    pub global_p: f64,
+    pub outlier: Option<(Vec<f64>, Vec<Option<f64>>)>,
+    pub bias_test: Option<Vec<(String, Value)>>,
+    pub distortion_test: bool,
+    pub mod_all: Lm,
+    pub mod_no_outliers: Option<Lm>,
+}
+
+/// Step 5 of the original: the list it returns, and its last warnings.
+pub(crate) fn format_results(r: Results, thr: f64, nb: f64, warnings: &mut Vec<String>) -> Result<Value, String> {
+    let Results { bx_name, rownames, n, rss_obs, global_p, outlier, bias_test, distortion_test, mod_all, mod_no_outliers } = r;
     // 5- Formatting the results
     let mut res: Vec<(String, Value)> = vec![("Global Test".to_string(), Value::List(vec![
         ("RSSobs".to_string(), Value::dbl(vec![rss_obs])), ("Pvalue".to_string(), pvalue_or_below(Some(global_p), nb))]))];
-    if outlier_test {
+    if let Some((outlier_rss, outlier_p)) = outlier {
         // replace(Pvalue, Pvalue == 0, paste0("<", nrow(data)/NbDistribution)) makes the column character
         let below = format!("<{}", as_character(n as f64 / nb));
         let p: Vec<Option<String>> = outlier_p.iter().map(|p| p.map(|p| if p == 0.0 { below.clone() } else { as_character(p) })).collect();

@@ -2,7 +2,9 @@
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! `TwoSampleMR::run_mr_presso` (TwoSampleMR: R/other_formats.R): `mr_presso` with the outlier
 //! and the distortion test on every exposure-outcome pair of a harmonised table.
+use crate::fast::mr_presso_fast;
 use crate::presso::mr_presso;
+use crate::stream::Stream;
 use mr_base::{Frame, Outcome, Value};
 use mr_plink::rnum::as_character;
 use mr_rlib::rng::Rng;
@@ -29,11 +31,23 @@ fn keys(dat: &Frame, name: &str) -> Result<Vec<Option<String>>, String> {
 /// first pair that stops with an error stops the call.
 pub fn run_mr_presso(dat: &Frame, nb_distribution: f64, signif_threshold: f64, rng: &mut Rng) -> Outcome {
     let mut warnings = Vec::new();
-    let value = run(dat, nb_distribution, signif_threshold, rng, &mut warnings);
+    let value = run(dat, &mut |x| mr_presso(x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], true, true, signif_threshold, nb_distribution, None, rng), &mut warnings);
     Outcome { warnings, value }
 }
 
-fn run(dat: &Frame, nb: f64, thr: f64, rng: &mut Rng, warnings: &mut Vec<String>) -> Result<Value, String> {
+/// [`run_mr_presso`] with [`mr_presso_fast`] in the place of `mr_presso`: the same result,
+/// warnings and error, and the stream is left in the same state. The pairs are computed one
+/// after the other, because a pair starts from the state of the stream the pair before it
+/// ends with, and that is known only when its outlier test is done; `threads` are used
+/// within a pair.
+pub fn run_mr_presso_fast(dat: &Frame, nb_distribution: f64, signif_threshold: f64, stream: &mut Stream, threads: usize) -> Outcome {
+    let mut warnings = Vec::new();
+    let value = run(dat, &mut |x| mr_presso_fast(x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], true, true, signif_threshold, nb_distribution, None, stream, threads), &mut warnings);
+    Outcome { warnings, value }
+}
+
+/// `one` is the call of `mr_presso` on the rows of a pair.
+fn run(dat: &Frame, one: &mut dyn FnMut(&Frame) -> Outcome, warnings: &mut Vec<String>) -> Result<Value, String> {
     // dat <- subset(dat, mr_keep)
     let kept: Vec<usize> = match dat.get("mr_keep") {
         None => return Err("object 'mr_keep' not found".to_string()),
@@ -66,7 +80,7 @@ fn run(dat: &Frame, nb: f64, thr: f64, rng: &mut Rng, warnings: &mut Vec<String>
         }
         // subset() keeps the row names of dat
         x.rownames = Some(rows.iter().map(|&i| match &dat.rownames { Some(r) => r[i].clone(), None => (i + 1).to_string() }).collect());
-        let o = mr_presso(&x, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], true, true, thr, nb, None, rng);
+        let o = one(&x);
         warnings.extend(o.warnings);
         res.push(((j + 1).to_string(), o.value?));
     }
