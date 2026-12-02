@@ -916,7 +916,13 @@ mod tests {
                     let mut want = z.clone();
                     fft_pairs(&mut want, n, inverse).expect("fft");
                     plan.run(&mut z);
-                    assert_eq!(want.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), z.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "n {n}, inverse {inverse}, round {round}");
+                    // The sign of a NaN is left out of the comparison: a NaN made by an invalid
+                    // operation (Inf - Inf) takes its sign from the processor and from the order in
+                    // which the compiler hands over two operands, so the same statements give +NaN
+                    // or -NaN under different optimisation. R prints both as NaN. The payload, which
+                    // tells NA from NaN, is compared.
+                    let bits = |v: &f64| if v.is_nan() { v.to_bits() & !(1u64 << 63) } else { v.to_bits() };
+                    assert_eq!(want.iter().map(bits).collect::<Vec<_>>(), z.iter().map(bits).collect::<Vec<_>>(), "n {n}, inverse {inverse}, round {round}");
                     seen += 1;
                 }
             }
