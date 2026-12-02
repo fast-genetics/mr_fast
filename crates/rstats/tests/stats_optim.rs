@@ -82,3 +82,59 @@ fn optim_matches_r() {
         true
     });
 }
+
+/// Every bit of what optim returned.
+fn bits(r: &stats::Warned<Result<stats::Optim, String>>) -> String {
+    let b = |v: &[f64]| v.iter().map(|x| format!("{:016x}", x.to_bits())).collect::<Vec<_>>().join(" ");
+    match &r.value {
+        Err(e) => format!("{:?} error {e}", r.warnings),
+        Ok(o) => format!("{:?} par {} value {} counts {} convergence {} hessian {:?}", r.warnings, b(&o.par), b(&[o.value]), o.counts, o.convergence, o.hessian.as_ref().map(|h| b(&h.data))),
+    }
+}
+
+/// The entry point with the wide centroid against the one that follows the C source loop for
+/// loop: the objectives of the fixture from several starts, and sums of squares in 1 to 40
+/// dimensions (the simplex of more than 8 coordinates takes the wide loop, the rest of the
+/// coordinates the narrow one), with shrink steps, stops at maxit and values that are not
+/// finite; and the same with the coordinates shared out among threads.
+#[test]
+fn wide_centroid_is_the_same() {
+    let mut state = 0x2545_F491_4F6C_DD1Du64;
+    let mut unif = || { state ^= state << 13; state ^= state >> 7; state ^= state << 17; (state >> 11) as f64 / (1u64 << 53) as f64 };
+    let mut calls = 0;
+    for (name, dim) in [("rosenbrock", 2), ("sphere", 5), ("quad3", 3), ("absdev", 3), ("powell", 4), ("beale", 2), ("wall", 2), ("steps", 2), ("infwall", 2), ("flat", 2), ("parabola", 1)] {
+        for _ in 0..6 {
+            let par: Vec<f64> = (0..dim).map(|_| 4.0 * unif() - 2.0).collect();
+            let con = OptimControl::new(dim);
+            let a = stats::optim_nelder_mead(&par, |x| objective(name, x), &con, true);
+            let b = stats::optim_nelder_mead_wide(&par, |x| objective(name, x), &con, true, None);
+            assert_eq!(bits(&a), bits(&b), "{name} from {par:?}");
+            calls += 1;
+        }
+    }
+    for dim in [1usize, 7, 8, 9, 15, 16, 17, 23, 33, 40] {
+        for (round, maxit) in [500, 3000, 20000].into_iter().enumerate() {
+            let centre: Vec<f64> = (0..dim).map(|_| unif() - 0.5).collect();
+            let scale: Vec<f64> = (0..dim).map(|_| 0.01 + unif()).collect();
+            let par: Vec<f64> = (0..dim).map(|i| if round == 1 && i % 3 == 0 { 0.0 } else { unif() - 0.5 }).collect();
+            let obj = |x: &[f64]| {
+                let s = sum(&(0..dim).map(|i| sq(x[i] - centre[i]) / scale[i]).collect::<Vec<_>>(), false);
+                if round == 2 && x[0] > 0.45 { f64::INFINITY } else { s + 0.1 * (x[0] * x[dim - 1]) }
+            };
+            let mut con = OptimControl::new(dim);
+            con.maxit = maxit;
+            let a = stats::optim_nelder_mead(&par, obj, &con, false);
+            let b = stats::optim_nelder_mead_wide(&par, obj, &con, false, None);
+            assert_eq!(bits(&a), bits(&b), "{dim} dimensions, maxit {maxit}");
+            // on threads, of which a changing number is free
+            let asked = std::sync::atomic::AtomicUsize::new(0);
+            let now = || { let k = asked.fetch_add(1, std::sync::atomic::Ordering::Relaxed); [3, 1, 2, 4, 9, 0][(k / 3 + round) % 6] };
+            for max in [2, 4] {
+                let c = stats::optim_nelder_mead_wide(&par, obj, &con, false, Some(&stats::Threads { max, now: &now, from: 2 }));
+                assert_eq!(bits(&a), bits(&c), "{dim} dimensions, maxit {maxit}, {max} threads");
+            }
+            calls += 1;
+        }
+    }
+    assert_eq!(calls, 96);
+}

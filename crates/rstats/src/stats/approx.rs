@@ -10,7 +10,7 @@ use mr_base::NA_REAL;
 
 /// approx1: the value at v of the piecewise linear function through (x, y), x ascending;
 /// NA outside the range of x.
-fn approx1(v: f64, x: &[f64], y: &[f64]) -> f64 {
+pub(crate) fn approx1(v: f64, x: &[f64], y: &[f64]) -> f64 {
     let n = x.len();
     if n == 0 { return f64::NAN; }
     let (mut i, mut j) = (0usize, n - 1);

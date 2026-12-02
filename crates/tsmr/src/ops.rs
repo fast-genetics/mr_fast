@@ -117,6 +117,81 @@ pub fn sum_positive(x: &[f64]) -> Option<f64> {
     Some(f64::from_bits((((e + 1023) as u64) << 52) | (k & 0x000F_FFFF_FFFF_FFFF)))
 }
 
+/// The accumulator of `sum_positive`, one term at a time, so that a sum can be taken up
+/// again after its first terms: `PosSum::default()`, then `add` for every term, then `value`
+/// is `sum_positive` of the terms (the arithmetic is the same, and a test holds one against
+/// the other). The Hessian of `mr_two_sample_ml` changes one term of a sum at a time.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PosSum { m: u64, e: i32 }
+impl PosSum {
+    /// Adds a term; false, and nothing is added, when it is not a positive normal number.
+    #[inline]
+    pub fn add(&mut self, v: f64) -> bool {
+        match PosSum::parts(v) { Some((vm, ve)) => { self.add_parts(vm, ve); true } None => false }
+    }
+    /// A positive normal number as the accumulator takes it (its 53 bits at the top of 64, and
+    /// its exponent); None for any other number.
+    #[inline]
+    pub fn parts(v: f64) -> Option<(u64, i32)> {
+        let bits = v.to_bits();
+        let be = (bits >> 52) as i32;
+        if !(1..=2046).contains(&be) { return None; }
+        Some((((bits & 0x000F_FFFF_FFFF_FFFF) | (1 << 52)) << 11, be - 1023))
+    }
+    /// Adds a term given by its `parts`.
+    #[inline(always)]
+    pub fn add_parts(&mut self, vm: u64, ve: i32) {
+        // The usual case, a term below the running sum that does not carry it into the next
+        // power of two, written without a branch on the rounding (which is as good as
+        // random): the bits of the term that fall off the 64 are `lost`, and the sum goes up
+        // by one when they are more than half a unit, or half a unit and the sum is odd.
+        // It is the general case below for 1 <= e - ve <= 63 and no carry.
+        let (m, e) = (self.m, self.e);
+        let d = e.wrapping_sub(ve);
+        if m != 0 && (1..=63).contains(&d) {
+            let (kept, lost) = (vm >> d, vm << (64 - d));
+            let (s, carry) = m.overflowing_add(kept);
+            if !carry {
+                let r = s.wrapping_add(((lost > 1 << 63) | ((lost == 1 << 63) & (s & 1 == 1))) as u64);
+                if r != 0 { self.m = r; } else { self.m = 1 << 63; self.e = e + 1; }
+                return;
+            }
+        }
+        self.add_general(vm, ve)
+    }
+    fn add_general(&mut self, vm: u64, ve: i32) {
+        #[inline(always)] fn up(m: u64, e: i32) -> (u64, i32) { let r = m.wrapping_add(1); if r == 0 { (1 << 63, e + 1) } else { (r, e) } }
+        let (m, e) = (self.m, self.e);
+        if m == 0 { self.m = vm; self.e = ve; return; }
+        let (hm, he, lm, le) = if e >= ve { (m, e, vm, ve) } else { (vm, ve, m, e) };
+        let d = (he - le) as u32;
+        let (kept, more, half) = if d == 0 { (lm, false, false) }
+            else if d < 64 { let rem = lm & ((1u64 << d) - 1); let h = 1u64 << (d - 1); (lm >> d, rem > h, rem == h) }
+            else if d == 64 { (0, lm > 1 << 63, lm == 1 << 63) }
+            else { (0, false, false) };
+        let (s, carry) = hm.overflowing_add(kept);
+        if !carry {
+            (self.m, self.e) = if more || (half && s & 1 == 1) { up(s, he) } else { (s, he) };
+        } else {
+            let r = (1u64 << 63) | (s >> 1);
+            let lost_any = d > 0 && (lm << (64 - d.min(64)) != 0 || d > 64);
+            let (more2, half2) = if s & 1 == 1 { (lost_any, !lost_any) } else { (false, false) };
+            (self.m, self.e) = if more2 || (half2 && r & 1 == 1) { up(r, he + 1) } else { (r, he + 1) };
+        }
+    }
+    /// The sum of the terms added, as a double.
+    pub fn value(&self) -> f64 {
+        let (m, mut e) = (self.m, self.e);
+        if m == 0 { return 0.0; }
+        if e > 1023 || (e == 1023 && m > 0xFFFF_FFFF_FFFF_F800) { return f64::INFINITY; }
+        let (mut k, rem) = (m >> 11, m & 0x7FF);
+        if rem > 0x400 || (rem == 0x400 && k & 1 == 1) { k += 1; }
+        if k == 1 << 53 { k >>= 1; e += 1; }
+        if e > 1023 { return f64::INFINITY; }
+        f64::from_bits((((e + 1023) as u64) << 52) | (k & 0x000F_FFFF_FFFF_FFFF))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -138,10 +213,22 @@ mod tests {
             let want = mr_rstats::stats::sum(&x, false);
             let got = sum_positive(&x).unwrap();
             assert_eq!(got.to_bits(), want.to_bits(), "{x:?}");
+            // the same one term at a time, with the value after every term
+            let mut acc = PosSum::default();
+            for (k, &v) in x.iter().enumerate() {
+                assert!(acc.add(v));
+                assert_eq!(acc.value().to_bits(), mr_rstats::stats::sum(&x[..=k], false).to_bits(), "{x:?} at {k}");
+            }
         }
         assert_eq!(sum_positive(&[1.0, -1.0]), None);
         assert_eq!(sum_positive(&[1.0, f64::NAN]), None);
         assert_eq!(sum_positive(&[f64::MAX, f64::MAX]), Some(f64::INFINITY));
         assert_eq!(sum_positive(&[]), Some(0.0));
+        let mut acc = PosSum::default();
+        assert!(acc.add(1.0) && !acc.add(-1.0) && !acc.add(f64::NAN) && !acc.add(0.0) && !acc.add(f64::INFINITY) && !acc.add(f64::MIN_POSITIVE / 2.0));
+        assert_eq!(acc.value(), 1.0);
+        let mut acc = PosSum::default();
+        assert!(acc.add(f64::MAX) && acc.add(f64::MAX));
+        assert_eq!(acc.value(), f64::INFINITY);
     }
 }

@@ -4,7 +4,7 @@
 //! R/heterogeneity.R (`mr_heterogeneity`, `mr_pleiotropy_test`), R/singlesnp.R
 //! (`mr_singlesnp`) and R/leaveoneout.R (`mr_leaveoneout`).
 use crate::frame_ops::{self, not_ported};
-use crate::mr::{self, kept, method_fn, method_name, outcome, pairs, rep_at, text_col, Ctx, Effects, MethodResult, Parameters};
+use crate::mr::{self, kept, method_fn, method_name, outcome, pairs, rep_at, text_col, Ctx, Effects, MethodResult, Parameters, Speed};
 use mr_base::{Frame, Outcome, Value};
 use mr_rlib::rng::Rng;
 
@@ -30,9 +30,11 @@ fn subset_kept(dat: &Frame, rows: &[usize]) -> Result<Vec<usize>, String> {
 
 /// `mr_heterogeneity(dat, parameters, method_list)`.
 pub fn mr_heterogeneity(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng) -> Outcome {
-    let mut ctx = Ctx::new(rng);
-    let value = heterogeneity_inner(dat, parameters, method_list, &mut ctx);
-    outcome(ctx, value)
+    mr_heterogeneity_with(dat, parameters, method_list, rng, &Speed::plain()).0
+}
+/// The same with the shortcuts and the threads `speed` allows (see `mr::mr_with`).
+pub fn mr_heterogeneity_with(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
+    crate::plan::drive(rng, speed, &|ctx| heterogeneity_inner(dat, parameters, method_list, ctx))
 }
 fn heterogeneity_inner(dat: &Frame, parameters: &Parameters, method_list: &[&str], ctx: &mut Ctx) -> Result<Value, String> {
     let ps = frame_pairs(dat)?;
@@ -51,10 +53,10 @@ fn heterogeneity_inner(dat: &Frame, parameters: &Parameters, method_list: &[&str
         let live: Vec<usize> = (0..q.len()).filter(|&k| !(q[k][0].is_nan() && q[k][1].is_nan() && q[k][2].is_nan())).collect();
         let m = live.len();
         let mut f = Frame::new();
-        f.push("id.exposure", rep_at(&text_col(dat, "id.exposure")?, Some(p.first), m));
-        f.push("id.outcome", rep_at(&text_col(dat, "id.outcome")?, Some(p.first), m));
-        f.push("outcome", rep_at(&text_col(dat, "outcome")?, Some(rows[0]), m));
-        f.push("exposure", rep_at(&text_col(dat, "exposure")?, Some(rows[0]), m));
+        f.push("id.exposure", rep_at(text_col(dat, "id.exposure")?, Some(p.first), m));
+        f.push("id.outcome", rep_at(text_col(dat, "id.outcome")?, Some(p.first), m));
+        f.push("outcome", rep_at(text_col(dat, "outcome")?, Some(rows[0]), m));
+        f.push("exposure", rep_at(text_col(dat, "exposure")?, Some(rows[0]), m));
         f.push("method", Value::Str(live.iter().map(|&k| method_name(method_list[k]).map(|s| s.to_string())).collect(), None));
         f.push("Q", Value::dbl(live.iter().map(|&k| q[k][0]).collect()));
         f.push("Q_df", Value::dbl(live.iter().map(|&k| q[k][1]).collect()));
@@ -85,10 +87,10 @@ fn pleiotropy_inner(dat: &Frame, ctx: &mut Ctx) -> Result<Value, String> {
         let res = effects.as_ref().unwrap().rows(&rows).call(mr::mr_egger_regression, &par, ctx)?;
         let e = res.egger.expect("mr_egger_regression returns the intercept");
         let mut f = Frame::new();
-        f.push("id.exposure", rep_at(&text_col(dat, "id.exposure")?, Some(p.first), 1));
-        f.push("id.outcome", rep_at(&text_col(dat, "id.outcome")?, Some(p.first), 1));
-        f.push("outcome", rep_at(&text_col(dat, "outcome")?, Some(rows[0]), 1));
-        f.push("exposure", rep_at(&text_col(dat, "exposure")?, Some(rows[0]), 1));
+        f.push("id.exposure", rep_at(text_col(dat, "id.exposure")?, Some(p.first), 1));
+        f.push("id.outcome", rep_at(text_col(dat, "id.outcome")?, Some(p.first), 1));
+        f.push("outcome", rep_at(text_col(dat, "outcome")?, Some(rows[0]), 1));
+        f.push("exposure", rep_at(text_col(dat, "exposure")?, Some(rows[0]), 1));
         f.push("egger_intercept", Value::dbl(vec![e[0]]));
         f.push("se", Value::dbl(vec![e[1]]));
         f.push("pval", Value::dbl(vec![e[2]]));
@@ -104,37 +106,34 @@ fn need_columns(dat: &Frame) -> Result<(), String> {
     }
     Ok(())
 }
-/// The column samplesize.outcome, or NA where the table has none.
-fn samplesize(dat: &Frame) -> Value {
-    dat.get("samplesize.outcome").cloned().unwrap_or_else(|| Value::Lgl(vec![None; dat.nrow()], None))
-}
 fn na_lgl(n: usize) -> Value { Value::Lgl(vec![None; n], None) }
 
 /// The data frame of a pair without a variant to analyse.
 fn empty_pair(dat: &Frame, p: &mr::Pair, label: &str) -> Result<Frame, String> {
     let first = p.rows.first().copied();
     let mut f = Frame::new();
-    f.push("id.exposure", rep_at(&text_col(dat, "id.exposure")?, Some(p.first), 1));
-    f.push("id.outcome", rep_at(&text_col(dat, "id.outcome")?, Some(p.first), 1));
+    f.push("id.exposure", rep_at(text_col(dat, "id.exposure")?, Some(p.first), 1));
+    f.push("id.outcome", rep_at(text_col(dat, "id.outcome")?, Some(p.first), 1));
     f.push("SNP", Value::str(vec![label]));
     for c in ["b", "se", "p", "samplesize"] { f.push(c, na_lgl(1)); }
-    f.push("outcome", rep_at(&text_col(dat, "outcome")?, first, 1));
-    f.push("exposure", rep_at(&text_col(dat, "exposure")?, first, 1));
+    f.push("outcome", rep_at(text_col(dat, "outcome")?, first, 1));
+    f.push("exposure", rep_at(text_col(dat, "exposure")?, first, 1));
     Ok(f)
 }
 /// The data frame of a pair: one row per result of `l`, labelled by `snp`.
 fn pair_frame(dat: &Frame, p: &mr::Pair, rows: &[usize], snp: Vec<Option<String>>, l: &[MethodResult]) -> Result<Frame, String> {
     let m = l.len();
     let mut f = Frame::new();
-    f.push("id.exposure", rep_at(&text_col(dat, "id.exposure")?, Some(p.first), m));
-    f.push("id.outcome", rep_at(&text_col(dat, "id.outcome")?, Some(p.first), m));
+    f.push("id.exposure", rep_at(text_col(dat, "id.exposure")?, Some(p.first), m));
+    f.push("id.outcome", rep_at(text_col(dat, "id.outcome")?, Some(p.first), m));
     f.push("SNP", Value::Str(snp, None));
     f.push("b", Value::dbl(l.iter().map(|r| r.b).collect()));
     f.push("se", Value::dbl(l.iter().map(|r| r.se).collect()));
     f.push("p", Value::dbl(l.iter().map(|r| r.pval).collect()));
-    f.push("samplesize", rep_at(&samplesize(dat), Some(rows[0]), m));
-    f.push("outcome", rep_at(&text_col(dat, "outcome")?, Some(rows[0]), m));
-    f.push("exposure", rep_at(&text_col(dat, "exposure")?, Some(rows[0]), m));
+    // samplesize.outcome of the first row, or NA where the table has no such column
+    f.push("samplesize", match dat.get("samplesize.outcome") { Some(v) => rep_at(v, Some(rows[0]), m), None => na_lgl(m) });
+    f.push("outcome", rep_at(text_col(dat, "outcome")?, Some(rows[0]), m));
+    f.push("exposure", rep_at(text_col(dat, "exposure")?, Some(rows[0]), m));
     Ok(f)
 }
 /// as.character(x$SNP)
@@ -154,9 +153,11 @@ fn bind_selected(frames: &[Frame]) -> Result<Value, String> {
 
 /// `mr_singlesnp(dat, parameters, single_method, all_method)`.
 pub fn mr_singlesnp(dat: &Frame, parameters: &Parameters, single_method: &str, all_method: &[&str], rng: &mut Rng) -> Outcome {
-    let mut ctx = Ctx::new(rng);
-    let value = singlesnp_inner(dat, parameters, single_method, all_method, &mut ctx);
-    outcome(ctx, value)
+    mr_singlesnp_with(dat, parameters, single_method, all_method, rng, &Speed::plain()).0
+}
+/// The same with the shortcuts and the threads `speed` allows (see `mr::mr_with`).
+pub fn mr_singlesnp_with(dat: &Frame, parameters: &Parameters, single_method: &str, all_method: &[&str], rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
+    crate::plan::drive(rng, speed, &|ctx| singlesnp_inner(dat, parameters, single_method, all_method, ctx))
 }
 fn singlesnp_inner(dat: &Frame, parameters: &Parameters, single_method: &str, all_method: &[&str], ctx: &mut Ctx) -> Result<Value, String> {
     need_columns(dat)?;
@@ -181,9 +182,11 @@ fn singlesnp_inner(dat: &Frame, parameters: &Parameters, single_method: &str, al
 
 /// `mr_leaveoneout(dat, parameters, method)`, with the method given by its name.
 pub fn mr_leaveoneout(dat: &Frame, parameters: &Parameters, method: &str, rng: &mut Rng) -> Outcome {
-    let mut ctx = Ctx::new(rng);
-    let value = leaveoneout_inner(dat, parameters, method, &mut ctx);
-    outcome(ctx, value)
+    mr_leaveoneout_with(dat, parameters, method, rng, &Speed::plain()).0
+}
+/// The same with the shortcuts and the threads `speed` allows (see `mr::mr_with`).
+pub fn mr_leaveoneout_with(dat: &Frame, parameters: &Parameters, method: &str, rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
+    crate::plan::drive(rng, speed, &|ctx| leaveoneout_inner(dat, parameters, method, ctx))
 }
 fn leaveoneout_inner(dat: &Frame, parameters: &Parameters, method: &str, ctx: &mut Ctx) -> Result<Value, String> {
     need_columns(dat)?;

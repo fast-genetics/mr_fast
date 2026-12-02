@@ -8,9 +8,9 @@
 //! binned estimate needs it at 2n points and nothing else of nmath), src/main/complex.c
 //! (the product of complex numbers, which is C99's), src/main/summary.c (`pmax.int`),
 //! src/library/base/R/all.equal.R (the test of the sum of the weights).
-use super::approx::approx;
+use super::approx::{approx, approx1};
 use super::cov::{sd, var};
-use super::fft::fft;
+use super::fft::{fft, fft_pairs, Plan4};
 use super::order::iqr;
 use super::summary::{max, min, sum};
 use super::Warned;
@@ -240,4 +240,154 @@ fn density_inner(x: &[f64], bw: Bandwidth, weights: Option<&[f64]>, n: usize, cu
     let a = approx(&xords, &kords, &xout);
     warnings.extend(a.warnings);
     Ok(Density { x: xout, y: a.value?, bw, n: big_n })
+}
+
+/// The buffers of `density_again`, kept from one call to the next, and its result: the
+/// points and the estimate there (`x` and `y` of `Density`).
+#[derive(Default)]
+pub struct DensityWork {
+    pub x: Vec<f64>,
+    pub y: Vec<f64>,
+    zy: Vec<f64>,
+    zk: Vec<f64>,
+    xords: Vec<f64>,
+    kords: Vec<f64>,
+    /// The transform of 1024 values, forward and backward, laid out at the first call.
+    plans: Option<Option<(Plan4, Plan4)>>,
+}
+
+/// `seq.int(from, to, length.out = out.len())` for finite ends, as `seq_len_out`.
+fn seq_into(from: f64, to: f64, out: &mut [f64]) {
+    let lout = out.len();
+    if lout == 0 { return; }
+    out[0] = from;
+    if lout > 1 { out[lout - 1] = to; }
+    if lout > 2 {
+        let nint = (lout - 1) as f64;
+        let mut by = to - from;
+        if by.is_finite() {
+            by /= nint;
+            for i in 1..lout - 1 { out[i] = from + i as f64 * by; }
+        } else {
+            let by = (to / nint - from / nint) / 4.0;
+            let f4 = from / 4.0;
+            for i in 1..lout - 1 { out[i] = (f4 + i as f64 * by) * 4.0; }
+        }
+    }
+}
+
+/// `density(x, Bandwidth::Value(bw), Some(weights), 512, 3.0)` for a caller that takes many
+/// estimates: the same bits, warnings and errors, with the points and the estimate left in
+/// `work.x` and `work.y`. It does the same arithmetic in the same order as `density`, but
+/// keeps its buffers, transforms in place with the butterflies and rotations of the transform
+/// laid out once (`fft::Plan4`), computes the kernel ordinates once for the two
+/// halves that mirror each other (the ordinate at -v is the ordinate at v), and finds the
+/// intervals of the interpolation by walking along the points instead of bisecting. All of
+/// this only on input on which `density` neither warns in `approx` nor stops, which is seen
+/// before anything is left out; on any other input it calls `density` itself.
+pub fn density_again(x: &[f64], bw: f64, weights: &[f64], work: &mut DensityWork) -> Warned<Result<(), String>> {
+    let mut warnings: Vec<String> = Vec::new();
+    if again(x, bw, weights, work, &mut warnings) { return Warned { value: Ok(()), warnings }; }
+    let d = density(x, Bandwidth::Value(bw), Some(weights), 512, 3.0);
+    Warned { value: d.value.map(|d| { work.x = d.x; work.y = d.y; }), warnings: d.warnings }
+}
+
+/// False when the input is not of the ordinary kind: nothing was done that counts (the
+/// warnings are then dropped by the caller, who starts again with `density`).
+fn again(x: &[f64], bw: f64, weights: &[f64], work: &mut DensityWork, warnings: &mut Vec<String>) -> bool {
+    const N: usize = 512;
+    let cut = 3.0;
+    if x.is_empty() || weights.len() != x.len() { return false; }
+    if !x.iter().all(|v| v.is_finite()) { return false; }
+    if !weights.iter().all(|v| v.is_finite()) || weights.iter().any(|&v| v < 0.0) { return false; }
+    let wsum = sum(weights, false);
+    let tot_mass = 1.0;
+    let warn_weights = !(wsum == 1.0 || (1.0 - wsum).abs() / 1.0 <= f64::EPSILON.sqrt());
+    if !bw.is_finite() { return false; }
+    let bw = 1.0 * bw;
+    if bw <= 0.0 { return false; }
+    let from = min(x, false).value - cut * bw;
+    let to = max(x, false).value + cut * bw;
+    if !from.is_finite() || !to.is_finite() { return false; }
+    let lo = from - 4.0 * bw;
+    let up = to + 4.0 * bw;
+    if !(2.0 * (up - lo)).is_finite() || !lo.is_finite() || !up.is_finite() { return false; }
+    // the points of the binned estimate must be ascending without ties, or approx() speaks
+    work.xords.resize(N, 0.0);
+    seq_into(lo, up, &mut work.xords);
+    if work.xords.windows(2).any(|w| !(w[0] < w[1])) { return false; }
+
+    // this bins weighted distances (BinDist), into the real parts of the pairs
+    let zy = &mut work.zy;
+    zy.clear();
+    zy.resize(4 * N + 2, 0.0);
+    {
+        let ixmin = 0i64;
+        let ixmax = N as i64 - 2;
+        let xdelta = (up - lo) / (N as f64 - 1.0);
+        for i in 0..x.len() {
+            let xpos = (x[i] - lo) / xdelta;
+            if xpos > i32::MAX as f64 || xpos < i32::MIN as f64 || xpos.is_nan() { continue; }
+            let ix = xpos.floor() as i64;
+            let fx = xpos - ix as f64;
+            let wi = weights[i];
+            if ixmin <= ix && ix <= ixmax {
+                zy[2 * ix as usize] += (1.0 - fx) * wi;
+                zy[2 * (ix as usize + 1)] += fx * wi;
+            } else if ix == -1 {
+                zy[0] += fx * wi;
+            } else if ix == ixmax + 1 {
+                zy[2 * ix as usize] += (1.0 - fx) * wi;
+            }
+        }
+        for i in 0..2 * N { zy[2 * i] *= tot_mass; }
+    }
+    // the kernel ordinates at seq.int(0, 2 * (up - lo), length.out = 2 * n), the upper half
+    // mirrored: kords[i] = -kords[2 n - i], and dnorm is even
+    work.kords.resize(2 * N, 0.0);
+    seq_into(0.0, 2.0 * (up - lo), &mut work.kords);
+    let zk = &mut work.zk;
+    zk.clear();
+    zk.resize(4 * N + 2, 0.0);
+    for i in 0..=N { zk[2 * i] = dnorm0(work.kords[i], bw); }
+    for i in (N + 1)..(2 * N) { zk[2 * i] = zk[2 * (2 * N - i)]; }
+    let plans = work.plans.get_or_insert_with(|| Plan4::new(2 * N, false).zip(Plan4::new(2 * N, true)));
+    match plans {
+        Some((forward, _)) => { forward.run(zy); forward.run(zk); }
+        None => if fft_pairs(zy, 2 * N, false).is_err() || fft_pairs(zk, 2 * N, false).is_err() { return false; },
+    }
+    // fft(y) * Conj(fft(kords))
+    for i in 0..2 * N {
+        let (re, im) = cmul(zy[2 * i], zy[2 * i + 1], zk[2 * i], -zk[2 * i + 1]);
+        zy[2 * i] = re;
+        zy[2 * i + 1] = im;
+    }
+    match plans {
+        Some((_, backward)) => backward.run(zy),
+        None => if fft_pairs(zy, 2 * N, true).is_err() { return false; },
+    }
+    // pmax.int(0, Re(kords)[1:n] / length(y)): a NaN stays, and approx() then speaks
+    let len_y = (2 * N) as f64;
+    let kords = &mut work.kords;
+    kords.truncate(N);
+    for i in 0..N {
+        let t = zy[2 * i] / len_y;
+        if t.is_nan() { return false; }
+        kords[i] = if t > 0.0 { t } else { 0.0 };
+    }
+    work.x.resize(N, 0.0);
+    seq_into(from, to, &mut work.x);
+    // approx(xords, kords, xout)$y: the interval of a point is the one the bisection of
+    // approx1 ends in, the last point not above it (the last interval for the last point)
+    work.y.resize(N, 0.0);
+    let xs = &work.xords;
+    let mut at = 0usize;
+    for (out, &v) in work.y.iter_mut().zip(work.x.iter()) {
+        if v.is_nan() || v < xs[at] || v < xs[0] || v > xs[N - 1] { *out = if v.is_nan() { v } else { approx1(v, xs, kords) }; continue; }
+        while at + 1 < N - 1 && xs[at + 1] <= v { at += 1; }
+        let (i, j) = (at, at + 1);
+        *out = if v == xs[j] { kords[j] } else if v == xs[i] { kords[i] } else { kords[i] + (kords[j] - kords[i]) * ((v - xs[i]) / (xs[j] - xs[i])) };
+    }
+    if warn_weights { warnings.push("sum(weights) != 1  -- will not get true density".to_string()); }
+    true
 }

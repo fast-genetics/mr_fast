@@ -41,14 +41,49 @@ impl Default for Parameters {
 }
 pub fn default_parameters() -> Parameters { Parameters::default() }
 
+/// How a call may be organised. Nothing of it changes one bit of a result, a warning or an
+/// error: `plain` is the code that follows the originals line by line on one thread, without
+/// any shortcut, and every shortcut is tested against it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Speed {
+    pub plain: bool,
+    pub threads: usize,
+}
+impl Speed {
+    pub fn plain() -> Speed { Speed { plain: true, threads: 1 } }
+    pub fn new(plain: bool, threads: usize) -> Speed { if plain { Speed::plain() } else { Speed { plain: false, threads: threads.max(1) } } }
+}
+
 /// The random stream and the warnings of a call.
 pub struct Ctx<'a> {
     pub rng: &'a mut Rng,
     pub warnings: Vec<String>,
+    /// The shortcuts that keep the result may be taken, on up to `threads` threads.
+    pub(crate) fast: bool,
+    pub(crate) threads: usize,
+    /// How many of the other threads have no call of their own left (`plan`): a call that
+    /// is run beside them and uses threads itself takes those.
+    pub(crate) idle: Option<&'a std::sync::atomic::AtomicUsize>,
+    /// Some when the call is only laid out (`plan`): the uniform numbers the method takes
+    /// from the stream are counted, nothing is drawn and nothing is computed.
+    pub(crate) count: Option<u64>,
+    /// Set while counting by a method that uses the threads itself and is run alone.
+    pub(crate) heavy: bool,
+    pub(crate) plan: crate::plan::Plan,
 }
 impl<'a> Ctx<'a> {
-    pub fn new(rng: &'a mut Rng) -> Ctx<'a> { Ctx { rng, warnings: Vec::new() } }
+    /// The plain path.
+    pub fn new(rng: &'a mut Rng) -> Ctx<'a> { Ctx::with(rng, crate::plan::Plan::Direct) }
+    pub(crate) fn with(rng: &'a mut Rng, plan: crate::plan::Plan) -> Ctx<'a> {
+        Ctx { rng, warnings: Vec::new(), fast: false, threads: 1, idle: None, count: None, heavy: false, plan }
+    }
     pub fn warn<S: Into<String>>(&mut self, m: S) { self.warnings.push(m.into()); }
+    /// The method is asked what it would draw, not for its result.
+    pub(crate) fn counting(&self) -> bool { self.count.is_some() }
+    /// The threads the method may use now.
+    pub(crate) fn threads_now(&self) -> usize {
+        match self.idle { Some(idle) => (1 + idle.load(std::sync::atomic::Ordering::Relaxed)).min(self.threads), None => self.threads }
+    }
 }
 
 /// The list a method returns. `q` is (Q, Q_df, Q_pval), `egger` is (b_i, se_i, pval_i) and
@@ -69,6 +104,16 @@ impl MethodResult {
     pub fn na() -> MethodResult { MethodResult { b: NA, se: NA, pval: NA, nsnp: NA, q: None, egger: None, adj: None } }
     pub fn na_q() -> MethodResult { MethodResult { q: Some([NA; 3]), ..MethodResult::na() } }
     fn new(b: f64, se: f64, pval: f64, nsnp: f64) -> MethodResult { MethodResult { b, se, pval, nsnp, q: None, egger: None, adj: None } }
+}
+
+/// Every bit of a result, for the tests that hold a shortcut against the plain path.
+#[cfg(test)]
+pub(crate) fn bits(r: &MethodResult) -> Vec<Option<u64>> {
+    let mut v = vec![Some(r.b.to_bits()), Some(r.se.to_bits()), Some(r.pval.to_bits()), Some(r.nsnp.to_bits())];
+    for part in [r.q, r.egger, r.adj] {
+        match part { Some(x) => v.extend(x.iter().map(|y| Some(y.to_bits()))), None => v.push(None) }
+    }
+    v
 }
 
 pub type Method = fn(&[f64], &[f64], &[f64], &[f64], &Parameters, &mut Ctx) -> Result<MethodResult, String>;
@@ -210,6 +255,9 @@ pub fn mr_ivw_radial(_b_exp: &[f64], _b_out: &[f64], _se_exp: &[f64], _se_out: &
 /// `mr_two_sample_ml`.
 pub fn mr_two_sample_ml(b_exp: &[f64], b_out: &[f64], se_exp: &[f64], se_out: &[f64], _par: &Parameters, ctx: &mut Ctx) -> Result<MethodResult, String> {
     if n_complete(b_exp, b_out, se_exp, se_out) < 2 { return Ok(MethodResult::na_q()); }
+    // it draws nothing
+    if ctx.counting() { ctx.heavy = b_exp.len() >= crate::mr_ml::HEAVY; return Ok(MethodResult::na_q()); }
+    if ctx.fast { return crate::mr_ml::two_sample_ml(b_exp, b_out, se_exp, se_out, ctx); }
     let n = b_exp.len();
     let se_exp2: Vec<f64> = se_exp.iter().map(|&s| s * s).collect();
     let se_out2: Vec<f64> = se_out.iter().map(|&s| s * s).collect();
@@ -291,6 +339,15 @@ pub fn mr_egger_regression(b_exp: &[f64], b_out: &[f64], se_exp: &[f64], se_out:
 /// matrix(rnorm(nboot * nsnp, mean = rep(m, each = nboot), sd = rep(s, each = nboot)), nrow = nboot):
 /// column j holds the nboot draws of variant j. R warns when a value is NaN.
 pub(crate) fn rnorm_matrix(m: &[f64], s: &[f64], nboot: usize, ctx: &mut Ctx) -> Vec<f64> {
+    if let Some(count) = ctx.count.as_mut() {
+        // the layout: `rnorm` (src/nmath/rnorm.c) takes a normal number, which by inversion
+        // is two uniform numbers, unless it returns NaN or the mean itself
+        for j in 0..m.len() {
+            let no_draw = m[j].is_nan() || !s[j].is_finite() || s[j] < 0. || s[j] == 0. || !m[j].is_finite();
+            if !no_draw { *count += 2 * nboot as u64; }
+        }
+        return Vec::new();
+    }
     let mut out = Vec::with_capacity(nboot * m.len());
     let mut nan = false;
     for j in 0..m.len() {
@@ -326,6 +383,7 @@ pub fn mr_egger_regression_bootstrap(b_exp: &[f64], b_out: &[f64], se_exp: &[f64
     let weights = inv_sq(se_out);
     let mut xs_mat = rnorm_matrix(b_exp, se_exp, nboot, ctx);
     let mut ys_mat = rnorm_matrix(b_out, se_out, nboot, ctx);
+    if ctx.counting() { return Ok(MethodResult::na()); }
     for k in 0..xs_mat.len() {
         ys_mat[k] = mul(ys_mat[k], ops::sign(xs_mat[k]));
         xs_mat[k] = abs(xs_mat[k]);
@@ -370,6 +428,7 @@ pub fn weighted_median_bootstrap(b_exp: &[f64], b_out: &[f64], se_exp: &[f64], s
     let nsnp = b_exp.len();
     let b_exp_mat = rnorm_matrix(b_exp, se_exp, nboot, ctx);
     let b_out_mat = rnorm_matrix(b_out, se_out, nboot, ctx);
+    if ctx.counting() { return NA; }
     let ratio: Vec<f64> = (0..b_exp_mat.len()).map(|k| div(b_out_mat[k], b_exp_mat[k])).collect();
     let med: Vec<f64> = (0..nboot).map(|i| weighted_median(&row_of(&ratio, nboot, nsnp, i), weights, &mut ctx.warnings)).collect();
     stats::sd(&med, false)
@@ -577,10 +636,11 @@ pub(crate) fn rep_at(v: &Value, i: Option<usize>, n: usize) -> Value {
         },
     }
 }
-pub(crate) fn text_col(f: &Frame, name: &str) -> Result<Value, String> {
-    f.get(name).cloned().ok_or_else(|| not_ported(&format!("a table without the column {name}")))
+pub(crate) fn text_col<'a>(f: &'a Frame, name: &str) -> Result<&'a Value, String> {
+    f.get(name).ok_or_else(|| not_ported(&format!("a table without the column {name}")))
 }
 /// The four vectors of a table.
+#[derive(Clone)]
 pub(crate) struct Effects { pub b_exp: Vec<f64>, pub b_out: Vec<f64>, pub se_exp: Vec<f64>, pub se_out: Vec<f64> }
 impl Effects {
     pub(crate) fn of(dat: &Frame) -> Result<Effects, String> {
@@ -589,7 +649,14 @@ impl Effects {
     pub(crate) fn rows(&self, rows: &[usize]) -> Effects {
         Effects { b_exp: pick(&self.b_exp, rows), b_out: pick(&self.b_out, rows), se_exp: pick(&self.se_exp, rows), se_out: pick(&self.se_out, rows) }
     }
+    /// One call of a method. On the plain path it is made here and now. Otherwise the
+    /// calls of a function are first listed, then made on threads, then handed out in their
+    /// order (`plan`).
     pub(crate) fn call(&self, m: Method, par: &Parameters, ctx: &mut Ctx) -> Result<MethodResult, String> {
+        if let crate::plan::Plan::Direct = ctx.plan { return self.direct(m, par, ctx); }
+        crate::plan::call(self, m, par, ctx)
+    }
+    pub(crate) fn direct(&self, m: Method, par: &Parameters, ctx: &mut Ctx) -> Result<MethodResult, String> {
         m(&self.b_exp, &self.b_out, &self.se_exp, &self.se_out, par, ctx)
     }
 }
@@ -600,9 +667,13 @@ pub(crate) fn outcome(ctx: Ctx, value: Result<Value, String>) -> Outcome { Outco
 /// pairs in their order of first appearance, on the rows with `mr_keep`. The random stream
 /// runs through the pairs and the methods in this order.
 pub fn mr(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng) -> Outcome {
-    let mut ctx = Ctx::new(rng);
-    let value = mr_inner(dat, parameters, method_list, &mut ctx);
-    outcome(ctx, value)
+    mr_with(dat, parameters, method_list, rng, &Speed::plain()).0
+}
+/// The same with the shortcuts and the threads `speed` allows: the same value, warnings,
+/// error and state of the stream. The second value is a line for the user when the layout
+/// of the random stream did not check and the plain path was taken instead.
+pub fn mr_with(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
+    crate::plan::drive(rng, speed, &|ctx| mr_inner(dat, parameters, method_list, ctx))
 }
 
 fn mr_inner(dat: &Frame, parameters: &Parameters, method_list: &[&str], ctx: &mut Ctx) -> Result<Value, String> {
@@ -646,10 +717,10 @@ fn mr_inner(dat: &Frame, parameters: &Parameters, method_list: &[&str], ctx: &mu
         let live: Vec<usize> = (0..res.len()).filter(|&k| !(res[k].b.is_nan() && res[k].se.is_nan() && res[k].pval.is_nan())).collect();
         let m = live.len();
         let mut f = Frame::new();
-        f.push("id.exposure", rep_at(&text_col(dat, "id.exposure")?, Some(p.first), m));
-        f.push("id.outcome", rep_at(&text_col(dat, "id.outcome")?, Some(p.first), m));
-        f.push("outcome", rep_at(&text_col(dat, "outcome")?, Some(rows[0]), m));
-        f.push("exposure", rep_at(&text_col(dat, "exposure")?, Some(rows[0]), m));
+        f.push("id.exposure", rep_at(text_col(dat, "id.exposure")?, Some(p.first), m));
+        f.push("id.outcome", rep_at(text_col(dat, "id.outcome")?, Some(p.first), m));
+        f.push("outcome", rep_at(text_col(dat, "outcome")?, Some(rows[0]), m));
+        f.push("exposure", rep_at(text_col(dat, "exposure")?, Some(rows[0]), m));
         f.push("method", Value::Str(live.iter().map(|&k| used[k].clone()).collect(), None));
         f.push("nsnp", Value::dbl(live.iter().map(|&k| res[k].nsnp).collect()));
         f.push("b", Value::dbl(live.iter().map(|&k| res[k].b).collect()));

@@ -79,6 +79,13 @@ required
   --seed S          as set.seed(S). Required when a method draws random numbers (the medians,
                     the modes, the Egger bootstrap).
 
+how the work is organised (no result, warning, error or file depends on these)
+  --threads N       threads to use; default: as many as the process may use. The calls of the
+                    methods are laid out on R's one random stream first and then run side by
+                    side, each from the place in the stream where R would start it.
+  --plain           one thread and none of the shortcuts that keep the result: the code that
+                    follows the originals line by line, against which the shortcuts are tested
+
 mr()
   --mr true                 off (--mr false): only the analyses below are run
   --method-list LIST        methods separated by commas, in the order they are run; default
@@ -303,8 +310,8 @@ fn refs(v: &[String]) -> Vec<&str> { v.iter().map(|s| s.as_str()).collect() }
 fn owned(v: Vec<&str>) -> Vec<String> { v.into_iter().map(|s| s.to_string()).collect() }
 
 pub fn mr(argv: &[String], s: &mut Session) -> Result<(), String> {
-    let a = Args::parse(argv, &["dat", "out", "seed", "method-list", "nboot", "phi", "penk", "alpha", "heterogeneity-method-list", "single-method", "all-method", "leaveoneout-method"],
-        &["exact", "mr", "heterogeneity", "pleiotropy", "singlesnp", "leaveoneout", "directionality", "steiger-filtering"])?;
+    let a = Args::parse(argv, &["dat", "out", "seed", "method-list", "nboot", "phi", "penk", "alpha", "heterogeneity-method-list", "single-method", "all-method", "leaveoneout-method", "threads"],
+        &["exact", "mr", "heterogeneity", "pleiotropy", "singlesnp", "leaveoneout", "directionality", "steiger-filtering", "plain"])?;
     let (dat, out) = (a.need("dat")?, a.need("out")?);
     if !a.flag("exact", false) { return Err(NOT_EXACT.into()); }
     let run = |k: &str| a.flag(k, k == "mr");
@@ -328,6 +335,8 @@ pub fn mr(argv: &[String], s: &mut Session) -> Result<(), String> {
     let all_method = a.list("all-method").unwrap_or_else(|| owned(vec!["mr_ivw", "mr_egger_regression"]));
     let loo = a.get("leaveoneout-method").unwrap_or("mr_ivw").to_string();
     let seed = a.seed()?;
+    // how the calls are organised: it changes no result, no message and no file
+    let speed = mr_tsmr::mr::Speed::new(a.plain(), a.threads()?);
     if seed.is_none() {
         let mut used: Vec<&str> = Vec::new();
         if run("mr") { used.extend(refs(&method_list)); }
@@ -344,22 +353,26 @@ pub fn mr(argv: &[String], s: &mut Session) -> Result<(), String> {
     // set.seed(S); without a seed no call draws
     let mut rng = Rng::set_seed(seed.unwrap_or(0));
     if run("mr") {
-        let o = mr_tsmr::mr::mr(&dat, &par, &refs(&method_list), &mut rng);
+        let (o, note) = mr_tsmr::mr::mr_with(&dat, &par, &refs(&method_list), &mut rng, &speed);
+        if let Some(n) = note { s.say(&n); }
         emit(s, "mr(dat, parameters, method_list)", o, &format!("{out}.mr.tsv"))?;
     }
     if run("heterogeneity") {
-        let o = mr_tsmr::sensitivity::mr_heterogeneity(&dat, &par, &refs(&het_list), &mut rng);
+        let (o, note) = mr_tsmr::sensitivity::mr_heterogeneity_with(&dat, &par, &refs(&het_list), &mut rng, &speed);
+        if let Some(n) = note { s.say(&n); }
         emit(s, "mr_heterogeneity(dat, parameters, method_list)", o, &format!("{out}.heterogeneity.tsv"))?;
     }
     if run("pleiotropy") {
         emit(s, "mr_pleiotropy_test(dat)", mr_tsmr::sensitivity::mr_pleiotropy_test(&dat), &format!("{out}.pleiotropy.tsv"))?;
     }
     if run("singlesnp") {
-        let o = mr_tsmr::sensitivity::mr_singlesnp(&dat, &par, &single, &refs(&all_method), &mut rng);
+        let (o, note) = mr_tsmr::sensitivity::mr_singlesnp_with(&dat, &par, &single, &refs(&all_method), &mut rng, &speed);
+        if let Some(n) = note { s.say(&n); }
         emit(s, "mr_singlesnp(dat, parameters, single_method, all_method)", o, &format!("{out}.singlesnp.tsv"))?;
     }
     if run("leaveoneout") {
-        let o = mr_tsmr::sensitivity::mr_leaveoneout(&dat, &par, &loo, &mut rng);
+        let (o, note) = mr_tsmr::sensitivity::mr_leaveoneout_with(&dat, &par, &loo, &mut rng, &speed);
+        if let Some(n) = note { s.say(&n); }
         emit(s, "mr_leaveoneout(dat, parameters, method)", o, &format!("{out}.leaveoneout.tsv"))?;
     }
     if run("directionality") {

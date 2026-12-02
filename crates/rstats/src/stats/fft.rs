@@ -646,3 +646,283 @@ pub fn fft(re: &[f64], im: &[f64], inverse: bool) -> Result<(Vec<f64>, Vec<f64>)
     fftmx(&mut z, n as i64, if inverse { 2 } else { -2 }, &mut f);
     Ok(((0..n).map(|i| z[2 * i]).collect(), (0..n).map(|i| z[2 * i + 1]).collect()))
 }
+
+/// `fft` in place, for a caller that keeps its buffer: `z` holds the `n` complex values as
+/// (real, imaginary) pairs, followed by two elements of room, as `fft` lays them out before it
+/// calls `fftmx`. The same call of `fftmx`, so the same bits; `n` must be above 1.
+pub(crate) fn fft_pairs(z: &mut [f64], n: usize, inverse: bool) -> Result<(), String> {
+    assert!(n > 1 && z.len() == 2 * n + 2, "fft_pairs: the buffer of n pairs and two more");
+    let mut f = match fft_factor(n as i64) { Some(f) if f.maxf != 0 => f, _ => return Err("fft factorization error".to_string()) };
+    fftmx(z, n as i64, if inverse { 2 } else { -2 }, &mut f);
+    Ok(())
+}
+
+/// One run of the innermost loop of the factor-4 transform of `fftmx` (from label L150 back
+/// to it): the butterflies at kk, kk + 4 kspan, ... up to nt, all with the same rotation.
+#[derive(Clone, Copy, Debug)]
+struct Group { kk: usize, kspan: usize, rotate: bool, c1: f64, s1: f64, c2: f64, s2: f64, c3: f64, s3: f64 }
+
+/// `fftmx` for a length whose factors are all 4 (512 points of `density` are 1024 = 4^5
+/// values), laid out once and then run many times. Which butterflies `fftmx` computes, in
+/// which order, with which rotations, and which values its permutation swaps, depends on
+/// the length and the direction alone, not on the data. `Plan4::new` goes through the
+/// control flow of `fftmx` (the labels of the factor of 4, and the permutation for square
+/// factors) with the same statements for the rotations, and writes down the runs of
+/// butterflies and the swaps instead of doing them; `run` then does them on the data, each
+/// butterfly with the statements of `fftmx`. The bits are those of `fftmx`; a test holds
+/// one against the other.
+#[derive(Clone, Debug)]
+pub(crate) struct Plan4 { n: usize, forward: bool, groups: Vec<Group>, swaps: Vec<(u32, u32)> }
+
+impl Plan4 {
+    /// None when the length is not of this kind (`fft_pairs` then does the work).
+    pub(crate) fn new(n: usize, inverse: bool) -> Option<Plan4> {
+        if n <= 1 { return None; }
+        let f = fft_factor(n as i64)?;
+        let (m, kt) = (f.m, f.kt);
+        if f.maxf != 4 || (0..m as usize).any(|i| f.nfac[i] != 4) || 2 * kt + 1 < m || kt == 0 { return None; }
+        let nfac = &f.nfac;
+        let isn: i64 = if inverse { 2 } else { -2 };
+        let mut groups: Vec<Group> = Vec::new();
+
+        // ---- the transform: `fftmx` from its start to label Fin, for factors of 4 ----
+        let (ntot, nspan) = (n as i64, n as i64);
+        let (mut c1, mut c2, mut c3) = (0.0f64, 0.0f64, 0.0f64);
+        let (mut s1, mut s2, mut s3) = (0.0f64, 0.0f64, 0.0f64);
+        let (mut cd, mut sd, mut dr) = (0.0f64, 0.0f64, 0.0f64);
+        let mut kk: i64 = 0;
+        let mut mm = 0i64;
+        let inc = isn.abs();
+        let nt = inc * ntot;
+        let ks = inc * nspan;
+        let mut rad = std::f64::consts::FRAC_PI_4;
+        if isn <= 0 { rad = -rad; }
+        let mut kspan = ks;
+        let jc = ks / n as i64;
+        let lim = 32;
+        let klim = lim * jc;
+        let mut i: i64 = 0;
+        #[derive(Clone, Copy, PartialEq)]
+        enum L { Start, L120, L130, L140, L150, L170, L200, Fin }
+        let mut at_label = L::Start;
+        loop {
+            match at_label {
+                L::Start => {
+                    dr = (8.0 * jc as f64) / kspan as f64;
+                    cd = (0.5 * dr * rad).sin();
+                    cd = 2.0 * cd * cd;
+                    sd = (dr * rad).sin();
+                    kk = 1;
+                    i += 1;
+                    // L110: every factor is 4
+                    if nfac[(i - 1) as usize] != 4 { return None; }
+                    kspan /= 4;
+                    at_label = L::L120;
+                }
+                L::L120 => {
+                    c1 = 1.0;
+                    s1 = 0.0;
+                    mm = kspan.min(klim);
+                    at_label = L::L150;
+                }
+                L::L130 => {
+                    c2 = c1 - (cd * c1 + sd * s1);
+                    s1 = (sd * c1 - cd * s1) + s1;
+                    c1 = c2;
+                    at_label = L::L140;
+                }
+                L::L140 => {
+                    c2 = c1 * c1 - s1 * s1;
+                    s2 = c1 * s1 * 2.0;
+                    c3 = c2 * c1 - s2 * s1;
+                    s3 = c2 * s1 + s2 * c1;
+                    at_label = L::L150;
+                }
+                L::L150 => {
+                    // the butterflies at kk, kk + 4 kspan, ...: written down, not done
+                    groups.push(Group { kk: kk as usize, kspan: kspan as usize, rotate: s1 != 0.0, c1, s1, c2, s2, c3, s3 });
+                    loop {
+                        let k3 = kk + 3 * kspan;
+                        kk = k3 + kspan;
+                        if kk > nt { break; }
+                    }
+                    at_label = L::L170;
+                }
+                L::L170 => {
+                    kk = kk - nt + jc;
+                    if kk <= mm { at_label = L::L130; continue; }
+                    if kk < kspan { at_label = L::L200; continue; }
+                    kk = kk - kspan + inc;
+                    if kk <= jc { at_label = L::L120; continue; }
+                    at_label = if kspan == jc { L::Fin } else { L::Start };
+                }
+                L::L200 => {
+                    s1 = ((kk - 1) / jc) as f64 * dr * rad;
+                    c1 = s1.cos();
+                    s1 = s1.sin();
+                    mm = kspan.min(mm + klim);
+                    at_label = L::L140;
+                }
+                L::Fin => break,
+            }
+        }
+
+        // ---- the permutation for square factors of n: the swaps, written down ----
+        let mut swaps: Vec<(u32, u32)> = Vec::new();
+        let mut np = vec![0i64; f.maxp.max(2) as usize + 2];
+        np[1] = ks;
+        let mut k = kt + kt + 1;
+        if m < k { k -= 1; }
+        np[(k + 1) as usize] = jc;
+        let mut j = 1;
+        while j < k {
+            np[(j + 1) as usize] = np[j as usize] / nfac[(j - 1) as usize];
+            np[k as usize] = np[(k + 1) as usize] * nfac[(j - 1) as usize];
+            j += 1;
+            k -= 1;
+        }
+        kspan = np[2];
+        kk = jc + 1;
+        let mut k2 = kspan + 1;
+        j = 1;
+        let mut swap = true;
+        loop {
+            if swap {
+                loop {
+                    swaps.push((kk as u32 - 1, k2 as u32 - 1));
+                    kk += inc;
+                    k2 += kspan;
+                    if k2 >= ks { break; }
+                }
+            }
+            loop {
+                k2 -= np[j as usize];
+                j += 1;
+                k2 += np[(j + 1) as usize];
+                if k2 <= np[j as usize] { break; }
+            }
+            j = 1;
+            let mut to370 = false;
+            loop {
+                if kk < k2 { to370 = true; break; }
+                kk += inc;
+                k2 += kspan;
+                if k2 >= ks { break; }
+            }
+            if to370 { swap = true; continue; }
+            if kk < ks { swap = false; continue; }
+            break;
+        }
+        // L440: with 2 kt + 1 >= m there is no permutation for square-free factors
+        Some(Plan4 { n, forward: !inverse, groups, swaps })
+    }
+
+    /// The transform of the `n` pairs in `z` (laid out as for `fft_pairs`), in place.
+    pub(crate) fn run(&self, z: &mut [f64]) {
+        assert!(z.len() == 2 * self.n + 2, "Plan4: the buffer of n pairs and two more");
+        let nt = 2 * self.n;
+        for g in &self.groups {
+            let Group { kspan, rotate, c1, s1, c2, s2, c3, s3, .. } = *g;
+            let mut kk = g.kk;
+            while kk <= nt {
+                // a[k] is z[k - 1] and b[k] is z[k], as in `fftmx`
+                let k1 = kk + kspan;
+                let k2 = k1 + kspan;
+                let k3 = k2 + kspan;
+                let (a0, a1, a2, a3) = (z[kk - 1], z[k1 - 1], z[k2 - 1], z[k3 - 1]);
+                let (b0, b1, b2, b3) = (z[kk], z[k1], z[k2], z[k3]);
+                let mut akp = a0 + a2;
+                let mut akm = a0 - a2;
+                let mut ajp = a1 + a3;
+                let ajm = a1 - a3;
+                z[kk - 1] = akp + ajp;
+                ajp = akp - ajp;
+                let mut bkp = b0 + b2;
+                let mut bkm = b0 - b2;
+                let mut bjp = b1 + b3;
+                let bjm = b1 - b3;
+                z[kk] = bkp + bjp;
+                bjp = bkp - bjp;
+                if self.forward {
+                    // L180
+                    akp = akm + bjm;
+                    akm -= bjm;
+                    bkp = bkm - ajm;
+                    bkm += ajm;
+                } else {
+                    akp = akm - bjm;
+                    akm += bjm;
+                    bkp = bkm + ajm;
+                    bkm -= ajm;
+                }
+                if rotate {
+                    // L160
+                    z[k1 - 1] = akp * c1 - bkp * s1;
+                    z[k1] = akp * s1 + bkp * c1;
+                    z[k2 - 1] = ajp * c2 - bjp * s2;
+                    z[k2] = ajp * s2 + bjp * c2;
+                    z[k3 - 1] = akm * c3 - bkm * s3;
+                    z[k3] = akm * s3 + bkm * c3;
+                } else {
+                    // L190
+                    z[k1 - 1] = akp;
+                    z[k1] = bkp;
+                    z[k2 - 1] = ajp;
+                    z[k2] = bjp;
+                    z[k3 - 1] = akm;
+                    z[k3] = bkm;
+                }
+                kk = k3 + kspan;
+            }
+        }
+        for &(i, j) in &self.swaps {
+            z.swap(i as usize, j as usize);
+            z.swap(i as usize + 1, j as usize + 1);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The laid-out transform against `fftmx`, in both directions, for the lengths of this
+    /// kind, on values of every size, zeros of both signs, infinities and NaN.
+    #[test]
+    fn plan4_is_fftmx() {
+        let mut state = 0x853C_49E6_748F_EA9Bu64;
+        let mut next = || { state ^= state << 13; state ^= state >> 7; state ^= state << 17; state };
+        let mut seen = 0;
+        for n in [16usize, 64, 256, 1024, 4096] {
+            for inverse in [false, true] {
+                let plan = Plan4::new(n, inverse).expect("a power of 4 above 4");
+                for round in 0..40 {
+                    let mut z = vec![0.0f64; 2 * n + 2];
+                    for v in z[..2 * n].iter_mut() {
+                        let u = next();
+                        *v = match round % 8 {
+                            0 => (u >> 11) as f64 / (1u64 << 53) as f64 - 0.5,
+                            1 => if u % 7 == 0 { (u >> 11) as f64 } else { 0.0 },
+                            2 => if u % 5 == 0 { -0.0 } else { 0.0 },
+                            3 => f64::from_bits(u & 0x7FEF_FFFF_FFFF_FFFF | (u & 1) << 63),
+                            4 => if u % 301 == 0 { f64::INFINITY } else if u % 307 == 0 { f64::NAN } else { (u % 1000) as f64 },
+                            5 => f64::from_bits(u % (1u64 << 52)),
+                            6 => if u % 2 == 0 { 1e300 } else { -1e300 },
+                            _ => ((u % 2001) as f64 - 1000.0) * 1e-3,
+                        };
+                    }
+                    // only the real parts, as the first transforms of `density` have them
+                    if round >= 32 { for i in 0..n { z[2 * i + 1] = 0.0; } }
+                    let mut want = z.clone();
+                    fft_pairs(&mut want, n, inverse).expect("fft");
+                    plan.run(&mut z);
+                    assert_eq!(want.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), z.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "n {n}, inverse {inverse}, round {round}");
+                    seen += 1;
+                }
+            }
+        }
+        assert_eq!(seen, 400);
+        // lengths that are not of this kind
+        for n in [1usize, 2, 4, 8, 12, 32, 100, 512, 2048] { assert!(Plan4::new(n, false).is_none(), "{n}"); }
+    }
+}

@@ -17,7 +17,7 @@ pub enum Mode { Simple = 0, Weighted = 1, Penalised = 2, SimpleNome = 3, Weighte
 
 /// `beta(BetaIV.in, seBetaIV.in, phi)` of `mr_mode`: the place of the highest density of
 /// the ratios, weighted by 1/se^2, with the bandwidth of the modified Silverman rule.
-fn beta(ratio: &[f64], se: &[f64], phi: f64, warnings: &mut Vec<String>) -> Result<f64, String> {
+pub(crate) fn beta(ratio: &[f64], se: &[f64], phi: f64, warnings: &mut Vec<String>) -> Result<f64, String> {
     // s <- 0.9 * (min(sd(BetaIV.in), mad(BetaIV.in))) / length(BetaIV.in)^(1 / 5)
     let lo = stats::min(&[stats::sd(ratio, false), stats::mad(ratio, false)], false).value;
     let s = div(mul(0.9, lo), r_pow(ratio.len() as f64, 1.0 / 5.0));
@@ -35,7 +35,7 @@ fn beta(ratio: &[f64], se: &[f64], phi: f64, warnings: &mut Vec<String>) -> Resu
 }
 
 /// The estimator that penalises each variant against the weighted mode.
-fn beta_penalised(ratio: &[f64], weights: &[f64], weighted_mode: f64, par: &Parameters, warnings: &mut Vec<String>) -> Result<f64, String> {
+pub(crate) fn beta_penalised(ratio: &[f64], weights: &[f64], weighted_mode: f64, par: &Parameters, warnings: &mut Vec<String>) -> Result<f64, String> {
     let pen = penalised_weights(weights, ratio, weighted_mode, par.penk);
     let se = ops::sqrt_vec(&pen.iter().map(|&w| div(1.0, w)).collect::<Vec<f64>>(), warnings);
     beta(ratio, &se, par.phi, warnings)
@@ -63,6 +63,13 @@ pub fn mr_mode(b_exp: &[f64], b_out: &[f64], se_exp: &[f64], se_out: &[f64], par
     let ones = vec![1.0f64; n];
     let weights: Vec<f64> = se1.iter().map(|&s| div(1.0, sq(s))).collect();
 
+    if ctx.counting() {
+        // the layout: what the two matrices of boot() take from the stream. The estimates
+        // before them draw nothing, and an error of theirs stops everything after it.
+        rnorm_matrix(&ratio, &se1, nboot, ctx);
+        rnorm_matrix(&ratio, &se2, nboot, ctx);
+        return Ok(MethodResult::na());
+    }
     let w = &mut ctx.warnings;
     let simple = beta(&ratio, &ones, phi, w)?;
     let weighted = beta(&ratio, &se1, phi, w)?;
@@ -73,6 +80,15 @@ pub fn mr_mode(b_exp: &[f64], b_out: &[f64], se_exp: &[f64], se_out: &[f64], par
     // boot(): the replicates of the ratios, then of the NOME ratios
     let boot_mat = rnorm_matrix(&ratio, &se1, nboot, ctx);
     let boot_nome_mat = rnorm_matrix(&ratio, &se2, nboot, ctx);
+    if ctx.fast {
+        // the replicates of the one estimator that is returned
+        let k = which as usize;
+        let col = crate::mode_fast::column(&crate::mode_fast::Boot { ratios: &boot_mat, nome: &boot_nome_mat, nboot, n, ones: &ones, se1: &se1, se2: &se2, weights: &weights, par }, which, &mut ctx.warnings)?;
+        let se = if nboot == 0 { NA } else { stats::mad(&col, false) };
+        let b = beta_mode[k];
+        let pval = two_pt_upper(abs(div(b, se)), n as f64 - 1.0);
+        return Ok(MethodResult { b, se, pval, nsnp: n as f64, q: None, egger: None, adj: None });
+    }
     let mut cols: [Vec<f64>; 5] = Default::default();
     for i in 0..nboot {
         let bi = row_of(&boot_mat, nboot, n, i);
