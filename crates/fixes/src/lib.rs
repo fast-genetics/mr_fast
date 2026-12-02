@@ -61,6 +61,8 @@ fixes! {
     // MR-PRESSO.
     PRESSO_SAMPLE_ONE = "presso-sample-one", "presso",
         "with one variant left that is not an outlier, that variant is drawn";
+    PRESSO_CORRECTED_ESTIMATE = "presso-corrected-estimate", "presso",
+        "the outlier-corrected estimate is given when outliers were found, with or without the distortion test";
     // ieugwasr.
     CLUMP_NAMES = "clump-names", "clump",
         "index variants whose names read as numbers or logical values are kept";
