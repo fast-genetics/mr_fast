@@ -314,26 +314,29 @@ pub fn directionality_test_fixes(dat: &Frame, fixes: Fixes) -> Corrected {
     let value = directionality_inner(dat, fixes, &mut warnings, &mut notes);
     Corrected { outcome: Outcome { warnings, value }, notes, layout: None }
 }
-/// `steiger-r-from-beta`. A p-value of 0 holds no F statistic, and `get_r_from_pn` gives such
-/// a variant no r (`P-value of 0 cannot be converted to R value`). The same R2 follows from
-/// the effect and its standard error: `get_r_from_pn` computes `Fval <- qf(p, 1, n - 1,
-/// lower.tail = FALSE); R2 <- Fval / (n - 2 + Fval)`, and `get_r_from_bsen`, which
-/// `steiger_filtering` uses, `Fval <- (b / se)^2; R2 <- Fval / (n - 2 + Fval)`.
+/// `steiger-r-from-beta`. `mr_steiger` computes an r that is not given from the p-value:
+/// `get_r_from_pn` has `Fval <- qf(p, 1, n - 1, lower.tail = FALSE); R2 <- Fval / (n - 2 +
+/// Fval)`. `get_r_from_bsen`, which `steiger_filtering` uses since 2021, has the same R2 with
+/// `Fval <- (b / se)^2`. The two agree only as far as the table's p-value is the p-value of
+/// its beta and se, and a p-value of 0 holds no F statistic at all. This is a choice of
+/// method, the one the package made for `steiger_filtering` and not for this function.
 ///
-/// For the variants of one trait whose r is not given and whose p-value is exactly 0, `r`
-/// gets `get_r_from_bsen(beta, se, n)` where beta, se and n are finite, se is above 0 and the
-/// r is a finite number. It is then an r that is given: `mr_steiger` does not compute it
-/// from p and does not warn. Its sign is that of beta; `mr_steiger` takes `abs()` first.
-/// Returns how many variants got one.
-fn r_from_beta(r: &mut [f64], p: &[f64], n: &[f64], beta: Option<&[f64]>, se: Option<&[f64]>) -> usize {
-    let (Some(beta), Some(se)) = (beta, se) else { return 0 };
+/// For the variants of one trait whose r is not given, `r` gets `get_r_from_bsen(beta, se,
+/// n)` where beta, se and n are finite, se is above 0 and the r is a finite number. It is
+/// then an r that is given: `mr_steiger` does not compute it from p. Its sign is that of
+/// beta; `mr_steiger` takes `abs()` first. The rule is per variant: a variant for which it
+/// cannot be done keeps the original's way. Returns how many variants got an r, and how many
+/// without a given r did not.
+fn r_from_beta(r: &mut [f64], n: &[f64], beta: Option<&[f64]>, se: Option<&[f64]>) -> (usize, usize) {
+    let missing = r.iter().filter(|v| v.is_nan()).count();
+    let (Some(beta), Some(se)) = (beta, se) else { return (0, missing) };
     let mut filled = 0;
     for i in 0..r.len() {
-        if !(r[i].is_nan() && p[i] == 0.0 && beta[i].is_finite() && se[i].is_finite() && se[i] > 0.0 && n[i].is_finite()) { continue; }
+        if !(r[i].is_nan() && beta[i].is_finite() && se[i].is_finite() && se[i] > 0.0 && n[i].is_finite()) { continue; }
         let got = get_r_from_bsen(&[beta[i]], &[se[i]], &[n[i]], &mut Vec::new())[0];
         if got.is_finite() { r[i] = got; filled += 1; }
     }
-    filled
+    (filled, missing - filled)
 }
 
 fn directionality_inner(dat: &Frame, fixes: Fixes, warnings: &mut Vec<String>, notes: &mut Vec<String>) -> Result<Value, String> {
@@ -361,15 +364,28 @@ fn directionality_inner(dat: &Frame, fixes: Fixes, warnings: &mut Vec<String>, n
         let pick = |v: &[f64]| -> Vec<f64> { p.rows.iter().map(|&i| v[i]).collect() };
         let mut own: Vec<String> = Vec::new();
         let (pe, po, mut re, mut ro) = (pick(&p_exp), pick(&p_out), pick(&r_exp), pick(&r_out));
-        if let (true, Some(ne), Some(no)) = (from_beta, &size_exp, &size_out) {
+        let (ne, no) = (frame_ops::take(n_exp, &p.rows), frame_ops::take(n_out, &p.rows));
+        let mut filled = None;
+        if let (true, Some(se_n), Some(so_n)) = (from_beta, &size_exp, &size_out) {
             let part = |v: &Option<Vec<f64>>| v.as_ref().map(|v| pick(v));
-            let k_exp = r_from_beta(&mut re, &pe, &pick(ne), part(&b_exp).as_deref(), part(&se_exp).as_deref());
-            let k_out = r_from_beta(&mut ro, &po, &pick(no), part(&b_out).as_deref(), part(&se_out).as_deref());
-            if k_exp + k_out > 0 {
-                own.push(note(STEIGER_R_FROM_BETA, &format!("{k_exp} variant(s) at the exposure and {k_out} at the outcome have a p-value of 0 and get their r from beta, se and sample size; the original gives them no r (P-value of 0 cannot be converted to R value)")));
+            let k_exp = r_from_beta(&mut re, &pick(se_n), part(&b_exp).as_deref(), part(&se_exp).as_deref());
+            let k_out = r_from_beta(&mut ro, &pick(so_n), part(&b_out).as_deref(), part(&se_out).as_deref());
+            if k_exp.0 + k_out.0 > 0 { filled = Some((k_exp, k_out)); }
+        }
+        let mut w = Vec::new();
+        let mut later: Vec<String> = Vec::new();
+        let b = mr_steiger_fixes(&pe, &po, &ne, &no, &re, &ro, fixes, &mut w, &mut later);
+        if let Some((k_exp, k_out)) = filled {
+            // the note is given where the pair comes out otherwise than without this change
+            let mut other_w = Vec::new();
+            let other = mr_steiger_fixes(&pe, &po, &ne, &no, &pick(&r_exp), &pick(&r_out), fixes, &mut other_w, &mut Vec::new());
+            let bits = |v: &Result<Steiger, String>| v.clone().map(|s| (s.r2_exp.to_bits(), s.r2_out.to_bits(), s.correct_causal_direction, s.steiger_test.to_bits()));
+            if bits(&other) != bits(&b) || other_w != w {
+                own.push(note(STEIGER_R_FROM_BETA, &format!("{} variant(s) at the exposure and {} at the outcome get their r from beta, se and sample size, where the original takes it from the p-value; {} and {} without usable beta, se and sample size keep the p-value's way", k_exp.0, k_out.0, k_exp.1, k_out.1)));
             }
         }
-        let b = mr_steiger_fixes(&pe, &po, &frame_ops::take(n_exp, &p.rows), &frame_ops::take(n_out, &p.rows), &re, &ro, fixes, warnings, &mut own);
+        own.extend(later);
+        warnings.extend(w);
         if !own.is_empty() {
             let id = |name: &str| -> String { dat.get(name).and_then(|v| frame_ops::as_character(&frame_ops::take(v, &[p.first])).ok()).and_then(|v| v.into_iter().next().flatten()).unwrap_or_else(|| "NA".to_string()) };
             let pair = format!(" (id.exposure {}, id.outcome {})", id("id.exposure"), id("id.outcome"));

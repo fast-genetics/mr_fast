@@ -63,3 +63,17 @@ o <- data.frame(SNP = paste0("rs", 1:3), beta.outcome = c(0.01, 0.02, 0.03), se.
 show <- function(tag, e, o) { res <- suppressMessages(harmonise_data(e, o, 2)); cat(tag, "| A1", res$effect_allele.exposure, "| B1", res$effect_allele.outcome, "| B2", res$other_allele.outcome, "| beta.outcome", res$beta.outcome, "| mr_keep", res$mr_keep, "\n") }
 show("logical", e, o); e$effect_allele.exposure <- "T"; show("text", e, o)
 e$effect_allele.exposure <- c(FALSE, FALSE, FALSE); show("logical F", e, o)
+
+# steiger-r-from-beta (test r_from_beta_against_the_original): directionality_test of the
+# original on tables whose r.exposure and r.outcome are given, computed by the original's
+# get_r_from_bsen from beta, se and sample size.
+B_EXP <- c(0.07, 0.2, 0.06, 0.05); SE_EXP <- c(0.01, 0.004, 0.01, 0.01); B_OUT <- c(0.011, 0.02, 0.006, 0.013); SE_OUT <- rep(0.005, 4)
+bsen <- TwoSampleMR:::get_r_from_bsen
+rb <- function(b_exp = B_EXP, b_out = B_OUT) list(bsen(b_exp, SE_EXP, N_EXP), bsen(b_out, SE_OUT, N_OUT))
+cat("r from beta, exposure:", h(rb()[[1]]), "outcome:", h(rb()[[2]]), "\n")
+run("r_from_beta all", tab(P_EXP, P_OUT, N_EXP, N_OUT, rb()))
+be <- B_EXP; be[3] <- NA
+run("r_from_beta, rs3 without beta at the exposure", tab(P_EXP, P_OUT, N_EXP, N_OUT, rb(b_exp = be)))
+bo <- B_OUT; bo[1] <- NA; po <- P_OUT; po[1] <- 0
+run("r_from_beta, rs1 without beta and with p 0 at the outcome", tab(P_EXP, po, N_EXP, N_OUT, rb(b_out = bo)))
+run("r_from_beta, the same, source edited", tab(P_EXP, po, N_EXP, N_OUT, rb(b_out = bo)), TRUE)

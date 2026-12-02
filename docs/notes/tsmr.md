@@ -141,8 +141,14 @@ with `steiger-p-zero` it gives a result). Public campaigns: 0 of 90 and 0 of 220
 
 ### steiger-r-from-beta
 
-What the original does. `get_r_from_pn` (R/add_rsq.r) turns a p-value and a sample size into
-an F statistic and that into r squared, and gives up where the p-value is 0:
+This one is not the correction of a slip. It is a choice of method: the one the authors of
+the package made for `steiger_filtering` in 2021 and did not make for `directionality_test`.
+With it, the Steiger figures of the default mode differ from the original's for every pair
+that has effects and standard errors, which is every pair of a harmonised table.
+
+What the original does. `mr_steiger` (R/steiger.R), which `directionality_test` calls,
+computes an r that is not given from the p-value and the sample size, with `get_r_from_pn`
+(R/add_rsq.r):
 
 ```r
 Fval <- suppressWarnings(stats::qf(p, 1, n - 1, lower.tail = FALSE))
@@ -154,11 +160,9 @@ if (p[index[i]] == 0) {
 }
 ```
 
-A p-value of 0 is what a table holds for an association too strong for a double. These
-variants, the strongest instruments, have no r and drop out of the sums (out of the
-exposure's in the original; out of both with `steiger-outcome-r` and `steiger-p-zero`). The
-same package has the F statistic from the effect itself, in `get_r_from_bsen`, which
-`steiger_filtering` uses:
+`steiger_filtering` asks the same question variant by variant and has the F statistic from
+the effect itself, with `get_r_from_bsen`, since the commit a9303567 of 2021 ("catching edge
+cases when sample size is missing"), which replaced `get_r_from_pn` there:
 
 ```r
 Fval <- (b / se)^2
@@ -166,35 +170,61 @@ R2 <- Fval / (n - 2 + Fval)
 return(sqrt(R2) * sign(b))
 ```
 
+The two are the same formula on two F statistics. They agree as far as the table's p-value
+is the p-value of its beta and se. Where it is 0 (an association too strong for a double),
+the p-value holds no F statistic at all, and the strongest instruments have no r.
+
 What mr_fast does by default. In `directionality_test`, for the exposure and for the outcome
-separately, a variant whose p-value is exactly 0 and whose r is not given gets
-`get_r_from_bsen(beta, se, samplesize)`, when the three are finite and se is above 0. The
-warning is then not given for it. Everything else is the original's: a p-value above 0,
-however small, goes through `get_r_from_pn` (and through its `optim` where `qf` returns no finite number); an r in
-`r.exposure` or `r.outcome` stays; a variant with a p-value of 0 and no usable beta, se or
-sample size has no r and is left out as before. The sign of the r reaches nothing:
-`mr_steiger` takes `abs()` of every r first. `mr_steiger` reads the p-values nowhere else: the
-sensitivity volumes and the test of the two correlations use the two sums and the mean sample
-sizes only.
+separately, every variant whose r is not given in `r.exposure` or `r.outcome` gets
+`get_r_from_bsen(beta, se, samplesize)`, when the three are finite, se is above 0 and the r
+is a finite number. The rule is per variant. A variant for which it cannot be done keeps the
+original's way: its r from its p-value, with the warning where that is 0, and then the three
+changes above. An r that is given stays. The sign of the r reaches nothing: `mr_steiger`
+takes `abs()` of every r first. `mr_steiger` reads the p-values nowhere else: the volumes of
+the sensitivity analysis and the test of the two correlations use the two sums and the mean
+sample sizes only.
+
+Can one sum mix the two routes? Yes, though not in the public tables. `harmonise_data` keeps
+a row whose beta or se is missing, with `mr_keep` FALSE, and `directionality_test` takes all
+rows of a pair, whatever `mr_keep` says. Such a row, one with se 0, or one without a sample
+size keeps the p-value's way. In the two public campaigns no variant does (0 of 36,936 and 0
+of 54,781 at either trait); in the bundled key 5 variants in 2 of the synthetic cases do.
+
+Binary traits. Neither mode knows about them. `directionality_test` does not look at units;
+it says in a message that it assumes quantitative traits and that r should be given
+(`get_r_from_lor()`) for binary ones. So for a binary outcome without `r.outcome` the
+original takes r from p and n as if the trait were quantitative, and the default mode takes
+it from the log odds ratio, its standard error and n as if it were: the same assumption, two
+F statistics. An `r.outcome` that the user gives is used by both. `steiger_filtering` is
+another matter and is the original's in both modes; `add_rsq_one` does, per trait:
+
+* a column `rsq.exposure` (or `rsq.outcome`) that is there is kept, and nothing is computed;
+* otherwise p-values below 1e-300 are set to 1e-300 in the table, and then
+* units `log odds` (the first row decides): `get_r_from_lor(beta, eaf, ncase, ncontrol,
+  prevalence)^2` for the rows where all five are there, with a prevalence of 0.1 and a
+  warning when there is no such column; the effective sample size from cases and controls;
+* units that all contain `SD`, and no missing eaf: `2 * beta^2 * eaf * (1 - eaf)`;
+* anything else: `get_r_from_bsen(beta, se, samplesize)^2` for the rows that have a p-value
+  and a sample size.
+
+The log odds route is not added to `directionality_test`: it would be a further method.
 
 Example. The four variants of the example of `steiger-outcome-r` (the p-value of rs2 at the
-exposure is 0), with beta 0.2 and se 0.004 for rs2 at the exposure: F is 2500 and r is
-0.277359.
+exposure is 0), with beta 0.07, 0.2, 0.06, 0.05 and se 0.01, 0.004, 0.01, 0.01 at the
+exposure, and beta 0.011, 0.02, 0.006, 0.013 and se 0.005 at the outcome.
 
 | | snp_r2.exposure | snp_r2.outcome | steiger_pval | warning |
 |---|---|---|---|---|
 | original | 0.004032 | 0.000562 | 4.81e-08 | P-value of 0 cannot be converted to R value |
-| mr_fast without this change | 0.004032 | 0.000260 | 8.09e-11 | the same |
-| mr_fast | 0.080960 | 0.000562 | 9.69e-297 | none |
+| mr_fast | 0.080590 | 0.000581 | 2.34e-294 | none |
+| original, r.exposure and r.outcome given from `get_r_from_bsen` | 0.080590 | 0.000581 | 2.34e-294 | none |
 
-A test gives the variant a p-value and an effect that hold the same F statistic to the bit:
-the row with the p-value of 0 and this change is then the row the original computes from that
-p-value, bit for bit.
+The last row is the original itself (R, TwoSampleMR 0.7.14) on the table with the two r
+columns computed in R; the default mode equals it bit for bit, and the p-values in the table
+then do not matter.
 
-How close the two routes are where both exist. They are the same formula on two F statistics,
-and they agree as far as the table's p-value is the p-value of its beta and se. In the public
-tables it often is not. Over the distinct variants of the pairs with a p-value between 1e-300
-and 1e-8, r squared from p against r squared from beta and se:
+Why the two routes differ in real tables. Over the distinct variants of the public pairs
+with a p-value between 1e-300 and 1e-8, r squared from p against r squared from beta and se:
 
 | tables | variants | median relative difference | 99 % below | largest | from p the larger |
 |---|---|---|---|---|---|
@@ -206,23 +236,41 @@ test that made the p-value had its own. The p-values are stored with few digits 
 GWAS tables). And in the GWAS tables the p-value is mostly stronger than beta and se give (F
 32.9 from p against 24.3 from beta and se in one variant), more than rounding or the degrees
 of freedom at these sample sizes can explain: the table's p-value seems to come from another
-statistic than its beta and se. Which of the three accounts for how much was not measured. So in such tables a variant whose r comes from beta and se is counted
-somewhat lower than its neighbours whose r comes from p. For weaker p-values the relative
-differences of the (tiny) r squared are much larger.
+statistic than its beta and se. Which of the three accounts for how much was not measured.
+For weaker p-values the relative differences of the (tiny) r squared are much larger: a
+p-value of 1 gives an r of 0 whatever the effect.
 
-How often it mattered. Bundled key: 2 of 19 calls of `directionality_test`; in one, a
-synthetic table of 300 strong variants, `snp_r2.exposure` goes from 0.94 to 1.016, and above
-1 the original's test has no p-value (`NaNs produced`, `steiger_pval` NaN where it was 0).
-GWAS campaign, this change alone: 43 of 90 pairs, 162 variants at the exposure and 11 at the
-outcome get an r; the 9 pairs the original stops on give a result; in the 34 others
-`snp_r2.exposure` is higher by a factor of up to 1.26, `snp_r2.outcome` is the same, no
-direction changes and `steiger_pval` is 0 before and after. With the three other Steiger
-changes on, against those three: the same 43 pairs, `snp_r2.exposure` higher by up to 1.26
-and `snp_r2.outcome` by up to 2.01 (the variants come back into both sums), no direction
-changes, `steiger_pval` is 0 before and after in 41 and has other bits in 2. Gene expression
-campaign: 3 of 40,221 pairs, one variant each at the outcome; the 3 calls the original stops
-on return every pair. With the three other changes on, the two pairs of one variant that had
-no variant left (0, 0, FALSE, 1) now have their variant, and their direction is TRUE.
+How often it mattered, against the exact mode. Alone and with the three other Steiger changes
+the figures are the same on the public campaigns, because with an r for every variant the
+three others have nothing left to do there (no note of theirs in any pair).
+
+* GWAS campaign: 90 of 90 pairs. The 9 pairs the original stops on give a result. In the
+  other 81, `snp_r2.exposure` changes by a factor of 0.990 in the median (5 % point and least
+  0.967, 95 % point and most 1.198: the pairs that regain variants with a p-value of 0), and
+  `snp_r2.outcome` by 0.980 (5 % point 0.948, 95 % point 0.997, least 0.926, most 1.002). No
+  direction changes. `steiger_pval` has other bits in 15 pairs and is 0 before and after in
+  the others; none crosses 0.05 (none is at or above it in either mode).
+* Gene expression campaign: 40,221 of 40,221 pairs. The 3 calls the original stops on return
+  every pair. `snp_r2.exposure` changes by a factor of 1.0019 in the median (5 % point and
+  least 1.0011, 95 % point 1.0050, most 1.0070). `snp_r2.outcome`, which here is that of one
+  or a few variants with weak p-values, changes by a factor of 0.986 in the median, 0.377 at
+  the 5 % point and 2.64 at the 95 % point, and from 0 to without bound at the extremes (an
+  outcome p-value of 1 gives 0 in the original). No direction changes (all are TRUE in both
+  modes), and no `steiger_pval` crosses 0.05; it has other bits in 39,808 pairs and is
+  missing (a summed r squared above 1) in 220 pairs before and 230 after.
+* Bundled key: 17 of 19 calls of `directionality_test` (the two others return NULL or have
+  every r given). Its tables are synthetic and their p-values were not made from their
+  effects, so the figures move by large factors. Discrete differences: in the table of 300
+  strong variants `snp_r2.exposure` comes out above 1 and `steiger_pval` is NaN where it was
+  0; in the case with a variant without a sample size at the outcome, this change alone stops
+  with `replacement has length zero` (the original's stop for a table in which the only
+  variant without r has no sample size), and with `steiger-alignment` and `steiger-p-zero`
+  the variant is left out and the pair has a result.
+
+With this change on, the three other Steiger changes act only where a variant keeps the
+p-value's way: in no pair of the public campaigns, and in one case of the bundled key
+(`steiger-alignment` and `steiger-p-zero`, once each; `steiger-outcome-r` never). Their
+counts in the sections above are those of each change alone.
 
 ### harmonise-column-names
 
