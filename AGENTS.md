@@ -4,15 +4,15 @@
 computations of TwoSampleMR, MR-PRESSO and local clumping (PLINK 1.9 `--clump`, as
 `ieugwasr::ld_clump_local` runs it), for analyses with very many exposure-outcome pairs.
 
-**State: the exact mode is written and identical to the originals on the whole answer key;
-nothing is released.** The work follows the
+**State: both modes are written; nothing is released.** `--exact` is identical to the
+originals on the whole answer key. The default mode is the exact mode plus named changes
+(`mr_fast changes`, [docs/MR_FAST_NOTES.md](docs/MR_FAST_NOTES.md)), each with a switch. The
+work follows the
 [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md)
 step by step, and its state, the scope and the open decisions are in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8). Read both
-before doing anything here. The speed-ups that keep the result (step 6) are in: `--threads`, and
-`--plain` for the path without them. Steps 7 to 12 (the default mode with one random stream
-per pair, benchmark, releases, the README for users) are not done: `mr` and `presso` need
-`--exact` for now.
+before doing anything here. Steps 8 to 12 (benchmark, releases, the README for users) are not
+done.
 
 ## Using it (from source, for now)
 
@@ -35,8 +35,16 @@ The commands, their options, the tables they read and write and the exit statuse
   never in its place: `--plain` runs the original's path on one thread, and the tests
   require `--plain`, `--threads 1` and `--threads 4` to write the same bytes. A change that
   alters one bit is not a shortcut; it belongs to step 7.
+* A change of the default mode (step 7) is one `Fix` of `crates/fixes`, behind
+  `fixes.has(...)`, with `Fixes::none()` giving the exact mode bit for bit. It corrects a slip
+  of the original whose right outcome follows from the original's own intent; anything that
+  is a choice of method is decided by the maintainer first and marked as a decision in
+  `docs/MR_FAST_NOTES.md`. It comes with a test that shows the error in the exact mode and
+  the right value by an independent route, a line `mr_fast: <name>: ...` where it altered a
+  result, a case in `selftest`, and the count in `docs/notes/counts.md` made again.
 * `docs/ORIGINALS.md`: the pinned originals and everything odd they do; `docs/VALIDATION.md`:
-  the answer key and the public campaigns; `THIRD_PARTY.md`: the files followed.
+  the answer key and the public campaigns; `docs/MR_FAST_NOTES.md` and `docs/notes/`: what the
+  default mode changes and why; `THIRD_PARTY.md`: the files followed.
 * `validation/cost/`: the measurements of step 1 (what the originals cost), with their
   scripts.
 * The originals are read and followed under their licences (TwoSampleMR and ieugwasr MIT,
