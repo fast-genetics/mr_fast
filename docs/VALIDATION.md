@@ -143,3 +143,26 @@ the first row), machine otherwise idle. "Before" is the binary before step 6.
 
 PLINK 1.9 itself takes 2.45 s for the clumping of the third-last row (files in memory in
 both cases). These are the measurements of step 6, not the benchmark of step 8.
+
+## The default mode against the exact mode (step 7)
+
+The default mode is the exact mode plus the named changes of `docs/MR_FAST_NOTES.md`. It is
+held to the exact mode pair by pair:
+
+| What | Compared | Result |
+|---|---|---|
+| The two changes of layout alone (`seed-per-pair`, `pair-isolation`) | every pair of the bundled and public keys against the exact mode run on that pair's rows alone with the pair's seed: 40,311 pairs each of `harmonise`, `mr` and the sensitivity analyses, 5,612 of MR-PRESSO, 84 ids of clumping | identical, bit for bit |
+| Every change on | the same pairs, with the rule: a difference only where a line `changed` names a change for that pair, and no such line without a difference | holds for every pair |
+| A pair's result and the rest of the table | other thread counts, `--plain`, other row order, the table split in two, every pair alone, one pair removed | the same rows and messages |
+| Each change | a small case where the exact mode shows the error and the default mode gives the value derived by another route (`mr_fast selftest`, 16 cases), and its switch | pass |
+| Changes checked in R itself | the Steiger changes against TwoSampleMR with its source edited in those places, or run on the rows or r values the change selects; `presso-corrected-estimate` against MR-PRESSO with the distortion test on; `clump-tiny-p` against PLINK 1.9 with the rows in the corrected order | identical |
+
+How many pairs each change alters, the largest difference of a number and every difference of
+another kind are in [notes/counts.md](notes/counts.md), with the command that makes the table.
+With every change on, no pair of the keys stops that did not stop before.
+
+Looked at by hand: `steiger-kept-variants` turns the Steiger p-value of 40 pairs of the gene
+expression campaign from NaN into a number. They are four genes with each of the ten traits;
+with every row counted, the summed r squared at the exposure is between 1.005 and 1.106, above
+what is possible, and without the rows that `mr()` does not use it is below 1.
+
