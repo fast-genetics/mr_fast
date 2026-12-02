@@ -4,7 +4,7 @@
 //! `Fixes::all()`. Each change can be switched off alone (`--without NAME` on the command
 //! line), so that its effect is counted against the exact mode on the whole answer key
 //! (step 7 of the port-tool skill). What each change is, and the line of the original it
-//! corrects, is in `docs/MR_FAST_NOTES.md`.
+//! corrects, is in `docs/notes/`.
 
 /// One change. The order is the order of `ALL` and of the notes.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -38,12 +38,10 @@ fixes! {
     PAIR_ISOLATION = "pair-isolation", "all",
         "a pair, id or exposure on which the original stops does not stop the others";
     // TwoSampleMR: mr(), sensitivity, Steiger.
-    SIGN_PVALUE_CAP = "sign-pvalue-cap", "mr",
-        "the p-value of mr_sign is at most 1";
     STEIGER_OUTCOME_R = "steiger-outcome-r", "mr",
         "mr_steiger sums the outcome's r from the outcome's values";
     STEIGER_P_ZERO = "steiger-p-zero", "mr",
-        "an outcome p-value of 0 is treated as an exposure p-value of 0 is, and stops nothing";
+        "a variant without an r for the outcome is left out, as one without an r for the exposure is, and stops nothing";
     STEIGER_ALIGNMENT = "steiger-alignment", "mr",
         "values computed for some variants stay with those variants";
     // TwoSampleMR: harmonise_data().
