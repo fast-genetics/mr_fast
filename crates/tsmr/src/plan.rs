@@ -254,17 +254,16 @@ fn planned(rng: &mut Rng, speed: &Speed, fixes: Fixes, inner: &dyn Fn(&mut Ctx) 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::mr::note;
     use crate::ops::NA;
-    use mr_fixes::SIGN_PVALUE_CAP;
 
-    /// A method that draws, warns, and leaves a note when the set holds a change.
+    /// A method that draws, warns, and leaves a note when the set holds any change (no change
+    /// of the default mode reaches a method now, so the note is the test's own).
     fn noting(b_exp: &[f64], _b_out: &[f64], _se_exp: &[f64], _se_out: &[f64], _par: &Parameters, ctx: &mut Ctx) -> Result<MethodResult, String> {
         if let Some(c) = ctx.count.as_mut() { *c += 2 * b_exp.len() as u64; return Ok(MethodResult::na()); }
         let mut b = 0.0;
         for _ in 0..2 * b_exp.len() { b += ctx.rng.unif_rand(); }
         ctx.warn(format!("a warning of {} variants", b_exp.len()));
-        if ctx.fixes.has(SIGN_PVALUE_CAP) { ctx.notes.push(note(SIGN_PVALUE_CAP, &format!("a note of {} variants", b_exp.len()))); }
+        if !ctx.fixes.is_none() { ctx.notes.push(format!("mr_fast: test: a note of {} variants", b_exp.len())); }
         if b_exp.len() == 9 { return Err("nine variants".to_string()); }
         Ok(MethodResult { b, se: NA, pval: NA, nsnp: b_exp.len() as f64, q: None, egger: None, adj: None })
     }
@@ -284,11 +283,11 @@ mod tests {
                 }
                 Ok(Value::dbl(out))
             };
-            for fixes in [Fixes::none(), Fixes::all(), Fixes::none().with(SIGN_PVALUE_CAP)] {
+            for fixes in [Fixes::none(), Fixes::all(), Fixes::none().with(mr_fixes::STEIGER_P_ZERO)] {
                 let run = |speed: Speed| { let mut rng = Rng::set_seed(3); let c = drive_fixes(&mut rng, &speed, fixes, &inner); (c, fingerprint(&rng)) };
                 let (plain, end) = run(Speed::plain());
                 assert_eq!(plain.outcome.value.is_err(), stop);
-                assert_eq!(plain.notes.len(), if fixes.has(SIGN_PVALUE_CAP) { plain.outcome.warnings.len() } else { 0 });
+                assert_eq!(plain.notes.len(), if fixes.is_none() { 0 } else { plain.outcome.warnings.len() });
                 assert_eq!(plain.outcome.warnings.len(), if stop { 9 } else { sizes.len() });
                 for threads in [1, 4] {
                     let (fast, fast_end) = run(Speed::new(false, threads));

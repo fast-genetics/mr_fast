@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! The changes of the default mode in TwoSampleMR's univariable functions (`mr_fixes`):
-//! `sign-pvalue-cap`, `steiger-outcome-r`, `steiger-p-zero`, `steiger-alignment`,
+//! `steiger-outcome-r`, `steiger-p-zero`, `steiger-alignment`,
 //! `harmonise-column-names`, `harmonise-text-alleles`.
 //!
 //! For each change: a small synthetic case where the exact mode shows the error and the
@@ -12,7 +12,7 @@
 mod common;
 use mr_base::golden::{self, Call, Case};
 use mr_base::{Frame, Outcome, Table, Value, NA_REAL};
-use mr_fixes::{Fix, Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES, SIGN_PVALUE_CAP, STEIGER_ALIGNMENT, STEIGER_OUTCOME_R, STEIGER_P_ZERO};
+use mr_fixes::{Fix, Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES, STEIGER_ALIGNMENT, STEIGER_OUTCOME_R, STEIGER_P_ZERO};
 use mr_rlib::rng::Rng;
 use mr_tsmr::harmonise::{harmonise_data_fixes, harmonise_data_typed};
 use mr_tsmr::mr::{default_heterogeneity_methods, default_methods, mr_fixes, mr_sign, Corrected, Ctx, Parameters, Speed};
@@ -21,7 +21,7 @@ use mr_tsmr::steiger::{directionality_test, directionality_test_fixes};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-const MINE: [Fix; 6] = [SIGN_PVALUE_CAP, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES];
+const MINE: [Fix; 5] = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES];
 fn only(fix: Fix) -> Fixes { Fixes::none().with(fix) }
 
 // ---- how two outcomes differ ---------------------------------------------------------------
@@ -130,7 +130,8 @@ fn port_fixes(case: &Case, call: &Call, fixes: Fixes, speed: &Speed) -> Option<C
 /// The functions a change can reach.
 fn reaches(fix: Fix, function: &str) -> bool {
     match function {
-        "mr" | "mr_heterogeneity" | "mr_singlesnp" | "mr_leaveoneout" => fix == SIGN_PVALUE_CAP,
+        // mr() and the sensitivity analyses take the set, and no change reaches them
+        "mr" | "mr_heterogeneity" | "mr_singlesnp" | "mr_leaveoneout" => false,
         "directionality_test" => [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT].contains(&fix),
         "harmonise_data" => [HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES].contains(&fix),
         _ => false,
@@ -144,8 +145,6 @@ fn bundled(fix: Fix) -> Count {
         for case in golden::cases(prefix) {
             for call in case.calls() {
                 if !reaches(fix, &call.function) { continue; }
-                // mr() with a method list that has no mr_sign: nothing of it reads the set
-                if fix == SIGN_PVALUE_CAP && !["method_list", "all_method", "single_method", "method"].iter().any(|a| call.arg(a).map(|v| v.contains("mr_sign")).unwrap_or(false)) { count.calls += 1; continue; }
                 let Some(got) = port_fixes(&case, &call, only(fix), &Speed::plain()) else { continue };
                 count.add(&format!("{}/{}", case.name, call.name), &case.expected(&call.name), &got, &call.name);
             }
@@ -223,14 +222,14 @@ fn shortcuts_are_the_plain_path_with_any_set() {
     assert!(compared > 1000);
 }
 
-// ---- sign-pvalue-cap -----------------------------------------------------------------------
+// ---- mr_sign: looked at, not changed -----------------------------------------------------
 
 /// `binom.test` adds two tail probabilities that can be the whole distribution, and nothing
 /// in it holds the sum at 1. No input was found on which the sum is above 1 (see
-/// docs/notes/tsmr.md), so this test cannot show the error: it requires that the change
-/// leaves every result alone over all splits of 6 to 400 variants, and that none is above 1.
+/// docs/notes/tsmr.md): none among all splits of 6 to 400 variants. `mr_sign` is therefore
+/// the original's in both modes.
 #[test]
-fn sign_pvalue_is_at_most_one() {
+fn mr_sign_pvalue_is_never_above_one() {
     let par = Parameters::default();
     let mut calls = 0;
     for n in 6..=400usize {
@@ -238,20 +237,14 @@ fn sign_pvalue_is_at_most_one() {
             let b_exp = vec![1.0; n];
             let b_out: Vec<f64> = (0..n).map(|i| if i < x { 1.0 } else { -1.0 }).collect();
             let run = |fixes: Fixes| { let mut rng = Rng::set_seed(1); let mut ctx = Ctx::new_fixes(&mut rng, fixes); (mr_sign(&b_exp, &b_out, &[], &[], &par, &mut ctx).unwrap(), ctx.notes.len()) };
-            let (exact, changed) = (run(Fixes::none()), run(only(SIGN_PVALUE_CAP)));
+            let (exact, all) = (run(Fixes::none()), run(Fixes::all()));
             assert!(exact.0.pval <= 1.0 && exact.0.pval >= 0.0, "n {n} x {x}: {}", exact.0.pval);
-            assert_eq!(exact.0.pval.to_bits(), changed.0.pval.to_bits());
-            assert_eq!(changed.1, 0);
+            assert_eq!(exact.0.pval.to_bits(), all.0.pval.to_bits());
+            assert_eq!(all.1, 0);
             calls += 1;
         }
     }
-    eprintln!("mr_sign on {calls} splits: no p-value above 1, the change alters none");
-}
-
-#[test]
-fn sign_pvalue_cap_on_the_bundled_key() {
-    let c = bundled(SIGN_PVALUE_CAP);
-    assert_eq!((c.altered, c.notes), (0, 0));
+    eprintln!("mr_sign on {calls} splits: no p-value above 1");
 }
 
 // ---- the Steiger test ------------------------------------------------------------------------
@@ -615,15 +608,15 @@ fn dirs(variable: &str) -> Vec<PathBuf> {
 }
 
 /// Each change alone against the exact mode on the keys made from public data: the Steiger
-/// test of every file of pairs against the lines `steiger` of its key, `mr_sign` of every
-/// file with the change against without, `harmonise_data` against its key. The counts are
+/// test of every file of pairs against the lines `steiger` of its key, `harmonise_data`
+/// against its key. The counts are
 /// printed (and written up in docs/notes/tsmr.md); what is required is that a note is given
 /// exactly where a result differs.
 #[test]
 fn public_keys_with_each_change() {
     for dir in dirs("MR_FAST_MR_KEYS") {
         let files = names(&dir, ".sensitivity.txt");
-        let mut counts: Vec<(Fix, Count)> = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, SIGN_PVALUE_CAP].into_iter().map(|f| (f, Count::default())).collect();
+        let mut counts: Vec<(Fix, Count)> = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT].into_iter().map(|f| (f, Count::default())).collect();
         let mut all = Count::default();
         let (mut pairs_stopped, mut pairs_result) = (0, 0);
         for name in &files {
@@ -631,12 +624,7 @@ fn public_keys_with_each_change() {
             let want: Vec<String> = std::fs::read_to_string(dir.join("expected").join(format!("{name}.sensitivity.txt"))).unwrap().lines().filter(|l| l.starts_with("steiger")).map(|s| s.to_string()).collect();
             assert_eq!(directionality_test(&dat).lines("steiger"), want, "{name}");
             for (fix, count) in counts.iter_mut() {
-                if *fix == SIGN_PVALUE_CAP {
-                    let run = |set: Fixes| mr_fixes(&dat, &Parameters::default(), &["mr_sign"], &mut Rng::set_seed(42), &Speed::plain(), set);
-                    count.add(name, &run(Fixes::none()).outcome.lines("mr"), &run(only(*fix)), "mr");
-                } else {
-                    count.add(name, &want, &directionality_test_fixes(&dat, only(*fix)), "steiger");
-                }
+                count.add(name, &want, &directionality_test_fixes(&dat, only(*fix)), "steiger");
             }
             let three = Fixes::none().with(STEIGER_OUTCOME_R).with(STEIGER_P_ZERO).with(STEIGER_ALIGNMENT);
             let got = directionality_test_fixes(&dat, three);

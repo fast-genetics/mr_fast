@@ -14,7 +14,7 @@
 use crate::frame_ops::{self, not_ported, Key};
 use crate::ops::{self, abs, add, div, mul, sq, sub, NA};
 use mr_base::{Frame, Outcome, Value};
-use mr_fixes::{Fix, Fixes, SIGN_PVALUE_CAP};
+use mr_fixes::{Fix, Fixes};
 use mr_rlib::nmath::{self, r_pow};
 use mr_rlib::rng::Rng;
 use mr_rstats::linalg::{solve_inverse, Matrix};
@@ -545,12 +545,10 @@ pub fn mr_ivw_fe(b_exp: &[f64], b_out: &[f64], se_exp: &[f64], se_out: &[f64], _
     ivw_like(b_exp, b_out, se_exp, se_out, true, div, ctx)
 }
 
-/// `mr_sign`.
-///
-/// `sign-pvalue-cap`: `binom.test` adds the probabilities of the two tails
-/// (`pbinom(x, n, p) + pbinom(n - y, n, p, lower.tail = FALSE)`), and when the tails are the
-/// whole distribution the two rounded numbers can add to more than 1. The p-value is then 1.
-pub fn mr_sign(b_exp: &[f64], b_out: &[f64], _se_exp: &[f64], _se_out: &[f64], _par: &Parameters, ctx: &mut Ctx) -> Result<MethodResult, String> {
+/// `mr_sign`. The p-value is the one `binom.test` returns, in both modes (its code does not
+/// hold the sum of the two tails at 1, and no input was found on which the sum is above 1:
+/// docs/notes/tsmr.md).
+pub fn mr_sign(b_exp: &[f64], b_out: &[f64], _se_exp: &[f64], _se_out: &[f64], _par: &Parameters, _ctx: &mut Ctx) -> Result<MethodResult, String> {
     let zero_na = |v: &[f64]| -> Vec<f64> { v.iter().map(|&x| if x == 0.0 { NA } else { x }).collect() };
     let (e, o) = (zero_na(b_exp), zero_na(b_out));
     let n = (0..e.len()).filter(|&i| !e[i].is_nan() && !o[i].is_nan()).count();
@@ -558,13 +556,7 @@ pub fn mr_sign(b_exp: &[f64], b_out: &[f64], _se_exp: &[f64], _se_out: &[f64], _
     let x = (0..e.len()).filter(|&i| !e[i].is_nan() && !o[i].is_nan() && ops::sign(e[i]) == ops::sign(o[i])).count();
     let out = nmath::tests_stat::binom_test(x as f64, n as f64, 0.5)?;
     let b = (out.estimate - 0.5) * 2.0;
-    let (pval, capped) = sign_pvalue(out.p_value, ctx.fixes);
-    if capped && !ctx.counting() { ctx.notes.push(note(SIGN_PVALUE_CAP, "the p-value of mr_sign came out above 1 by rounding and is 1")); }
-    Ok(MethodResult::new(b, NA, pval, n as f64))
-}
-/// The p-value of `binom.test` as `mr_sign` returns it, and whether `sign-pvalue-cap` changed it.
-fn sign_pvalue(p: f64, fixes: Fixes) -> (f64, bool) {
-    if fixes.has(SIGN_PVALUE_CAP) && p > 1.0 { (1.0, true) } else { (p, false) }
+    Ok(MethodResult::new(b, NA, out.p_value, n as f64))
 }
 
 /// `mr_grip`.
@@ -709,8 +701,9 @@ pub fn mr(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut 
 pub fn mr_with(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
     crate::plan::drive(rng, speed, &|ctx| mr_inner(dat, parameters, method_list, ctx))
 }
-/// The same with the changes of the default mode that `fixes` holds (here: `sign-pvalue-cap`).
-/// With `Fixes::none()` it is `mr_with`.
+/// The same with the changes of the default mode that `fixes` holds. No change reaches
+/// `mr()` or its methods now, so the outcome is that of `mr_with` and there are no notes; the
+/// function is what the command line calls, and where a later change would come in.
 pub fn mr_fixes(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng, speed: &Speed, fixes: Fixes) -> Corrected {
     crate::plan::drive_fixes(rng, speed, fixes, &|ctx| mr_inner(dat, parameters, method_list, ctx))
 }
@@ -768,22 +761,4 @@ fn mr_inner(dat: &Frame, parameters: &Parameters, method_list: &[&str], ctx: &mu
         frames.push(f);
     }
     Ok(Value::Frame(frame_ops::rbind(&frames)?))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// `sign-pvalue-cap`: a sum of two tail probabilities one step above 1 is 1, and only with
-    /// the change. No input of `mr_sign` was found that gives such a sum (tests/fixes.rs), so
-    /// the number is given here.
-    #[test]
-    fn sign_pvalue_cap() {
-        let above = 1.0 + f64::EPSILON;
-        assert_eq!(sign_pvalue(above, Fixes::none()), (above, false));
-        assert_eq!(sign_pvalue(above, Fixes::all()), (1.0, true));
-        assert_eq!(sign_pvalue(above, Fixes::all().without(SIGN_PVALUE_CAP)), (above, false));
-        for p in [0.0, 0.5, 1.0] { assert_eq!(sign_pvalue(p, Fixes::all()), (p, false)); }
-        assert!(sign_pvalue(NA, Fixes::all()).0.is_nan());
-    }
 }

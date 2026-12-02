@@ -37,8 +37,9 @@ pub fn mr_heterogeneity(dat: &Frame, parameters: &Parameters, method_list: &[&st
 pub fn mr_heterogeneity_with(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
     crate::plan::drive(rng, speed, &|ctx| heterogeneity_inner(dat, parameters, method_list, ctx))
 }
-/// The same with the changes of the default mode that `fixes` holds. None of them reaches a
-/// method that has a Q, so the outcome is that of `mr_heterogeneity_with`.
+/// The same with the changes of the default mode that `fixes` holds. No change reaches the
+/// methods now, so the outcome is that of `mr_heterogeneity_with` and there are no notes; the
+/// function is what the command line calls, and where a later change would come in.
 pub fn mr_heterogeneity_fixes(dat: &Frame, parameters: &Parameters, method_list: &[&str], rng: &mut Rng, speed: &Speed, fixes: Fixes) -> Corrected {
     crate::plan::drive_fixes(rng, speed, fixes, &|ctx| heterogeneity_inner(dat, parameters, method_list, ctx))
 }
@@ -165,8 +166,9 @@ pub fn mr_singlesnp(dat: &Frame, parameters: &Parameters, single_method: &str, a
 pub fn mr_singlesnp_with(dat: &Frame, parameters: &Parameters, single_method: &str, all_method: &[&str], rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
     crate::plan::drive(rng, speed, &|ctx| singlesnp_inner(dat, parameters, single_method, all_method, ctx))
 }
-/// The same with the changes of the default mode that `fixes` holds (`sign-pvalue-cap`, when
-/// `mr_sign` is among the methods).
+/// The same with the changes of the default mode that `fixes` holds. No change reaches the
+/// methods now, so the outcome is that of `mr_singlesnp_with` and there are no notes; the
+/// function is what the command line calls, and where a later change would come in.
 pub fn mr_singlesnp_fixes(dat: &Frame, parameters: &Parameters, single_method: &str, all_method: &[&str], rng: &mut Rng, speed: &Speed, fixes: Fixes) -> Corrected {
     crate::plan::drive_fixes(rng, speed, fixes, &|ctx| singlesnp_inner(dat, parameters, single_method, all_method, ctx))
 }
@@ -199,8 +201,9 @@ pub fn mr_leaveoneout(dat: &Frame, parameters: &Parameters, method: &str, rng: &
 pub fn mr_leaveoneout_with(dat: &Frame, parameters: &Parameters, method: &str, rng: &mut Rng, speed: &Speed) -> (Outcome, Option<String>) {
     crate::plan::drive(rng, speed, &|ctx| leaveoneout_inner(dat, parameters, method, ctx))
 }
-/// The same with the changes of the default mode that `fixes` holds (`sign-pvalue-cap`, when
-/// the method is `mr_sign`).
+/// The same with the changes of the default mode that `fixes` holds. No change reaches the
+/// methods now, so the outcome is that of `mr_leaveoneout_with` and there are no notes; the
+/// function is what the command line calls, and where a later change would come in.
 pub fn mr_leaveoneout_fixes(dat: &Frame, parameters: &Parameters, method: &str, rng: &mut Rng, speed: &Speed, fixes: Fixes) -> Corrected {
     crate::plan::drive_fixes(rng, speed, fixes, &|ctx| leaveoneout_inner(dat, parameters, method, ctx))
 }

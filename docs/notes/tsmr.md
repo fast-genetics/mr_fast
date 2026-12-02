@@ -1,7 +1,8 @@
 # Changes of the default mode in TwoSampleMR's univariable functions
 
-These are the changes of `mr_fast`'s default mode in `mr()`, the Steiger test of direction
-(`directionality_test`) and `harmonise_data()`. `--exact` turns all of them off, and each can be
+These are the changes of `mr_fast`'s default mode in the Steiger test of direction
+(`directionality_test`) and in `harmonise_data()`. `mr()`, its methods and the sensitivity
+analyses have none. `--exact` turns all of them off, and each can be
 turned off alone. The original is TwoSampleMR 0.7.14. Where a change altered a result, the run
 says so in a line `mr_fast: <name>: <what was done>`, kept apart from the original's warnings.
 
@@ -10,48 +11,6 @@ bundled answer key (`tests/golden`), the public campaign of GWAS pairs (90 pairs
 public campaign with gene expression as exposures (220 calls, 40,221 pairs). The tests are in
 `crates/tsmr/tests/fixes.rs`; the examples below were also run through the original
 (`crates/tsmr/tests/fixes_reference.R`).
-
-### sign-pvalue-cap
-
-What the original does. `mr_sign` (R/mr.R) returns the p-value of R's `binom.test`:
-
-```r
-out <- stats::binom.test(x = x, n = n, p = 0.5)
-...
-pval <- out$p.value
-```
-
-`binom.test` (R 4.3.3, src/library/stats/R/binom.test.R) adds the probabilities of two tails
-and does not hold the sum at 1:
-
-```r
-relErr <- 1 + 1e-7
-d <- dbinom(x, n, p)
-m <- n * p
-if (x == m) 1 else if (x < m) {
-    i <- seq.int(from = ceiling(m), to = n)
-    y <- sum(dbinom(i, n, p) <= d * relErr)
-    pbinom(x, n, p) + pbinom(n - y, n, p, lower.tail = FALSE)
-} else { ... }
-```
-
-The tolerance `relErr` decides which outcomes of the other tail count as no more likely than
-`x`. It cannot make the two tails overlap: `n - y` is never below `x`. When every outcome of
-the other tail counts, the two tails are the whole distribution, and the result is the sum of
-two rounded numbers that should add to 1. The development version of R (read in December
-2026) computes the default two-sided p-value in the same way, without a cap.
-
-What mr_fast does by default. A p-value of `mr_sign` above 1 is 1.
-
-Example. None. No input was found on which the sum is above 1: not for any split of 6 to 400
-variants (80,580 calls of `mr_sign`), not in the original for 6 to 20,000 variants with the
-count next to one half (79,980 calls of `binom.test`), not for 1,612 calls with up to 40
-million variants, and not for 120,000 calls with other probabilities than one half. The two
-tail probabilities come from one computation that returns a number and its complement, and
-their sum rounded to 1 each time. The change is a guard.
-
-How often it mattered. Never: 0 of 223 calls of the bundled key, 0 of 90 and 0 of 220 calls
-of the public campaigns.
 
 ### steiger-outcome-r
 
@@ -259,3 +218,14 @@ alleles C, G, C; at the outcome T/C, G/T (the other allele) and A/G (the other s
 How often it mattered. Never in the answer keys: 0 of 44, 0 of 90 and 0 of 220 calls. The
 tables of the keys are read as `data.table::fread` reads them, which keeps a column of T as
 text.
+
+## What was looked at and is not changed
+
+`mr_sign` returns the two-sided p-value of R's `binom.test`, whose code adds the probabilities
+of two tails (`pbinom(x, n, p) + pbinom(n - y, n, p, lower.tail = FALSE)`) and has no cap at 1,
+in R 4.3.3 and in the development version alike. No input was found on which the sum is above
+1: the two tails never overlap, and where they are the whole distribution the two rounded
+numbers added to exactly 1 each time. Tried: every split of 6 to 400 variants through
+`mr_sign` (80,580 calls), and in R 79,980 calls with 6 to 20,000 variants and the count next
+to one half, 1,612 calls with up to 40 million variants, and 120,000 calls with other
+probabilities than one half.
