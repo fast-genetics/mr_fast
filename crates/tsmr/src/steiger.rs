@@ -12,7 +12,7 @@ use crate::mr::{as_double, note, pairs, Corrected};
 use crate::ops::{self, abs, add, div, mul, neg, sq, sub, NA};
 use mr_base::f80::F80;
 use mr_base::{Frame, Outcome, Value};
-use mr_fixes::{Fixes, STEIGER_ALIGNMENT, STEIGER_OUTCOME_R, STEIGER_P_ZERO};
+use mr_fixes::{Fixes, STEIGER_ALIGNMENT, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_R_FROM_BETA};
 use mr_rlib::nmath;
 use mr_rstats::stats::{self, OptimControl};
 
@@ -307,13 +307,35 @@ fn steiger_with(p_exp: &[f64], p_out: &[f64], n_exp: &Value, n_out: &Value, r_ex
 pub fn directionality_test(dat: &Frame) -> Outcome { directionality_test_fixes(dat, Fixes::none()).outcome }
 
 /// `directionality_test(dat)` with the changes of the default mode that `fixes` holds
-/// (`steiger-outcome-r`, `steiger-p-zero`, `steiger-alignment`: see `mr_steiger_fixes`). The
-/// notes end with the pair they are about.
+/// (`steiger-outcome-r`, `steiger-p-zero`, `steiger-alignment`: see `mr_steiger_fixes`;
+/// `steiger-r-from-beta`: see `r_from_beta`). The notes end with the pair they are about.
 pub fn directionality_test_fixes(dat: &Frame, fixes: Fixes) -> Corrected {
     let (mut warnings, mut notes) = (Vec::new(), Vec::new());
     let value = directionality_inner(dat, fixes, &mut warnings, &mut notes);
     Corrected { outcome: Outcome { warnings, value }, notes, layout: None }
 }
+/// `steiger-r-from-beta`. A p-value of 0 holds no F statistic, and `get_r_from_pn` gives such
+/// a variant no r (`P-value of 0 cannot be converted to R value`). The same R2 follows from
+/// the effect and its standard error: `get_r_from_pn` computes `Fval <- qf(p, 1, n - 1,
+/// lower.tail = FALSE); R2 <- Fval / (n - 2 + Fval)`, and `get_r_from_bsen`, which
+/// `steiger_filtering` uses, `Fval <- (b / se)^2; R2 <- Fval / (n - 2 + Fval)`.
+///
+/// For the variants of one trait whose r is not given and whose p-value is exactly 0, `r`
+/// gets `get_r_from_bsen(beta, se, n)` where beta, se and n are finite, se is above 0 and the
+/// r is a finite number. It is then an r that is given: `mr_steiger` does not compute it
+/// from p and does not warn. Its sign is that of beta; `mr_steiger` takes `abs()` first.
+/// Returns how many variants got one.
+fn r_from_beta(r: &mut [f64], p: &[f64], n: &[f64], beta: Option<&[f64]>, se: Option<&[f64]>) -> usize {
+    let (Some(beta), Some(se)) = (beta, se) else { return 0 };
+    let mut filled = 0;
+    for i in 0..r.len() {
+        if !(r[i].is_nan() && p[i] == 0.0 && beta[i].is_finite() && se[i].is_finite() && se[i] > 0.0 && n[i].is_finite()) { continue; }
+        let got = get_r_from_bsen(&[beta[i]], &[se[i]], &[n[i]], &mut Vec::new())[0];
+        if got.is_finite() { r[i] = got; filled += 1; }
+    }
+    filled
+}
+
 fn directionality_inner(dat: &Frame, fixes: Fixes, warnings: &mut Vec<String>, notes: &mut Vec<String>) -> Result<Value, String> {
     let has = |c: &str| dat.get(c).is_some();
     let need = ["pval.exposure", "pval.outcome", "samplesize.exposure", "samplesize.outcome"];
@@ -329,11 +351,25 @@ fn directionality_inner(dat: &Frame, fixes: Fixes, warnings: &mut Vec<String>, n
     let (r_exp, r_out) = (if has("r.exposure") { col("r.exposure")? } else { vec![NA; dat.nrow()] }, if has("r.outcome") { col("r.outcome")? } else { vec![NA; dat.nrow()] });
     let (n_exp, n_out) = (dat.get("samplesize.exposure").unwrap(), dat.get("samplesize.outcome").unwrap());
     let text = |name: &str| dat.get(name).cloned().ok_or_else(|| not_ported(&format!("a table without the column {name}")));
+    // steiger-r-from-beta reads the effects, their standard errors and the sample sizes as numbers
+    let from_beta = fixes.has(STEIGER_R_FROM_BETA);
+    let number = |name: &str| -> Option<Vec<f64>> { if from_beta { dat.get(name).and_then(|v| as_double(v, name).ok()) } else { None } };
+    let (b_exp, b_out, se_exp, se_out) = (number("beta.exposure"), number("beta.outcome"), number("se.exposure"), number("se.outcome"));
+    let (size_exp, size_out) = (number("samplesize.exposure"), number("samplesize.outcome"));
     let mut frames: Vec<Frame> = Vec::new();
     for p in &ps {
         let pick = |v: &[f64]| -> Vec<f64> { p.rows.iter().map(|&i| v[i]).collect() };
         let mut own: Vec<String> = Vec::new();
-        let b = mr_steiger_fixes(&pick(&p_exp), &pick(&p_out), &frame_ops::take(n_exp, &p.rows), &frame_ops::take(n_out, &p.rows), &pick(&r_exp), &pick(&r_out), fixes, warnings, &mut own);
+        let (pe, po, mut re, mut ro) = (pick(&p_exp), pick(&p_out), pick(&r_exp), pick(&r_out));
+        if let (true, Some(ne), Some(no)) = (from_beta, &size_exp, &size_out) {
+            let part = |v: &Option<Vec<f64>>| v.as_ref().map(|v| pick(v));
+            let k_exp = r_from_beta(&mut re, &pe, &pick(ne), part(&b_exp).as_deref(), part(&se_exp).as_deref());
+            let k_out = r_from_beta(&mut ro, &po, &pick(no), part(&b_out).as_deref(), part(&se_out).as_deref());
+            if k_exp + k_out > 0 {
+                own.push(note(STEIGER_R_FROM_BETA, &format!("{k_exp} variant(s) at the exposure and {k_out} at the outcome have a p-value of 0 and get their r from beta, se and sample size; the original gives them no r (P-value of 0 cannot be converted to R value)")));
+            }
+        }
+        let b = mr_steiger_fixes(&pe, &po, &frame_ops::take(n_exp, &p.rows), &frame_ops::take(n_out, &p.rows), &re, &ro, fixes, warnings, &mut own);
         if !own.is_empty() {
             let id = |name: &str| -> String { dat.get(name).and_then(|v| frame_ops::as_character(&frame_ops::take(v, &[p.first])).ok()).and_then(|v| v.into_iter().next().flatten()).unwrap_or_else(|| "NA".to_string()) };
             let pair = format!(" (id.exposure {}, id.outcome {})", id("id.exposure"), id("id.outcome"));

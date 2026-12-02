@@ -139,6 +139,91 @@ outcome: the original returns a result from recycled values with a warning; with
 alone the call stops as the original stops for a variant without an r for the outcome, and
 with `steiger-p-zero` it gives a result). Public campaigns: 0 of 90 and 0 of 220 calls.
 
+### steiger-r-from-beta
+
+What the original does. `get_r_from_pn` (R/add_rsq.r) turns a p-value and a sample size into
+an F statistic and that into r squared, and gives up where the p-value is 0:
+
+```r
+Fval <- suppressWarnings(stats::qf(p, 1, n - 1, lower.tail = FALSE))
+R2 <- Fval / (n - 2 + Fval)
+...
+if (p[index[i]] == 0) {
+  R2[index[i]] <- NA
+  warning("P-value of 0 cannot be converted to R value")
+}
+```
+
+A p-value of 0 is what a table holds for an association too strong for a double. These
+variants, the strongest instruments, have no r and drop out of the sums (out of the
+exposure's in the original; out of both with `steiger-outcome-r` and `steiger-p-zero`). The
+same package has the F statistic from the effect itself, in `get_r_from_bsen`, which
+`steiger_filtering` uses:
+
+```r
+Fval <- (b / se)^2
+R2 <- Fval / (n - 2 + Fval)
+return(sqrt(R2) * sign(b))
+```
+
+What mr_fast does by default. In `directionality_test`, for the exposure and for the outcome
+separately, a variant whose p-value is exactly 0 and whose r is not given gets
+`get_r_from_bsen(beta, se, samplesize)`, when the three are finite and se is above 0. The
+warning is then not given for it. Everything else is the original's: a p-value above 0,
+however small, goes through `get_r_from_pn` (and through its `optim` where `qf` returns no finite number); an r in
+`r.exposure` or `r.outcome` stays; a variant with a p-value of 0 and no usable beta, se or
+sample size has no r and is left out as before. The sign of the r reaches nothing:
+`mr_steiger` takes `abs()` of every r first. `mr_steiger` reads the p-values nowhere else: the
+sensitivity volumes and the test of the two correlations use the two sums and the mean sample
+sizes only.
+
+Example. The four variants of the example of `steiger-outcome-r` (the p-value of rs2 at the
+exposure is 0), with beta 0.2 and se 0.004 for rs2 at the exposure: F is 2500 and r is
+0.277359.
+
+| | snp_r2.exposure | snp_r2.outcome | steiger_pval | warning |
+|---|---|---|---|---|
+| original | 0.004032 | 0.000562 | 4.81e-08 | P-value of 0 cannot be converted to R value |
+| mr_fast without this change | 0.004032 | 0.000260 | 8.09e-11 | the same |
+| mr_fast | 0.080960 | 0.000562 | 9.69e-297 | none |
+
+A test gives the variant a p-value and an effect that hold the same F statistic to the bit:
+the row with the p-value of 0 and this change is then the row the original computes from that
+p-value, bit for bit.
+
+How close the two routes are where both exist. They are the same formula on two F statistics,
+and they agree as far as the table's p-value is the p-value of its beta and se. In the public
+tables it often is not. Over the distinct variants of the pairs with a p-value between 1e-300
+and 1e-8, r squared from p against r squared from beta and se:
+
+| tables | variants | median relative difference | 99 % below | largest | from p the larger |
+|---|---|---|---|---|---|
+| GWAS campaign | 5,798 | 4.2 % | 23 % | 42 % | 5,110 |
+| gene expression campaign | 6,166 | 0.23 % | 19 % | 45 % | 3,630 |
+
+Three things can separate them. `qf(p, 1, n - 1)` takes n - 1 degrees of freedom, where the
+test that made the p-value had its own. The p-values are stored with few digits (two in the
+GWAS tables). And in the GWAS tables the p-value is mostly stronger than beta and se give (F
+32.9 from p against 24.3 from beta and se in one variant), more than rounding or the degrees
+of freedom at these sample sizes can explain: the table's p-value seems to come from another
+statistic than its beta and se. Which of the three accounts for how much was not measured. So in such tables a variant whose r comes from beta and se is counted
+somewhat lower than its neighbours whose r comes from p. For weaker p-values the relative
+differences of the (tiny) r squared are much larger.
+
+How often it mattered. Bundled key: 2 of 19 calls of `directionality_test`; in one, a
+synthetic table of 300 strong variants, `snp_r2.exposure` goes from 0.94 to 1.016, and above
+1 the original's test has no p-value (`NaNs produced`, `steiger_pval` NaN where it was 0).
+GWAS campaign, this change alone: 43 of 90 pairs, 162 variants at the exposure and 11 at the
+outcome get an r; the 9 pairs the original stops on give a result; in the 34 others
+`snp_r2.exposure` is higher by a factor of up to 1.26, `snp_r2.outcome` is the same, no
+direction changes and `steiger_pval` is 0 before and after. With the three other Steiger
+changes on, against those three: the same 43 pairs, `snp_r2.exposure` higher by up to 1.26
+and `snp_r2.outcome` by up to 2.01 (the variants come back into both sums), no direction
+changes, `steiger_pval` is 0 before and after in 41 and has other bits in 2. Gene expression
+campaign: 3 of 40,221 pairs, one variant each at the outcome; the 3 calls the original stops
+on return every pair. With the three other changes on, the two pairs of one variant that had
+no variant left (0, 0, FALSE, 1) now have their variant, and their direction is TRUE.
+
 ### harmonise-column-names
 
 What the original does. `harmonise` (R/harmonise.R) builds a table with its own columns

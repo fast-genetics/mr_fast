@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! The changes of the default mode in TwoSampleMR's univariable functions (`mr_fixes`):
-//! `steiger-outcome-r`, `steiger-p-zero`, `steiger-alignment`,
+//! `steiger-outcome-r`, `steiger-r-from-beta`, `steiger-p-zero`, `steiger-alignment`,
 //! `harmonise-column-names`, `harmonise-text-alleles`.
 //!
 //! For each change: a small synthetic case where the exact mode shows the error and the
@@ -12,7 +12,7 @@
 mod common;
 use mr_base::golden::{self, Call, Case};
 use mr_base::{Frame, Outcome, Table, Value, NA_REAL};
-use mr_fixes::{Fix, Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES, STEIGER_ALIGNMENT, STEIGER_OUTCOME_R, STEIGER_P_ZERO};
+use mr_fixes::{Fix, Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES, STEIGER_ALIGNMENT, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_R_FROM_BETA};
 use mr_rlib::rng::Rng;
 use mr_tsmr::harmonise::{harmonise_data_fixes, harmonise_data_typed};
 use mr_tsmr::mr::{default_heterogeneity_methods, default_methods, mr_fixes, mr_sign, Corrected, Ctx, Parameters, Speed};
@@ -21,7 +21,7 @@ use mr_tsmr::steiger::{directionality_test, directionality_test_fixes};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-const MINE: [Fix; 5] = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES];
+const MINE: [Fix; 6] = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, STEIGER_R_FROM_BETA, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES];
 fn only(fix: Fix) -> Fixes { Fixes::none().with(fix) }
 
 // ---- how two outcomes differ ---------------------------------------------------------------
@@ -132,7 +132,7 @@ fn reaches(fix: Fix, function: &str) -> bool {
     match function {
         // mr() and the sensitivity analyses take the set, and no change reaches them
         "mr" | "mr_heterogeneity" | "mr_singlesnp" | "mr_leaveoneout" => false,
-        "directionality_test" => [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT].contains(&fix),
+        "directionality_test" => [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, STEIGER_R_FROM_BETA].contains(&fix),
         "harmonise_data" => [HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES].contains(&fix),
         _ => false,
     }
@@ -433,10 +433,129 @@ fn edited_source() {
     assert_eq!(changed(&d), "0x1.083996b6427f8p-8 0x1.1058de1f9c73ap-12 TRUE NA");
 }
 
+/// `steiger_table` with the effects and their standard errors.
+fn with_effects(mut f: Frame, b_exp: &[f64], se_exp: &[f64], b_out: &[f64], se_out: &[f64]) -> Frame {
+    f.push("beta.exposure", Value::dbl(b_exp.to_vec()));
+    f.push("se.exposure", Value::dbl(se_exp.to_vec()));
+    f.push("beta.outcome", Value::dbl(b_out.to_vec()));
+    f.push("se.outcome", Value::dbl(se_out.to_vec()));
+    f
+}
+/// A p-value and an effect with standard error 1 that hold the same F statistic to the bit:
+/// `qf(p, 1, n - 1, lower.tail = FALSE)` is `(b / 1)^2`. So `get_r_from_pn(p, n)`, the
+/// original's path, and `get_r_from_bsen(b, 1, n)` do the same operations on the same number.
+fn same_f(n: f64) -> (f64, f64) {
+    for k in 0..200 {
+        let p = 1e-20 * (1.0 + k as f64 / 7.0);
+        let f = mr_rlib::nmath::qf(p, 1.0, n - 1.0, false, false);
+        let b = f.sqrt();
+        if f.is_finite() && (b / 1.0) * (b / 1.0) == f { return (p, b); }
+    }
+    panic!("no p-value whose F statistic has an exact square root");
+}
+
+const B_EXP: [f64; 4] = [0.07, 0.2, 0.06, 0.05];
+const SE_EXP: [f64; 4] = [0.01, 0.004, 0.01, 0.01];
+const B_OUT: [f64; 4] = [0.011, 0.02, 0.006, 0.013];
+const SE_OUT: [f64; 4] = [0.005; 4];
+
+/// `steiger-r-from-beta`: a variant with a p-value of 0 has no r in the original. With the
+/// change its r comes from beta, se and n, and the row is the one the original gives, bit for
+/// bit, for the same table with the p-value that holds the same F statistic.
+#[test]
+fn steiger_r_from_beta() {
+    let fix = only(STEIGER_R_FROM_BETA);
+    // at the exposure
+    let (p, b) = same_f(N_EXP[1]);
+    let (mut p0, mut pf, mut be, mut se) = (P_EXP, P_EXP, B_EXP, SE_EXP);
+    (p0[1], pf[1], be[1], se[1]) = (0.0, p, b, 1.0);
+    let table = |p_exp: &[f64], b_exp: &[f64]| with_effects(steiger_table(p_exp, &P_OUT, &N_EXP, &N_OUT, None), b_exp, &se, &B_OUT, &SE_OUT);
+    let right = directionality_test(&table(&pf, &be));
+    assert!(right.warnings.is_empty());
+    let exact = directionality_test(&table(&p0, &be));
+    assert_eq!(exact.warnings, ["P-value of 0 cannot be converted to R value"]);
+    assert_ne!(row(&exact)[0], row(&right)[0]);
+    let changed = directionality_test_fixes(&table(&p0, &be), fix);
+    assert_eq!(changed.outcome.lines("x"), right.lines("x"));
+    assert_eq!(changed.notes, ["mr_fast: steiger-r-from-beta: 1 variant(s) at the exposure and 0 at the outcome have a p-value of 0 and get their r from beta, se and sample size; the original gives them no r (P-value of 0 cannot be converted to R value) (id.exposure e1, id.outcome o1)"]);
+    // the sign of the effect reaches nothing: mr_steiger takes abs() of every r
+    let mut neg = be;
+    neg[1] = -b;
+    assert_eq!(directionality_test_fixes(&table(&p0, &neg), fix).outcome.lines("x"), right.lines("x"));
+    // every change together: nothing is left out any more, and no other change has anything to do
+    let all = directionality_test_fixes(&table(&p0, &be), Fixes::all());
+    assert_eq!(all.outcome.lines("x"), right.lines("x"));
+    assert_eq!(all.notes.len(), 1);
+
+    // at the outcome, where the original stops
+    let (p, b) = same_f(N_OUT[2]);
+    let (mut p0, mut pf, mut bo, mut so) = (P_OUT, P_OUT, B_OUT, SE_OUT);
+    (p0[2], pf[2], bo[2], so[2]) = (0.0, p, b, 1.0);
+    let table = |p_out: &[f64]| with_effects(steiger_table(&P_EXP, p_out, &N_EXP, &N_OUT, None), &B_EXP, &SE_EXP, &bo, &so);
+    let right = directionality_test(&table(&pf));
+    assert!(directionality_test(&table(&p0)).value.is_err());
+    for set in [fix, Fixes::all()] {
+        let changed = directionality_test_fixes(&table(&p0), set);
+        assert_eq!(changed.outcome.lines("x"), right.lines("x"));
+        assert_eq!(changed.notes.len(), 1);
+        assert!(changed.notes[0].contains("0 variant(s) at the exposure and 1 at the outcome"));
+    }
+
+    // any effect and standard error: the row is the original's for the table in which that r
+    // is given in the column r.exposure (`get_r_from_bsen` is the original's function)
+    let mut p0 = P_EXP;
+    p0[1] = 0.0;
+    let dat = with_effects(steiger_table(&p0, &P_OUT, &N_EXP, &N_OUT, None), &B_EXP, &SE_EXP, &B_OUT, &SE_OUT);
+    let r = mr_tsmr::steiger::get_r_from_bsen(&[B_EXP[1]], &[SE_EXP[1]], &[N_EXP[1]], &mut Vec::new())[0];
+    let given = with_effects(steiger_table(&p0, &P_OUT, &N_EXP, &N_OUT, Some((&[NA_REAL, r, NA_REAL, NA_REAL], &[NA_REAL; 4]))), &B_EXP, &SE_EXP, &B_OUT, &SE_OUT);
+    let right = directionality_test(&given);
+    assert!(right.warnings.is_empty());
+    assert_eq!(directionality_test_fixes(&dat, fix).outcome.lines("x"), right.lines("x"));
+    // an r that is given stays: the change has nothing to do, in the table above and with another r
+    for r in [r, 0.01] {
+        let given = with_effects(steiger_table(&p0, &P_OUT, &N_EXP, &N_OUT, Some((&[NA_REAL, r, NA_REAL, NA_REAL], &[NA_REAL; 4]))), &B_EXP, &SE_EXP, &B_OUT, &SE_OUT);
+        let c = directionality_test_fixes(&given, fix);
+        assert_eq!(c.outcome.lines("x"), directionality_test(&given).lines("x"));
+        assert!(c.notes.is_empty());
+    }
+    // where it cannot be done the variant is as in the original: no effects, a standard error
+    // of 0, a missing effect, a missing sample size (which the original leaves to the alignment)
+    let exact = directionality_test(&dat);
+    let none = steiger_table(&p0, &P_OUT, &N_EXP, &N_OUT, None);
+    let c = directionality_test_fixes(&none, fix);
+    assert_eq!(c.outcome.lines("x"), exact.lines("x"));
+    assert!(c.notes.is_empty());
+    for (b1, s1) in [(0.2, 0.0), (NA_REAL, 0.004), (0.2, -0.004), (f64::INFINITY, 0.004), (0.2, NA_REAL)] {
+        let (mut be, mut se) = (B_EXP, SE_EXP);
+        (be[1], se[1]) = (b1, s1);
+        let d = with_effects(steiger_table(&p0, &P_OUT, &N_EXP, &N_OUT, None), &be, &se, &B_OUT, &SE_OUT);
+        let c = directionality_test_fixes(&d, fix);
+        assert_eq!(c.outcome.lines("x"), exact.lines("x"), "{b1} {s1}");
+        assert!(c.notes.is_empty());
+    }
+    // a p-value above 0, however small, goes the original's way (through optim)
+    let mut tiny = P_EXP;
+    tiny[1] = 1e-320;
+    let d = with_effects(steiger_table(&tiny, &P_OUT, &N_EXP, &N_OUT, None), &B_EXP, &SE_EXP, &B_OUT, &SE_OUT);
+    let c = directionality_test_fixes(&d, Fixes::all());
+    assert_eq!(c.outcome.lines("x"), directionality_test(&d).lines("x"));
+    assert!(c.notes.is_empty());
+}
+
 #[test]
 fn steiger_changes_on_the_bundled_key() {
     let counts: Vec<(usize, usize)> = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT].into_iter().map(|fix| { let c = bundled(fix); (c.calls, c.altered) }).collect();
     assert_eq!(counts, [(19, BUNDLED_OUTCOME_R), (19, BUNDLED_P_ZERO), (19, BUNDLED_ALIGNMENT)]);
+    let c = bundled(STEIGER_R_FROM_BETA);
+    assert_eq!((c.calls, c.altered), (19, BUNDLED_R_FROM_BETA));
+    let mut four = Count::default();
+    for case in golden::cases("sens_") {
+        for call in case.calls().into_iter().filter(|c| c.function == "directionality_test") {
+            four.add(&format!("{}/{}", case.name, call.name), &case.expected(&call.name), &port_fixes(&case, &call, Fixes::all(), &Speed::plain()).unwrap(), &call.name);
+        }
+    }
+    four.say("the bundled key, with every change", STEIGER_R_FROM_BETA);
+    assert_eq!((four.calls, four.altered), (19, BUNDLED_ALL));
     // the three together: the case with a variant without a sample size gives a result
     let three = Fixes::none().with(STEIGER_OUTCOME_R).with(STEIGER_P_ZERO).with(STEIGER_ALIGNMENT);
     let mut together = Count::default();
@@ -457,6 +576,8 @@ fn steiger_changes_on_the_bundled_key() {
 const BUNDLED_OUTCOME_R: usize = 2;
 const BUNDLED_P_ZERO: usize = 0;
 const BUNDLED_ALIGNMENT: usize = 1;
+const BUNDLED_R_FROM_BETA: usize = 2;
+const BUNDLED_ALL: usize = 2;
 
 // ---- harmonise_data ---------------------------------------------------------------------------
 
@@ -644,5 +765,124 @@ fn public_keys_with_each_change() {
             for (fix, count) in counts.iter_mut() { count.add(&name, &want, &harmonise_data_fixes(&e, &o, &Value::dbl(vec![2.0]), only(*fix)), "harmonise"); }
         }
         for (fix, count) in &counts { count.say(&dir.display().to_string(), *fix); }
+    }
+}
+
+// ---- steiger-r-from-beta on the public pairs ------------------------------------------------
+
+fn dbl(f: &Frame, name: &str) -> Vec<f64> { match f.get(name) { Some(Value::Dbl(v, _)) => v.clone(), other => panic!("{name}: {:?}", other.map(|v| v.len())) } }
+/// The files of harmonised pairs of a work directory.
+fn pair_files(dir: &Path) -> Vec<PathBuf> {
+    let mut files: Vec<PathBuf> = names(dir, ".sensitivity.txt").into_iter().map(|n| dir.join("pairs").join(format!("{n}.tsv"))).collect();
+    files.sort();
+    files
+}
+
+/// How close the two routes to r are where both exist: for every variant of the public pairs
+/// with a p-value above 0, `get_r_from_pn(p, n)` against `get_r_from_bsen(beta, se, n)`, for
+/// exposure and outcome. Printed, by the size of the p-value; nothing tighter is required
+/// than what was measured (see docs/notes/tsmr.md for the numbers and the reasons).
+#[test]
+fn the_two_routes_to_r() {
+    for dir in dirs("MR_FAST_MR_KEYS") {
+        // p-value at least 1e-300 (qf inverts it), below (optim), and of those above 1e-300 the weak ones
+        let mut classes: Vec<(&str, usize, f64, Vec<f64>)> = vec![("1e-300 <= p <= 1e-8", 0, 0.0, Vec::new()), ("1e-8 < p", 0, 0.0, Vec::new()), ("0 < p < 1e-300", 0, 0.0, Vec::new())];
+        let mut seen: HashSet<(u64, u64, u64, u64)> = HashSet::new();
+        let mut above = [0usize; 3];
+        for file in pair_files(&dir) {
+            let dat = common::read_pairs(&file);
+            for what in ["exposure", "outcome"] {
+                let c = |stem: &str| dbl(&dat, &format!("{stem}.{what}"));
+                let (p, n, b, se) = (c("pval"), c("samplesize"), c("beta"), c("se"));
+                for i in 0..p.len() {
+                    if !(p[i] > 0.0 && n[i].is_finite() && b[i].is_finite() && se[i] > 0.0) { continue; }
+                    // a variant of a trait is in many files
+                    if !seen.insert((p[i].to_bits(), n[i].to_bits(), b[i].to_bits(), se[i].to_bits())) { continue; }
+                    let from_p = mr_tsmr::steiger::get_r_from_pn(&[p[i]], &[n[i]], &mut Vec::new()).unwrap()[0];
+                    let from_b = mr_tsmr::steiger::get_r_from_bsen(&[b[i]], &[se[i]], &[n[i]], &mut Vec::new())[0];
+                    if !(from_p.is_finite() && from_b.is_finite()) || from_b == 0.0 { continue; }
+                    let rel = ((from_p * from_p - from_b * from_b) / (from_b * from_b)).abs();
+                    let k = if p[i] < 1e-300 { 2 } else if p[i] <= 1e-8 { 0 } else { 1 };
+                    classes[k].1 += 1;
+                    classes[k].2 = classes[k].2.max(rel);
+                    classes[k].3.push(rel);
+                    if from_p > from_b { above[k] += 1; }
+                    if std::env::var("MR_FAST_SHOW_DIFFERENCES").is_ok() && k == 0 && rel > 0.3 { eprintln!("    {what} p {:e} beta {} se {} n {}: F from p {:.2}, (beta/se)^2 {:.2}", p[i], b[i], se[i], n[i], mr_rlib::nmath::qf(p[i], 1.0, n[i] - 1.0, false, false), (b[i] / se[i]) * (b[i] / se[i])); }
+                }
+            }
+        }
+        for (k, (name, count, largest, all)) in classes.iter_mut().enumerate() {
+            all.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            let q = |f: f64| if all.is_empty() { f64::NAN } else { all[((all.len() - 1) as f64 * f) as usize] };
+            eprintln!("r squared from p against from beta and se, {}, {name}: {count} variants, relative difference median {:.3e}, 99 % below {:.3e}, largest {:.3e}; from p the larger in {}", dir.display(), q(0.5), q(0.99), largest, above[k]);
+            // no closeness is required: the two routes differ by what the tables hold (see the notes)
+            assert!(largest.is_finite());
+        }
+    }
+}
+
+/// One pair of a file of pairs, as `directionality_test` gives it with a set of changes.
+struct PairRow { r2_exp: f64, r2_out: f64, direction: Option<bool>, pval: f64, stopped: bool, regained: (usize, usize) }
+fn pair_row(dat: &Frame, set: Fixes) -> PairRow {
+    let c = directionality_test_fixes(dat, set);
+    let mut regained = (0, 0);
+    for n in &c.notes {
+        if let Some(rest) = n.strip_prefix("mr_fast: steiger-r-from-beta: ") {
+            let w: Vec<&str> = rest.split(' ').collect();
+            regained = (w[0].parse().unwrap(), w[6].parse().unwrap());
+        }
+    }
+    match &c.outcome.value {
+        Ok(Value::Frame(f)) => {
+            let num = |name: &str| dbl(f, name)[0];
+            let direction = match f.get("correct_causal_direction") { Some(Value::Lgl(v, _)) => v[0], _ => None };
+            PairRow { r2_exp: num("snp_r2.exposure"), r2_out: num("snp_r2.outcome"), direction, pval: num("steiger_pval"), stopped: false, regained }
+        }
+        _ => PairRow { r2_exp: f64::NAN, r2_out: f64::NAN, direction: None, pval: f64::NAN, stopped: true, regained },
+    }
+}
+
+/// `steiger-r-from-beta` on the public pairs, pair by pair (a file of the campaign with gene
+/// expression holds some hundred pairs): alone against the exact mode, and every Steiger
+/// change against the three others. Printed.
+#[test]
+fn r_from_beta_on_the_public_pairs() {
+    let three = Fixes::none().with(STEIGER_OUTCOME_R).with(STEIGER_P_ZERO).with(STEIGER_ALIGNMENT);
+    for dir in dirs("MR_FAST_MR_KEYS") {
+        for (label, base, with) in [("alone against the exact mode", Fixes::none(), only(STEIGER_R_FROM_BETA)), ("with the three other Steiger changes against those three", three, three.with(STEIGER_R_FROM_BETA))] {
+            let (mut pairs, mut altered, mut v_exp, mut v_out, mut rescued, mut still, mut direction, mut pval_moved, mut pval_zero) = (0, 0, 0, 0, 0, 0, 0, 0, 0);
+            let (mut up_exp, mut up_out, mut down_out) = (0f64, 0f64, 0f64);
+            let (mut n_exp_moved, mut n_out_up, mut n_out_down) = (0, 0, 0);
+            let mut flips: Vec<String> = Vec::new();
+            for file in pair_files(&dir) {
+                let dat = common::read_pairs(&file);
+                let ids = mr_tsmr::frame_ops::as_character(dat.get("id.exposure").unwrap()).unwrap();
+                let mut uniq: Vec<&Option<String>> = Vec::new();
+                for i in &ids { if !uniq.contains(&i) { uniq.push(i); } }
+                for u in uniq {
+                    let rows: Vec<usize> = (0..ids.len()).filter(|&i| &ids[i] == u).collect();
+                    let x = mr_tsmr::frame_ops::take_rows(&dat, &rows);
+                    pairs += 1;
+                    let b = pair_row(&x, with);
+                    if b.regained == (0, 0) { continue; }
+                    let a = pair_row(&x, base);
+                    altered += 1;
+                    v_exp += b.regained.0;
+                    v_out += b.regained.1;
+                    if a.stopped { if b.stopped { still += 1; } else { rescued += 1; } continue; }
+                    if b.r2_exp != a.r2_exp { n_exp_moved += 1; up_exp = up_exp.max(b.r2_exp / a.r2_exp); assert!(b.r2_exp > a.r2_exp); }
+                    if b.r2_out > a.r2_out { n_out_up += 1; up_out = up_out.max(b.r2_out / a.r2_out); }
+                    if b.r2_out < a.r2_out { n_out_down += 1; down_out = down_out.max(a.r2_out / b.r2_out); }
+                    if a.direction != b.direction { direction += 1; flips.push(format!("{} {:?}: {:?} to {:?}", file.file_name().unwrap().to_string_lossy(), u, a.direction, b.direction)); }
+                    if a.pval.to_bits() != b.pval.to_bits() { pval_moved += 1; }
+                    if a.pval == 0.0 && b.pval == 0.0 { pval_zero += 1; }
+                }
+            }
+            eprintln!("steiger-r-from-beta on {}, {label}: {altered} of {pairs} pairs altered; variants that get an r: {v_exp} at the exposure, {v_out} at the outcome; \
+                {rescued} pairs that stopped give a result, {still} still stop; of the others: snp_r2.exposure higher in {n_exp_moved} (by a factor up to {up_exp:.4}), \
+                snp_r2.outcome higher in {n_out_up} (up to {up_out:.4}) and lower in {n_out_down} (up to {down_out:.4}); direction changed in {direction}; \
+                steiger_pval other bits in {pval_moved}, 0 before and after in {pval_zero}", dir.display());
+            for f in &flips { eprintln!("    direction: {f}"); }
+        }
     }
 }
