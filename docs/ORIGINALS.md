@@ -99,7 +99,8 @@ two uniform numbers per normal.
 
 ## What the originals do on unusual input (found while building the answer key)
 
-Candidates for the improved mode (step 7 of the skill). The exact mode reproduces each of
+Candidates for the default mode (step 7 of the skill; what became of each is in
+`docs/MR_FAST_NOTES.md`). The exact mode reproduces each of
 them. None has been reported upstream.
 
 * **One pair stops all pairs.** `mr()` on a table of many pairs stops with an error, and
@@ -139,7 +140,8 @@ them. None has been reported upstream.
 
 ## Found while writing the exact port
 
-All reproduced by the exact mode; candidates for the improved mode.
+All reproduced by the exact mode. Which of them the default mode corrects, and which were
+looked at and left, is in `docs/MR_FAST_NOTES.md`.
 
 Harmonisation (`harmonise_data`):
 
@@ -175,7 +177,8 @@ R itself:
   it draws from all variants up to that one.
 * `rnorm` draws nothing when the standard deviation is 0 or the mean is not finite, so the
   position in the random stream depends on the data.
-* `binom.test` does not cap its two-sided p-value at 1.
+* `binom.test` has no cap on its two-sided p-value, the sum of two tail probabilities. No input
+  was found on which the sum exceeds 1 (280,000 calls tried in step 7), so nothing follows from it.
 
 Clumping and the LD matrix (PLINK 1.9, `ieugwasr`):
 
@@ -229,7 +232,10 @@ MR-PRESSO (`mr_presso`, `run_mr_presso`):
 * Distortion test: the regressions of its null distribution use the first n - k entries of the
   k outliers followed by the random draws, that is the outliers themselves and only n - 2k
   random variants that are not outliers. With half or more of the variants outliers, every
-  replicate is the same regression and no draw is used.
+  replicate is the same regression and no draw is used. Looked at again in step 7: this is the
+  design of the paper as far as it could be read (the outliers are substituted by n - 2k
+  variants drawn with replacement, the total fixed at n - k), not an error. Both modes keep it.
+  The paper's paragraph was read through excerpts and should be read once in full.
 * It draws a full permutation to keep one element, each time: (n - k)^2 draws per replicate.
   With one variant left that is not an outlier it samples from all variants up to it.
 * A variant with an exposure effect of 0 gets an outcome effect of 0 and stays in the analysis.
@@ -311,9 +317,12 @@ their packages), `nboot = 0`, a vector `phi`.
 
 `mv_harmonise_data`, what it relies on without checking:
 
-* The exposures are harmonised with each other. Only the first exposure is harmonised with
-  the outcome; the effects of the others are copied as they are, even when their alleles are
-  swapped or on the other strand.
+* Only the first exposure is harmonised with the outcome, and `harmonise_data` never changes
+  an effect on an exposure, so every exposure keeps the allele it has in the input. For the
+  documented input, the output of `mv_extract_exposures()`, that is right: there every
+  exposure is already on the alleles of the first. A table put together by hand with exposures
+  on different alleles gives wrong effects without a message. Not an error of the function
+  (looked at in step 7); both modes keep it.
 * One outcome in the outcome table. With several, the values of a variant come from the
   outcome whose id sorts first, mixed with others where that one lacks the variant, and the
   results are labelled with all of them.
