@@ -36,7 +36,7 @@ if (stage == "instruments") {
     suppressWarnings(suppressMessages(ld_clump(data.frame(rsid = x$rsid, pval = x$pvalue, id = x$molecular_trait_id), clump_kb = 10000, clump_r2 = 0.1,
       clump_p = 1, bfile = file.path(Q, "panel"), plink_bin = plink))) }, mc.cores = threads)
   kept <- rbindlist(kept)
-  fwrite(data.frame(rsid = d$rsid, pval = d$pvalue, id = d$molecular_trait_id), file.path(W, "clumped", "in.tsv"), sep = "\t")
+  fwrite(data.frame(rsid = d$rsid, pval = sprintf("%.17g", d$pvalue), id = d$molecular_trait_id), file.path(W, "clumped", "in.tsv"), sep = "\t")
   fwrite(kept[order(match(id, genes)), .(id, rsid)], file.path(W, "clumped", "kept.tsv"), sep = "\t")
   k <- d[paste(d$molecular_trait_id, d$rsid) %in% paste(kept$id, kept$rsid), ]
   x <- data.frame(SNP = k$rsid, chr = k$chromosome, beta.exposure = k$beta, se.exposure = k$se, effect_allele.exposure = k$alt, other_allele.exposure = k$ref,

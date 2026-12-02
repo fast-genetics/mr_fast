@@ -31,7 +31,8 @@ if (stage == "instruments") {
     d <- read_trait(acc); top <- d[p_value < 5e-8]
     cl <- suppressMessages(ld_clump_local(data.frame(rsid = top$hm_rsid, pval = top$p_value, id = acc), clump_kb = 10000, clump_r2 = 0.001,
       clump_p = 1, bfile = file.path(D, "panel", "EUR"), plink_bin = plink))
-    fwrite(data.frame(rsid = top$hm_rsid, pval = top$p_value, id = acc), file.path(W, "clumped", paste0(acc, ".in.tsv")), sep = "\t")
+    # 17 significant digits: fwrite does not write numbers below the smallest normal double correctly
+    fwrite(data.frame(rsid = top$hm_rsid, pval = sprintf("%.17g", top$p_value), id = acc), file.path(W, "clumped", paste0(acc, ".in.tsv")), sep = "\t")
     writeLines(cl$rsid, file.path(W, "clumped", paste0(acc, ".kept.txt")))
     fwrite(fmt(top[hm_rsid %in% cl$rsid], acc, studies$trait[i], "exposure"), file.path(W, "instruments", paste0(acc, ".tsv")), sep = "\t")
     cat(acc, nrow(d), "variants,", nrow(top), "below 5e-8,", nrow(cl), "instruments\n")
