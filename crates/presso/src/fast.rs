@@ -5,7 +5,7 @@
 //! and the same random numbers taken from the stream in the same order. The plain path
 //! (`crate::presso::mr_presso`) is the reference: the tests require the same result, the same
 //! warnings and the same error from both.
-use crate::presso::{format_results, pvalue_or_below, sampled_population, transform, Data, Results};
+use crate::presso::{corrected_without_distortion, format_results, pvalue_or_below, sampled_population, transform, Data, Results};
 use crate::stream::{finish_norm, rnorm_case, RnormCase, Stream};
 use mr_base::{is_na, Frame, Outcome, Value, NA_REAL};
 use mr_fixes::Fixes;
@@ -311,6 +311,10 @@ fn run(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &st
                  ("Distortion Coefficient".to_string(), Value::dbl(vec![coefficient])),
                  ("Pvalue".to_string(), pvalue_or_below(count.map(|c| c as f64 / nb), nb))]
         });
+    }
+
+    if outlier_test && !distortion_test {
+        if let Some(others) = corrected_without_distortion(&outlier_p, thr, fixes, notes) { mod_no_outliers = Some(lm_rows(&by, &bx, &w, &others)?); }
     }
 
     // 5- Formatting the results

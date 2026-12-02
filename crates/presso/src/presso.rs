@@ -4,7 +4,7 @@
 //! the outlier test, the distortion test, and the list it returns. The steps keep the
 //! numbers of the comments of the original (0 to 5).
 use mr_base::{is_na, Frame, Outcome, Value, NA_REAL};
-use mr_fixes::{Fixes, PRESSO_SAMPLE_ONE};
+use mr_fixes::{Fixes, PRESSO_CORRECTED_ESTIMATE, PRESSO_SAMPLE_ONE};
 use mr_plink::rnum::as_character;
 use mr_rlib::nmath::{pt, r_pow};
 use mr_rlib::rng::{Rng, WARN_NAS};
@@ -143,7 +143,7 @@ pub fn mr_presso(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_ou
 }
 
 /// [`mr_presso`] with the changes `fixes` of the default mode (of them `presso-sample-one`
-/// is this function's). Beside the result come the messages `mr_fast: <name>: ...` of the
+/// and `presso-corrected-estimate` are this function's). Beside the result come the messages `mr_fast: <name>: ...` of the
 /// changes that made this call differ from the original; without changes there is none and
 /// the result is that of [`mr_presso`].
 #[allow(clippy::too_many_arguments)]
@@ -157,6 +157,28 @@ pub fn mr_presso_fixes(data: &Frame, beta_outcome: &str, beta_exposure: &[&str],
     (Outcome { warnings, value }, notes)
 }
 
+/// The change `presso-corrected-estimate`: the variants that are not outliers, when the
+/// outlier-corrected regression has to be fitted outside the distortion test, and its message.
+///
+/// The original fits `mod_noOutliers` (`lm` on `data[-refOutlier, ]`) only inside
+/// `if(DISTORTIONtest & OUTLIERtest)`, and step 5 takes `exists("mod_noOutliers")` for "outliers
+/// were identified". With the outlier test run, outliers found and no distortion test, the row
+/// "Outlier-corrected" is therefore NA and the warning says that no outlier was identified.
+/// With the change that regression is fitted then too: the same call of `lm` on the same rows
+/// as with the distortion test. Nothing else of the original looks at `mod_noOutliers`.
+/// When every variant is an outlier there is no row to fit on, and the original's NA and
+/// warning stay, as they are with the distortion test.
+pub(crate) fn corrected_without_distortion(outlier_p: &[Option<f64>], thr: f64, fixes: Fixes, notes: &mut Vec<String>) -> Option<Vec<usize>> {
+    if !fixes.has(PRESSO_CORRECTED_ESTIMATE) { return None; }
+    // refOutlier <- which(OutlierTest$Pvalue <= SignifThreshold)
+    let others: Vec<usize> = (0..outlier_p.len()).filter(|&i| !outlier_p[i].map(|p| p <= thr).unwrap_or(false)).collect();
+    let k = outlier_p.len() - others.len();
+    if k == 0 || others.is_empty() { return None; }
+    notes.push(format!("mr_fast: {}: {} outliers were found and the distortion test was not asked. The outlier-corrected estimate is the regression without them, where the original gives NA.",
+                       PRESSO_CORRECTED_ESTIMATE.name, k));
+    Some(others)
+}
+
 /// The variants `sample(setdiff(1:nrow(data), refOutlier))` permutes, numbered from 0, and
 /// the message of `presso-sample-one` when the change made them other than the original's.
 ///
@@ -168,8 +190,8 @@ pub(crate) fn sampled_population(others: &[usize], fixes: Fixes, notes: &mut Vec
     if others.len() != 1 { return others.to_vec(); }
     if !fixes.has(PRESSO_SAMPLE_ONE) { return (0..=others[0]).collect(); }
     if others[0] > 0 {
-        notes.push(format!("mr_fast: {}: one variant (row {}) is not an outlier: the distortion test drew that variant, where the original draws among rows 1 to {}. The result of this call is the same (the draw is not among the rows of the regression); the random stream is left in another state.",
-                           PRESSO_SAMPLE_ONE.name, others[0] + 1, others[0] + 1));
+        notes.push(format!("mr_fast: {}: the one variant that is not an outlier (row {}) was drawn in the distortion test. The result is the original's, the random stream is left in another state.",
+                           PRESSO_SAMPLE_ONE.name, others[0] + 1));
     }
     others.to_vec()
 }
@@ -300,6 +322,10 @@ fn run(data: &Frame, beta_outcome: &str, beta_exposure: &[&str], sd_outcome: &st
                  ("Distortion Coefficient".to_string(), Value::dbl(vec![coefficient])),
                  ("Pvalue".to_string(), pvalue_or_below(count.map(|c| c as f64 / nb), nb))]
         });
+    }
+
+    if outlier_test && !distortion_test {
+        if let Some(others) = corrected_without_distortion(&outlier_p, thr, fixes, notes) { mod_no_outliers = Some(lm_rows(&by, &bx, &w, &others)?); }
     }
 
     format_results(Results { bx_name, rownames, n, rss_obs, global_p, outlier: if outlier_test { Some((outlier_rss, outlier_p)) } else { None },

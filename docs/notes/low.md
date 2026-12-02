@@ -1,6 +1,6 @@
 # The changes of the default mode in MR-PRESSO and in clumping
 
-Two changes. Each has a name, can be switched off alone, and is off in the exact mode. When a
+Three changes. Each has a name, can be switched off alone, and is off in the exact mode. When a
 change made a call differ from the original, a message `mr_fast: <name>: ...` says so.
 
 ### presso-sample-one
@@ -44,12 +44,76 @@ form (checked with R 4.3.3 on this example: the same result and the same next nu
 the variant that is no outlier in the first row, both columns are the same: `sample(1)` is a
 permutation of `1:1`.
 
-The message: `mr_fast: presso-sample-one: one variant (row 5) is not an outlier: the distortion
-test drew that variant, where the original draws among rows 1 to 5. ...`
+The message: `mr_fast: presso-sample-one: the one variant that is not an outlier (row 5) was
+drawn in the distortion test. The result is the original's, the random stream is left in another
+state.`
 
 **How often it mattered.** Bundled answer key (71 calls): never. Public campaigns: 72 calls on
 pairs of traits, never; 80 calls with gene expression as exposure, once (a gene with four
 variants, three of them outliers), with the same result as the original.
+
+### presso-corrected-estimate
+
+**What the original does.** MR-PRESSO 1.0, `R/mr_presso.R`, `mr_presso`. The regression without
+the outliers is fitted only inside the distortion test (step 4):
+
+```r
+if(DISTORTIONtest & OUTLIERtest){
+	...
+	refOutlier <- which(OutlierTest$Pvalue <= SignifThreshold)
+	if(length(refOutlier) > 0){
+		if(length(refOutlier) < nrow(data)){
+			...
+			mod_noOutliers <- lm(as.formula(paste0(BetaOutcome, " ~ -1 + ", paste(BetaExposure, collapse=" + "))), weights = Weights, data = data[-refOutlier, ])
+```
+
+and step 5 takes the existence of that object for "outliers were identified":
+
+```r
+if(exists("mod_noOutliers")){
+	OutlierCorrectedMR <- cbind.data.frame(BetaExposure, "Outlier-corrected", summary(mod_noOutliers)$coefficients, row.names = NULL)
+} else {
+  warning("No outlier were identified, therefore the results for the outlier-corrected MR are set to NA")
+```
+
+So with `OUTLIERtest = TRUE` and `DISTORTIONtest = FALSE` the row "Outlier-corrected" is NA
+even when the outlier test found outliers, and the warning says that it found none.
+
+**What mr_fast does by default.** When the outlier test was run, found outliers, and not every
+variant is an outlier, the row "Outlier-corrected" is the regression without the outliers,
+whether or not the distortion test was asked. It is the same call of `lm` on the same rows as
+with `DISTORTIONtest = TRUE`, so the row has the same bits, and the warning is not given.
+Nothing else changes: the global test, the outlier test and the random stream are the
+original's. When every variant is an outlier there is no row to fit on: the row stays NA with
+the original's warning, as it is in the original with the distortion test.
+
+**Example.** Ten variants, exposure effect 1 and standard errors 0.01 (outcome) and 0.001
+(exposure) for all, outcome effects 0.5, -0.4, 0.06, 0.055, 0.07, 0.06, 0.07, 0.05, 0.06, 0.065.
+`OUTLIERtest = TRUE`, `DISTORTIONtest = FALSE`, `SignifThreshold = 0.05`, `NbDistribution = 400`,
+`seed = 1`. The outlier test gives "<0.025" for the first two variants and 1 for the others.
+
+| row "Outlier-corrected" | original | mr_fast by default |
+|---|---|---|
+| Causal Estimate | NA | 0.06125 |
+| Sd | NA | 0.002455 |
+| T-stat | NA | 24.95 |
+| P-value | NA | 4.24e-08 |
+| warning | No outlier were identified, ... | none |
+
+The second column is what the original gives for this table with `DISTORTIONtest = TRUE`
+(checked with MRPRESSO in R 4.3.3, bit for bit). 0.06125 is the mean of the eight others.
+
+The message: `mr_fast: presso-corrected-estimate: 2 outliers were found and the distortion test
+was not asked. The outlier-corrected estimate is the regression without them, where the original
+gives NA.`
+
+**How often it mattered.** Bundled answer key (71 calls): 2, the two calls with the outlier
+test and without the distortion test on tables with outliers; in both the NA row became the
+row of the call with the distortion test. Public campaigns: never, because every call asks for
+both tests (as `run_mr_presso` always does). Asked without the distortion test, the same
+tables give the corrected row in 72 of 72 pairs of traits and in 6 of 80 calls with gene
+expression as exposure (all those with outliers), each time with the bits of the original
+with the distortion test.
 
 ### clump-names
 
