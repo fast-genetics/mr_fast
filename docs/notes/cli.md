@@ -157,7 +157,8 @@ the exact mode has a row with its message.
 
 On the public campaigns the original stops in 12 of 1,550 calls of the sensitivity
 analyses, always in `directionality_test()` on a pair with a p-value of 0 (the error that
-the change `steiger-p-zero` corrects). Nine of these tables hold one pair. Three hold 99,
+the change `steiger-p-zero` corrects where the pair has no usable effect and standard
+error; with `steiger-r-from-beta` the r of such a variant comes from them and nothing stops). Nine of these tables hold one pair. Three hold 99,
 240 and 248 pairs: there the exact mode writes no table, and with `pair-isolation` 584
 pairs have their row and 3 pairs a line in `PREFIX.messages.tsv`. No call of
 `harmonise_data()` or `mr()` stops on these data. For clumping, the ten traits give the
@@ -200,7 +201,10 @@ in the notes of its part (`docs/notes/`). On the command line they share three t
   stderr and in the log. The tests compare every unit of the bundled and the public keys
   with the exact mode on that unit alone: it differs where such a line names it, and
   nowhere else. `presso-sample-one` is the one change whose line reports no difference in
-  the result (it leaves the random stream in another state).
+  the result (it leaves the random stream in another state). `steiger-r-from-beta` is a
+  choice of method that holds for every variant with an effect and a standard error, so
+  nearly every pair of `--directionality` has its line; the three other Steiger changes
+  act only on variants whose effect, standard error or sample size cannot be used.
 * How often each acts, alone and together, on the bundled key and the two public
   campaigns, is counted by a program and written to `docs/notes/counts.md`.
 

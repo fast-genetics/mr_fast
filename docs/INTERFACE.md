@@ -221,7 +221,12 @@ without a difference does not occur. The one exception is `presso-sample-one`: i
 says that the result is the original's, and that only the random stream is left in another
 state (which matters for `run_mr_presso` on one stream, that is with `--without
 seed-per-pair`). A row number in a line of `presso` is the place of the row among the rows
-of its pair. With `--without NAME` the change NAME is off and says nothing. How often each change
+of its pair. One change is no correction of a slip but a choice of method and acts on nearly every
+pair: with `steiger-r-from-beta`, `directionality_test` takes the r of every variant from
+its effect, standard error and sample size (as `steiger_filtering` does in the original),
+so the table of `--directionality` has a line `changed` for nearly every pair, and
+`--without steiger-r-from-beta` gives the original's figures from the p-values.
+With `--without NAME` the change NAME is off and says nothing. How often each change
 acts is counted in `docs/notes/counts.md`.
 
 Two texts of the originals hold what cannot be reproduced and have a placeholder instead:

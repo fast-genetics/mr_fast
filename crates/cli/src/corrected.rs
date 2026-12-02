@@ -121,15 +121,17 @@ pub fn cases() -> (Vec<(String, Vec<u8>)>, Vec<Case>) {
     let (r_exp, r_out, no_p) = ([0.05, NA, NA, 0.03], [0.01, 0.02, 0.005, 0.012], { let mut p = p_exp; p[2] = NA; p });
     steiger_case("steiger-alignment", steiger(no_p, p_out, n_out, Some((r_exp, r_out)), None), steiger(no_p, p_out, n_out, Some((r_exp, r_out)), Some(2)));
 
-    // A p-value of 0 at the exposure in the second variant, with its effect and standard
-    // error. The original gives the variant no r. Right: the original on the table in which
-    // the r of that variant is given, computed here by the formula of get_r_from_bsen:
+    // Every variant has its effect and standard error, at the exposure and at the outcome (the
+    // p-value of the second variant at the exposure is 0, so the original gives it no r).
+    // With the change every r comes from them. Right: the original on the table in which
+    // every r is given, computed here by the formula of get_r_from_bsen:
     // F = (b / se)^2, r = sqrt(F / (n - 2 + F)).
     let (b_exp, se_exp): ([f64; 4], [f64; 4]) = ([0.07, 0.2, 0.06, 0.05], [0.01, 0.004, 0.01, 0.01]);
-    let f: f64 = (b_exp[1] / se_exp[1]) * (b_exp[1] / se_exp[1]);
-    let r = (f / (30000.0 - 2.0 + f)).sqrt();
+    let r_of = |b: f64, se: f64, n: f64| -> f64 { let f: f64 = (b / se) * (b / se); (f / (n - 2.0 + f)).sqrt() };
+    let r_exp = [0, 1, 2, 3].map(|i| r_of(b_exp[i], se_exp[i], 30000.0));
+    let r_out = [r_of(0.01, 0.005, 50000.0); 4];
     file("fix.steiger-r-from-beta.tsv", steiger_with(zero_exp, p_out, n_out, None, None, Some((b_exp, se_exp))));
-    file("fix.steiger-r-from-beta.right.tsv", steiger_with(zero_exp, p_out, n_out, Some(([NA, r, NA, NA], [NA; 4])), None, Some((b_exp, se_exp))));
+    file("fix.steiger-r-from-beta.right.tsv", steiger_with(zero_exp, p_out, n_out, Some((r_exp, r_out)), None, Some((b_exp, se_exp))));
     cases.push(Case { change: "steiger-r-from-beta", tag: "steiger-r-from-beta", run: text("mr --mr false --directionality --dat @/fix.steiger-r-from-beta.tsv"), exact: Some(text("mr --exact --mr false --directionality --dat @/fix.steiger-r-from-beta.tsv")),
         right: Right::Exact(text("mr --exact --mr false --directionality --dat @/fix.steiger-r-from-beta.right.tsv")), table: "directionality.tsv", rows: None, columns: steiger_columns.clone() });
 
