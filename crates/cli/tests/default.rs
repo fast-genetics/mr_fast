@@ -13,7 +13,7 @@
 //! threads; and each of the two changes alone against the exact mode on the bundled key.
 mod common;
 use common::{parallel, run, run_raw, scratch, strs};
-use mr_base::golden::{self, Call, Case};
+use fast_base::golden::{self, Call, Case};
 use mr_fast_cli::mode::pair_seed;
 use mr_fast_cli::tables::{Cell, Raw};
 use std::collections::BTreeMap;

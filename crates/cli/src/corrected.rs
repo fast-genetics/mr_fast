@@ -12,7 +12,7 @@
 use crate::mode::pair_seed;
 use crate::tables::{fmt_f64, Raw};
 
-const NA: f64 = mr_base::NA_REAL;
+const NA: f64 = fast_base::NA_REAL;
 
 /// Where the right value of a case comes from.
 pub enum Right {

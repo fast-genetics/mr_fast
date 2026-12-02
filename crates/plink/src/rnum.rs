@@ -5,10 +5,11 @@
 //! src/main/printutils.c, `EncodeReal0` and `EncodeRealDrop0`), and `read.table` of a number
 //! (src/main/util.c, `R_strtod5`; the rules of `type.convert` in src/library/utils/src/io.c).
 //! R computes the significant digits and reads decimal text in `long double`, so neither
-//! direction is a correctly rounded conversion; the 80-bit arithmetic is `mr_base::f80`.
+//! direction is a correctly rounded conversion; the 80-bit arithmetic is `fast_base::f80`.
+use fast_libm::Glibc;
 use crate::powl10::{K_MIN, POWL10};
-use mr_base::f80::F80;
-use mr_base::{is_na, NA_REAL};
+use fast_base::f80::F80;
+use fast_base::{is_na, NA_REAL};
 
 const KP_MAX: i32 = 27;
 
@@ -49,7 +50,7 @@ fn nearbyintl(x: F80) -> F80 {
 pub fn scientific(x: f64, digits: i32) -> (bool, i32, i32, bool) {
     if x == 0.0 { return (false, 0, 1, false); }
     let (neg, r) = if x < 0.0 { (true, -x) } else { (false, x) };
-    let mut kp = r.log10().floor() as i32 - digits + 1;
+    let mut kp = r.glibc_log10().floor() as i32 - digits + 1;
     let mut r_prec = F80::from_f64(r);
     if kp.abs() <= KP_MAX {
         if kp > 0 { r_prec = r_prec.div(tbl(kp)); } else if kp < 0 { r_prec = r_prec.mul(tbl(-kp)); }

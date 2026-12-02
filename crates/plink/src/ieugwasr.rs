@@ -18,7 +18,7 @@ use crate::panel::Run;
 use crate::ldmat::{extract_step, plink_r_square, plink_r_square_with, LdResult};
 use crate::panel::{Panel, Stop};
 use crate::rnum::{as_character, encode_real, encode_real_to, r_strtod, r_strtod_value, r_strtoi, type_convert, ColType};
-use mr_base::{Frame, Outcome, Value};
+use fast_base::{Frame, Outcome, Value};
 use mr_fixes::{Fixes, CLUMP_NAMES, CLUMP_SINGLE_VARIANT, CLUMP_TINY_P};
 use std::collections::HashMap;
 

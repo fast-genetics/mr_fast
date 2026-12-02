@@ -13,7 +13,7 @@
 //! on bytes and leave everything outside ASCII alone. So does this.
 use crate::frame_ops::{as_character, as_numeric, dollar, drop_col, merge, na_at, order, own_keys, rbind, set_col, take, take_rows, Key};
 use crate::mr::{note, Corrected};
-use mr_base::{Frame, Outcome, Value};
+use fast_base::{Frame, Outcome, Value};
 use mr_fixes::{Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES};
 use std::collections::HashMap;
 

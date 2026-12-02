@@ -3,20 +3,50 @@
 version = 4
 
 [[package]]
-name = "mr_base"
-version = "0.0.1"
+name = "fast_base"
+version = "0.4.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+
+[[package]]
+name = "fast_libm"
+version = "0.4.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+
+[[package]]
+name = "fast_plink"
+version = "0.4.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+
+[[package]]
+name = "fast_rlib"
+version = "0.4.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+dependencies = [
+ "fast_base",
+ "fast_libm",
+]
+
+[[package]]
+name = "fast_rstats"
+version = "0.4.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+dependencies = [
+ "fast_base",
+ "fast_libm",
+]
 
 [[package]]
 name = "mr_fast_cli"
 version = "0.0.1"
 dependencies = [
- "mr_base",
+ "fast_base",
+ "fast_libm",
+ "fast_rlib",
+ "fast_rstats",
  "mr_fixes",
  "mr_mv",
  "mr_plink",
  "mr_presso",
- "mr_rlib",
- "mr_rstats",
  "mr_tsmr",
 ]
 
@@ -28,11 +58,12 @@ version = "0.0.1"
 name = "mr_mv"
 version = "0.0.1"
 dependencies = [
- "mr_base",
+ "fast_base",
+ "fast_libm",
+ "fast_rlib",
+ "fast_rstats",
  "mr_fixes",
  "mr_plink",
- "mr_rlib",
- "mr_rstats",
  "mr_tsmr",
 ]
 
@@ -40,7 +71,9 @@ dependencies = [
 name = "mr_plink"
 version = "0.0.1"
 dependencies = [
- "mr_base",
+ "fast_base",
+ "fast_libm",
+ "fast_plink",
  "mr_fixes",
 ]
 
@@ -48,34 +81,22 @@ dependencies = [
 name = "mr_presso"
 version = "0.0.1"
 dependencies = [
- "mr_base",
+ "fast_base",
+ "fast_libm",
+ "fast_rlib",
+ "fast_rstats",
  "mr_fixes",
  "mr_plink",
- "mr_rlib",
- "mr_rstats",
-]
-
-[[package]]
-name = "mr_rlib"
-version = "0.0.1"
-dependencies = [
- "mr_base",
-]
-
-[[package]]
-name = "mr_rstats"
-version = "0.0.1"
-dependencies = [
- "mr_base",
 ]
 
 [[package]]
 name = "mr_tsmr"
 version = "0.0.1"
 dependencies = [
- "mr_base",
+ "fast_base",
+ "fast_libm",
+ "fast_rlib",
+ "fast_rstats",
  "mr_fixes",
  "mr_plink",
- "mr_rlib",
- "mr_rstats",
 ]

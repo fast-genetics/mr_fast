@@ -3,7 +3,7 @@
 //! TwoSampleMR's multivariable functions `mv_multiple`, `mv_residual`, `mv_ivw` and `mv_basic`
 //! on the list `mvdat` that `mv_harmonise_data` builds. Follows TwoSampleMR 0.7.14,
 //! R/multivariable_mr.R, statement by statement, and of R 4.3.3 what these statements run
-//! through besides `lm` and `summary.lm` (which are in `mr_rstats`):
+//! through besides `lm` and `summary.lm` (which are in `fast_rstats`):
 //! src/library/stats/src/model.c (`modelframe`: the check of variable lengths),
 //! src/library/stats/R/nafns.R (`na.omit.data.frame`, which stops on a matrix without columns),
 //! src/main/subassign.c (`VectorAssign`, `MatrixAssign`: missing values in a subscript, and the
@@ -24,12 +24,12 @@
 //! `mv_basic_fixes` take the set of changes and return, beside what the original returns, the
 //! messages `mr_fast: <name>: ...` of the changes that altered this call. With `Fixes::none()`
 //! they are the functions above, bit for bit. The changes are described in `Switches`.
-use mr_base::{Frame, Outcome, Value, NA_REAL};
+use fast_base::{Frame, Outcome, Value, NA_REAL};
 use mr_fixes::{Fix, Fixes};
 use mr_plink::rnum;
-use mr_rlib::nmath::pnorm;
-use mr_rstats::linalg::Matrix;
-use mr_rstats::stats::{lm, summary_lm, Lm, SummaryLm};
+use fast_rlib::nmath::pnorm;
+use fast_rstats::linalg::Matrix;
+use fast_rstats::stats::{lm, summary_lm, Lm, SummaryLm};
 
 pub mod harmonise;
 pub use harmonise::{mv_harmonise_data, mvdat_value};
@@ -354,7 +354,7 @@ fn as_character(v: &Value) -> Vec<Option<String>> {
         Value::Str(x, _) => x.clone(),
         Value::Int(x, _) => x.iter().map(|v| v.map(|i| i.to_string())).collect(),
         Value::Lgl(x, _) => x.iter().map(|v| v.map(|b| if b { "TRUE".to_string() } else { "FALSE".to_string() })).collect(),
-        Value::Dbl(x, _) => x.iter().map(|&v| if mr_base::is_na(v) { None } else { Some(rnum::as_character(v)) }).collect(),
+        Value::Dbl(x, _) => x.iter().map(|&v| if fast_base::is_na(v) { None } else { Some(rnum::as_character(v)) }).collect(),
         _ => Vec::new(),
     }
 }

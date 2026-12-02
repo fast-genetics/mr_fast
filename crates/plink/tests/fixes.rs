@@ -4,8 +4,8 @@
 //! `clump-single-variant` (`ld_clump`) of the default mode:
 //! what it changes, that nothing changes without it, that the fast path gives what the plain
 //! path gives with it, and how often it acts on the answer keys.
-use mr_base::golden::{self, Case};
-use mr_base::{Frame, Outcome, Value};
+use fast_base::golden::{self, Case};
+use fast_base::{Frame, Outcome, Value};
 use mr_fixes::{Fixes, CLUMP_NAMES, CLUMP_SINGLE_VARIANT};
 use mr_plink::{ld_clump_fixes, ld_clump_local_fixes, ld_clump_local_run, ld_clump_run, Panel, Run};
 use std::collections::HashSet;
@@ -260,7 +260,7 @@ fn bundled_key_with_the_change() {
 }
 
 fn read_tsv(path: &std::path::Path) -> Frame {
-    let t = mr_base::Table::read(path).unwrap_or_else(|e| panic!("{e}"));
+    let t = fast_base::Table::read(path).unwrap_or_else(|e| panic!("{e}"));
     let mut f = t.typed(&HashSet::from(["pval".to_string()]));
     for (name, v) in f.cols.iter_mut() {
         if name != "pval" { *v = Value::Str(t.col(name).unwrap().iter().map(|s| Some(s.clone())).collect(), None); }
@@ -451,7 +451,7 @@ fn an_id_with_one_row_is_clumped_as_any_other() {
         ("in_panel", v1, 1e-6),                      // kept in both modes
         ("not_in_panel", "rs_nowhere", 1e-9),        // the original keeps it; PLINK does not know it
         ("above_clump_p", v2, 0.5),                  // the original keeps it; above clump_p = 0.01
-        ("missing_p", v3, mr_base::NA_REAL),         // the original keeps it; PLINK passes over the line
+        ("missing_p", v3, fast_base::NA_REAL),         // the original keeps it; PLINK passes over the line
         ("two_rows", v4, 1e-7), ("two_rows", v5, 1e-8),
     ]);
     let big = panel("big", Run::PLAIN);

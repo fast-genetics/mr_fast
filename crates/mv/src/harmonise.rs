@@ -19,8 +19,8 @@
 //! exposure ids, an exposure id of the form `...` or `..1`, effect, standard error or p-value
 //! columns that are not numeric (double), and a result without variants.
 use crate::MvDat;
-use mr_base::{Frame, Value, NA_REAL};
-use mr_rstats::linalg::Matrix;
+use fast_base::{Frame, Value, NA_REAL};
+use fast_rstats::linalg::Matrix;
 use mr_tsmr::frame_ops::{as_character, dollar, keys, match_first, not_ported, order, own_keys, rank, take, Key};
 use mr_tsmr::harmonise::harmonise_data_typed;
 use std::collections::{HashMap, HashSet};
@@ -66,7 +66,7 @@ fn run(exposure_dat: &Frame, outcome_dat: &Frame, harmonise_strictness: i32, war
         return Err("all(c(\"SNP\", \"id.exposure\", \"exposure\", \"effect_allele.exposure\",  .... is not TRUE".to_string());
     }
     let numeric_name = |v: &Value, what: &str| match v {
-        Value::Dbl(x, _) if x.iter().any(|d| !mr_base::is_na(*d)) => Err(not_ported(&format!("numeric (double) {what}"))),
+        Value::Dbl(x, _) if x.iter().any(|d| !fast_base::is_na(*d)) => Err(not_ported(&format!("numeric (double) {what}"))),
         _ => Ok(()),
     };
     numeric_name(exposure_dat.get("SNP").unwrap(), "variant names (SNP)")?;

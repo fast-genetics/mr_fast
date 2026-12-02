@@ -2,8 +2,8 @@
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! `harmonise_data` against the answer key: the bundled cases (`tests/golden/harmonise_*`), and
 //! a larger key made from public data when it is there.
-use mr_base::golden;
-use mr_base::{Outcome, Table, Value};
+use fast_base::golden;
+use fast_base::{Outcome, Table, Value};
 use mr_tsmr::harmonise::{harmonise_data, harmonise_data_typed};
 use std::collections::HashSet;
 use std::path::Path;

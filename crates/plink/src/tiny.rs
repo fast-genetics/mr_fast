@@ -11,7 +11,7 @@
 use crate::numfmt::scan_double;
 use crate::panel::Panel;
 use crate::rnum::encode_real;
-use mr_base::{Frame, Value};
+use fast_base::{Frame, Value};
 use std::collections::HashMap;
 
 /// A positive decimal number, exactly: 0.d1 d2 d3 ... times ten to the power `exp`, with d1

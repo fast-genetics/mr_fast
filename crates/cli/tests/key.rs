@@ -8,7 +8,7 @@
 //! the lines of its log that the key keeps.
 mod common;
 use common::{parallel, run, scratch, strs};
-use mr_base::golden::{self, Call, Case};
+use fast_base::golden::{self, Call, Case};
 use mr_fast_cli::readback::{self, Ran};
 
 /// What a group of cases gave: calls identical, the differences, and the calls the command

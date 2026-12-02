@@ -4,7 +4,7 @@
 //! (`tests/golden/sens_*`), and the larger keys made from public data when they are there
 //! (see `common`).
 mod common;
-use mr_base::golden;
+use fast_base::golden;
 
 #[test]
 fn bundled_answer_key() {

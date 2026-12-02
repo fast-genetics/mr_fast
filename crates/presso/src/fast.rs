@@ -7,12 +7,12 @@
 //! warnings and the same error from both.
 use crate::presso::{corrected_without_distortion, format_results, pvalue_or_below, sampled_population, transform, Data, Results};
 use crate::stream::{finish_norm, rnorm_case, RnormCase, Stream};
-use mr_base::{is_na, Frame, Outcome, Value, NA_REAL};
+use fast_base::{is_na, Frame, Outcome, Value, NA_REAL};
 use mr_fixes::Fixes;
-use mr_rlib::nmath::r_pow;
-use mr_rlib::rng::WARN_NAS;
-use mr_rstats::linalg::Matrix;
-use mr_rstats::stats::{lm_one_pass, predict_lm, sum, Lm};
+use fast_rlib::nmath::r_pow;
+use fast_rlib::rng::WARN_NAS;
+use fast_rstats::linalg::Matrix;
+use fast_rstats::stats::{lm_one_pass, predict_lm, sum, Lm};
 
 /// `lm(BetaOutcome ~ -1 + BetaExposure, weights = Weights, data = ...)` on the given rows, as
 /// `lm_rows` of the plain path, through the entry of `lm` that lists the dropped rows in one pass.

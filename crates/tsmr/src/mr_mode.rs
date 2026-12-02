@@ -8,8 +8,8 @@
 //! returns one: the draws, the warnings and the errors of the others are part of the result.
 use crate::mr::{penalised_weights, rnorm_matrix, row_of, two_pt_upper, Ctx, MethodResult, Parameters};
 use crate::ops::{self, abs, add, div, mul, sq, NA};
-use mr_rlib::nmath::r_pow;
-use mr_rstats::stats::{self, Bandwidth};
+use fast_rlib::nmath::r_pow;
+use fast_rstats::stats::{self, Bandwidth};
 
 /// The five estimators, in the order of the columns of `beta.boot`.
 #[derive(Clone, Copy, Debug, PartialEq)]

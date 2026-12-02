@@ -3,9 +3,12 @@
 //! The haplotype frequencies of two variants from their table of genotype counts, by maximum
 //! likelihood, as `--clump` needs them for r2. Follows plink_ld.c (`em_phase_hethet_nobase`,
 //! `em_phase_hethet`, `calc_lnlike`) and plink_common.c (`cubic_real_roots`), operation for
-//! operation; `sqrt`, `acos`, `cos`, `pow` and `log` are those of the system, as in PLINK.
+//! operation. `cos`, `pow` and `log` are glibc's, from `fast_libm`, so that every platform
+//! gives the same bits; `acos` is still the platform's, because the library does not hold it yet.
 //! The constants are written as plink_common.h writes them.
 #![allow(clippy::excessive_precision, clippy::approx_constant)]
+
+use fast_libm::Glibc;
 
 const EPSILON: f64 = 0.000000000931322574615478515625;
 const SMALLISH_EPSILON: f64 = 0.00000000002910383045673370361328125;
@@ -26,9 +29,9 @@ fn cubic_real_roots(coef_a: f64, coef_b: f64, coef_c: f64, solutions: &mut [f64;
         let mut sq = qq.sqrt();
         let mut dxx = (rr / (qq * sq)).acos() * (1.0 / 3.0);
         sq *= -2.0;
-        solutions[0] = sq * dxx.cos() - adiv3;
-        solutions[1] = sq * (dxx + (2.0 * PI / 3.0)).cos() - adiv3;
-        solutions[2] = sq * (dxx - (2.0 * PI / 3.0)).cos() - adiv3;
+        solutions[0] = sq * dxx.glibc_cos() - adiv3;
+        solutions[1] = sq * (dxx + (2.0 * PI / 3.0)).glibc_cos() - adiv3;
+        solutions[2] = sq * (dxx - (2.0 * PI / 3.0)).glibc_cos() - adiv3;
         // now sort and check for within-epsilon equality
         if solutions[0] > solutions[1] {
             dxx = solutions[0];
@@ -55,7 +58,7 @@ fn cubic_real_roots(coef_a: f64, coef_b: f64, coef_c: f64, solutions: &mut [f64;
         }
         return if solutions[2] - solutions[1] < EPSILON { 2 } else { 3 };
     }
-    let mut dxx = -(rr.abs() + (r2 - q3).sqrt()).powf(1.0 / 3.0);
+    let mut dxx = -(rr.abs() + (r2 - q3).sqrt()).glibc_powf(1.0 / 3.0);
     if dxx == 0.0 {
         solutions[0] = -adiv3;
         return 1;
@@ -80,11 +83,11 @@ fn calc_lnlike(known11: f64, known12: f64, known21: f64, known22: f64, center_ct
     freq22 += freq11_incr;
     freq12 += half_hethet_share - freq11_incr;
     freq21 += half_hethet_share - freq11_incr;
-    let mut lnlike = center_ct_d * (freq11 * freq22 + freq12 * freq21).ln();
-    if known11 != 0.0 { lnlike += known11 * freq11.ln(); }
-    if known12 != 0.0 { lnlike += known12 * freq12.ln(); }
-    if known21 != 0.0 { lnlike += known21 * freq21.ln(); }
-    if known22 != 0.0 { lnlike += known22 * freq22.ln(); }
+    let mut lnlike = center_ct_d * (freq11 * freq22 + freq12 * freq21).glibc_ln();
+    if known11 != 0.0 { lnlike += known11 * freq11.glibc_ln(); }
+    if known12 != 0.0 { lnlike += known12 * freq12.glibc_ln(); }
+    if known21 != 0.0 { lnlike += known21 * freq21.glibc_ln(); }
+    if known22 != 0.0 { lnlike += known22 * freq22.glibc_ln(); }
     lnlike
 }
 

@@ -6,8 +6,8 @@
 use crate::frame_ops::{self, not_ported};
 use crate::mr::{self, kept, method_fn, method_name, outcome, pairs, rep_at, text_col, Corrected, Ctx, Effects, MethodResult, Parameters, Speed};
 use mr_fixes::Fixes;
-use mr_base::{Frame, Outcome, Value};
-use mr_rlib::rng::Rng;
+use fast_base::{Frame, Outcome, Value};
+use fast_rlib::rng::Rng;
 
 /// The error of `vapply(res, function(x) x$Q, numeric(1))` when the list of method `k`
 /// (counted from 0) has no such element.

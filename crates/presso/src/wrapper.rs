@@ -5,10 +5,10 @@
 use crate::fast::mr_presso_fast_fixes;
 use crate::presso::mr_presso_fixes;
 use crate::stream::Stream;
-use mr_base::{Frame, Outcome, Value};
+use fast_base::{Frame, Outcome, Value};
 use mr_fixes::Fixes;
 use mr_plink::rnum::as_character;
-use mr_rlib::rng::Rng;
+use fast_rlib::rng::Rng;
 
 /// A column as the values `==` and `duplicated` compare: text, None for a missing value.
 fn keys(dat: &Frame, name: &str) -> Result<Vec<Option<String>>, String> {

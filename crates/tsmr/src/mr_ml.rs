@@ -2,7 +2,7 @@
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! `mr_two_sample_ml` with the same bits and less work. Follows TwoSampleMR 0.7.14, R/mr.R
 //! (`mr_two_sample_ml`), and for the Hessian R 4.3.3, src/library/stats/src/optim.c
-//! (`optimhess`, `fmingr` with numerical derivatives), as `mr_rstats::stats::optimhess` does.
+//! (`optimhess`, `fmingr` with numerical derivatives), as `fast_rstats::stats::optimhess` does.
 //!
 //! The plain function (`mr::mr_two_sample_ml`) hands the likelihood to `optim`, which after
 //! the simplex search computes the Hessian from 4 (n + 1)^2 values of the likelihood, each two
@@ -20,9 +20,9 @@
 //!   the bit: the rows after it see what these three steps left, and so they do here.
 use crate::mr::{n_complete, Ctx, MethodResult};
 use crate::ops::{self, abs, div, mul, sq, PosSum};
-use mr_rlib::nmath;
-use mr_rstats::linalg::{solve_inverse, Matrix};
-use mr_rstats::stats::{self, OptimControl};
+use fast_rlib::nmath;
+use fast_rstats::linalg::{solve_inverse, Matrix};
+use fast_rstats::stats::{self, OptimControl};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// From this many variants on, the call is run alone and its Hessian uses the threads.
@@ -272,7 +272,7 @@ mod tests {
     use super::*;
     use crate::mr::{mr_two_sample_ml, Parameters};
     use crate::plan::Plan;
-    use mr_rlib::rng::Rng;
+    use fast_rlib::rng::Rng;
 
     fn data(rng: &mut Rng, n: usize, odd: usize) -> [Vec<f64>; 4] {
         let mut b_exp: Vec<f64> = (0..n).map(|_| rng.rnorm1(0.1, 0.05)).collect();

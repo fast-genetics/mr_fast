@@ -3,12 +3,13 @@
 //! R's random stream as `mr_presso` consumes it, read a block of 624 numbers at a time.
 //! Follows src/main/RNG.c (RNG_Init, FixupSeeds, MT_genrand, unif_rand, R_unif_index, rbits),
 //! src/nmath/snorm.c (norm_rand, case INVERSION), src/nmath/rnorm.c and src/main/random.c
-//! (do_sample, the loop without replacement) of R 4.3.3, as `mr_rlib::rng::Rng` does, and gives
+//! (do_sample, the loop without replacement) of R 4.3.3, as `fast_rlib::rng::Rng` does, and gives
 //! the same numbers in the same order (tested against it, number for number). What is
 //! different is how the work is laid out: the 624 words of a block are tempered together, and
 //! the draws of a permutation of which `mr_presso` keeps the first element only are consumed
 //! without being stored.
-use mr_rlib::nmath::qnorm;
+use fast_libm::Glibc;
+use fast_rlib::nmath::qnorm;
 
 const N: usize = 624;
 const M: usize = 397;
@@ -147,7 +148,7 @@ impl Stream {
     /// rejection sampling. `floor(unif_rand() * 65536)` is the upper half of the 32 bits.
     pub fn unif_index(&mut self, dn: usize) -> usize {
         // ceil(log2(dn)), computed as R computes it
-        let bits = (dn as f64).log2().ceil() as u32;
+        let bits = (dn as f64).glibc_log2().ceil() as u32;
         let mask = (1u64 << bits) - 1;
         loop {
             let mut v: u64 = 0;
@@ -175,7 +176,7 @@ impl Stream {
         // all `left` with the same ceil(log2(left)) use the same mask: 2^(bits-1) < left <= 2^bits
         while left > 0 {
             let bits = bits_of(left);
-            debug_assert_eq!(bits, (left as f64).log2().ceil() as u32);
+            debug_assert_eq!(bits, (left as f64).glibc_log2().ceil() as u32);
             let lo = if bits == 0 { 0 } else { 1u32 << (bits - 1) };
             let mask = (1u32 << bits) - 1;
             let mut l = left as u32;
@@ -458,7 +459,7 @@ pub fn finish_norm(u: f64) -> f64 { qnorm(u / BIG, 0.0, 1.0, true, false) }
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mr_rlib::rng::Rng;
+    use fast_rlib::rng::Rng;
 
     /// The words of a stream through the plain generator: unif_rand() is the word times 2^-32.
     fn word(r: &mut Rng) -> u32 { (r.unif_rand() * 4294967296.0) as u32 }
@@ -486,7 +487,7 @@ mod tests {
         }
         assert_eq!(word(&mut a), b.next_u32());
         // the masks of the classes are those of R's ceil(log2(dn))
-        for dn in 1..=140000usize { assert_eq!(bits_of(dn), (dn as f64).log2().ceil() as u32, "dn {dn}"); }
+        for dn in 1..=140000usize { assert_eq!(bits_of(dn), (dn as f64).glibc_log2().ceil() as u32, "dn {dn}"); }
     }
 
     #[test]

@@ -7,7 +7,7 @@
 //! plain path gives what the originals gave is the matter of `key.rs`.) Follows no original.
 mod common;
 use common::{parallel, scratch, strs};
-use mr_base::golden::{self, Call, Case};
+use fast_base::golden::{self, Call, Case};
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Command;

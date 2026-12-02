@@ -4,8 +4,8 @@
 //! numbers the originals ran on (`Case::frame`, which takes the numeric columns from
 //! `expected/input.<file>.txt`, and those files themselves, which hold the bits R had); and a
 //! table written by the tool reads back to the same values.
-use mr_base::golden;
-use mr_base::{Frame, Value, NA_REAL};
+use fast_base::golden;
+use fast_base::{Frame, Value, NA_REAL};
 use mr_fast_cli::tables::{read_frame, write_frame};
 
 #[test]
@@ -34,7 +34,7 @@ fn golden_inputs_as_the_originals_saw_them() {
                 let col = f.next().unwrap().strip_prefix("input$").unwrap();
                 let bits: Vec<&str> = f.filter(|s| !s.is_empty()).collect();
                 let Some(Value::Dbl(v, _)) = got.get(col) else { panic!("{}/{name}: {col} is not a column of numbers", case.name) };
-                assert_eq!(v.iter().map(|&x| mr_base::hex(x)).collect::<Vec<_>>(), bits, "{}/{name}: {col}", case.name);
+                assert_eq!(v.iter().map(|&x| fast_base::hex(x)).collect::<Vec<_>>(), bits, "{}/{name}: {col}", case.name);
             }
             files += 1;
         }

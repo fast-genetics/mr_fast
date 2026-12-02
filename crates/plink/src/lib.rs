@@ -29,14 +29,14 @@
 pub mod clump;
 pub mod ieugwasr;
 pub mod ldmat;
-pub mod numfmt;
-pub mod panel;
-mod par;
 pub mod phase;
 mod powl10;
 pub mod rnum;
 pub mod tiny;
-pub mod wrap;
+
+// The panel reader, PLINK's numbers and its log lines are in the shared library.
+pub use fast_plink::{numfmt, panel, wrap};
+use fast_plink::par;
 
 pub use clump::{clump, plink_clump, plink_clump_with, ClumpResult, GenoCache};
 pub use ieugwasr::{ld_clump, ld_clump_fixes, ld_clump_fixes_texts, ld_clump_local, ld_clump_local_bfile, ld_clump_local_fixes, ld_clump_local_fixes_texts, ld_clump_local_run, ld_clump_local_with, ld_clump_run, ld_matrix_local, ld_matrix_local_run, ld_matrix_local_with, LdMatrix};

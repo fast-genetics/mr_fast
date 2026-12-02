@@ -6,7 +6,8 @@
 //! back when an operand is missing (R's NA is a NaN with a payload, and the processor returns
 //! its first NaN operand), because a compiler is free to swap the operands of an addition or
 //! a multiplication, and the answer key tells NA from NaN.
-use mr_base::{is_na, NA_REAL};
+use fast_libm::Glibc;
+use fast_base::{is_na, NA_REAL};
 
 pub const WARN_NANS: &str = "NaNs produced";
 pub const WARN_NAS: &str = "NAs produced";
@@ -48,7 +49,7 @@ pub fn sqrt_vec(x: &[f64], warnings: &mut Vec<String>) -> Vec<f64> {
 /// `log(x)` of one number (R_log): -Inf at 0, NaN below with `nan` set.
 #[inline] pub fn log(a: f64, nan: &mut bool) -> f64 {
     if a.is_nan() { return a; }
-    if a > 0.0 { a.ln() } else if a == 0.0 { f64::NEG_INFINITY } else { *nan = true; f64::NAN }
+    if a > 0.0 { a.glibc_ln() } else if a == 0.0 { f64::NEG_INFINITY } else { *nan = true; f64::NAN }
 }
 /// `pmin(a, x)` of two numbers (`na.rm = FALSE`): a missing `x` is returned unless `a` is NA.
 #[inline] pub fn pmin(a: f64, x: f64) -> f64 {
@@ -70,7 +71,7 @@ pub fn at(x: &[f64], i: f64) -> f64 {
     if k > x.len() { NA_REAL } else { x[k - 1] }
 }
 
-/// `sum(x)` for positive normal numbers, with the bits of `mr_rstats::stats::sum` (R's
+/// `sum(x)` for positive normal numbers, with the bits of `fast_rstats::stats::sum` (R's
 /// accumulation in long double, rounded to double at the end), in integer arithmetic on the
 /// 64-bit mantissa. None when an element is not a positive normal number: the caller then
 /// takes the general routine. The objective of `mr_two_sample_ml` is summed millions of
@@ -210,14 +211,14 @@ mod tests {
                 let man = match next() % 4 { 0 => 0, 1 => (1 << 52) - 1, 2 => 1u64 << (next() % 52), _ => next() } & 0x000F_FFFF_FFFF_FFFF;
                 f64::from_bits((exp << 52) | man)
             }).collect();
-            let want = mr_rstats::stats::sum(&x, false);
+            let want = fast_rstats::stats::sum(&x, false);
             let got = sum_positive(&x).unwrap();
             assert_eq!(got.to_bits(), want.to_bits(), "{x:?}");
             // the same one term at a time, with the value after every term
             let mut acc = PosSum::default();
             for (k, &v) in x.iter().enumerate() {
                 assert!(acc.add(v));
-                assert_eq!(acc.value().to_bits(), mr_rstats::stats::sum(&x[..=k], false).to_bits(), "{x:?} at {k}");
+                assert_eq!(acc.value().to_bits(), fast_rstats::stats::sum(&x[..=k], false).to_bits(), "{x:?} at {k}");
             }
         }
         assert_eq!(sum_positive(&[1.0, -1.0]), None);

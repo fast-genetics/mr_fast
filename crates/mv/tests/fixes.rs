@@ -10,7 +10,7 @@
 //! fails when a count moves.
 mod common;
 use common::{bundled, differential, marginal, mvdat, result_of, subset, MvCall, Tally};
-use mr_base::is_na;
+use fast_base::is_na;
 use mr_fixes::Fixes;
 use mr_mv::{Switches, MV_PLOT_MISSING_EFFECT};
 use std::path::Path;
@@ -131,7 +131,7 @@ fn aliased_exposure_in_the_second_regression() {
 fn missing_outcome() -> mr_mv::MvDat {
     let a = vec![0.20, 0.11, -0.10, 0.07, 0.30, -0.25];
     let b = vec![0.01, 0.25, 0.13, -0.20, -0.12, 0.10];
-    let na = mr_base::NA_REAL;
+    let na = fast_base::NA_REAL;
     let y = vec![0.11, na, -0.07, na, 0.12, na];
     mvdat(&["A", "B"], &[a, b], &[vec![1e-10; 6], vec![1e-10; 6]], &y, &[0.01; 6])
 }
@@ -182,7 +182,7 @@ fn missing_effect_does_not_stop_where_the_plot_is_prepared() {
     // B has no effect at variant 2. The original stops in all four functions.
     let mut d = missing_outcome();
     d.outcome_beta = vec![0.11, 0.02, -0.07, 0.05, 0.12, -0.09];
-    d.exposure_beta.set(1, 1, mr_base::NA_REAL);
+    d.exposure_beta.set(1, 1, fast_base::NA_REAL);
     let complete = subset(&d, &[0, 2, 3, 4, 5], &[0, 1]);
     for c in [call("mv_multiple", false, false, 5e-8), call("mv_multiple", true, true, 5e-8), call("mv_ivw", false, false, 5e-8)] {
         assert_eq!(c.run_exact(&d).value, Err("NAs are not allowed in subscripted assignments".to_string()));
@@ -244,7 +244,7 @@ fn tally(calls: &[(mr_mv::MvDat, MvCall, Vec<String>)], sw: Switches) -> Tally {
     for (d, c, _) in calls {
         let (exact, fixed) = (c.run_exact(d), c.run(d, sw));
         if show && exact.lines("r") != fixed.outcome.lines("r") {
-            let short = |o: &mr_base::Outcome| match &o.value { Err(m) => format!("stops: {m}"), Ok(_) => o.lines("r").into_iter().filter(|l| l.starts_with("r$result$id.exposure") || l.starts_with("r$result$b ")).collect::<Vec<_>>().join("; ") };
+            let short = |o: &fast_base::Outcome| match &o.value { Err(m) => format!("stops: {m}"), Ok(_) => o.lines("r").into_iter().filter(|l| l.starts_with("r$result$id.exposure") || l.starts_with("r$result$b ")).collect::<Vec<_>>().join("; ") };
             eprintln!("  {sw:?} {}\n    exact: {}\n    fixed: {}\n    {}", c.label, short(&exact), short(&fixed.outcome), fixed.changes.join("\n    "));
         }
         t.add(&exact, &fixed);
@@ -318,7 +318,7 @@ const PINNED: [(usize, usize, usize, usize, usize, usize, usize); 8] = [
 /// original gives (checked with TwoSampleMR 0.7.14); no change of the default mode applies.
 #[test]
 fn harmonise_data_leaves_the_exposures_as_they_are() {
-    use mr_base::{Frame, Value};
+    use fast_base::{Frame, Value};
     let table = |x2_alleles: [[&str; 3]; 2], x2_eaf: [f64; 3], x2_beta: [f64; 3]| {
         let mut e = Frame::new();
         e.push("SNP", Value::str(vec!["rs1", "rs2", "rs3", "rs1", "rs2", "rs3"]));

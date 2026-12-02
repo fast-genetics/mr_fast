@@ -5,7 +5,7 @@
 //! MR_FAST_MVH_DIFFERENTIAL (separated by `:`), all made by
 //! `tests/fixtures/make_differential_harmonise.R`. Every line of what the original returned is
 //! compared as text, which holds every bit of every number.
-use mr_base::{Frame, Outcome, Value, NA_REAL};
+use fast_base::{Frame, Outcome, Value, NA_REAL};
 use mr_mv::{mv_harmonise_data, mvdat_value};
 use std::path::Path;
 

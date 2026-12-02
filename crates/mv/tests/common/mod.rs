@@ -4,10 +4,10 @@
 //! differential fixtures as `MvDat`, with the arguments of their calls, and the comparison of
 //! two results of one call.
 #![allow(dead_code)]
-use mr_base::golden::{self, Case};
-use mr_base::{Frame, Outcome, Value, NA_REAL};
+use fast_base::golden::{self, Case};
+use fast_base::{Frame, Outcome, Value, NA_REAL};
 use mr_mv::{Corrected, MvDat, Switches};
-use mr_rstats::linalg::Matrix;
+use fast_rstats::linalg::Matrix;
 use std::path::Path;
 
 /// One call of one of the four functions.

@@ -2,10 +2,10 @@
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! `mr_presso` and `run_mr_presso` against the answer key: the bundled cases
 //! (`tests/golden/presso_*`), and the larger keys made from public data when they are there.
-use mr_base::golden;
-use mr_base::{Frame, Outcome, Table, Value};
+use fast_base::golden;
+use fast_base::{Frame, Outcome, Table, Value};
 use mr_presso::{mr_presso, run_mr_presso};
-use mr_rlib::rng::Rng;
+use fast_rlib::rng::Rng;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 

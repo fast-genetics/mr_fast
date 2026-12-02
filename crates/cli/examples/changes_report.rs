@@ -17,7 +17,7 @@
 //! (`seed-per-pair`, `pair-isolation`) and no correction. Against it: each correction alone
 //! on top of the two, and all together. A unit is a pair (`mr`, `presso`, `harmonise`), an id
 //! (`clump` with `ld_clump`) or a call (`mv`, `ld_clump_local`). Follows no original.
-use mr_base::golden::{self, Call, Case};
+use fast_base::golden::{self, Call, Case};
 use mr_fast_cli::session::Message;
 use mr_fast_cli::tables::Raw;
 use std::collections::BTreeMap;

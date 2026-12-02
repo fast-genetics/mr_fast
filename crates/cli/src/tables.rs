@@ -8,7 +8,7 @@
 //! nearest to their text, which fread itself does not always return (docs/ORIGINALS.md).
 //! Writing follows `data.table::fwrite(sep = "\t", na = "NA")` for what is quoted, and writes
 //! every double as the shortest decimal text that reads back to the same bits.
-use mr_base::{is_na, Frame, Value, NA_REAL};
+use fast_base::{is_na, Frame, Value, NA_REAL};
 use std::path::Path;
 
 /// One field of a table: its text without the quotes, and whether it stood in quotes.

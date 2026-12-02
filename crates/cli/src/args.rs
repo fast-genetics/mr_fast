@@ -57,7 +57,7 @@ impl Args {
     pub fn f64(&self, k: &str, default: f64) -> Result<f64, String> {
         match self.get(k) {
             None => Ok(default),
-            Some("NA") => Ok(mr_base::NA_REAL),
+            Some("NA") => Ok(fast_base::NA_REAL),
             Some(v) => crate::tables::parse_number(v).ok_or_else(|| format!("--{k}: '{v}' is not a number")),
         }
     }

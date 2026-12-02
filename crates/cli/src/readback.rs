@@ -11,7 +11,7 @@
 //! identical only when the text in the table reads back to exactly the double R had.
 use crate::session::Message;
 use crate::tables::{parse_number, Cell, Raw};
-use mr_base::hex;
+use fast_base::hex;
 
 /// What a run of a command left behind.
 pub struct Ran {

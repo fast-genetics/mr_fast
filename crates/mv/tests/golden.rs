@@ -4,11 +4,11 @@
 //! `mvdat` is built from `exposures.tsv` and `outcome.tsv` as validation/golden/make_golden.R
 //! builds it (`wide`). `mv_harmonise_data` against `tests/golden/mvh_*`: alone, and followed by
 //! the four functions on its result.
-use mr_base::golden::{self, Case};
-use mr_base::{Frame, Value};
-use mr_base::Outcome;
+use fast_base::golden::{self, Case};
+use fast_base::{Frame, Value};
+use fast_base::Outcome;
 use mr_mv::{mv_basic, mv_harmonise_data, mv_ivw, mv_multiple, mv_residual, mvdat_value, MvDat};
-use mr_rstats::linalg::Matrix;
+use fast_rstats::linalg::Matrix;
 
 fn strings(f: &Frame, name: &str) -> Vec<String> {
     match f.get(name) { Some(Value::Str(v, _)) => v.iter().map(|s| s.clone().expect(name)).collect(), _ => panic!("{name}: not text") }

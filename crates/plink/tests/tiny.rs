@@ -5,8 +5,8 @@
 //! compared with the exact mode on a table in which those p-values are replaced by normal
 //! doubles in the order meant, and, when their files are there, with the original PLINK run
 //! on the public traits with such replacements.
-use mr_base::golden;
-use mr_base::{Frame, Outcome, Value};
+use fast_base::golden;
+use fast_base::{Frame, Outcome, Value};
 use mr_fixes::{Fixes, CLUMP_TINY_P};
 use mr_plink::{ld_clump_fixes, ld_clump_fixes_texts, ld_clump_local_fixes, ld_clump_local_fixes_texts, ld_clump_local_run, ld_clump_run, Panel, Run};
 use std::collections::HashSet;

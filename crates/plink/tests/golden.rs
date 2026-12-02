@@ -5,8 +5,8 @@
 //! `ieugwasr::ld_clump_local` and `ld_matrix_local` return, PLINK's `.clumped` and `.ld`
 //! files byte for byte, its exit status and the lines of its log that the key keeps. Every
 //! call is made on the plain path and on the fast path with one and with four threads.
-use mr_base::golden::{self, Call, Case};
-use mr_base::{Outcome, Value};
+use fast_base::golden::{self, Call, Case};
+use fast_base::{Outcome, Value};
 use mr_plink::{ld_clump_local_run, ld_matrix_local_run, Panel, Run};
 
 const RUNS: [Run; 3] = [Run::PLAIN, Run { threads: 1, plain: false }, Run { threads: 4, plain: false }];

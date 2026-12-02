@@ -3,13 +3,13 @@
 //! `MRPRESSO::mr_presso` 1.0 (MR-PRESSO: R/mr_presso.R), for one exposure: the global test,
 //! the outlier test, the distortion test, and the list it returns. The steps keep the
 //! numbers of the comments of the original (0 to 5).
-use mr_base::{is_na, Frame, Outcome, Value, NA_REAL};
+use fast_base::{is_na, Frame, Outcome, Value, NA_REAL};
 use mr_fixes::{Fixes, PRESSO_CORRECTED_ESTIMATE, PRESSO_SAMPLE_ONE};
 use mr_plink::rnum::as_character;
-use mr_rlib::nmath::{pt, r_pow};
-use mr_rlib::rng::{Rng, WARN_NAS};
-use mr_rstats::linalg::Matrix;
-use mr_rstats::stats::{lm, predict_lm, sum, summary_lm, Lm};
+use fast_rlib::nmath::{pt, r_pow};
+use fast_rlib::rng::{Rng, WARN_NAS};
+use fast_rstats::linalg::Matrix;
+use fast_rstats::stats::{lm, predict_lm, sum, summary_lm, Lm};
 
 /// The warning of step 5 when no outlier-corrected model was fitted.
 pub const WARN_NO_OUTLIER: &str = "No outlier were identified, therefore the results for the outlier-corrected MR are set to NA";

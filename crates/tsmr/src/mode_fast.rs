@@ -41,8 +41,8 @@
 use crate::mr::{row_of, Parameters};
 use crate::mr_mode::{beta_penalised, Mode};
 use crate::ops::{div, mul, sq, sub};
-use mr_rlib::nmath::r_pow;
-use mr_rstats::stats::{self, DensityWork};
+use fast_rlib::nmath::r_pow;
+use fast_rstats::stats::{self, DensityWork};
 
 /// The two matrices of `boot()` (nboot rows, one column per variant) and what the five
 /// estimators take besides.
@@ -176,8 +176,8 @@ mod tests {
     use crate::mr::{bits, Ctx};
     use crate::mr_mode::{beta, mr_mode};
     use crate::plan::Plan;
-    use mr_rlib::nmath;
-    use mr_rlib::rng::Rng;
+    use fast_rlib::nmath;
+    use fast_rlib::rng::Rng;
 
     /// What the reasoning on the penalised weights rests on.
     #[test]

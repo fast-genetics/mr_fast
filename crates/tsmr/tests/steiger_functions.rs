@@ -9,7 +9,7 @@
 //!   get_r_from_lor(lor, af, 1000, c(1000, 500, 20, 3000, 100, 800), c(0.01, 0.5, 0.2, 0.3, 0.9, 0.05), model = "probit", correction = TRUE)
 //!   get_r_from_pn(c(1e-5, 0.5, 1e-300, 1e-320, 1, 3e-310, 1e-100), c(1000, 50, 30000, 30000, 100, 400000, 20))
 //!   get_r_from_pn(c(1e-5, 0.5), 1000)
-use mr_base::hex;
+use fast_base::hex;
 use mr_tsmr::steiger::{get_r_from_lor, get_r_from_pn};
 
 /// A double from its C99 hexadecimal text.

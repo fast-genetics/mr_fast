@@ -7,7 +7,7 @@
 //! matrix on synthetic panels with missing calls, nonfounders, variants without variation and
 //! several chromosomes, with one and with several threads. The data are made here from a
 //! fixed sequence of numbers; nothing of the originals is needed.
-use mr_base::{Frame, Value};
+use fast_base::{Frame, Value};
 use mr_plink::{ld_clump, ld_clump_local_run, ld_clump_local_with, ld_clump_run, ld_matrix_local_run, ld_matrix_local_with, plink_clump, plink_clump_with, plink_r_square, plink_r_square_with, Panel, Run, Stop};
 use std::path::PathBuf;
 
@@ -252,7 +252,7 @@ fn clumping_and_the_matrix_on_synthetic_panels() {
             let fields: Vec<(String, String)> = String::from_utf8_lossy(&input).lines().skip(1).filter_map(|l| l.split_once(' ').map(|(a, b)| (a.to_string(), b.to_string()))).collect();
             let mut dat = Frame::new();
             dat.push("rsid", Value::str(fields.iter().map(|f| f.0.clone()).collect::<Vec<_>>()));
-            dat.push("pval", Value::dbl(fields.iter().map(|f| f.1.parse::<f64>().unwrap_or(mr_base::NA_REAL)).collect()));
+            dat.push("pval", Value::dbl(fields.iter().map(|f| f.1.parse::<f64>().unwrap_or(fast_base::NA_REAL)).collect()));
             let ids = 1 + seq.below(12);
             dat.push("id", Value::Str(fields.iter().map(|_| if seq.chance(1) { None } else { Some(format!("gene{}", seq.below(ids))) }).collect(), None));
             let (kbn, p1n, r2n): (f64, f64, f64) = (kb.parse().unwrap(), p1.parse().unwrap(), r2.parse().unwrap());

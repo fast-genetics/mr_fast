@@ -5,7 +5,7 @@
 //! (`readback`) does see a difference of one bit.
 mod common;
 use common::{run, run_raw, scratch, strs};
-use mr_base::golden;
+use fast_base::golden;
 use mr_fast_cli::readback;
 
 fn golden_file(case: &str, name: &str) -> String { golden::root().join(case).join(name).to_str().unwrap().to_string() }

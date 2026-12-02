@@ -5,6 +5,17 @@ Its parts follow the code of other projects operation for operation. This file l
 part, the files that were followed. It is filled in as the port is written; the full notices
 of each project are added before the first release.
 
+## fast_core v0.4.0 (GPL-3.0-or-later, the fast-genetics organisation)
+
+The foundations of this program are the shared library
+[fast_core](https://github.com/fast-genetics/fast_core), pinned by its tag: `fast_base` (R's
+values, 80-bit arithmetic, the answer-key harness), `fast_libm` (glibc 2.39's maths
+functions), `fast_rlib` (R's random numbers and `src/nmath`), `fast_rstats` (R's statistics,
+`lm`, `density`, `optim`, the reference BLAS and LAPACK) and `fast_plink` (a PLINK 1 fileset
+as PLINK 1.9 loads it). They were written in this repository and moved there at commit
+`15666e7`. The files of R, glibc, PLINK, the reference BLAS and LAPACK, psych and musl that
+they follow are listed in the library's own `THIRD_PARTY.md`.
+
 ## TwoSampleMR 0.7.14 (MIT, the MRC Integrative Epidemiology Unit)
 
 * `crates/tsmr/src/harmonise.rs`: `R/harmonise.R`.
@@ -33,31 +44,7 @@ of each project are added before the first release.
   `src/main/arithmetic.c` (`real_binary`, `math1`, `R_log`), `src/main/summary.c` (`do_pmin`),
   `src/main/subscript.c`, `subassign.c`, `src/main/apply.c`, `src/library/base/R/dataframe.R`,
   `stop.R`.
-* `crates/rlib/src/rng.rs`: `src/main/RNG.c`, `src/main/random.c` (`do_sample`),
-  `src/main/unique.c` (`do_sample2`), `src/library/base/R/sample.R`,
-  `src/library/stats/src/random.c`, `src/nmath/snorm.c`, `rnorm.c`, `runif.c`.
-* `crates/rlib/src/nmath/`: `src/main/arithmetic.c` (`R_pow`, `R_pow_di`) and, of `src/nmath`,
-  `pnorm.c`, `qnorm.c`, `dnorm.c`, `pt.c`, `pbeta.c`, `toms708.c`, `pf.c`, `pbinom.c`,
-  `dbinom.c`, `dpois.c`, `bd0.c`, `stirlerr.c`, `gamma.c`, `lgamma.c`, `lgammacor.c`,
-  `chebyshev.c`, `lbeta.c`, `beta.c`, `cospi.c`, `pgamma.c`, `pchisq.c`, `dgamma.c`, `qgamma.c`,
-  `qchisq.c`, `qbeta.c`, `qf.c`, `fmax2.c`, `fmin2.c`, `dpq.h`, `nmath.h`;
-  `src/library/stats/R/binom.test.R`. Several of these carry notices of their own:
-  `toms708.c` is ACM TOMS 708 (Didonato and Morris); `pgamma.c` and `bd0.c` are in part
-  copyright Morten Welinder; `bd0.c`, `dbinom.c`, `dpois.c` and `stirlerr.c` Catherine Loader;
-  `qnorm.c` is algorithm AS 241 (Wichura); `pnorm.c` follows Cody; `qgamma.c` AS 91 and
-  AS 239; `qbeta.c` AS 109.
 
-* `crates/rstats/src/stats/`: `src/main/summary.c`, `cum.c`, `sort.c`, `qsort-body.c`, `seq.c`;
-  `src/appl/dqrdc2.f`, `dqrls.f`, `dqrsl.f`, `dqrutl.f`, `optim.c`; `src/nmath/dnorm.c`;
-  `src/library/stats/src/cov.c`, `lm.c`, `massdist.c`, `fft.c`, `fourier.c`, `approx.c`,
-  `optim.c`; `src/library/stats/R/cor.R`, `sd.R`, `median.R`, `mad.R`, `quantile.R`,
-  `weighted.mean.R`, `lm.R`, `density.R`, `bandwidths.R`, `approx.R`, `optim.R`;
-  `src/library/base/R/mean.R`, `range.R`, `sort.R`. `fft.c` is R's translation of
-  Singleton's mixed-radix FFT, `qsort-body.c` Singleton's CACM algorithm 347, and the
-  Nelder-Mead routine is from J. C. Nash.
-* `crates/rstats/src/linalg/`: `src/main/array.c` (`matprod`), `src/modules/lapack/Lapack.c`
-  (`La_solve`, `La_chol2inv`), `src/library/base/R/solve.R`, `diag.R`, `qr.R`, `chol.R`,
-  `eigen.R`.
 * `crates/plink/src/rnum.rs`: `src/main/format.c` (`scientific`, `formatReal`),
   `src/main/printutils.c` (`EncodeReal0`, `EncodeRealDrop0`, `StringFromReal`),
   `src/main/util.c` (`R_strtod5`), `src/main/scan.c` (`Strtoi`); the rules of `type.convert`
@@ -65,7 +52,8 @@ of each project are added before the first release.
 
 ## PLINK 1.9, v1.90b7.2 (GPL-3, Shaun Purcell and Christopher Chang)
 
-* `crates/plink/src/` (`panel.rs`, `clump.rs`, `phase.rs`, `ldmat.rs`, `numfmt.rs`, `wrap.rs`):
+* `crates/plink/src/` (`clump.rs`, `phase.rs`, `ldmat.rs`; the panel reader, PLINK's numbers and
+  its log lines are in `fast_plink` of fast_core):
   `plink_ld.c` (`clump_reports`, `update_clump_histo`, `em_phase_hethet`,
   `em_phase_hethet_nobase`, `calc_lnlike`, `ld_report`, `ld_report_matrix`, `ld_block_thread`,
   `ld_process_load2`, `ld_dot_prod_batch`, `ld_matrix_emitn`), `plink_common.c` and `.h`
@@ -86,18 +74,11 @@ of each project are added before the first release.
 * `crates/plink/src/powl10.rs` is a table of the values `powl(10, k)` returns on the pinned
   platform (R uses them when it writes small numbers); no code of glibc is followed.
 
-## Reference BLAS and LAPACK (modified BSD; University of Tennessee, University of California Berkeley, University of Colorado Denver, NAG Ltd.)
-
-* `crates/rstats/src/linalg/blas.rs`, `lapack.rs`: of the BLAS `ddot`, `daxpy`, `dscal`,
-  `dnrm2`, `dasum`, `idamax`, `dgemv`, `dgemm`, `dsyrk`, `dtrsm`, `dtrsv`, `dtrmv`; of LAPACK
-  `dgesv`, `dgetrf`, `dgetrf2`, `dgetrs`, `dlaswp`, `dlange`, `dgecon`, `dlacn2`, `dlatrs`,
-  `drscl`, `dlabad`, `dpotri`, `dtrtri`, `dtrti2`, `dlauum`, `dlauu2`, `dlamch`. Read in R's
-  bundled copy (LAPACK 3.11.0) and checked against the installed 3.12.0.
 
 ## psych 2.4.1 (GPL-2 or later, William Revelle)
 
-* `crates/rlib/src/nmath/tests_stat.rs` and `crates/tsmr/src/steiger.rs`: `R/r.test.R` (the branch for two independent
-  correlations), `fisherz`, `fisherz2r`.
+* `crates/tsmr/src/steiger.rs`: `R/r.test.R` (the branch for two independent correlations),
+  `fisherz`, `fisherz2r`; the same in `fast_rlib` of fast_core.
 
 ## tidyr 1.3.1 (MIT, Posit Software, PBC)
 
@@ -110,6 +91,3 @@ of each project are added before the first release.
   from running it, no code is copied. The same holds for `rbindlist` in
   `crates/tsmr/src/frame_ops.rs`.
 
-## musl (MIT)
-
-* `ldexp` in `crates/rlib/src/nmath/mod.rs` follows the steps of musl's `scalbn`.

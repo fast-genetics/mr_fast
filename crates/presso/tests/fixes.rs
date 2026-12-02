@@ -3,11 +3,11 @@
 //! The changes `presso-sample-one` and `presso-corrected-estimate` of the default mode
 //! (MR-PRESSO: R/mr_presso.R, `getRandomBias` and steps 4 and 5): what each changes, that nothing changes without it, that the path with the
 //! shortcuts gives what the plain path gives with it, and how often it acts on the answer keys.
-use mr_base::golden;
-use mr_base::{Frame, Outcome, Table, Value};
+use fast_base::golden;
+use fast_base::{Frame, Outcome, Table, Value};
 use mr_fixes::{Fixes, PRESSO_CORRECTED_ESTIMATE, PRESSO_SAMPLE_ONE};
 use mr_presso::{mr_presso, mr_presso_fast_fixes, mr_presso_fixes, run_mr_presso, run_mr_presso_fast_fixes, run_mr_presso_fixes, Stream};
-use mr_rlib::rng::Rng;
+use fast_rlib::rng::Rng;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
@@ -391,7 +391,7 @@ fn the_corrected_estimate_without_the_distortion_test() {
     }
     // and by plain arithmetic: equal weights and exposure effects of 1, so the mean of the eight
     let estimate = f64::from_bits(u64::from_str_radix("3faf5c28f5c28f5b", 16).unwrap());
-    assert_eq!(mr_base::hex(estimate), from_r[0]);
+    assert_eq!(fast_base::hex(estimate), from_r[0]);
     assert!((estimate - 0.06125).abs() < 1e-15);
     assert_eq!(corrected_case("two_outliers", &d, ["by", "bx", "sy", "sx"], 0.05, 400.0, Some(1), 0), (true, true));
 

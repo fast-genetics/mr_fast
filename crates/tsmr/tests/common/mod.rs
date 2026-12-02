@@ -4,9 +4,9 @@
 //! the bundled answer key, and the answer keys made from public data
 //! (validation/public/02_run_originals.R and 03_run_qtl.R, stage `originals`).
 #![allow(dead_code)]
-use mr_base::golden::{Call, Case};
-use mr_base::{Frame, Outcome, Table};
-use mr_rlib::rng::Rng;
+use fast_base::golden::{Call, Case};
+use fast_base::{Frame, Outcome, Table};
+use fast_rlib::rng::Rng;
 use mr_tsmr::mr::{default_heterogeneity_methods, default_methods, mr, Parameters, METHOD_LIST};
 use mr_tsmr::sensitivity::{mr_heterogeneity, mr_leaveoneout, mr_pleiotropy_test, mr_singlesnp};
 use mr_tsmr::steiger::{directionality_test, steiger_filtering};

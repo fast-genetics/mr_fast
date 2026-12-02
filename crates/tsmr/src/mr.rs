@@ -13,12 +13,12 @@
 //! with. The methods draw from the one stream in the order `mr()` calls them.
 use crate::frame_ops::{self, not_ported, Key};
 use crate::ops::{self, abs, add, div, mul, sq, sub, NA};
-use mr_base::{Frame, Outcome, Value};
+use fast_base::{Frame, Outcome, Value};
 use mr_fixes::{Fix, Fixes};
-use mr_rlib::nmath::{self, r_pow};
-use mr_rlib::rng::Rng;
-use mr_rstats::linalg::{solve_inverse, Matrix};
-use mr_rstats::stats::{self, OptimControl, SummaryLm, Use};
+use fast_rlib::nmath::{self, r_pow};
+use fast_rlib::rng::Rng;
+use fast_rstats::linalg::{solve_inverse, Matrix};
+use fast_rstats::stats::{self, OptimControl, SummaryLm, Use};
 
 /// `default_parameters()`.
 #[derive(Clone, Debug, PartialEq)]

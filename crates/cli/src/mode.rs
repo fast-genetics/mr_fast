@@ -12,7 +12,7 @@
 use crate::args::Args;
 use crate::session::{Session, SOME_PAIRS_FAILED};
 use crate::tables::{cell, fmt_text, write_cells, Raw};
-use mr_base::{Frame, Value};
+use fast_base::{Frame, Value};
 use mr_fixes::{Fix, Fixes, ALL, PAIR_ISOLATION, SEED_PER_PAIR};
 use mr_plink::rnum::as_character;
 use std::collections::HashMap;

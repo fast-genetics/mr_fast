@@ -9,7 +9,8 @@ rust-version.workspace = true
 
 [dependencies]
 mr_fixes = { path = "../fixes" }
-mr_base = { path = "../base" }
-mr_rlib = { path = "../rlib" }
-mr_rstats = { path = "../rstats" }
+fast_base = { workspace = true }
+fast_libm = { workspace = true }
+fast_rlib = { workspace = true }
+fast_rstats = { workspace = true }
 mr_plink = { path = "../plink" }

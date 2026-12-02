@@ -10,10 +10,10 @@
 //! alters, each change on alone (the bundled key always, the keys made from public data
 //! when MR_FAST_MR_KEYS and MR_FAST_HARMONISE_KEYS name them: see `common`).
 mod common;
-use mr_base::golden::{self, Call, Case};
-use mr_base::{Frame, Outcome, Table, Value, NA_REAL};
+use fast_base::golden::{self, Call, Case};
+use fast_base::{Frame, Outcome, Table, Value, NA_REAL};
 use mr_fixes::{Fix, Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES, STEIGER_ALIGNMENT, STEIGER_KEPT_VARIANTS, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_R_FROM_BETA};
-use mr_rlib::rng::Rng;
+use fast_rlib::rng::Rng;
 use mr_tsmr::harmonise::{harmonise_data_fixes, harmonise_data_typed};
 use mr_tsmr::mr::{default_heterogeneity_methods, default_methods, mr_fixes, mr_sign, Corrected, Ctx, Parameters, Speed};
 use mr_tsmr::sensitivity::{mr_heterogeneity_fixes, mr_leaveoneout_fixes, mr_singlesnp_fixes};
@@ -388,7 +388,7 @@ fn steiger_alignment() {
 /// The row as the answer key writes it.
 fn hexes(o: &Outcome) -> String {
     let Ok(Value::Frame(f)) = &o.value else { panic!("no table: {:?}", o.value) };
-    let num = |c: &str| match f.get(c) { Some(Value::Dbl(v, _)) => if v[0].is_nan() { "NA".to_string() } else { mr_base::hex(v[0]) }, other => panic!("{c}: {other:?}") };
+    let num = |c: &str| match f.get(c) { Some(Value::Dbl(v, _)) => if v[0].is_nan() { "NA".to_string() } else { fast_base::hex(v[0]) }, other => panic!("{c}: {other:?}") };
     let dir = match f.get("correct_causal_direction") { Some(Value::Lgl(v, _)) => if v[0] == Some(true) { "TRUE" } else { "FALSE" }, other => panic!("{other:?}") };
     format!("{} {} {dir} {}", num("snp_r2.exposure"), num("snp_r2.outcome"), num("steiger_pval"))
 }
@@ -529,7 +529,7 @@ fn steiger_r_from_beta() {
 /// `r.exposure` and `r.outcome` computed in R by `TwoSampleMR:::get_r_from_bsen`.
 #[test]
 fn r_from_beta_against_the_original() {
-    let hx = |v: &[f64]| v.iter().map(|&x| mr_base::hex(x)).collect::<Vec<_>>().join(" ");
+    let hx = |v: &[f64]| v.iter().map(|&x| fast_base::hex(x)).collect::<Vec<_>>().join(" ");
     assert_eq!(hx(&r_of(&B_EXP, &SE_EXP, &N_EXP)), "0x1.4ad11340db25dp-5 0x1.1c03e6bcec76dp-2 0x1.1b9e5827f1d6ap-5 0x1.d8c8bd7c578d1p-6");
     assert_eq!(hx(&r_of(&B_OUT, &SE_OUT, &N_OUT)), "0x1.4262a56a29a9cp-7 0x1.250b7d28e162cp-6 0x1.5fb47e47d9a78p-8 0x1.7cfe587c187c5p-7");
     let dat = with_effects(steiger_table(&P_EXP, &P_OUT, &N_EXP, &N_OUT, None), &B_EXP, &SE_EXP, &B_OUT, &SE_OUT);
@@ -917,7 +917,7 @@ fn the_two_routes_to_r() {
                     classes[k].2 = classes[k].2.max(rel);
                     classes[k].3.push(rel);
                     if from_p > from_b { above[k] += 1; }
-                    if std::env::var("MR_FAST_SHOW_DIFFERENCES").is_ok() && k == 0 && rel > 0.3 { eprintln!("    {what} p {:e} beta {} se {} n {}: F from p {:.2}, (beta/se)^2 {:.2}", p[i], b[i], se[i], n[i], mr_rlib::nmath::qf(p[i], 1.0, n[i] - 1.0, false, false), (b[i] / se[i]) * (b[i] / se[i])); }
+                    if std::env::var("MR_FAST_SHOW_DIFFERENCES").is_ok() && k == 0 && rel > 0.3 { eprintln!("    {what} p {:e} beta {} se {} n {}: F from p {:.2}, (beta/se)^2 {:.2}", p[i], b[i], se[i], n[i], fast_rlib::nmath::qf(p[i], 1.0, n[i] - 1.0, false, false), (b[i] / se[i]) * (b[i] / se[i])); }
                 }
             }
         }

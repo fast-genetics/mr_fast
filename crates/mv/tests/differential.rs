@@ -4,9 +4,9 @@
 //! `tests/fixtures/differential.txt`, and the files named in MR_FAST_MV_DIFFERENTIAL (separated
 //! by `:`), all made by `tests/fixtures/make_differential.R`. Every line of what the original
 //! returned is compared as text, which holds every bit of every number.
-use mr_base::{Frame, Value, NA_REAL};
+use fast_base::{Frame, Value, NA_REAL};
 use mr_mv::{mv_basic, mv_ivw, mv_multiple, mv_residual, MvDat};
-use mr_rstats::linalg::Matrix;
+use fast_rstats::linalg::Matrix;
 use std::path::Path;
 
 /// A double as `sprintf("%a")` wrote it.
@@ -107,7 +107,7 @@ fn unhex_reads_all_bits() {
     for (s, v) in [("0x1.8p+1", 3.0), ("0x1p+0", 1.0), ("0x0p+0", 0.0), ("0x1.999999999999ap-4", 0.1), ("-0x1.999999999999ap-4", -0.1),
                    ("0x0.0000000000001p-1022", 5e-324), ("0x1.fffffffffffffp+1023", f64::MAX), ("0x1p-1022", f64::MIN_POSITIVE)] {
         assert_eq!(unhex(s).to_bits(), v.to_bits(), "{s}");
-        assert_eq!(mr_base::hex(unhex(s)), s.trim_start_matches('+'));
+        assert_eq!(fast_base::hex(unhex(s)), s.trim_start_matches('+'));
     }
     assert!(unhex("-0x0p+0").is_sign_negative());
 }

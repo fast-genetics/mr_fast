@@ -20,9 +20,9 @@
 //!    so that warnings, errors, rows and the state of the stream are those of the plain path.
 //!    An error stops it where it stops the original, with the stream as that call left it.
 use crate::mr::{Corrected, Ctx, Effects, Method, MethodResult, Parameters, Speed};
-use mr_base::{Outcome, Value};
+use fast_base::{Outcome, Value};
 use mr_fixes::Fixes;
-use mr_rlib::rng::Rng;
+use fast_rlib::rng::Rng;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 

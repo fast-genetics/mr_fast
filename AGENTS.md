@@ -25,9 +25,14 @@ The commands, their options, the tables they read and write and the exit statuse
 
 ## Improving this repository
 
-* `crates/`: one crate per part (`base` shared values and the test harness, `rlib` and
-  `rstats` what of R the results rest on, `plink` clumping and the LD matrix, `tsmr`
-  TwoSampleMR, `mv` its multivariable functions, `presso` MR-PRESSO, `cli` the binary).
+* `crates/`: one crate per part (`plink` clumping and the LD matrix, `tsmr` TwoSampleMR, `mv`
+  its multivariable functions, `presso` MR-PRESSO, `fixes` the named changes of the default
+  mode, `cli` the binary). What of R, of glibc and of PLINK's panel reading the results rest
+  on is in the shared library [fast_core](https://github.com/fast-genetics/fast_core), pinned
+  by tag in `Cargo.toml` (`fast_base`, `fast_libm`, `fast_rlib`, `fast_rstats`, `fast_plink`).
+  A routine that is missing there is added there, with its answer key, not here. No crate
+  here calls the platform's maths library (`exp`, `ln`, `powf`, `log10`, `cos` and the like):
+  use `fast_libm::Glibc`, so that every platform gives the same bits.
   `cargo test --workspace` runs the bundled answer key (`tests/golden`) through every part
   and through the binary. A result is right when its text, which holds every bit, equals
   the original's: never loosen a comparison.

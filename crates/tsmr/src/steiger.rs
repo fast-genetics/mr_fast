@@ -7,14 +7,15 @@
 //! `get_p_from_r2n`, `get_r_from_bsen`, `get_r_from_lor`, `get_population_allele_frequency`,
 //! `effective_n`, `compareNA`), and psych 2.4.1, R/r.test.R (the test of the difference
 //! between two independent correlations).
+use fast_libm::Glibc;
 use crate::frame_ops::{self, not_ported, Key};
 use crate::mr::{as_double, note, pairs, Corrected};
 use crate::ops::{self, abs, add, div, mul, neg, sq, sub, NA};
-use mr_base::f80::F80;
-use mr_base::{Frame, Outcome, Value};
+use fast_base::f80::F80;
+use fast_base::{Frame, Outcome, Value};
 use mr_fixes::{Fixes, STEIGER_ALIGNMENT, STEIGER_KEPT_VARIANTS, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_R_FROM_BETA};
-use mr_rlib::nmath;
-use mr_rstats::stats::{self, OptimControl};
+use fast_rlib::nmath;
+use fast_rstats::stats::{self, OptimControl};
 
 const NOT_TRUE_OR_FALSE: &str = "missing value where TRUE/FALSE needed";
 
@@ -45,8 +46,8 @@ pub fn get_r_from_pn(p: &[f64], n: &[f64], warnings: &mut Vec<String>) -> Result
         } else {
             // optim(0.001, optim.get_p_from_rn, sample_size = n, pvalue = p)$par, warnings suppressed
             let ni = if i < n.len() { n[i] } else { NA };
-            let target = neg(pv.log10());
-            let f = |x: &[f64]| -> f64 { abs(sub(neg(get_p_from_r2n(x[0], ni).log10()), target)) };
+            let target = neg(pv.glibc_log10());
+            let f = |x: &[f64]| -> f64 { abs(sub(neg(get_p_from_r2n(x[0], ni).glibc_log10()), target)) };
             let opt = stats::optim_nelder_mead(&[0.001], f, &OptimControl::new(1), false);
             r2[i] = opt.value?.par[0];
         }
@@ -117,7 +118,7 @@ pub fn get_r_from_lor(lor: &[f64], af: &[f64], ncase: &[f64], ncontrol: &[f64], 
     };
     if n == 0 { return Ok(Vec::new()); }
     let prop: Vec<f64> = (0..n).map(|i| { let (a, b) = (ncase[i % ncase.len()], ncontrol[i % ncontrol.len()]); div(a, add(a, b)) }).collect();
-    let or: Vec<f64> = lor.iter().map(|&v| if v.is_nan() { v } else { v.exp() }).collect();
+    let or: Vec<f64> = lor.iter().map(|&v| if v.is_nan() { v } else { v.glibc_exp() }).collect();
     let popaf = get_population_allele_frequency(af, &prop, &or, prevalence)?;
     let r: Vec<f64> = (0..n).map(|i| {
         let vg = mul(mul(sq(lor[i]), popaf[i]), sub(1.0, popaf[i]));

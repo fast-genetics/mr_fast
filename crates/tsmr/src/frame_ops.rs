@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
-//! What R does to data frames around `harmonise_data`, on `mr_base::Frame`. Follows
+//! What R does to data frames around `harmonise_data`, on `fast_base::Frame`. Follows
 //! R 4.3.3: `merge.data.frame` (src/library/base/R/merge.R) with `do_merge` and
 //! `isort_with_index` (src/main/util.c), `sort.list` and `order` for the order of the
 //! merged rows, `$` on a data frame (partial matching of names), `$<-.data.frame`,
@@ -9,8 +9,8 @@
 //! (`data.table::rbindlist(fill = TRUE)`, to the extent `harmonise_data` uses it).
 //!
 //! The reference platform runs R in the C locale: strings are ordered by their bytes.
-use mr_base::f80::F80;
-use mr_base::{is_na, Frame, Value, NA_REAL};
+use fast_base::f80::F80;
+use fast_base::{is_na, Frame, Value, NA_REAL};
 use std::collections::HashMap;
 
 /// The message of an error for something R would do and this port does not.

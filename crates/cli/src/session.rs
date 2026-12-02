@@ -3,8 +3,8 @@
 //! What a run of a command says and leaves behind besides its tables: the warnings and errors
 //! of the originals on stderr, in their order (`Warning: <message>`, `Error: <message>`), the
 //! log file `PREFIX.log`, and the exit status. Follows no original; the texts of the messages
-//! are those the port returns (`mr_base::Outcome`).
-use mr_base::{Outcome, Value};
+//! are those the port returns (`fast_base::Outcome`).
+use fast_base::{Outcome, Value};
 
 /// Exit statuses: done; done, but some pairs have a message; bad arguments, unreadable input
 /// or something the port refuses; the original would have stopped.

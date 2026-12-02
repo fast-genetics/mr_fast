@@ -15,7 +15,7 @@
 //!
 //! The environment variable MR_FAST_RUN chooses the path of the first four: `plain`, or a
 //! number of threads for the fast path (default: the fast path on four threads).
-use mr_base::{Table, Value};
+use fast_base::{Table, Value};
 use mr_plink::{numfmt, rnum, Panel, Run};
 use std::io::{BufRead, Write};
 

@@ -6,8 +6,8 @@
 //! pval or rsid column), and `ld_clump_local` and `ld_matrix_local` on a panel of 40 variants
 //! whose names `read.table` converts ("007", "T", "NA", "1e3", ...). Every call is made on the
 //! plain path and on the fast path with one and with four threads.
-use mr_base::golden::{self, Case};
-use mr_base::{Frame, Outcome, Value};
+use fast_base::golden::{self, Case};
+use fast_base::{Frame, Outcome, Value};
 use mr_plink::{ld_clump_local_run, ld_clump_run, ld_matrix_local_run, Panel, Run};
 
 const RUNS: [Run; 3] = [Run::PLAIN, Run { threads: 1, plain: false }, Run { threads: 4, plain: false }];
