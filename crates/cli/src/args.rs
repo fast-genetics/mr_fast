@@ -74,6 +74,20 @@ impl Args {
             },
         }
     }
+    /// `--threads N`: how many threads may be used; by default as many as the process may use.
+    /// The result does not depend on it.
+    pub fn threads(&self) -> Result<usize, String> {
+        match self.get("threads") {
+            None => Ok(std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)),
+            Some(v) => match v.parse::<usize>() {
+                Ok(n) if n >= 1 => Ok(n),
+                _ => Err(format!("--threads: '{v}' is not a whole number of at least 1")),
+            },
+        }
+    }
+    /// `--plain`: the plain path, one thread and none of the shortcuts that keep the result. It
+    /// exists so that every shortcut can be tested against it.
+    pub fn plain(&self) -> bool { self.flag("plain", false) }
     /// A list separated by commas.
     pub fn list(&self, k: &str) -> Option<Vec<String>> { self.get(k).map(|v| v.split(',').map(|s| s.to_string()).collect()) }
 }
