@@ -9,7 +9,8 @@ nothing is released.** The work follows the
 [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md)
 step by step, and its state, the scope and the open decisions are in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8). Read both
-before doing anything here. Steps 6 to 12 (speed-ups, the default mode with one random stream
+before doing anything here. The speed-ups that keep the result (step 6) are in: `--threads`, and
+`--plain` for the path without them. Steps 7 to 12 (the default mode with one random stream
 per pair, benchmark, releases, the README for users) are not done: `mr` and `presso` need
 `--exact` for now.
 
@@ -30,6 +31,10 @@ The commands, their options, the tables they read and write and the exit statuse
   `cargo test --workspace` runs the bundled answer key (`tests/golden`) through every part
   and through the binary. A result is right when its text, which holds every bit, equals
   the original's: never loosen a comparison.
+* A shortcut that keeps the result (step 6) lives beside the code that follows the original,
+  never in its place: `--plain` runs the original's path on one thread, and the tests
+  require `--plain`, `--threads 1` and `--threads 4` to write the same bytes. A change that
+  alters one bit is not a shortcut; it belongs to step 7.
 * `docs/ORIGINALS.md`: the pinned originals and everything odd they do; `docs/VALIDATION.md`:
   the answer key and the public campaigns; `THIRD_PARTY.md`: the files followed.
 * `validation/cost/`: the measurements of step 1 (what the originals cost), with their

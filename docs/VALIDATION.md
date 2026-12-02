@@ -94,3 +94,40 @@ done
 ```
 
 Not covered by real data: the multivariable functions and the LD matrix (bundled cases only).
+
+## The shortcuts against the plain path (step 6)
+
+`mr`, `presso`, `clump` and `ld` take `--threads N` and `--plain`. `--plain` runs the code
+that follows the originals line by line, on one thread; without it the shortcuts that keep
+the result are on. Three things are checked:
+
+| What | Compared | Result |
+|---|---|---|
+| The bundled key through the binary | each call with `--plain`, by default, with `--threads 1` and `--threads 4`: every file, stderr, exit status | same bytes |
+| The public campaigns through the binary | harmonise 310 files, `mr` 310, sensitivity 310 (1,550 calls), MR-PRESSO 152 calls, with the shortcuts on | identical to the originals |
+| The public campaigns on the plain path | the same keys, in the tests of each part | identical to the originals |
+
+For inputs the originals could not afford (MR-PRESSO on the 18 pairs of 588 to 835
+instruments) there is no key: the shortcuts are compared with the plain path alone.
+
+In the exact mode all calls share one random stream. The calls of `mr` still run on threads:
+the draws of each call are counted first, each call starts from the generator advanced by
+the counts, and its end state must equal the start laid out for the next call. If it does
+not, the program says so on stderr and runs the plain path.
+
+Wall seconds on one machine with 4 cores, release build, smallest of 3 runs (of 1 or 2 for
+the first row), machine otherwise idle. "Before" is the binary before step 6.
+
+| Call | Before | `--plain` | 1 thread | 2 threads | 4 threads |
+|---|---|---|---|---|---|
+| `mr`, all methods, one pair of 835 instruments | 33.3 | 34.1 | 9.6 | 5.8 | 4.0 |
+| `mr`, all methods, 273 pairs of one chromosome | 19.3 | 18.1 | 2.3 | 1.07 | 0.60 |
+| `mr`, default methods, the same 273 pairs | 10.1 | 9.9 | 1.02 | 0.49 | 0.37 |
+| `presso`, outlier and distortion tests, 430 instruments | 4.9 | 5.3 | 0.34 | 0.32 | 0.19 |
+| `presso`, the same, 835 instruments | 18.7 | 19.9 | 1.29 | 0.94 | 0.58 |
+| `clump`, one trait of 3,232 rows, panel of 8.5 million variants | 1.93 | 1.78 | 0.70 | 0.52 | 0.40 |
+| `clump`, 4,564 genes, 709,545 rows | 2.52 | 3.01 | 1.06 | 0.87 | 0.76 |
+| `ld`, 2,000 variants of the same panel | 4.76 | 5.01 | 1.73 | 1.25 | 0.96 |
+
+PLINK 1.9 itself takes 2.45 s for the clumping of the third-last row (files in memory in
+both cases). These are the measurements of step 6, not the benchmark of step 8.
