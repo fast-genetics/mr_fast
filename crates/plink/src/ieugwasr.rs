@@ -19,7 +19,7 @@ use crate::ldmat::{extract_step, plink_r_square, plink_r_square_with, LdResult};
 use crate::panel::{Panel, Stop};
 use crate::rnum::{as_character, encode_real, encode_real_to, r_strtod, r_strtod_value, r_strtoi, type_convert, ColType};
 use mr_base::{Frame, Outcome, Value};
-use mr_fixes::{Fixes, CLUMP_NAMES};
+use mr_fixes::{Fixes, CLUMP_NAMES, CLUMP_SINGLE_VARIANT};
 
 fn not_ported(what: &str) -> String { format!("mr_fast: not ported: {what}") }
 
@@ -264,6 +264,21 @@ fn note_of_id(note: String, id: &str) -> String {
     }
 }
 
+/// The message of `clump-single-variant` for an id with one row, when clumping it as any
+/// other id (`kept`: what `ld_clump_local` gives for the row) does not return the row, which
+/// the original keeps without asking PLINK (`if(nrow(x) == 1) { message("Only one SNP for ",
+/// ids[i]); res[[i]] <- x }`). `row` is the place of the row in `dat`.
+fn single_note(dat: &Frame, row: usize, panel: &Panel, kept: &Result<Vec<usize>, String>, id: &str) -> Option<String> {
+    let name = dat.get("rsid").map(|v| shown(v, row)).unwrap_or_else(|| "NA".to_string());
+    let what = match kept {
+        Ok(k) if !k.is_empty() => return None,
+        Ok(_) if panel.find(name.as_bytes()).is_none() => "is not kept: the variant is not in the panel".to_string(),
+        Ok(_) => "is not kept: PLINK does not make it an index variant (a p-value above clump_p or missing), or its name does not come back as written".to_string(),
+        Err(_) => "stops the call, as a row of an id with several rows does".to_string(),
+    };
+    Some(format!("mr_fast: {}: id {}: its one row (variant {}) {}. The original keeps a single row without asking PLINK.", CLUMP_SINGLE_VARIANT.name, id, name, what))
+}
+
 fn ld_clump_plain(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel: &Panel, fixes: Fixes, notes: &mut Vec<String>) -> Outcome {
     let mut warnings: Vec<String> = Vec::new();
     if dat.get("rsid").is_none() { return Outcome::err("\"rsid\" %in% names(dat) is not TRUE"); }
@@ -306,7 +321,9 @@ fn ld_clump_plain(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel
     if ids.is_empty() { return Outcome { warnings, value: Ok(Value::Frame(Frame::new())) }; }
     let mut keep: Vec<usize> = Vec::new();
     for (k, members) in &ids {
-        if members.len() == 1 { keep.push(members[0]); continue; }
+        // an id with one row is kept as it is, unless the change clump-single-variant is on
+        let single = members.len() == 1;
+        if single && !fixes.has(CLUMP_SINGLE_VARIANT) { keep.push(members[0]); continue; }
         let x = rows(&dat, members);
         let label = match (k, members.first()) { (Some(_), Some(&i)) => shown(&id, i), _ => "NA".to_string() };
         match warn_tied_pval(x.get("pval").unwrap(), clump_p, &label) {
@@ -317,6 +334,7 @@ fn ld_clump_plain(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel
         let mut note = None;
         let kept = clump_keep(&x, clump_kb, clump_r2, clump_p, Ok(panel), fixes, &mut note).0;
         notes.extend(note.map(|m| note_of_id(m, &label)));
+        if single { notes.extend(single_note(&dat, members[0], panel, &kept, &label)); }
         match kept {
             Err(e) => return Outcome { warnings, value: Err(e) },
             Ok(kept) => keep.extend(kept.into_iter().map(|j| members[j])),
@@ -486,7 +504,9 @@ fn ld_clump_fast(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel:
     }
     if ids.is_empty() { return Outcome { warnings, value: Ok(Value::Frame(Frame::new())) }; }
     let pval = dat.get("pval").unwrap();
-    let jobs: Vec<usize> = (0..ids.len()).filter(|&k| ids[k].1.len() != 1).collect();
+    // an id with one row is kept as it is, unless the change clump-single-variant is on
+    let asked = |members: &[usize]| members.len() != 1 || fixes.has(CLUMP_SINGLE_VARIANT);
+    let jobs: Vec<usize> = (0..ids.len()).filter(|&k| asked(&ids[k].1)).collect();
     // the genotypes of every variant the runs will name, read once
     let cache = match (dat.get("rsid"), panel.bed_stop().is_none() && panel.not_ported().is_none() && panel.founder_ct() != 0 && !panel.unsorted_bp() && panel.first_duplicate().is_none()) {
         (Some(Value::Str(s, _)), true) if jobs.len() > 1 => {
@@ -506,15 +526,17 @@ fn ld_clump_fast(dat: &Frame, clump_kb: f64, clump_r2: f64, clump_p: f64, panel:
             Value::Int(x, _) => warn_tied_pval(&Value::Int(members.iter().map(|&i| x[i]).collect(), None), clump_p, &label),
             other => warn_tied_pval(other, clump_p, &label),
         };
-        if warning.is_err() { return (warning, None, None); }
+        if warning.is_err() { return (warning, None, Vec::new()); }
         let mut note = None;
         let kept = clump_keep_fast(dat, Some(members), clump_kb, clump_r2, clump_p, Ok(panel), inner, cache.as_ref(), false, fixes, &mut note).0;
-        (warning, Some(kept), note.map(|m| note_of_id(m, &label)))
+        let mut said: Vec<String> = note.map(|m| note_of_id(m, &label)).into_iter().collect();
+        if members.len() == 1 { said.extend(single_note(dat, members[0], panel, &kept, &label)); }
+        (warning, Some(kept), said)
     });
     let mut done = done.into_iter();
     let mut keep: Vec<usize> = Vec::new();
     for (_, members) in &ids {
-        if members.len() == 1 { keep.push(members[0]); continue; }
+        if !asked(members) { keep.push(members[0]); continue; }
         // the messages of the ids up to the one that stops the call, as on the plain path
         let (warning, kept, note) = done.next().unwrap();
         notes.extend(note);

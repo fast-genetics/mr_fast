@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
-//! The change `clump-names` of the default mode (ieugwasr: R/ld_clump.R, `ld_clump_local`):
+//! The changes `clump-names` (ieugwasr: R/ld_clump.R, `ld_clump_local`) and
+//! `clump-single-variant` (`ld_clump`) of the default mode:
 //! what it changes, that nothing changes without it, that the fast path gives what the plain
 //! path gives with it, and how often it acts on the answer keys.
 use mr_base::golden::{self, Case};
 use mr_base::{Frame, Outcome, Value};
-use mr_fixes::{Fixes, CLUMP_NAMES};
+use mr_fixes::{Fixes, CLUMP_NAMES, CLUMP_SINGLE_VARIANT};
 use mr_plink::{ld_clump_fixes, ld_clump_local_fixes, ld_clump_local_run, ld_clump_run, Panel, Run};
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -309,6 +310,287 @@ fn public_keys_with_the_change() {
             assert_eq!(kept, stored, "the exact mode against the original: the number of rows kept");
             eprintln!("clump-names alone, {}: one call of ld_clump over {} ids ({} rows, {kept} kept), {} with another result, {} messages", dir.display(), ids.len(), dat.nrow(), (fixed != exact) as usize, notes.len());
             assert!(fixed == exact && notes.is_empty());
+        } else {
+            eprintln!("{}: no panel, skipped", dir.display());
+        }
+    }
+}
+
+// ---- clump-single-variant ----
+
+fn single() -> Fixes { Fixes::none().with(CLUMP_SINGLE_VARIANT) }
+
+fn take(v: &Value, idx: &[usize]) -> Value {
+    match v {
+        Value::Dbl(x, _) => Value::Dbl(idx.iter().map(|&i| x[i]).collect(), None),
+        Value::Int(x, _) => Value::Int(idx.iter().map(|&i| x[i]).collect(), None),
+        Value::Lgl(x, _) => Value::Lgl(idx.iter().map(|&i| x[i]).collect(), None),
+        Value::Str(x, _) => Value::Str(idx.iter().map(|&i| x[i].clone()).collect(), None),
+        other => other.clone(),
+    }
+}
+fn id_keys(dat: &Frame) -> Vec<Option<String>> {
+    match dat.get("id") {
+        Some(Value::Str(s, _)) => s.clone(),
+        Some(Value::Int(x, _)) => x.iter().map(|x| x.map(|i| i.to_string())).collect(),
+        Some(Value::Lgl(x, _)) => x.iter().map(|x| x.map(|b| b.to_string())).collect(),
+        other => panic!("id: {other:?}"),
+    }
+}
+/// The rows of the ids that have exactly one row.
+fn single_rows(dat: &Frame) -> Vec<usize> {
+    let ids = id_keys(dat);
+    let mut count: std::collections::HashMap<&String, usize> = std::collections::HashMap::new();
+    for i in ids.iter().flatten() { *count.entry(i).or_insert(0) += 1; }
+    (0..ids.len()).filter(|&i| ids[i].as_ref().is_some_and(|k| count[k] == 1)).collect()
+}
+
+/// The reference for an id with one row: the same id with a second row, in the exact mode.
+/// After the row of every such id a copy of it is put whose variant has a name that is in no
+/// panel and whose p-value is 2. PLINK passes over a line whose variant it does not know
+/// (whatever its p-value), so the row can be neither an index variant nor clump the other
+/// row, and `ld_clump_local` never returns it; and 2 is above every p-value PLINK accepts, so
+/// the smallest p-value of the id is still the first row's alone and `warn_tied_pval` says
+/// what it says for the row by itself (nothing). What the exact mode returns for the id is
+/// then what "clumped as any other id" means for its one row. `p_col` is the column of the
+/// p-values (`pval`, or `p` when the table has that instead).
+fn with_a_second_row(dat: &Frame, p_col: &str) -> Frame {
+    let singles: HashSet<usize> = single_rows(dat).into_iter().collect();
+    let mut idx = Vec::new();
+    let mut added = Vec::new();
+    for i in 0..dat.nrow() {
+        idx.push(i);
+        if singles.contains(&i) { added.push(idx.len()); idx.push(i); }
+    }
+    let mut out = Frame { cols: dat.cols.iter().map(|(n, v)| (n.clone(), take(v, &idx))).collect(), rownames: None };
+    for (name, v) in out.cols.iter_mut() {
+        match (name.as_str(), v) {
+            ("rsid", Value::Str(s, _)) => for (k, &j) in added.iter().enumerate() { s[j] = Some(format!("in_no_panel_{k}")); },
+            (n, Value::Dbl(x, _)) if n == p_col => for &j in &added { x[j] = 2.0; },
+            _ => {}
+        }
+    }
+    out
+}
+
+/// One call of `ld_clump` with the change alone, on the three paths, against the exact mode
+/// (what differs, and that a message names every id whose row goes) and against the
+/// reference of `with_a_second_row` (the same rows, warnings and error). Returns the rows of
+/// the table that the exact mode keeps and the change does not, or None when the call stops.
+fn single_case(what: &str, dat: &Frame, p_col: Option<&str>, kb: f64, r2: f64, p: f64, which: &str) -> Option<Vec<usize>> {
+    let mut seen = Vec::new();
+    for run in RUNS {
+        let panel = panel(which, run);
+        let exact = ld_clump_run(dat, kb, r2, p, &panel, run);
+        let (none, no_notes) = ld_clump_fixes(dat, kb, r2, p, &panel, run, Fixes::none());
+        // (compared by their lines: a missing p-value is not equal to itself as a number)
+        assert_eq!(none.lines("x"), exact.lines("x"), "{what} {run:?}");
+        assert!(no_notes.is_empty());
+        let reference = p_col.map(|c| ld_clump_run(&with_a_second_row(dat, c), kb, r2, p, &panel, run));
+        seen.push((ld_clump_fixes(dat, kb, r2, p, &panel, run, single()), exact, reference));
+    }
+    let text = |s: &((Outcome, Vec<String>), Outcome, Option<Outcome>)| (s.0 .0.lines("x"), s.0 .1.clone(), s.1.lines("x"), s.2.as_ref().map(|r| r.lines("x")));
+    assert!(seen.iter().all(|s| text(s) == text(&seen[0])), "{what}: the three paths");
+    let ((fixed, notes), exact, reference) = seen.swap_remove(0);
+    let cols = |o: &Outcome| match &o.value { Ok(Value::Frame(f)) => Ok(f.cols.clone()), Ok(other) => panic!("{other:?}"), Err(e) => Err(e.clone()) };
+    if let Some(reference) = &reference {
+        // the rows, the warnings and the error
+        assert_eq!(fixed.lines("x"), reference.lines("x"), "{what}: against the id with a second row");
+    }
+    assert!(notes.iter().all(|n| n.starts_with("mr_fast: clump-single-variant: id ")), "{notes:?}");
+    let (Ok(was), Ok(is)) = (cols(&exact), cols(&fixed)) else {
+        // the exact mode stops: so does the change, the same way; or a single row stops the call
+        if exact.value.is_err() { assert_eq!(fixed.lines("x"), exact.lines("x"), "{what}"); } else { assert!(notes.last().unwrap().contains(" stops the call"), "{notes:?}"); }
+        return None;
+    };
+    // which rows of the table went: the exact mode keeps the rows in the order of the ids, and
+    // the change keeps a part of them in the same order
+    let row_of = |f: &Vec<(String, Value)>, i: usize| -> Vec<String> { f.iter().map(|(_, v)| format!("{:?}", take(v, &[i]))).collect() };
+    let n_was = was.first().map_or(0, |c| c.1.len());
+    let n_is = is.first().map_or(0, |c| c.1.len());
+    let (mut gone, mut j) = (Vec::new(), 0);
+    for i in 0..n_was {
+        if j < n_is && row_of(&was, i) == row_of(&is, j) { j += 1; } else { gone.push(row_of(&was, i)); }
+    }
+    assert_eq!(j, n_is, "{what}: the change only takes rows away");
+    // every row that went is the one row of its id, and a message names it
+    let singles = single_rows(dat);
+    // (a row is told by its id and its variant, which no id of these tables has twice among its single rows)
+    let key_cols: Vec<&str> = ["id", "rsid"].into_iter().filter(|c| dat.get(c).is_some()).collect();
+    let key = |f: &dyn Fn(&str) -> Value| -> Vec<String> { key_cols.iter().map(|c| format!("{:?}", f(c))).collect() };
+    let mut gone_rows = Vec::new();
+    for i in 0..n_was {
+        if !gone.contains(&row_of(&was, i)) { continue; }
+        let k = key(&|c| take(&was.iter().find(|(m, _)| m == c).unwrap().1, &[i]));
+        let at: Vec<usize> = singles.iter().copied().filter(|&r| key(&|c| take(dat.get(c).unwrap(), &[r])) == k).collect();
+        assert_eq!(at.len(), 1, "{what}: a row that went is the one row of an id: {k:?}");
+        gone_rows.push(at[0]);
+    }
+    assert_eq!(notes.len(), gone.len(), "{what}: {notes:?}");
+    Some(gone_rows)
+}
+
+fn bim_names(which: &str) -> Vec<String> {
+    let prefix = if which == "odd" { fixtures().join("odd_panel").join("panel.bim") } else { golden::root().join("clump_panel").join("panel.bim") };
+    std::fs::read_to_string(prefix).unwrap().lines().map(|l| l.split_whitespace().nth(1).unwrap().to_string()).collect()
+}
+
+/// Synthetic cases on the panel of the bundled key, each id with its answer written out.
+#[test]
+fn an_id_with_one_row_is_clumped_as_any_other() {
+    let names = bim_names("big");
+    let table = |rows: &[(&str, &str, f64)]| {
+        let mut d = Frame::new();
+        d.push("rsid", Value::str(rows.iter().map(|r| r.1).collect::<Vec<_>>()));
+        d.push("pval", Value::dbl(rows.iter().map(|r| r.2).collect()));
+        d.push("id", Value::str(rows.iter().map(|r| r.0).collect::<Vec<_>>()));
+        d
+    };
+    let (v1, v2, v3, v4, v5) = (names[10].as_str(), names[300].as_str(), names[600].as_str(), names[650].as_str(), names[800].as_str());
+    let d = table(&[
+        ("in_panel", v1, 1e-6),                      // kept in both modes
+        ("not_in_panel", "rs_nowhere", 1e-9),        // the original keeps it; PLINK does not know it
+        ("above_clump_p", v2, 0.5),                  // the original keeps it; above clump_p = 0.01
+        ("missing_p", v3, mr_base::NA_REAL),         // the original keeps it; PLINK passes over the line
+        ("two_rows", v4, 1e-7), ("two_rows", v5, 1e-8),
+    ]);
+    let big = panel("big", Run::PLAIN);
+    let exact = ld_clump_run(&d, 250.0, 0.1, 0.01, &big, Run::PLAIN);
+    assert_eq!(kept_names(&exact), some(&[v1, "rs_nowhere", v2, v3, v4, v5]));
+    let (fixed, notes) = ld_clump_fixes(&d, 250.0, 0.1, 0.01, &big, Run::PLAIN, single());
+    assert_eq!(kept_names(&fixed), some(&[v1, v4, v5]));
+    assert!(fixed.warnings.is_empty());
+    assert_eq!(notes, vec![
+        "mr_fast: clump-single-variant: id not_in_panel: its one row (variant rs_nowhere) is not kept: the variant is not in the panel. The original keeps a single row without asking PLINK.".to_string(),
+        format!("mr_fast: clump-single-variant: id above_clump_p: its one row (variant {v2}) is not kept: PLINK does not make it an index variant (a p-value above clump_p or missing), or its name does not come back as written. The original keeps a single row without asking PLINK."),
+        format!("mr_fast: clump-single-variant: id missing_p: its one row (variant {v3}) is not kept: PLINK does not make it an index variant (a p-value above clump_p or missing), or its name does not come back as written. The original keeps a single row without asking PLINK."),
+    ]);
+    assert_eq!(single_case("synthetic", &d, Some("pval"), 250.0, 0.1, 0.01, "big"), Some(vec![1, 2, 3]));
+    // with clump_p = 1 the row with p = 0.5 stays
+    assert_eq!(single_case("synthetic, clump_p 1", &d, Some("pval"), 250.0, 0.1, 1.0, "big"), Some(vec![1, 3]));
+    // only ids with one row in the panel and below the threshold: the rows of the exact mode
+    let d = table(&[("a", v1, 1e-6), ("b", v2, 1e-3), ("c", v4, 1e-7), ("c", v5, 1e-8)]);
+    assert_eq!(single_case("all kept", &d, Some("pval"), 250.0, 0.1, 1.0, "big"), Some(vec![]));
+    // A negative p-value stops PLINK on any line, and ld_clump_local then stops, and with it
+    // the whole call: for an id with two rows in the original, and so for one row here.
+    let d = table(&[("a", v1, 1e-6), ("negative", v2, -0.5), ("c", v4, 1e-7)]);
+    assert_eq!(single_case("negative p", &d, Some("pval"), 250.0, 0.1, 1.0, "big"), None);
+    let (fixed, notes) = ld_clump_fixes(&d, 250.0, 0.1, 1.0, &big, Run::PLAIN, single());
+    assert!(matches!(&fixed.value, Err(e) if e.starts_with("plink clumping failed (exit status ")), "{:?}", fixed.value);
+    assert_eq!(notes.len(), 1);
+    assert!(notes[0].starts_with("mr_fast: clump-single-variant: id negative: its one row (variant ") && notes[0].contains(" stops the call"), "{}", notes[0]);
+    // a p-value above 1 stops PLINK only for a variant of the panel
+    let d = table(&[("a", v1, 1e-6), ("above_one", "rs_nowhere", 1.5), ("c", v4, 1e-7)]);
+    assert_eq!(single_case("p above 1, not in panel", &d, Some("pval"), 250.0, 0.1, 1.0, "big"), Some(vec![1]));
+    // with clump-names as well: an id whose one variant is named "007" (the odd panel)
+    let d = table(&[("x", "007", 1e-6), ("y", "rsA", 1e-6)]);
+    let odd = panel("odd", Run::PLAIN);
+    let (alone, _) = ld_clump_fixes(&d, 10000.0, 0.99, 1.0, &odd, Run::PLAIN, single());
+    assert_eq!(kept_names(&alone), some(&["rsA"]));   // as an id with several rows: lost by read.table
+    let (both, notes) = ld_clump_fixes(&d, 10000.0, 0.99, 1.0, &odd, Run::PLAIN, single().with(CLUMP_NAMES));
+    assert_eq!(kept_names(&both), some(&["007", "rsA"]));
+    assert_eq!(notes.len(), 1);   // clump-names says what it did for id x; the row is kept
+    assert!(notes[0].starts_with("mr_fast: clump-names: id x: "), "{}", notes[0]);
+}
+
+/// The fixtures of `ld_clump` (made with the original) and the bundled key of clumping (run
+/// here through `ld_clump`, which the key itself does not call) with the change alone.
+#[test]
+fn bundled_key_with_single_variant() {
+    let (mut calls, mut altered, mut rows_gone, mut stopped) = (0, Vec::new(), 0, Vec::new());
+    for case in cases("ld_clump_") {
+        let dat = case.frame("in.tsv");
+        // the reference with a second row needs the columns it changes
+        let p_col = if dat.get("rsid").is_none() { None } else if dat.get("pval").is_some() { Some("pval") } else if dat.get("p").is_some() { Some("p") } else { None };
+        for call in case.calls() {
+            let num = |k: &str| call.arg(k).unwrap().parse::<f64>().unwrap();
+            let what = format!("{}/{}", case.name, call.name);
+            calls += 1;
+            match single_case(&what, &dat, p_col, num("clump_kb"), num("clump_r2"), num("clump_p"), "big") {
+                Some(gone) => { if !gone.is_empty() { altered.push(format!("{what}: {}", gone.len())); rows_gone += gone.len(); } }
+                None => stopped.push(what),
+            }
+        }
+    }
+    eprintln!("clump-single-variant alone, fixtures of ld_clump: {calls} calls, {} with other rows {:?} ({rows_gone} rows not kept), calls that stop {:?}", altered.len(), altered, stopped);
+    assert_eq!(calls, 13);
+    let (mut key_calls, mut key_altered) = (0, 0);
+    for case in golden::cases("clump_") {
+        let dat = case.frame("in.tsv");
+        if dat.get("id").is_none() || dat.get("rsid").is_none() || dat.get("pval").is_none() { continue; }
+        for call in case.calls() {
+            let num = |k: &str| call.arg(k).unwrap().parse::<f64>().unwrap();
+            key_calls += 1;
+            // ld_clump_local takes no ids: the change has nothing to do there
+            for run in RUNS {
+                let big = panel("big", run);
+                let exact = ld_clump_local_run(&dat, num("clump_kb"), num("clump_r2"), num("clump_p"), Ok(&big), run);
+                let fixed = ld_clump_local_fixes(&dat, num("clump_kb"), num("clump_r2"), num("clump_p"), Ok(&big), run, single());
+                assert!(fixed.0 == exact.0 && fixed.1 == exact.1 && fixed.2.is_empty());
+            }
+            if single_case(&format!("{}/{}", case.name, call.name), &dat, Some("pval"), num("clump_kb"), num("clump_r2"), num("clump_p"), "big").is_some_and(|g| !g.is_empty()) { key_altered += 1; }
+        }
+    }
+    eprintln!("clump-single-variant alone, bundled key: {key_calls} calls of ld_clump_local with an id column, none altered (the function takes no ids); the same tables through ld_clump: {key_altered} with other rows");
+}
+
+/// The public campaigns (MR_FAST_CLUMP_KEYS, as above). The ten traits are one id each with
+/// many rows. The table of the genes: the rows that go are exactly the single rows whose
+/// variant is not in the panel, found here from the panel's variant file.
+#[test]
+fn public_keys_with_single_variant() {
+    let Ok(dirs) = std::env::var("MR_FAST_CLUMP_KEYS") else { eprintln!("MR_FAST_CLUMP_KEYS is not set: skipped"); return; };
+    let run = Run::new(std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1), false);
+    for dir in dirs.split(':').filter(|d| !d.is_empty()) {
+        let dir = PathBuf::from(dir);
+        let clumped = dir.join("work").join("clumped");
+        if dir.join("panel").join("EUR.bed").exists() {
+            let panel = Panel::open_with(dir.join("panel").join("EUR").to_str().unwrap(), run).unwrap_or_else(|s| panic!("{:?}", s));
+            let mut names: Vec<String> = std::fs::read_dir(&clumped).unwrap().filter_map(|e| e.ok()).filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".in.tsv").map(|s| s.to_string())).collect();
+            names.sort();
+            let (mut altered, mut said) = (0, 0);
+            for name in &names {
+                let dat = read_tsv(&clumped.join(format!("{name}.in.tsv")));
+                let local = ld_clump_local_run(&dat, 10000.0, 0.001, 1.0, Ok(&panel), run).0;
+                let (local_fixed, _, n1) = ld_clump_local_fixes(&dat, 10000.0, 0.001, 1.0, Ok(&panel), run, single());
+                let exact = ld_clump_run(&dat, 10000.0, 0.001, 1.0, &panel, run);
+                let (fixed, n2) = ld_clump_fixes(&dat, 10000.0, 0.001, 1.0, &panel, run, single());
+                if local_fixed.lines("x") != local.lines("x") || fixed.lines("x") != exact.lines("x") { altered += 1; }
+                said += n1.len() + n2.len();
+            }
+            eprintln!("clump-single-variant alone, {}: {} traits, each through ld_clump_local (as the key) and through ld_clump: {altered} with another result, {said} messages", dir.display(), names.len());
+            assert_eq!((altered, said), (0, 0));
+        } else if dir.join("panel.bed").exists() {
+            let panel = Panel::open_with(dir.join("panel").to_str().unwrap(), run).unwrap_or_else(|s| panic!("{:?}", s));
+            let dat = read_tsv(&clumped.join("in.tsv"));
+            let rsid = names_of(&dat);
+            let ids = id_keys(&dat);
+            let Some(Value::Dbl(pval, _)) = dat.get("pval") else { panic!("pval") };
+            let in_bim: HashSet<String> = std::fs::read_to_string(dir.join("panel.bim")).unwrap().lines().map(|l| l.split_whitespace().nth(1).unwrap().to_string()).collect();
+            let singles = single_rows(&dat);
+            // what must go: the single rows not in the panel (none has a p-value above 1 or missing)
+            assert!(singles.iter().all(|&i| pval[i] <= 1.0));
+            let must_go: HashSet<(String, String)> = singles.iter().filter(|&&i| !in_bim.contains(rsid[i].as_ref().unwrap())).map(|&i| (ids[i].clone().unwrap(), rsid[i].clone().unwrap())).collect();
+            let pairs = |o: &Outcome| -> Vec<(String, String)> { match &o.value { Ok(Value::Frame(f)) => id_keys(f).into_iter().zip(names_of(f)).map(|(a, b)| (a.unwrap(), b.unwrap())).collect(), other => panic!("{other:?}") } };
+            let exact = ld_clump_run(&dat, 10000.0, 0.1, 1.0, &panel, run);
+            let (fixed, notes) = ld_clump_fixes(&dat, 10000.0, 0.1, 1.0, &panel, run, single());
+            let (was, is) = (pairs(&exact), pairs(&fixed));
+            let want: Vec<(String, String)> = was.iter().filter(|r| !must_go.contains(r)).cloned().collect();
+            assert_eq!(is, want, "the rows of the exact mode without the single rows that are not in the panel");
+            assert_eq!(was.len() - is.len(), must_go.len());
+            assert_eq!(notes.len(), must_go.len());
+            assert!(notes.iter().all(|n| n.starts_with("mr_fast: clump-single-variant: id ") && n.contains(" is not kept: the variant is not in the panel.")));
+            assert_eq!(fixed.warnings, exact.warnings);
+            // and the reference: every such id with a second row, in the exact mode
+            let reference = ld_clump_run(&with_a_second_row(&dat, "pval"), 10000.0, 0.1, 1.0, &panel, run);
+            assert_eq!(pairs(&reference), is, "against the ids with a second row");
+            assert_eq!(reference.warnings, fixed.warnings);
+            // the plain path gives the same
+            let plain_panel = Panel::open_with(dir.join("panel").to_str().unwrap(), Run::PLAIN).unwrap_or_else(|s| panic!("{:?}", s));
+            let (plain, plain_notes) = ld_clump_fixes(&dat, 10000.0, 0.1, 1.0, &plain_panel, Run::PLAIN, single());
+            assert!(plain.lines("x") == fixed.lines("x") && plain_notes == notes, "the plain path");
+            let n_ids: HashSet<&String> = ids.iter().flatten().collect();
+            eprintln!("clump-single-variant alone, {}: one call of ld_clump over {} ids ({} rows): {} ids with one row, {} of them not in the panel; {} rows kept in the exact mode, {} with the change; the rows that went are exactly those {}, {} messages", dir.display(), n_ids.len(), dat.nrow(), singles.len(), must_go.len(), was.len(), is.len(), must_go.len(), notes.len());
         } else {
             eprintln!("{}: no panel, skipped", dir.display());
         }

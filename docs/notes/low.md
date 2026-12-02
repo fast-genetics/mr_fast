@@ -1,6 +1,6 @@
 # The changes of the default mode in MR-PRESSO and in clumping
 
-Three changes. Each has a name, can be switched off alone, and is off in the exact mode. When a
+Four changes. Each has a name, can be switched off alone, and is off in the exact mode. When a
 change made a call differ from the original, a message `mr_fast: <name>: ...` says so.
 
 ### presso-sample-one
@@ -167,3 +167,62 @@ tests on the panel with odd names it changed 11 and kept 27 rows that the origin
 
 Index variants whose names all read as complex numbers ("1i", "2+3i") are refused in the exact
 mode (not ported). By default they are kept as text like the others.
+
+### clump-single-variant
+
+**What the original does.** ieugwasr 1.2.1, `R/ld_clump.R`, function `ld_clump`, in the loop
+over the ids:
+
+```r
+x <- subset(dat, dat[["id"]] == ids[i])
+if(nrow(x) == 1)
+{
+	message("Only one SNP for ", ids[i])
+	res[[i]] <- x
+} else {
+	warn_tied_pval(x[["pval"]], clump_p, ids[i])
+	...
+	res[[i]] <- ld_clump_local(x, clump_kb=clump_kb, clump_r2=clump_r2, clump_p=clump_p, bfile=bfile, plink_bin=plink_bin, ...)
+```
+
+An id with one row keeps that row without a run of PLINK. An id with several rows goes through
+`ld_clump_local`, which returns only the rows of PLINK's index variants. So the same variant
+is treated in two ways. In an id with several rows it is dropped when the panel does not have
+it, when its p-value is above `clump_p`, or when its p-value is missing (written as "NA", a
+line PLINK passes over). When PLINK finds no index variant at all, `ld_clump_local` returns no
+row for the id, with the message "Removing all N variants: none had a p-value below clump_p
+and were present in the LD reference panel", and `ld_clump` goes on to the next id. In an id
+with one row the variant is kept in all three cases.
+
+**What mr_fast does by default.** An id with one row is clumped as any other id: its row goes
+through the same call and is kept only when PLINK makes it an index variant. All that holds
+for an id with several rows then holds for it. A negative p-value, or a p-value above 1 for a
+variant of the panel, stops PLINK, `ld_clump_local` and with it the whole call, as it does for
+an id with several rows in the original. `warn_tied_pval` is asked too and has nothing to say
+about one row.
+
+**Example.** On the panel of the bundled key, `clump_kb = 250`, `clump_r2 = 0.1`,
+`clump_p = 0.01`, five ids:
+
+| id | rows (variant, p-value) | original keeps | mr_fast by default keeps |
+|---|---|---|---|
+| in_panel | rs10011, 1e-6 | rs10011 | rs10011 |
+| not_in_panel | rs_nowhere, 1e-9 | rs_nowhere | nothing |
+| above_clump_p | rs20001, 0.5 | rs20001 | nothing |
+| missing_p | rs220001, NA | rs220001 | nothing |
+| two_rows | rs220051, 1e-7; rs220201, 1e-8 | both | both |
+
+The last column is what the original itself returns when each id with one row is given a
+second row that PLINK cannot use (a variant of no panel): that is how the tests check it.
+
+The message: `mr_fast: clump-single-variant: id not_in_panel: its one row (variant rs_nowhere)
+is not kept: the variant is not in the panel. The original keeps a single row without asking
+PLINK.`
+
+**How often it mattered.** Bundled answer key: never (its 45 calls are of `ld_clump_local`,
+which takes no ids). The 13 calls of `ld_clump` in the tests: 10 lose one or two rows, 12 rows
+in all (an id whose one variant is not in the panel, and one above `clump_p`). Public
+campaigns: the ten traits, never. The table of 4,564 genes: 292 genes have one row, and for 88
+of them the variant is not in the panel. Exactly these 88 rows are no longer kept (6,618 rows
+kept, against 6,706), and no other row changes. Without the change these 88 were the only kept
+variants that the panel does not have.
