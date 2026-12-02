@@ -45,6 +45,9 @@ and are counted as units in which the single corrections change nothing.
 | `steiger-r-from-beta` | `mr` | bundled | 341 | 21 | 21 | 0 | 1 | 1.000e0 (directionality: steiger_pval) | a new warning: 1; a warning is gone: 1; another value (directionality: steiger_pval): 1; fewer rows than the baseline (directionality): 1; stops where the baseline does not: 1 |
 | `steiger-r-from-beta` | `mr` | public, QTL | 80442 | 40221 | 40221 | 3 | 0 | 1.000e0 (directionality: snp_r2.outcome) | a new warning: 10; a warning is gone: 3; an error is gone: 3; another value (directionality: steiger_pval): 10; rows where the baseline has fewer (directionality): 3 |
 | `steiger-r-from-beta` | `mr` | public, traits | 180 | 90 | 90 | 9 | 0 | 1.000e0 (directionality: steiger_pval) | a warning is gone: 43; an error is gone: 9; rows where the baseline has fewer (directionality): 9 |
+| `steiger-kept-variants` | `mr` | bundled | 341 | 2 | 2 | 0 | 0 | 1.000e0 (directionality: steiger_pval) | fewer rows than the baseline (directionality): 1 |
+| `steiger-kept-variants` | `mr` | public, QTL | 80442 | 1722 | 1722 | 0 | 0 | 1.000e0 (directionality: steiger_pval) | a warning is gone: 40; another value (directionality: steiger_pval): 40; fewer rows than the baseline (directionality): 1070 |
+| `steiger-kept-variants` | `mr` | public, traits | 180 | 72 | 72 | 0 | 0 | 1.000e0 (directionality: steiger_pval) | none |
 | `harmonise-column-names` | `harmonise` | bundled | 67 | 0 | 0 | 0 | 0 | none | none |
 | `harmonise-column-names` | `harmonise` | public, QTL | 40221 | 0 | 0 | 0 | 0 | none | none |
 | `harmonise-column-names` | `harmonise` | public, traits | 90 | 0 | 0 | 0 | 0 | none | none |
@@ -75,8 +78,8 @@ and are counted as units in which the single corrections change nothing.
 | all together | `harmonise` | bundled | 67 | 0 | 0 | 0 | 0 | none | none |
 | all together | `harmonise` | public, QTL | 40221 | 0 | 0 | 0 | 0 | none | none |
 | all together | `harmonise` | public, traits | 90 | 0 | 0 | 0 | 0 | none | none |
-| all together | `mr` | bundled | 341 | 21 | 21 | 0 | 0 | 1.000e0 (directionality: steiger_pval) | a new warning: 1; a warning is gone: 1; another value (directionality: steiger_pval): 1 |
-| all together | `mr` | public, QTL | 80442 | 40221 | 40221 | 3 | 0 | 1.000e0 (directionality: snp_r2.outcome) | a new warning: 10; a warning is gone: 3; an error is gone: 3; another value (directionality: steiger_pval): 10; rows where the baseline has fewer (directionality): 3 |
+| all together | `mr` | bundled | 341 | 21 | 21 | 0 | 0 | 1.000e0 (directionality: steiger_pval) | a new warning: 1; a warning is gone: 1; another value (directionality: steiger_pval): 1; fewer rows than the baseline (directionality): 1 |
+| all together | `mr` | public, QTL | 80442 | 40221 | 40221 | 3 | 0 | 1.000e0 (directionality: steiger_pval) | a new warning: 10; a warning is gone: 43; an error is gone: 3; another value (directionality: steiger_pval): 50; fewer rows than the baseline (directionality): 1070; rows where the baseline has fewer (directionality): 3 |
 | all together | `mr` | public, traits | 180 | 90 | 90 | 9 | 0 | 1.000e0 (directionality: steiger_pval) | a warning is gone: 43; an error is gone: 9; rows where the baseline has fewer (directionality): 9 |
 | all together | `mv` | bundled | 418 | 72 | 72 | 72 | 0 | none | an error is gone: 72; rows where the baseline has fewer (mv): 72; rows where the baseline has fewer (mv_marginal_outcome): 24; rows where the baseline has fewer (mv_plots): 13 |
 | all together | `presso` | bundled | 75 | 2 | 2 | 0 | 0 | none | a number where the baseline has NA (presso: Causal Estimate): 2; a number where the baseline has NA (presso: P-value): 2; a number where the baseline has NA (presso: Sd): 2; a number where the baseline has NA (presso: T-stat): 2; a warning is gone: 2 |

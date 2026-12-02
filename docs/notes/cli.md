@@ -205,6 +205,9 @@ in the notes of its part (`docs/notes/`). On the command line they share three t
   choice of method that holds for every variant with an effect and a standard error, so
   nearly every pair of `--directionality` has its line; the three other Steiger changes
   act only on variants whose effect, standard error or sample size cannot be used.
+  `steiger-kept-variants` takes the rows of a pair that `mr()` uses; a pair none of whose
+  rows is kept has no row in the table of `--directionality` and a line `changed`, and
+  the exit status is not raised by it: nothing stopped.
 * How often each acts, alone and together, on the bundled key and the two public
   campaigns, is counted by a program and written to `docs/notes/counts.md`.
 

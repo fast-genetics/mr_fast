@@ -121,6 +121,15 @@ pub fn cases() -> (Vec<(String, Vec<u8>)>, Vec<Case>) {
     let (r_exp, r_out, no_p) = ([0.05, NA, NA, 0.03], [0.01, 0.02, 0.005, 0.012], { let mut p = p_exp; p[2] = NA; p });
     steiger_case("steiger-alignment", steiger(no_p, p_out, n_out, Some((r_exp, r_out)), None), steiger(no_p, p_out, n_out, Some((r_exp, r_out)), Some(2)));
 
+    // The second variant is set aside by harmonisation (mr_keep FALSE). The original sums
+    // over it all the same. Right: the original on the table without that row. (No effects
+    // in the table, so every r comes from its p-value in both runs.)
+    let keep = |t: String, flags: &[&str]| -> String { t.lines().enumerate().map(|(i, l)| format!("{l}\t{}\n", if i == 0 { "mr_keep" } else { flags[i - 1] })).collect() };
+    file("fix.steiger-kept-variants.tsv", keep(steiger(p_exp, p_out, n_out, None, None), &["TRUE", "FALSE", "TRUE", "TRUE"]));
+    file("fix.steiger-kept-variants.right.tsv", keep(steiger(p_exp, p_out, n_out, None, Some(1)), &["TRUE"; 3]));
+    cases.push(Case { change: "steiger-kept-variants", tag: "steiger-kept-variants", run: text("mr --mr false --directionality --dat @/fix.steiger-kept-variants.tsv"), exact: Some(text("mr --exact --mr false --directionality --dat @/fix.steiger-kept-variants.tsv")),
+        right: Right::Exact(text("mr --exact --mr false --directionality --dat @/fix.steiger-kept-variants.right.tsv")), table: "directionality.tsv", rows: None, columns: steiger_columns.clone() });
+
     // Every variant has its effect and standard error, at the exposure and at the outcome (the
     // p-value of the second variant at the exposure is 0, so the original gives it no r).
     // With the change every r comes from them. Right: the original on the table in which

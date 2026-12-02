@@ -226,6 +226,10 @@ pair: with `steiger-r-from-beta`, `directionality_test` takes the r of every var
 its effect, standard error and sample size (as `steiger_filtering` does in the original),
 so the table of `--directionality` has a line `changed` for nearly every pair, and
 `--without steiger-r-from-beta` gives the original's figures from the p-values.
+A second decision of method, `steiger-kept-variants`: `directionality_test` runs on the rows
+of a pair with `mr_keep` TRUE, as `mr()` does. A pair without such a row has no row in the
+table of `--directionality`, as it has none in the table of `mr()`, and a line `changed`
+says so; this is no stop, and the exit status stays 0.
 With `--without NAME` the change NAME is off and says nothing. How often each change
 acts is counted in `docs/notes/counts.md`.
 

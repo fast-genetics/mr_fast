@@ -910,6 +910,35 @@ fn a_single_row_that_stops_is_isolated() {
     assert_eq!((status, rsid.len()), (0, 4));
 }
 
+/// `steiger-kept-variants`: a pair none of whose rows is kept (`mr_keep` FALSE) has no row
+/// in the table of `--directionality`, as it has none in the table of `mr()`; a line of the
+/// kind `changed` says so, and nothing stopped: the exit status is 0. The exact mode gives
+/// the pair its row of the Steiger test.
+#[test]
+fn a_pair_without_a_kept_row_has_no_row_and_stops_nothing() {
+    let dir = scratch("default_no_kept_row");
+    let header = "SNP\tid.exposure\texposure\tid.outcome\toutcome\tpval.exposure\tpval.outcome\tsamplesize.exposure\tsamplesize.outcome\tbeta.exposure\tse.exposure\tbeta.outcome\tse.outcome\tmr_keep";
+    let rows = |e: &str, keep: [&str; 4]| -> String { (0..4).map(|i| format!("rs{}\t{e}\t{e}\to1\to1\t{}\t{}\t30000\t50000\t{}\t0.01\t{}\t0.005\t{}\n", i + 1, ["1e-12", "3e-9", "2e-10", "5e-8"][i], ["0.03", "1e-4", "0.2", "0.01"][i], 0.07 + 0.01 * i as f64, 0.011 + 0.002 * i as f64, keep[i])).collect() };
+    let dat = dir.join("dat.tsv");
+    std::fs::write(&dat, format!("{header}\n{}{}", rows("e1", ["TRUE", "FALSE", "TRUE", "TRUE"]), rows("e2", ["FALSE"; 4]))).unwrap();
+    let go = |more: &[&str], name: &str| {
+        let out = dir.join(name).to_str().unwrap().to_string();
+        let (ran, stderr) = run(&[strs(&["mr", "--dat", dat.to_str().unwrap(), "--method-list", "mr_ivw", "--directionality"]), strs(more)].concat(), &out);
+        let ids = |t: &str| -> Vec<String> { read(&format!("{out}.{t}.tsv")).and_then(|t| t.col("id.exposure").map(|c| c.iter().map(|x| x.text.clone()).collect())).unwrap_or_default() };
+        (ran.status, stderr, ids("mr"), ids("directionality"), out)
+    };
+    let (status, _, mr, steiger, _) = go(&["--exact"], "exact");
+    assert_eq!((status, mr, steiger), (0, strs(&["e1"]), strs(&["e1", "e2"])));
+    let (status, stderr, mr, steiger, out) = go(&[], "default");
+    assert_eq!((status, mr, steiger), (0, strs(&["e1"]), strs(&["e1"])), "{stderr}");
+    let m = read(&format!("{out}.messages.tsv")).unwrap();
+    let of_e2: Vec<(String, String)> = (0..m.nrow()).filter(|&r| m.col("id.exposure").unwrap()[r].text == "e2").map(|r| (m.col("kind").unwrap()[r].text.clone(), m.col("text").unwrap()[r].text.clone())).collect();
+    assert_eq!(of_e2.len(), 1, "{of_e2:?}");
+    assert!(of_e2[0].0 == "changed" && of_e2[0].1.starts_with("steiger-kept-variants: 4 of 4 rows of the pair are not used by mr()") && of_e2[0].1.contains("the pair has no row in the result"), "{of_e2:?}");
+    let (status, _, _, steiger, _) = go(&["--without", "steiger-kept-variants"], "without");
+    assert_eq!((status, steiger), (0, strs(&["e1", "e2"])));
+}
+
 #[test]
 fn the_command_changes_and_the_help() {
     let (status, out, _) = run_raw(&strs(&["changes"]));
