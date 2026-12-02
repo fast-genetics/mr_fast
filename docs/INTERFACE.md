@@ -9,15 +9,64 @@ read with `fread()` is the data frame the R function returns.
 | Command | Reproduces | Input | Output (`--out PREFIX`) |
 |---|---|---|---|
 | `mr_fast harmonise --exposure E --outcome O --action 2 --out PREFIX` | `harmonise_data()` | the two tables in TwoSampleMR's format (`SNP`, `beta.exposure`, `effect_allele.exposure`, ...) | `PREFIX.harmonised.tsv` |
-| `mr_fast mr --exact --seed S --dat D --out PREFIX` | `mr()`, and on request `mr_heterogeneity()`, `mr_pleiotropy_test()`, `mr_singlesnp()`, `mr_leaveoneout()`, `directionality_test()`, `steiger_filtering()` | a harmonised table with any number of exposure-outcome pairs | `PREFIX.mr.tsv`, and `PREFIX.heterogeneity.tsv`, `.pleiotropy.tsv`, `.singlesnp.tsv`, `.leaveoneout.tsv`, `.directionality.tsv`, `.steiger_filtering.tsv` |
-| `mr_fast presso --exact --seed S --dat D --out PREFIX` | `mr_presso()` per pair, or `run_mr_presso()` | the same harmonised table | `PREFIX.presso.tsv` (main results, two rows per pair), `PREFIX.presso_global.tsv` (global test, distortion test and message, one row per pair), `PREFIX.presso_outliers.tsv` (outlier test, one row per variant) |
+| `mr_fast mr --dat D --out PREFIX` | `mr()`, and on request `mr_heterogeneity()`, `mr_pleiotropy_test()`, `mr_singlesnp()`, `mr_leaveoneout()`, `directionality_test()`, `steiger_filtering()` | a harmonised table with any number of exposure-outcome pairs | `PREFIX.mr.tsv`, and `PREFIX.heterogeneity.tsv`, `.pleiotropy.tsv`, `.singlesnp.tsv`, `.leaveoneout.tsv`, `.directionality.tsv`, `.steiger_filtering.tsv` |
+| `mr_fast presso --dat D --out PREFIX` | `mr_presso()` per pair, or `run_mr_presso()` | the same harmonised table | `PREFIX.presso.tsv` (main results, two rows per pair), `PREFIX.presso_global.tsv` (global test, distortion test and message, one row per pair), `PREFIX.presso_outliers.tsv` (outlier test, one row per variant) |
 | `mr_fast mv --exposures E --outcome O --out PREFIX` | `mv_multiple()`, `mv_residual()`, `mv_ivw()`, `mv_basic()`, and `mv_harmonise_data()` | harmonised multivariable tables (one row per variant and exposure; one row per variant), or with `--harmonise` the tables `mv_harmonise_data()` takes | `PREFIX.mv.tsv` (the table `result`), `PREFIX.mv_marginal_outcome.tsv`, `PREFIX.mv_plots.tsv`; for `mv_harmonise_data` the list `mvdat` as `PREFIX.mvdat_exposures.tsv`, `.mvdat_outcome.tsv`, `.mvdat_expname.tsv`, `.mvdat_outname.tsv` |
 | `mr_fast clump --bfile PANEL --in T --out PREFIX` | `ld_clump()` (one clumping per `id`; the panel is read once) or `ld_clump_local()`, that is PLINK 1.9 `--clump` | a table with `rsid`, `pval` and `id` | `PREFIX.clumped.tsv`, and with `--plink-files` PLINK's own `PREFIX.clumped` and the lines of its log |
 | `mr_fast ld --bfile PANEL --variants V --out PREFIX` | `ld_matrix_local()`, that is PLINK 1.9 `--r square` | one variant name per line | `PREFIX.ld.tsv`, and with `--plink-files` PLINK's own `PREFIX.ld` |
+| `mr_fast changes` | | | the changes of the default mode: name, commands, one line each |
 | `mr_fast selftest` | | cases of the bundled answer key, compiled into the binary | `selftest: ok`, or what differs |
 
-Every command also writes `PREFIX.log`: the command line, the calls made, the warnings and
-errors, the files written. `mr_fast <command> --help` lists the options.
+Every command also writes `PREFIX.log`: the command line, the mode and the changes that are
+on, the calls made, the warnings and errors, the files written. In the default mode
+`harmonise`, `mr`, `presso` and `clump` also write `PREFIX.messages.tsv` (see "Messages and
+exit status"). `mr_fast <command> --help` lists the options.
+
+## The two modes
+
+Every command has two modes.
+
+* **`--exact`**: the originals as they are, bit for bit, errors included. No change is on.
+* **The default mode**: the exact mode with the changes that `mr_fast changes` lists. Each
+  change has a name and can be switched off alone: `--without NAME[,NAME...]`. A name that is
+  no change is an error (exit status 2, with the list of names), and so is `--without` with
+  `--exact`. A name of a change of another command is accepted and does nothing. The log
+  names the mode, the changes of the command that are on and those that are off.
+
+Two of the changes are no corrections but the way the work is laid out, and they are made
+on the command line (`docs/notes/cli.md`). Both rest on one rule:
+
+> In the default mode a **unit** is computed as the exact mode computes a table that holds
+> the rows of that unit and nothing else.
+
+A unit is a pair of `id.exposure` and `id.outcome` (`mr`, `presso`, `harmonise`) or a value
+of `id` (`clump` with `ld_clump`). The ids are compared as R compares them after reading the
+whole table. The rows of a unit are then read as a table of their own: a column has the type
+it would have in a file that holds these rows alone, so that a unit gives the same result
+when the table is split over several files. (The id columns keep the type of the whole
+table, so that an id is written as it is compared and as it goes into the seed.) A table without rows is one unit without ids.
+`mv` and `ld` have no units (a call is one outcome with all its exposures, or one matrix),
+and `clump --function ld_clump_local` is one clumping of the whole table.
+
+* `pair-isolation` (all commands with units): a unit on which the original stops has no
+  rows, a line in `PREFIX.messages.tsv` and the exit status 1; the other units are run. The
+  warnings of each unit go to the same table.
+* `seed-per-pair` (`mr`, `presso`): every pair has a random stream of its own, see "Seeds".
+
+Order of the rows in the default mode: the units in the order of their first row in the
+input, and the rows of a unit as the original returns them. This is the order of the exact
+mode for `mr` and its analyses, `presso` and `clump`. It differs for `harmonise`:
+`harmonise_data()` orders the pairs by outcome first (the outcomes sorted by their id, then
+the pairs in the order in which the rows merged by SNP bring them), the default mode by
+exposure in the order of the exposure table, then by outcome in the order of the outcome
+table. The rows of each pair are the same.
+
+What the other switches do. With `--without seed-per-pair`, `mr` runs the pairs one after
+the other on one random stream, in their order within a call and from call to call, as R
+does on the whole table (a pair that stops leaves the stream where it stopped), and `presso`
+gives every pair the seed `--seed`. With `--without pair-isolation`, a pair that stops stops
+its call as in R (exit status 3, no table for that call; `presso` keeps its column
+`message`). With both off the calls are made on the whole table, as with `--exact`.
 
 ## Options
 
@@ -25,18 +74,19 @@ Options carry the names of the R arguments, with `-` for `_` where R has one:
 
 | Command | Options (defaults are R's) |
 |---|---|
-| `harmonise` | `--action 2` (`2L` for an R integer; one per outcome as `2,3,1`) |
-| `mr` | `--method-list` (default R's six methods; `all` for every method but `mr_raps` and `mr_ivw_radial`), `--nboot 1000`, `--phi 1`, `--penk 20`, `--alpha 0.05`, `--mr false` to leave `mr()` out; `--heterogeneity` (`--heterogeneity-method-list`), `--pleiotropy`, `--singlesnp` (`--single-method`, `--all-method`), `--leaveoneout` (`--leaveoneout-method`), `--directionality`, `--steiger-filtering`; `--threads N` (default: what the process may use) and `--plain` (one thread, none of the shortcuts that keep the result: the code that follows the originals line by line), neither of which changes a result, a message or a file |
-| `presso` | `--OUTLIERtest false`, `--DISTORTIONtest false`, `--NbDistribution 1000`, `--SignifThreshold 0.05`, `--all-rows`, `--run-mr-presso`; `--threads N` (default: all the process may use; the pairs side by side, and the simulations of a pair on the threads that are left; the output does not depend on it), `--plain` (one thread, none of the shortcuts that keep the result: the reference they are tested against) |
+| `harmonise` | `--action 2` (`2L` for an R integer; one per outcome as `2,3,1`: they go to the outcomes in the order `harmonise_data()` gives them, that of their first rows after the two tables are merged and sorted by `SNP`); `--threads N`, `--plain` (one thread) |
+| `mr` | `--seed S` (default mode: 1 when not given; `--exact`: required when a method draws), `--method-list` (default R's six methods; `all` for every method but `mr_raps` and `mr_ivw_radial`), `--nboot 1000`, `--phi 1`, `--penk 20`, `--alpha 0.05`, `--mr false` to leave `mr()` out; `--heterogeneity` (`--heterogeneity-method-list`), `--pleiotropy`, `--singlesnp` (`--single-method`, `--all-method`), `--leaveoneout` (`--leaveoneout-method`), `--directionality`, `--steiger-filtering`; `--threads N` (default: what the process may use) and `--plain` (one thread, none of the shortcuts that keep the result: the code that follows the originals line by line), neither of which changes a result, a message or a file |
+| `presso` | `--seed S` (default mode: 1 when not given; `--exact`: required), `--OUTLIERtest false`, `--DISTORTIONtest false`, `--NbDistribution 1000`, `--SignifThreshold 0.05`, `--all-rows`, `--run-mr-presso`; `--threads N` (default: all the process may use; the pairs side by side, and the simulations of a pair on the threads that are left; the output does not depend on it), `--plain` (one thread, none of the shortcuts that keep the result: the reference they are tested against) |
 | `mv` | `--function mv_multiple`, `--intercept false`, `--instrument-specific false`, `--pval-threshold 5e-08`, `--harmonise`, `--harmonise-strictness 2` |
 | `clump` | `--function ld_clump`, `--clump-kb 10000`, `--clump-r2 0.001`, `--clump-p 0.99`, `--plink-files`; `--threads N` (default: all the process may use; nothing written depends on it), `--plain` (one thread and none of the shortcuts that keep the result: slower, the same files) |
 | `ld` | `--with-alleles true`, `--plink-files`; `--threads N` and `--plain` as for `clump` |
 
 Nothing is read from stdin, there is no configuration file, nothing is asked. An unknown
 option, an option given twice or a word that is no option is an error. An on/off option is on
-when given alone or with `true`, off with `false`. `mr`, `presso`, `clump` and `ld` take
-`--threads N` and `--plain`; neither changes a result, a message or a file, in the exact
-mode included.
+when given alone or with `true`, off with `false`. Every command takes `--exact` and
+`--without LIST`. `harmonise`, `mr`, `presso`, `clump` and `ld` take
+`--threads N` and `--plain`; neither changes a result, a message or a file, in either mode.
+In the default mode the units run side by side on the threads.
 
 ## Tables
 
@@ -59,6 +109,15 @@ is in double quotes where `fwrite` would quote it (an empty text, the text `NA`,
 data frame without columns (R returns one when no pair has a kept variant) is an empty file;
 a call that returns `NULL` writes no file.
 
+Tables of the default mode. The table of a call holds the rows of every unit, one unit
+under the other. Its columns are those of the units in the order in which they first appear;
+a unit whose table lacks a column has `NA` there. With `seed-per-pair`, the tables of `mr`
+and `presso` end with a column `seed`: the seed of the pair of that row. A table is written
+for every call asked for, also when no unit has a row (a file with a header, or an empty
+file when no unit returned a table); a unit for which the original returns `NULL`
+(`directionality_test` without sample sizes) has no rows. In `PREFIX.presso_outliers.tsv`
+`row` is the number of the row in `--dat` in both modes.
+
 Lists. What R returns as a list is laid out as tables so that every value of the list is in
 a file:
 
@@ -66,8 +125,10 @@ a file:
   `PREFIX.presso_global.tsv` has per pair `Global Test RSSobs`, `Global Test Pvalue`,
   `Distortion Test Outliers Indices` (the places of the outliers among the rows used,
   separated by commas, or the text `mr_presso` puts there), `Distortion Test Distortion
-  Coefficient`, `Distortion Test Pvalue` and `message`; the distortion columns are `NA` when
-  the list has no distortion test. `PREFIX.presso_outliers.tsv` has a row per variant when
+  Coefficient`, `Distortion Test Pvalue` and, with `--exact` or `--without pair-isolation`,
+  `message` (in the default mode a pair that stopped has no row, and its message is in
+  `PREFIX.messages.tsv`); the distortion columns are `NA` when the list has no distortion
+  test. `PREFIX.presso_outliers.tsv` has a row per variant when
   the list has an outlier test: `row` (the row number in the input, which is R's row name),
   `SNP`, `RSSobs`, `Pvalue`. P-values are as `mr_presso` returns them: text such as `<0.001`
   where R's value is text.
@@ -82,24 +143,77 @@ a file:
 
 ## Messages and exit status
 
-On stderr, `Warning: <message>` and `Error: <message>` are the warnings and the error of
-the original, with its text, in its order. A line that starts with `mr_fast` is the tool's
-own. Two texts of the originals hold what cannot be reproduced and have a placeholder
-instead: `{tmp}` for the name of R's temporary file, `{log}` for the end of PLINK's log
-(and `{in}` in PLINK's own log lines for the file ieugwasr gave it).
+**With `--exact`.** On stderr, `Warning: <message>` and `Error: <message>` are the warnings
+and the error of the original, with its text, in its order. A line that starts with
+`mr_fast` is the tool's own.
+
+**In the default mode** (`harmonise`, `mr`, `presso`, `clump` with `pair-isolation`).
+`PREFIX.messages.tsv` has one line per message, in the order of the units and, within a
+unit, of the calls:
+
+| Column | |
+|---|---|
+| `command` | `harmonise`, `mr`, `presso`, `clump` |
+| `analysis` | the call: `harmonise_data`; `mr`, `heterogeneity`, `pleiotropy`, `singlesnp`, `leaveoneout`, `directionality`, `steiger_filtering` (the names of the files of `mr`); `mr_presso` or `run_mr_presso`; `ld_clump` |
+| `id.exposure`, `id.outcome` | the pair (for `clump` one column, `id`) |
+| `kind` | `error`: the original stopped on this unit in this call, with this message, and the unit has no rows in the table of the call. `warning`: a warning of the original. `changed`: a correction changed what the exact mode would have given for this unit; the text starts with the name of the change |
+| `text` | the message; a line end inside it is written `\n` |
+
+Within a call of a unit the lines are: `changed`, then the warnings in their order, then
+the error. The table is always written, with its header alone when nothing was said. Stderr
+and the log do not repeat it: they have one line per distinct text of each call with the
+number of units that have it, `mr_fast: <analysis>: <kind> in <n> of <N> pairs: <text>`
+(`ids` for `clump`), and one line with the number of units that stopped.
+
+`mv`, `ld` and `clump --function ld_clump_local` say what the original says in both modes,
+as with `--exact`; a line of a correction is `mr_fast: <name>: <what was done>` on stderr.
+
+Two texts of the originals hold what cannot be reproduced and have a placeholder instead:
+`{tmp}` for the name of R's temporary file, `{log}` for the end of PLINK's log (and `{in}`
+in PLINK's own log lines for the file ieugwasr gave it).
 
 | Exit status | Meaning |
 |---|---|
 | 0 | done |
-| 1 | done, but some pairs have a message (`presso`: the original stopped on them) |
+| 1 | done, but the original stopped on some units (pairs, ids): they have no rows, and their messages are in `PREFIX.messages.tsv` (with `--exact`, `presso`: in the column `message`) |
 | 2 | bad arguments, unreadable input, or something that is not ported (the message starts with `mr_fast:`) |
-| 3 | the original would have stopped: its message is printed and nothing is written for that call |
+| 3 | the original stopped on a call as a whole: its message is printed and nothing is written for that call. With `--exact` this is any stop of the original; in the default mode only a call without units (`mv`, `ld`, `ld_clump_local`), and `harmonise` when `--action` has not one value per outcome |
 
-In `mr`, each analysis is one R call. A call that stops writes no file; the calls after it
-are still run, and the exit status is 3.
+In `mr --exact`, each analysis is one R call. A call that stops writes no file; the calls
+after it are still run, and the exit status is 3. In the default mode a message that every
+unit would give (a method name that `mr()` does not know) is given by every unit: the exit
+status is 1 and the tables are empty.
 
 ## Seeds
 
+* Default (`seed-per-pair`): each pair gets its own stream, from `--seed` (1 when it is not
+  given; the log says which) and the pair's identifiers, so that a pair's result does not
+  change when other pairs are added to or removed from the table, when the rows are in
+  another order, when the table is split over jobs, or with the number of threads. Each
+  pair is what R gives for that pair alone with a seed that the output states (the column
+  `seed`). The seed s of a pair is defined exactly:
+
+  1. The text `<seed>`, a tab, `<id.exposure>`, a tab, `<id.outcome>`, as bytes (UTF-8). The
+     seed is written in decimal (`-7`, `42`). An id is written as R shows it
+     (`as.character`): a text as it is, a whole number in decimal; a missing id is `NA`.
+  2. h = FNV-1a of 64 bits over these bytes: h starts at 14695981039346656037; for each byte,
+     h = (h xor byte) x 1099511628211 modulo 2^64.
+  3. s = ((h div 2^32) xor (h mod 2^32)) mod 2^31: a whole number from 0 to 2147483647.
+
+  R takes every such number in `set.seed()` and treats none of them specially (0 is a seed
+  like any other), so none is left out. Examples: `--seed 1`, `e1`, `o1` gives 2053281282;
+  `--seed 42`, `ieu-a-2`, `ieu-a-7` gives 1621193833; `--seed 42`, `e1`, `o1` gives 980874359.
+  Two pairs can have the same seed (one chance in 2^31 for a given two); they then draw the
+  same numbers, which changes nothing for either of them.
+
+  In `mr`, every analysis of a pair starts from the seed of the pair: its part of
+  `PREFIX.mr.tsv` is `set.seed(s); mr(dat_pair, ...)`, its part of
+  `PREFIX.heterogeneity.tsv` is `set.seed(s); mr_heterogeneity(dat_pair, ...)`, and so on
+  for the single-SNP, leave-one-out and Steiger analyses, where `dat_pair` are the rows of
+  the pair. In `presso` the pair is `mr_presso(..., data = <kept rows of the pair>,
+  seed = s)`, and with `--run-mr-presso` it is `set.seed(s); run_mr_presso(dat_pair)`.
+  To repeat a pair: `mr_fast mr --exact --seed s` (or `presso --exact --seed s`) on a table
+  of its rows, or the same in R.
 * `--exact --seed S` reproduces `set.seed(S); mr(dat)`: one stream over all pairs in the
   original's order. A pair's result then depends on the pairs before it, as in R. The
   analyses asked for with `mr` run after `mr()` in a fixed order (heterogeneity,
@@ -109,11 +223,6 @@ are still run, and the exit status is 3.
 * `presso --exact --seed S` is `mr_presso(..., seed = S)` for every pair: each pair starts
   from `set.seed(S)`, so a pair gives what it gives alone. `--run-mr-presso` is
   `set.seed(S); run_mr_presso(dat)` instead: one stream through the pairs.
-* Default (the improved mode, not written yet; until then `mr` and `presso` ask for
-  `--exact`): each pair gets its own stream from `--seed` and the pair's identifiers, so
-  that a pair's result does not change when other pairs are added to or removed from the
-  table, or when the table is split over jobs. Each pair is then what R gives for that pair
-  alone with a seed that the output states.
 
 ## Decided (1 December 2026)
 

@@ -6,6 +6,7 @@
 //! conventions are those of the sister tools susie_fast and cojo_fast.
 pub mod args;
 pub mod commands;
+pub mod mode;
 pub mod readback;
 pub mod selftest;
 pub mod session;
@@ -26,9 +27,10 @@ pub fn run(args: &[String], quiet: bool) -> (i32, Session) {
         Some("clump") => ("clump", commands::clump, commands::CLUMP_HELP),
         Some("ld") => ("ld", commands::ld, commands::LD_HELP),
         Some("selftest") => {
-            if help { println!("mr_fast selftest: small inputs and what the originals returned on them, compiled into the binary,\nrun through the commands and compared on the bits. Prints 'selftest: ok' or what differs.\n\noptions\n  --keep DIR   leave the inputs and outputs in DIR"); return (0, s); }
+            if help { println!("mr_fast selftest: small inputs and what the originals returned on them, compiled into the binary,\nrun through the commands in the exact mode and compared on the bits; then the default mode on the\nsame inputs: each pair must be what the exact mode gives for it alone with the seed of the pair.\nPrints 'selftest: ok' or what differs.\n\noptions\n  --keep DIR   leave the inputs and outputs in DIR"); return (0, s); }
             return (selftest::selftest(rest), s);
         }
+        Some("changes") => { print!("{}", mode::changes_text()); return (0, s); }
         Some("--version") | Some("version") => { println!("mr_fast {}", env!("CARGO_PKG_VERSION")); return (0, s); }
         Some("--help") | Some("-h") | Some("help") => { print!("{}", commands::USAGE); return (0, s); }
         Some(other) => { eprint!("mr_fast: unknown command '{other}'\n\n{}", commands::USAGE); return (USAGE, s); }

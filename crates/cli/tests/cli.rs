@@ -38,8 +38,13 @@ fn refused_with_status_2() {
     refused(&["mr", "--exact", "--dat", &dat, "--out"], "needs a value");
     refused(&["mr", "--exact", "--dat", &dat, "--out", &out, "stray"], "unexpected argument");
     refused(&["mr", "--exact", "--out", &out], "'--dat' is required");
-    refused(&["mr", "--dat", &dat, "--out", &out, "--seed", "1"], "is not written yet: give --exact");
-    refused(&["presso", "--dat", &dat, "--out", &out, "--seed", "1"], "is not written yet: give --exact");
+    refused(&["mr", "--exact", "--without", "seed-per-pair", "--dat", &dat, "--out", &out, "--seed", "1"], "--without cannot be given with --exact");
+    refused(&["mr", "--without", "seed-per-pear", "--dat", &dat, "--out", &out], "no change is named `seed-per-pear` (the names: seed-per-pair, pair-isolation, ");
+    refused(&["presso", "--without", "nothing", "--dat", &dat, "--out", &out], "no change is named");
+    refused(&["harmonise", "--exact", "--without", "pair-isolation", "--exposure", &dat, "--outcome", &dat, "--out", &out], "--without cannot be given with --exact");
+    refused(&["clump", "--without", "x", "--bfile", &golden_file("clump_panel", "panel"), "--in", &golden_file("clump_subset", "in.tsv"), "--out", &out], "no change is named");
+    refused(&["ld", "--exact", "--without", "clump-names", "--bfile", &golden_file("clump_panel", "panel"), "--variants", &dat, "--out", &out], "--without cannot be given with --exact");
+    refused(&["mv", "--without", "x", "--exposures", &dat, "--outcome", &dat, "--out", &out], "no change is named");
     refused(&["mr", "--exact", "--dat", &dat, "--out", &out], "--seed is required with --exact: mr_weighted_median draws");
     refused(&["presso", "--exact", "--dat", &dat, "--out", &out], "--seed is required");
     refused(&["mr", "--exact", "--dat", &dat, "--out", &out, "--seed", "1.5"], "--seed");
@@ -145,7 +150,7 @@ fn clump_per_id() {
     let input = dir.join("in.tsv");
     std::fs::write(&input, &two).unwrap();
     let out = dir.join("by_id").to_str().unwrap().to_string();
-    let (ran, stderr) = run(&strs(&["clump", "--bfile", &panel, "--in", input.to_str().unwrap(), "--clump-r2", "0.1", "--clump-p", "1"]), &out);
+    let (ran, stderr) = run(&strs(&["clump", "--exact", "--bfile", &panel, "--in", input.to_str().unwrap(), "--clump-r2", "0.1", "--clump-p", "1"]), &out);
     assert_eq!(ran.status, 0, "{stderr}");
     let rsid = |path: String| -> Vec<String> { mr_fast_cli::tables::Raw::read(&path).unwrap().col("rsid").unwrap().iter().map(|c| c.text.clone()).collect() };
     let mut separately = Vec::new();
@@ -153,7 +158,7 @@ fn clump_per_id() {
         let part = dir.join(format!("{id}.tsv"));
         std::fs::write(&part, two.lines().enumerate().filter(|(i, l)| *i == 0 || l.ends_with(id)).map(|(_, l)| format!("{l}\n")).collect::<String>()).unwrap();
         let o = dir.join(id).to_str().unwrap().to_string();
-        let (ran, stderr) = run(&strs(&["clump", "--function", "ld_clump_local", "--bfile", &panel, "--in", part.to_str().unwrap(), "--clump-r2", "0.1", "--clump-p", "1"]), &o);
+        let (ran, stderr) = run(&strs(&["clump", "--exact", "--function", "ld_clump_local", "--bfile", &panel, "--in", part.to_str().unwrap(), "--clump-r2", "0.1", "--clump-p", "1"]), &o);
         assert_eq!(ran.status, 0, "{stderr}");
         separately.extend(rsid(format!("{o}.clumped.tsv")));
     }

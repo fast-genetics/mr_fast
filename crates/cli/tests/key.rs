@@ -77,7 +77,7 @@ fn harmonise() {
         // the type of `action` (R integer or double) is recorded with the call: 2L is an integer
         let l = if call.arg("action_type") == Some("integer") { "L" } else { "" };
         let action = call.arg("action").unwrap().split(',').map(|a| format!("{a}{l}")).collect::<Vec<_>>().join(",");
-        Ok((strs(&["harmonise", "--exposure", &file(case, "exposure.tsv"), "--outcome", &file(case, "outcome.tsv"), "--action", &action]), frame_check("harmonised.tsv")))
+        Ok((strs(&["harmonise", "--exact", "--exposure", &file(case, "exposure.tsv"), "--outcome", &file(case, "outcome.tsv"), "--action", &action]), frame_check("harmonised.tsv")))
     });
     done(&rep, 44);
 }
@@ -215,7 +215,7 @@ fn presso_plain_and_threads() {
 #[test]
 fn mv() {
     let rep = run_group("mv_", &|case, call| {
-        let mut args = strs(&["mv", "--exposures", &file(case, "exposures.tsv"), "--outcome", &file(case, "outcome.tsv"), "--function", &call.function]);
+        let mut args = strs(&["mv", "--exact", "--exposures", &file(case, "exposures.tsv"), "--outcome", &file(case, "outcome.tsv"), "--function", &call.function]);
         pass(call, &mut args, &["intercept", "instrument_specific", "pval_threshold"]);
         Ok((args, Box::new(|call: &Call, lines: &[String], ran: &Ran| readback::mv(&call.name, lines, ran))))
     });
@@ -228,7 +228,7 @@ fn mv() {
 #[test]
 fn mv_harmonise() {
     let rep = run_group("mvh_", &|case, call| {
-        let mut args = strs(&["mv", "--exposures", &file(case, "exposures.tsv"), "--outcome", &file(case, "outcome.tsv"), "--function", &call.function]);
+        let mut args = strs(&["mv", "--exact", "--exposures", &file(case, "exposures.tsv"), "--outcome", &file(case, "outcome.tsv"), "--function", &call.function]);
         if call.function != "mv_harmonise_data" { args.push("--harmonise".into()); }
         pass(call, &mut args, &["harmonise_strictness", "intercept", "instrument_specific", "pval_threshold"]);
         if call.function == "mv_harmonise_data" { return Ok((args, Box::new(|call: &Call, lines: &[String], ran: &Ran| readback::mvdat(&call.name, lines, ran)))); }
@@ -248,12 +248,12 @@ fn mv_on_the_tables_of_mv_harmonise() {
         let calls = case.calls();
         if !calls.iter().any(|c| c.function != "mv_harmonise_data") { continue; }
         let step1 = dir.join(format!("{}.mvdat", case.name)).to_str().unwrap().to_string();
-        let (ran, _) = run(&strs(&["mv", "--exposures", &file(&case, "exposures.tsv"), "--outcome", &file(&case, "outcome.tsv"), "--function", "mv_harmonise_data"]), &step1);
+        let (ran, _) = run(&strs(&["mv", "--exact", "--exposures", &file(&case, "exposures.tsv"), "--outcome", &file(&case, "outcome.tsv"), "--function", "mv_harmonise_data"]), &step1);
         for call in calls.iter().filter(|c| c.function != "mv_harmonise_data") {
             let lines = case.expected(&call.name);
             let k = readback::key(&call.name, &lines).unwrap();
             if ran.status != 0 { assert!(k.error.is_some(), "{}/{}", case.name, call.name); continue; }
-            let mut args = strs(&["mv", "--exposures", &format!("{step1}.mvdat_exposures.tsv"), "--outcome", &format!("{step1}.mvdat_outcome.tsv"), "--function", &call.function]);
+            let mut args = strs(&["mv", "--exact", "--exposures", &format!("{step1}.mvdat_exposures.tsv"), "--outcome", &format!("{step1}.mvdat_outcome.tsv"), "--function", &call.function]);
             pass(call, &mut args, &["intercept", "instrument_specific", "pval_threshold"]);
             let out = dir.join(format!("{}.{}", case.name, call.name)).to_str().unwrap().to_string();
             let (ran2, stderr) = run(&args, &out);
@@ -284,7 +284,7 @@ fn plink_log(out: &str, kept: &dyn Fn(&String) -> bool) -> Vec<String> {
 fn clump() {
     let rep = run_group("clump_", &|case, call| {
         if call.function != "ld_clump_local" { return Err(format!("no command for {}", call.function)); }
-        let mut args = strs(&["clump", "--function", "ld_clump_local", "--bfile", &panel(), "--in", &file(case, "in.tsv"), "--plink-files"]);
+        let mut args = strs(&["clump", "--exact", "--function", "ld_clump_local", "--bfile", &panel(), "--in", &file(case, "in.tsv"), "--plink-files"]);
         pass(call, &mut args, &["clump_kb", "clump_r2", "clump_p"]);
         let expected = case.dir.join("expected");
         Ok((args, Box::new(move |call: &Call, lines: &[String], ran: &Ran| {
@@ -309,7 +309,7 @@ fn ld() {
         let text: String = std::fs::read_to_string(case.dir.join("in.tsv")).unwrap().lines().skip(1).map(|l| format!("{l}\n")).collect();
         std::fs::write(&list, text).unwrap();
         let alleles = if call.arg("with_alleles") == Some("TRUE") { "true" } else { "false" };
-        let args = strs(&["ld", "--bfile", &panel(), "--variants", list.to_str().unwrap(), "--with-alleles", alleles, "--plink-files"]);
+        let args = strs(&["ld", "--exact", "--bfile", &panel(), "--variants", list.to_str().unwrap(), "--with-alleles", alleles, "--plink-files"]);
         let expected = case.dir.join("expected");
         Ok((args, Box::new(move |call: &Call, lines: &[String], ran: &Ran| {
             readback::ld(&call.name, lines, ran)?;
@@ -338,7 +338,7 @@ fn plain_and_shortcuts_write_the_same() {
         if !case.dir.join("in.tsv").exists() { continue; }
         for call in case.calls() {
             for function in ["ld_clump_local", "ld_clump"] {
-                let mut args = strs(&["clump", "--function", function, "--bfile", &panel(), "--in", &file(&case, "in.tsv")]);
+                let mut args = strs(&["clump", "--exact", "--function", function, "--bfile", &panel(), "--in", &file(&case, "in.tsv")]);
                 if function == "ld_clump_local" { args.push("--plink-files".into()); }
                 pass(&call, &mut args, &["clump_kb", "clump_r2", "clump_p"]);
                 jobs.push((format!("{}.{}.{function}", case.name, call.name), args));
@@ -351,7 +351,7 @@ fn plain_and_shortcuts_write_the_same() {
         std::fs::write(&list, text).unwrap();
         for call in case.calls() {
             let alleles = if call.arg("with_alleles") == Some("TRUE") { "true" } else { "false" };
-            jobs.push((format!("{}.{}", case.name, call.name), strs(&["ld", "--bfile", &panel(), "--variants", list.to_str().unwrap(), "--with-alleles", alleles, "--plink-files"])));
+            jobs.push((format!("{}.{}", case.name, call.name), strs(&["ld", "--exact", "--bfile", &panel(), "--variants", list.to_str().unwrap(), "--with-alleles", alleles, "--plink-files"])));
         }
     }
     // and beyond the key: the matrix of 300 variants of the panel (its rows are then formatted
@@ -360,11 +360,11 @@ fn plain_and_shortcuts_write_the_same() {
     let names: Vec<&str> = bim.lines().filter_map(|l| l.split_whitespace().nth(1)).collect();
     let list = lists.join("many.txt");
     std::fs::write(&list, names.iter().skip(200).take(300).map(|n| format!("{n}\n")).collect::<String>()).unwrap();
-    jobs.push(("many.ld".into(), strs(&["ld", "--bfile", &panel(), "--variants", list.to_str().unwrap(), "--plink-files"])));
+    jobs.push(("many.ld".into(), strs(&["ld", "--exact", "--bfile", &panel(), "--variants", list.to_str().unwrap(), "--plink-files"])));
     let table = lists.join("many.tsv");
     std::fs::write(&table, format!("rsid\tpval\tid\n{}", names.iter().enumerate().map(|(i, n)| format!("{n}\t{}e-{}\tid{}\n", 1 + i % 9, 1 + (i * 7) % 23, (i * 13) % 40)).collect::<String>())).unwrap();
     for (name, r2) in [("many.clump_r0.001", "0.001"), ("many.clump_r0.5", "0.5")] {
-        jobs.push((name.into(), strs(&["clump", "--bfile", &panel(), "--in", table.to_str().unwrap(), "--clump-r2", r2, "--clump-p", "1", "--clump-kb", "250"])));
+        jobs.push((name.into(), strs(&["clump", "--exact", "--bfile", &panel(), "--in", table.to_str().unwrap(), "--clump-r2", r2, "--clump-p", "1", "--clump-kb", "250"])));
     }
     let key_jobs = jobs.len() - 3;
     let modes: [(&str, &[&str]); 4] = [("plain", &["--plain"]), ("default", &[]), ("threads1", &["--threads", "1"]), ("threads4", &["--threads", "4"])];

@@ -60,7 +60,7 @@ fn pairs(dir: &Path, name: &str, kind: &str) -> String { dir.join("pairs").join(
 #[test]
 fn harmonise() {
     keys("harmonise", &|dir, name, want, out| {
-        let (ran, _) = run(&strs(&["harmonise", "--exposure", &pairs(dir, name, ".exposure"), "--outcome", &pairs(dir, name, ".outcome"), "--action", "2"]), out);
+        let (ran, _) = run(&strs(&["harmonise", "--exact", "--exposure", &pairs(dir, name, ".exposure"), "--outcome", &pairs(dir, name, ".outcome"), "--action", "2"]), out);
         readback::frame("harmonise", want, &format!("{out}.harmonised.tsv"), &ran).map(|_| 1)
     });
 }
