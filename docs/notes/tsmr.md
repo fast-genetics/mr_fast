@@ -272,6 +272,74 @@ p-value's way: in no pair of the public campaigns, and in one case of the bundle
 (`steiger-alignment` and `steiger-p-zero`, once each; `steiger-outcome-r` never). Their
 counts in the sections above are those of each change alone.
 
+### steiger-kept-variants
+
+This one is a decision too, not the correction of a slip: the test of direction is to be
+about the variants of the estimate it accompanies.
+
+What the original does. The two functions take their rows differently. `mr()` (R/mr.R) uses
+the rows that harmonisation kept:
+
+```r
+x1 <- dat_dt[id.exposure == exp_id & id.outcome == out_id]
+x <- x1[x1$mr_keep]
+
+if (nrow(x) == 0) {
+  message("No SNPs available for MR analysis of '", exp_id, "' on '", out_id, "'")
+  return(NULL)
+}
+```
+
+`directionality_test` (R/steiger.R) uses every row of the pair and never reads `mr_keep`:
+
+```r
+x <- dat[dat$id.exposure == combos$id.exposure[i] & dat$id.outcome == combos$id.outcome[i], ]
+```
+
+So the sums of the Steiger test hold the variants that `harmonise_data` set aside: those
+whose alleles do not fit, the palindromic ones it could not orient, and rows without an
+effect or a standard error. `steiger_filtering` does not read `mr_keep` either: it returns
+every row of the table with its own columns added (unchanged in both modes).
+
+What mr_fast does by default. `directionality_test` runs each pair on its rows with
+`mr_keep` TRUE (a missing `mr_keep` is not TRUE, as in `mr()`). The methods of `mr()` drop
+missing values on their own after that; nothing else selects rows. A pair without a kept row
+has no row in the result, as it has none in the result of `mr()`; when no pair has one, the
+result is the empty table the original returns for a table without rows. The pairs keep the
+order of their first rows, as in `mr()`. A table without a column `mr_keep`, or with one
+that is not logical, is run on all its rows as in the original (`mr()` itself returns nothing
+for the first and stops on the second).
+
+Example. The four variants of the example of `steiger-outcome-r` with the p-value of rs2 at
+the exposure 3e-9, and `mr_keep` FALSE for rs2 (r from the p-values, this change alone):
+
+| | snp_r2.exposure | snp_r2.outcome | steiger_pval |
+|---|---|---|---|
+| original | 0.00520396 | 0.000562434 | 2.994e-11 |
+| mr_fast | 0.00403175 | 0.00025973 | 8.085e-11 |
+| original, `directionality_test(dat[dat$mr_keep, ])` | 0.00403175 | 0.00025973 | 8.085e-11 |
+
+How often it mattered. Alone against the exact mode, and with the four other Steiger changes
+against those four:
+
+* GWAS campaign: 81 of 90 pairs have rows that are not kept, 955 of 36,936 rows, all of them
+  palindromic variants with frequencies near one half. Alone, 72 pairs are altered (the 9
+  others stop in the original with or without these rows): `snp_r2.exposure` changes by a
+  factor of 0.973 in the median (0.960 to 0.986), `snp_r2.outcome` by 0.982 (5 % point 0.948,
+  95 % point 0.995, least 0.935, most 0.999). With the other changes, all 81: 0.973 (0.962 to
+  0.986) and 0.983 (0.946, 0.995, 0.934, 0.999). No direction changes, no `steiger_pval`
+  crosses 0.05 (other bits in 11 and 12 pairs), no pair stops or stops no longer.
+* Gene expression campaign: 1,722 of 40,221 pairs have such rows, 1,772 of 54,781 rows: 1,652
+  palindromic with frequencies near one half and 120 whose alleles do not fit. 1,070 pairs
+  have no kept row and no row in the result any more (`mr()` has no estimate for them
+  either). In the other 652, which have few variants, `snp_r2.exposure` changes by a factor
+  of 0.496 in the median (5 % point 0.178, 95 % point 0.925, least 0.101, most 0.947) and
+  `snp_r2.outcome` by 0.612 (0.014, 0.996, 0, 1.000); with the other changes 0.496 and
+  0.605. No direction changes and no `steiger_pval` crosses 0.05; it has other bits in 602
+  pairs, and is missing (a summed r squared above 1) in 80 pairs before and 40 after.
+* Bundled key: 2 of 19 calls of `directionality_test` (one with three rows not kept, one
+  with no kept row, whose result is the empty table).
+
 ### harmonise-column-names
 
 What the original does. `harmonise` (R/harmonise.R) builds a table with its own columns

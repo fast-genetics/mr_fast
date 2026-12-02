@@ -12,7 +12,7 @@ use crate::mr::{as_double, note, pairs, Corrected};
 use crate::ops::{self, abs, add, div, mul, neg, sq, sub, NA};
 use mr_base::f80::F80;
 use mr_base::{Frame, Outcome, Value};
-use mr_fixes::{Fixes, STEIGER_ALIGNMENT, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_R_FROM_BETA};
+use mr_fixes::{Fixes, STEIGER_ALIGNMENT, STEIGER_KEPT_VARIANTS, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_R_FROM_BETA};
 use mr_rlib::nmath;
 use mr_rstats::stats::{self, OptimControl};
 
@@ -309,6 +309,14 @@ pub fn directionality_test(dat: &Frame) -> Outcome { directionality_test_fixes(d
 /// `directionality_test(dat)` with the changes of the default mode that `fixes` holds
 /// (`steiger-outcome-r`, `steiger-p-zero`, `steiger-alignment`: see `mr_steiger_fixes`;
 /// `steiger-r-from-beta`: see `r_from_beta`). The notes end with the pair they are about.
+///
+/// `steiger-kept-variants`: the original takes every row of a pair (`x <- dat[dat$id.exposure
+/// == ... & dat$id.outcome == ..., ]`), `mr()` the rows with `mr_keep` (`x <- x1[x1$mr_keep]`),
+/// so the test of direction is on other variants than the estimate it goes with. With the
+/// change each pair runs on its rows with `mr_keep` TRUE; a pair without one has no row in
+/// the result, as it has none in `mr()`'s; the pairs keep their order. A table without a
+/// logical column `mr_keep` is run as in the original. This is a decision, not the
+/// correction of a slip.
 pub fn directionality_test_fixes(dat: &Frame, fixes: Fixes) -> Corrected {
     let (mut warnings, mut notes) = (Vec::new(), Vec::new());
     let value = directionality_inner(dat, fixes, &mut warnings, &mut notes);
@@ -359,12 +367,16 @@ fn directionality_inner(dat: &Frame, fixes: Fixes, warnings: &mut Vec<String>, n
     let number = |name: &str| -> Option<Vec<f64>> { if from_beta { dat.get(name).and_then(|v| as_double(v, name).ok()) } else { None } };
     let (b_exp, b_out, se_exp, se_out) = (number("beta.exposure"), number("beta.outcome"), number("se.exposure"), number("se.outcome"));
     let (size_exp, size_out) = (number("samplesize.exposure"), number("samplesize.outcome"));
-    let mut frames: Vec<Frame> = Vec::new();
-    for p in &ps {
-        let pick = |v: &[f64]| -> Vec<f64> { p.rows.iter().map(|&i| v[i]).collect() };
+    // steiger-kept-variants: the rows `mr()` uses, `x <- x1[x1$mr_keep]`. Without a logical
+    // column mr_keep the rows are those of the original.
+    let keep: Option<&Vec<Option<bool>>> = match dat.get("mr_keep") { Some(Value::Lgl(k, _)) if fixes.has(STEIGER_KEPT_VARIANTS) => Some(k), _ => None };
+    let bits = |v: &Result<Steiger, String>| v.clone().map(|s| (s.r2_exp.to_bits(), s.r2_out.to_bits(), s.correct_causal_direction, s.steiger_test.to_bits()));
+    // one pair on the given rows: its result, its warnings and the notes of the other changes
+    let run = |rows: &[usize]| -> (Result<Steiger, String>, Vec<String>, Vec<String>) {
+        let pick = |v: &[f64]| -> Vec<f64> { rows.iter().map(|&i| v[i]).collect() };
         let mut own: Vec<String> = Vec::new();
         let (pe, po, mut re, mut ro) = (pick(&p_exp), pick(&p_out), pick(&r_exp), pick(&r_out));
-        let (ne, no) = (frame_ops::take(n_exp, &p.rows), frame_ops::take(n_out, &p.rows));
+        let (ne, no) = (frame_ops::take(n_exp, rows), frame_ops::take(n_out, rows));
         let mut filled = None;
         if let (true, Some(se_n), Some(so_n)) = (from_beta, &size_exp, &size_out) {
             let part = |v: &Option<Vec<f64>>| v.as_ref().map(|v| pick(v));
@@ -379,24 +391,45 @@ fn directionality_inner(dat: &Frame, fixes: Fixes, warnings: &mut Vec<String>, n
             // the note is given where the pair comes out otherwise than without this change
             let mut other_w = Vec::new();
             let other = mr_steiger_fixes(&pe, &po, &ne, &no, &pick(&r_exp), &pick(&r_out), fixes, &mut other_w, &mut Vec::new());
-            let bits = |v: &Result<Steiger, String>| v.clone().map(|s| (s.r2_exp.to_bits(), s.r2_out.to_bits(), s.correct_causal_direction, s.steiger_test.to_bits()));
             if bits(&other) != bits(&b) || other_w != w {
                 own.push(note(STEIGER_R_FROM_BETA, &format!("{} variant(s) at the exposure and {} at the outcome get their r from beta, se and sample size, where the original takes it from the p-value; {} and {} without usable beta, se and sample size keep the p-value's way", k_exp.0, k_out.0, k_exp.1, k_out.1)));
             }
         }
         own.extend(later);
-        warnings.extend(w);
+        (b, w, own)
+    };
+    let mut frames: Vec<Frame> = Vec::new();
+    for p in &ps {
+        let used: Vec<usize> = match keep { Some(k) => p.rows.iter().copied().filter(|&i| k[i] == Some(true)).collect(), None => p.rows.clone() };
+        let mut own: Vec<String> = Vec::new();
+        // a pair without a kept row has no row in the result, as in `mr()`
+        let done = if used.is_empty() { None } else { Some(run(&used)) };
+        if used.len() < p.rows.len() {
+            // the note is given where the pair comes out otherwise than on all its rows
+            let (other, other_w, _) = run(&p.rows);
+            let same = matches!(&done, Some((b, w, _)) if bits(b) == bits(&other) && *w == other_w);
+            if !same {
+                own.push(note(STEIGER_KEPT_VARIANTS, &format!("{} of {} rows of the pair are not used by mr() and are left out{}", p.rows.len() - used.len(), p.rows.len(),
+                    if used.is_empty() { "; the pair has no row in the result" } else { "" })));
+            }
+        }
+        let b = match done {
+            Some((b, w, later)) => { own.extend(later); warnings.extend(w); Some(b) }
+            None => None,
+        };
         if !own.is_empty() {
             let id = |name: &str| -> String { dat.get(name).and_then(|v| frame_ops::as_character(&frame_ops::take(v, &[p.first])).ok()).and_then(|v| v.into_iter().next().flatten()).unwrap_or_else(|| "NA".to_string()) };
             let pair = format!(" (id.exposure {}, id.outcome {})", id("id.exposure"), id("id.outcome"));
             notes.extend(own.into_iter().map(|n| n + &pair));
         }
+        let Some(b) = b else { continue };
+        let first = used[0];
         let b = b?;
         let mut f = Frame::new();
         f.push("id.exposure", frame_ops::take(&text("id.exposure")?, &[p.first]));
         f.push("id.outcome", frame_ops::take(&text("id.outcome")?, &[p.first]));
-        f.push("exposure", frame_ops::take(&text("exposure")?, &[p.first]));
-        f.push("outcome", frame_ops::take(&text("outcome")?, &[p.first]));
+        f.push("exposure", frame_ops::take(&text("exposure")?, &[first]));
+        f.push("outcome", frame_ops::take(&text("outcome")?, &[first]));
         f.push("snp_r2.exposure", Value::dbl(vec![b.r2_exp]));
         f.push("snp_r2.outcome", Value::dbl(vec![b.r2_out]));
         f.push("correct_causal_direction", Value::lgl(vec![b.correct_causal_direction]));

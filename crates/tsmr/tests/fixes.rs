@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! The changes of the default mode in TwoSampleMR's univariable functions (`mr_fixes`):
-//! `steiger-outcome-r`, `steiger-r-from-beta`, `steiger-p-zero`, `steiger-alignment`,
+//! `steiger-outcome-r`, `steiger-r-from-beta`, `steiger-kept-variants`, `steiger-p-zero`, `steiger-alignment`,
 //! `harmonise-column-names`, `harmonise-text-alleles`.
 //!
 //! For each change: a small synthetic case where the exact mode shows the error and the
@@ -12,7 +12,7 @@
 mod common;
 use mr_base::golden::{self, Call, Case};
 use mr_base::{Frame, Outcome, Table, Value, NA_REAL};
-use mr_fixes::{Fix, Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES, STEIGER_ALIGNMENT, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_R_FROM_BETA};
+use mr_fixes::{Fix, Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES, STEIGER_ALIGNMENT, STEIGER_KEPT_VARIANTS, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_R_FROM_BETA};
 use mr_rlib::rng::Rng;
 use mr_tsmr::harmonise::{harmonise_data_fixes, harmonise_data_typed};
 use mr_tsmr::mr::{default_heterogeneity_methods, default_methods, mr_fixes, mr_sign, Corrected, Ctx, Parameters, Speed};
@@ -21,7 +21,7 @@ use mr_tsmr::steiger::{directionality_test, directionality_test_fixes};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-const MINE: [Fix; 6] = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, STEIGER_R_FROM_BETA, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES];
+const MINE: [Fix; 7] = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, STEIGER_R_FROM_BETA, STEIGER_KEPT_VARIANTS, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES];
 fn only(fix: Fix) -> Fixes { Fixes::none().with(fix) }
 
 // ---- how two outcomes differ ---------------------------------------------------------------
@@ -132,7 +132,7 @@ fn reaches(fix: Fix, function: &str) -> bool {
     match function {
         // mr() and the sensitivity analyses take the set, and no change reaches them
         "mr" | "mr_heterogeneity" | "mr_singlesnp" | "mr_leaveoneout" => false,
-        "directionality_test" => [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, STEIGER_R_FROM_BETA].contains(&fix),
+        "directionality_test" => [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT, STEIGER_R_FROM_BETA, STEIGER_KEPT_VARIANTS].contains(&fix),
         "harmonise_data" => [HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES].contains(&fix),
         _ => false,
     }
@@ -543,10 +543,111 @@ fn r_from_beta_against_the_original() {
     assert_eq!(hexes(&directionality_test_fixes(&dat, Fixes::all()).outcome), "0x1.4ab55f2a0f66fp-4 0x1.3073363ee7f1ap-11 TRUE 0x1.6a9ed1dc9195bp-978");
 }
 
+/// The rows of a table with `mr_keep` TRUE: what `dat[dat$mr_keep, ]` is.
+fn kept_rows(dat: &Frame) -> Frame {
+    let Some(Value::Lgl(k, _)) = dat.get("mr_keep") else { panic!("no logical mr_keep") };
+    mr_tsmr::frame_ops::take_rows(dat, &(0..k.len()).filter(|&i| k[i] == Some(true)).collect::<Vec<_>>())
+}
+
+/// `steiger-kept-variants`: each pair runs on the rows `mr()` uses. The reference is the
+/// original's own path: the same call on the table with the rows of `mr_keep` FALSE removed.
+#[test]
+fn steiger_kept_variants() {
+    let fix = only(STEIGER_KEPT_VARIANTS);
+    let others = Fixes::all().without(STEIGER_KEPT_VARIANTS);
+    let table = |keep: Vec<Option<bool>>| { let mut d = with_effects(steiger_table(&P_EXP, &P_OUT, &N_EXP, &N_OUT, None), &B_EXP, &SE_EXP, &B_OUT, &SE_OUT); d.push("mr_keep", Value::Lgl(keep, None)); d };
+    // a missing mr_keep is not TRUE, as in `x1[x1$mr_keep]`
+    for keep in [vec![Some(true), Some(false), Some(true), Some(true)], vec![Some(false), Some(true), None, Some(true)]] {
+        let dat = table(keep);
+        let left_out = 4 - kept_rows(&dat).nrow();
+        let note = format!("mr_fast: steiger-kept-variants: {left_out} of 4 rows of the pair are not used by mr() and are left out (id.exposure e1, id.outcome o1)");
+        // alone: the exact mode on the kept rows
+        let right = directionality_test(&kept_rows(&dat));
+        let changed = directionality_test_fixes(&dat, fix);
+        assert_ne!(directionality_test(&dat).lines("x"), right.lines("x"));
+        assert_eq!(changed.outcome.lines("x"), right.lines("x"));
+        assert_eq!(changed.notes, [note.clone()]);
+        // with every change: every other change on the kept rows
+        let right = directionality_test_fixes(&kept_rows(&dat), others);
+        let all = directionality_test_fixes(&dat, Fixes::all());
+        assert_eq!(all.outcome.lines("x"), right.outcome.lines("x"));
+        assert_eq!(all.notes[0], note);
+        assert_eq!(all.notes[1..], right.notes[..]);
+    }
+    // TwoSampleMR 0.7.14, directionality_test(dat[dat$mr_keep, ]) (tests/fixes_reference.R)
+    let dat = table(vec![Some(true), Some(false), Some(true), Some(true)]);
+    assert_eq!(hexes(&directionality_test(&dat)), "0x1.550bee8d51cf4p-8 0x1.26e09945de86bp-11 TRUE 0x1.075e03a61ef7dp-35");
+    assert_eq!(hexes(&directionality_test_fixes(&dat, fix).outcome), "0x1.083996b6427f8p-8 0x1.1058de1f9c73ap-12 TRUE 0x1.639565cf0922ap-34");
+
+    // every row kept, no column mr_keep, a column mr_keep that is not logical: the original
+    let mut plain = with_effects(steiger_table(&P_EXP, &P_OUT, &N_EXP, &N_OUT, None), &B_EXP, &SE_EXP, &B_OUT, &SE_OUT);
+    let mut texted = plain.clone();
+    texted.push("mr_keep", Value::str(vec!["TRUE", "FALSE", "TRUE", "TRUE"]));
+    for dat in [table(vec![Some(true); 4]), plain.clone(), texted] {
+        let c = directionality_test_fixes(&dat, fix);
+        assert_eq!(c.outcome.lines("x"), directionality_test(&dat).lines("x"));
+        assert!(c.notes.is_empty());
+    }
+
+    // two pairs. The first row of the first pair is not kept: the pairs keep their order
+    // (that of `mr()`), where the table without that row has them the other way round.
+    let n = 6;
+    let mut two = Frame::new();
+    two.push("SNP", Value::str((0..n).map(|i| format!("rs{}", i + 1)).collect::<Vec<_>>()));
+    for c in ["id.exposure", "exposure"] { two.push(c, Value::str(vec!["e1", "e2", "e1", "e2", "e1", "e2"])); }
+    for c in ["id.outcome", "outcome"] { two.push(c, Value::str(vec!["o1"; n])); }
+    two.push("pval.exposure", Value::dbl(vec![1e-12, 3e-9, 2e-10, 5e-8, 1e-9, 4e-11]));
+    two.push("pval.outcome", Value::dbl(vec![0.03, 1e-4, 0.2, 0.01, 0.4, 0.6]));
+    two.push("samplesize.exposure", Value::dbl(vec![30000.0; n]));
+    two.push("samplesize.outcome", Value::dbl(vec![50000.0; n]));
+    let mut dat = two.clone();
+    dat.push("mr_keep", Value::lgl(vec![false, true, true, true, true, true]));
+    let changed = directionality_test_fixes(&dat, fix);
+    let right = directionality_test(&kept_rows(&dat));
+    let ids = |o: &Outcome| column(o, "id.exposure");
+    assert_eq!(ids(&changed.outcome), text(&["e1", "e2"]));
+    assert_eq!(ids(&right), text(&["e2", "e1"]));
+    let sorted = |o: &Outcome| { let mut l: Vec<String> = Vec::new(); for pair in ["e1", "e2"] { let mut x = kept_rows(&dat); let k: Vec<usize> = match x.get("id.exposure") { Some(Value::Str(v, _)) => (0..v.len()).filter(|&i| v[i].as_deref() == Some(pair)).collect(), _ => panic!() }; x = mr_tsmr::frame_ops::take_rows(&x, &k); l.extend(directionality_test(&x).lines(pair)); } let _ = o; l };
+    let mut by_pair: Vec<String> = Vec::new();
+    for pair in ["e1", "e2"] {
+        let k: Vec<usize> = match dat.get("id.exposure") { Some(Value::Str(v, _)) => (0..v.len()).filter(|&i| v[i].as_deref() == Some(pair)).collect(), _ => panic!() };
+        by_pair.extend(directionality_test_fixes(&mr_tsmr::frame_ops::take_rows(&dat, &k), fix).outcome.lines(pair));
+    }
+    assert_eq!(by_pair, sorted(&right));
+    assert_eq!(changed.notes.len(), 1);
+
+    // a pair without a kept row has no row in the result, as in `mr()`; none kept at all: the
+    // empty table the original returns for a table without rows
+    let mut dat = two.clone();
+    dat.push("mr_keep", Value::lgl(vec![true, false, true, false, true, false]));
+    for set in [fix, Fixes::all()] {
+        let changed = directionality_test_fixes(&dat, set);
+        assert_eq!(changed.outcome.lines("x"), directionality_test_fixes(&kept_rows(&dat), set.without(STEIGER_KEPT_VARIANTS)).outcome.lines("x"));
+        assert_eq!(ids(&changed.outcome), text(&["e1"]));
+        assert_eq!(changed.notes, ["mr_fast: steiger-kept-variants: 3 of 3 rows of the pair are not used by mr() and are left out; the pair has no row in the result (id.exposure e2, id.outcome o1)"]);
+    }
+    let mut dat = two.clone();
+    dat.push("mr_keep", Value::lgl(vec![false; n]));
+    let changed = directionality_test_fixes(&dat, fix);
+    assert_eq!(changed.outcome.lines("x"), directionality_test(&kept_rows(&dat)).lines("x"));
+    assert_eq!(changed.outcome.value, Ok(Value::Frame(Frame::new())));
+    assert_eq!(changed.notes.len(), 2);
+    // a row that stops the original and is not kept stops nothing
+    let mut dat = table(vec![Some(true), Some(true), Some(false), Some(true)]);
+    match dat.cols.iter_mut().find(|(n, _)| n == "pval.outcome") { Some((_, Value::Dbl(v, _))) => v[2] = 0.0, _ => panic!() }
+    assert!(directionality_test(&dat).value.is_err());
+    let changed = directionality_test_fixes(&dat, fix);
+    assert_eq!(changed.outcome.lines("x"), directionality_test(&kept_rows(&dat)).lines("x"));
+    assert!(changed.outcome.value.is_ok() && changed.outcome.warnings.is_empty());
+    plain.push("mr_keep", Value::lgl(vec![true; 4]));
+}
+
 #[test]
 fn steiger_changes_on_the_bundled_key() {
     let counts: Vec<(usize, usize)> = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT].into_iter().map(|fix| { let c = bundled(fix); (c.calls, c.altered) }).collect();
     assert_eq!(counts, [(19, BUNDLED_OUTCOME_R), (19, BUNDLED_P_ZERO), (19, BUNDLED_ALIGNMENT)]);
+    let c = bundled(STEIGER_KEPT_VARIANTS);
+    assert_eq!((c.calls, c.altered), (19, BUNDLED_KEPT_VARIANTS));
     let c = bundled(STEIGER_R_FROM_BETA);
     assert_eq!((c.calls, c.altered), (19, BUNDLED_R_FROM_BETA));
     let mut four = Count::default();
@@ -586,6 +687,7 @@ const BUNDLED_P_ZERO: usize = 0;
 const BUNDLED_ALIGNMENT: usize = 1;
 const BUNDLED_R_FROM_BETA: usize = 17;
 const BUNDLED_ALL: usize = 17;
+const BUNDLED_KEPT_VARIANTS: usize = 2;
 
 // ---- harmonise_data ---------------------------------------------------------------------------
 
@@ -844,6 +946,7 @@ fn pair_row(dat: &Frame, set: Fixes) -> PairRow {
     }
     let notes = c.notes.iter().map(|n| n.split(": ").nth(1).unwrap().to_string()).collect();
     match &c.outcome.value {
+        Ok(Value::Frame(f)) if f.nrow() == 0 => PairRow { r2_exp: f64::NAN, r2_out: f64::NAN, direction: None, pval: f64::NAN, stopped: false, from_beta, from_p, notes },
         Ok(Value::Frame(f)) => {
             let num = |name: &str| dbl(f, name)[0];
             let direction = match f.get("correct_causal_direction") { Some(Value::Lgl(v, _)) => v[0], _ => None };
@@ -923,6 +1026,80 @@ fn r_from_beta_on_the_public_pairs() {
             eprintln!("    direction changed in {}; steiger_pval: other bits in {pval_bits}, from 0.05 or more to below in {to_significant}, from below to 0.05 or more in {to_not}, missing in {nan_before} before and {nan_after} after; in the exact mode {weak_before} pairs have steiger_pval of 0.05 or more and {false_before} the direction FALSE", flips.len());
             for f in flips.iter().take(40) { eprintln!("    direction: {f}"); }
             eprintln!("    pairs in which a change left a note: {acting:?}");
+        }
+    }
+}
+
+/// `steiger-kept-variants` on the public pairs, pair by pair: alone against the exact mode,
+/// and every Steiger change against all without this one. Printed; the numbers are in
+/// docs/notes/tsmr.md.
+#[test]
+fn kept_variants_on_the_public_pairs() {
+    let five = Fixes::none().with(STEIGER_OUTCOME_R).with(STEIGER_P_ZERO).with(STEIGER_ALIGNMENT).with(STEIGER_R_FROM_BETA).with(STEIGER_KEPT_VARIANTS);
+    for dir in dirs("MR_FAST_MR_KEYS") {
+        for (label, base, with) in [("alone against the exact mode", Fixes::none(), only(STEIGER_KEPT_VARIANTS)), ("with the four other Steiger changes against those four", five.without(STEIGER_KEPT_VARIANTS), five)] {
+            let (mut pairs, mut with_false, mut altered, mut rows_all, mut rows_out) = (0, 0, 0, 0, 0);
+            let (mut stop_to_result, mut stop_to_absent, mut still_stop, mut result_to_absent, mut result_to_stop) = (0, 0, 0, 0, 0);
+            let (mut ratio_exp, mut ratio_out): (Vec<f64>, Vec<f64>) = (Vec::new(), Vec::new());
+            let (mut to_significant, mut to_not, mut pval_bits, mut nan_before, mut nan_after) = (0, 0, 0, 0, 0);
+            let mut flips: Vec<String> = Vec::new();
+            let mut kinds: std::collections::BTreeMap<&str, usize> = Default::default();
+            for file in pair_files(&dir) {
+                let dat = common::read_pairs(&file);
+                let ids = mr_tsmr::frame_ops::as_character(dat.get("id.exposure").unwrap()).unwrap();
+                let flag = |name: &str| -> Vec<bool> { match dat.get(name) { Some(Value::Lgl(v, _)) => v.iter().map(|x| *x == Some(true)).collect(), _ => vec![false; ids.len()] } };
+                let (keep, remove, palindromic, ambiguous) = (flag("mr_keep"), flag("remove"), flag("palindromic"), flag("ambiguous"));
+                let incomplete: Vec<bool> = { let c: Vec<Vec<f64>> = ["beta.exposure", "beta.outcome", "se.exposure", "se.outcome"].iter().map(|n| dbl(&dat, n)).collect(); (0..ids.len()).map(|i| c.iter().any(|v| v[i].is_nan())).collect() };
+                let mut uniq: Vec<&Option<String>> = Vec::new();
+                let mut seen: HashSet<&Option<String>> = HashSet::new();
+                for i in &ids { if seen.insert(i) { uniq.push(i); } }
+                let mut rows_of: std::collections::HashMap<&Option<String>, Vec<usize>> = Default::default();
+                for (i, id) in ids.iter().enumerate() { rows_of.entry(id).or_default().push(i); }
+                for u in uniq {
+                    let rows = &rows_of[u];
+                    pairs += 1;
+                    rows_all += rows.len();
+                    let out: Vec<usize> = rows.iter().copied().filter(|&i| !keep[i]).collect();
+                    if out.is_empty() { continue; }
+                    with_false += 1;
+                    rows_out += out.len();
+                    for &i in &out {
+                        let kind = if remove[i] { "alleles do not fit (remove)" } else if ambiguous[i] { "palindromic with frequencies near one half (ambiguous)" } else if palindromic[i] { "palindromic, not ambiguous" } else if incomplete[i] { "a missing effect or standard error" } else { "other" };
+                        *kinds.entry(kind).or_default() += 1;
+                    }
+                    let x = mr_tsmr::frame_ops::take_rows(&dat, rows);
+                    let (a, b) = (pair_row(&x, base), pair_row(&x, with));
+                    if !b.notes.iter().any(|n| n == "steiger-kept-variants") { continue; }
+                    altered += 1;
+                    let absent = |r: &PairRow| !r.stopped && r.direction.is_none();
+                    match (a.stopped, b.stopped, absent(&b)) {
+                        (true, true, _) => { still_stop += 1; continue; }
+                        (true, false, true) => { stop_to_absent += 1; continue; }
+                        (true, false, false) => { stop_to_result += 1; continue; }
+                        (false, true, _) => { result_to_stop += 1; continue; }
+                        (false, false, true) => { result_to_absent += 1; continue; }
+                        _ => {}
+                    }
+                    ratio_exp.push(b.r2_exp / a.r2_exp);
+                    ratio_out.push(b.r2_out / a.r2_out);
+                    if a.direction != b.direction {
+                        flips.push(format!("{} {}: before snp_r2 {:.6e} and {:.6e}, {:?}, steiger_pval {:.3e}; after {:.6e} and {:.6e}, {:?}, {:.3e}", file.file_name().unwrap().to_string_lossy(), u.clone().unwrap_or_default(),
+                            a.r2_exp, a.r2_out, a.direction, a.pval, b.r2_exp, b.r2_out, b.direction, b.pval));
+                    }
+                    if a.pval.to_bits() != b.pval.to_bits() { pval_bits += 1; }
+                    if a.pval.is_nan() { nan_before += 1; }
+                    if b.pval.is_nan() { nan_after += 1; }
+                    if a.pval >= 0.05 && b.pval < 0.05 { to_significant += 1; }
+                    if a.pval < 0.05 && b.pval >= 0.05 { to_not += 1; }
+                }
+            }
+            eprintln!("steiger-kept-variants {label}, on {}: {pairs} pairs, {with_false} with a row that is not kept ({rows_out} of {rows_all} rows), {altered} altered", dir.display());
+            eprintln!("    rows left out: {kinds:?}");
+            eprintln!("    stopped before: {stop_to_result} give a result, {stop_to_absent} have no row, {still_stop} still stop; gave a result before: {result_to_absent} have no row, {result_to_stop} stop");
+            eprintln!("    snp_r2.exposure, after over before: {}", spread(&mut ratio_exp));
+            eprintln!("    snp_r2.outcome, after over before: {}", spread(&mut ratio_out));
+            eprintln!("    direction changed in {}; steiger_pval: other bits in {pval_bits}, from 0.05 or more to below in {to_significant}, from below to 0.05 or more in {to_not}, missing in {nan_before} before and {nan_after} after", flips.len());
+            for f in flips.iter().take(40) { eprintln!("    direction: {f}"); }
         }
     }
 }

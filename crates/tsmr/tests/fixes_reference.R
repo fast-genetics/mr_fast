@@ -77,3 +77,8 @@ run("r_from_beta, rs3 without beta at the exposure", tab(P_EXP, P_OUT, N_EXP, N_
 bo <- B_OUT; bo[1] <- NA; po <- P_OUT; po[1] <- 0
 run("r_from_beta, rs1 without beta and with p 0 at the outcome", tab(P_EXP, po, N_EXP, N_OUT, rb(b_out = bo)))
 run("r_from_beta, the same, source edited", tab(P_EXP, po, N_EXP, N_OUT, rb(b_out = bo)), TRUE)
+
+# steiger-kept-variants (test steiger_kept_variants): the original on the rows with mr_keep.
+d <- tab(P_EXP, P_OUT, N_EXP, N_OUT); d$mr_keep <- c(TRUE, FALSE, TRUE, TRUE)
+run("kept_variants, all rows", d)
+run("kept_variants, dat[dat$mr_keep, ]", d[d$mr_keep, ])
