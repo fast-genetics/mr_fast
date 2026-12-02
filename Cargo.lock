@@ -11,6 +11,7 @@ name = "mr_fast_cli"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+ "mr_fixes",
  "mr_mv",
  "mr_plink",
  "mr_presso",
@@ -20,10 +21,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mr_fixes"
+version = "0.0.1"
+
+[[package]]
 name = "mr_mv"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+ "mr_fixes",
  "mr_plink",
  "mr_rlib",
  "mr_rstats",
@@ -35,6 +41,7 @@ name = "mr_plink"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+ "mr_fixes",
 ]
 
 [[package]]
@@ -42,6 +49,7 @@ name = "mr_presso"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+ "mr_fixes",
  "mr_plink",
  "mr_rlib",
  "mr_rstats",
@@ -66,6 +74,7 @@ name = "mr_tsmr"
 version = "0.0.1"
 dependencies = [
  "mr_base",
+ "mr_fixes",
  "mr_plink",
  "mr_rlib",
  "mr_rstats",
