@@ -1,0 +1,9 @@
+loo_default$exposure e1
+loo_default$outcome o1
+loo_default$id.exposure e1
+loo_default$id.outcome o1
+loo_default$samplesize 0x1.86ap+15
+loo_default$SNP All
+loo_default$b 0x1.9633b91a31d36p-4
+loo_default$se 0x1.01ffe3b480f77p-3
+loo_default$p 0x1.b9810715c4fe5p-2

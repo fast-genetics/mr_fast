@@ -1,0 +1,15 @@
+action2$SNP 
+action2$beta.outcome 
+action2$se.outcome 
+action2$effect_allele.outcome 
+action2$other_allele.outcome 
+action2$eaf.outcome 
+action2$outcome 
+action2$id.outcome 
+action2$beta.exposure 
+action2$se.exposure 
+action2$effect_allele.exposure 
+action2$other_allele.exposure 
+action2$eaf.exposure 
+action2$exposure 
+action2$id.exposure 

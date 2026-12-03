@@ -1,0 +1,9 @@
+loo_egger$exposure e1 e1 e1 e1
+loo_egger$outcome o1 o1 o1 o1
+loo_egger$id.exposure e1 e1 e1 e1
+loo_egger$id.outcome o1 o1 o1 o1
+loo_egger$samplesize 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+loo_egger$SNP rs1 rs2 rs3 All
+loo_egger$b NA NA NA 0x1.9e099829f3559p-2
+loo_egger$se NA NA NA 0x1.ae5ad059a4595p-3
+loo_egger$p NA NA NA 0x1.3872551299e95p-2

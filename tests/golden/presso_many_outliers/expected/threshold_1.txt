@@ -1,0 +1,15 @@
+threshold_1 WARNING No outlier were identified, therefore the results for the outlier-corrected MR are set to NA
+threshold_1$Main MR results$Exposure beta.exposure beta.exposure
+threshold_1$Main MR results$MR Analysis Raw Outlier-corrected
+threshold_1$Main MR results$Causal Estimate -0x1.3337bd86d0438p-1 NA
+threshold_1$Main MR results$Sd 0x1.2f337ae89ed3bp+1 NA
+threshold_1$Main MR results$T-stat -0x1.03642f56f81a8p-2 NA
+threshold_1$Main MR results$P-value 0x1.9c8728e194904p-1 NA
+threshold_1$MR-PRESSO results$Global Test$RSSobs 0x1.318a81471dfb8p+14
+threshold_1$MR-PRESSO results$Global Test$Pvalue <0.001
+threshold_1$MR-PRESSO results$Outlier Test$.rownames 1 2 3 4 5 6 7 8 9 10
+threshold_1$MR-PRESSO results$Outlier Test$RSSobs 0x1.263ec04094b6p-3 0x1.e166b69c3e49ep-4 0x1.03961495b255ap-1 0x1.605a43dfa8d5ep-3 0x1.f7b751164bdf5p-4 0x1.a0dd11aacc544p-3 0x1.2563c96b19d87p-3 0x1.1be4a06185d2ep-3 0x1.c77b6ef471ce7p-3 0x1.eb00084cdb115p-4
+threshold_1$MR-PRESSO results$Outlier Test$Pvalue <0.01 <0.01 <0.01 <0.01 <0.01 <0.01 <0.01 <0.01 <0.01 <0.01
+threshold_1$MR-PRESSO results$Distortion Test$Outliers Indices All SNPs considered as outliers
+threshold_1$MR-PRESSO results$Distortion Test$Distortion Coefficient NA
+threshold_1$MR-PRESSO results$Distortion Test$Pvalue NA

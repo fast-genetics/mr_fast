@@ -1,0 +1,4 @@
+exit_status 0
+--extract: 21 variants remaining.
+21 variants and 120 people pass filters and QC.
+--r square to {in}.ld ... done.

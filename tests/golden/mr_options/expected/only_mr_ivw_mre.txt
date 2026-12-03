@@ -1,0 +1,9 @@
+only_mr_ivw_mre$id.exposure e1
+only_mr_ivw_mre$id.outcome o1
+only_mr_ivw_mre$outcome o1
+only_mr_ivw_mre$exposure e1
+only_mr_ivw_mre$method Inverse variance weighted (multiplicative random effects)
+only_mr_ivw_mre$nsnp 0x1.8p+3
+only_mr_ivw_mre$b 0x1.9bca63f4d72b1p-2
+only_mr_ivw_mre$se 0x1.4fc6b6b9c3d74p-3
+only_mr_ivw_mre$pval 0x1.d0865e6c0ae43p-7

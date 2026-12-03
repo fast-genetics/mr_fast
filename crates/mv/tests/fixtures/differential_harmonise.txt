@@ -1,0 +1,4243 @@
+CASE 1
+E 9 3 0
+SNP	chr	s1	s1	s1
+exposure	chr	t x6	t x9	t x11
+id.exposure	chr	x6	x9	x11
+effect_allele.exposure	chr	T	T	T
+other_allele.exposure	chr	C	C	C
+eaf.exposure	dbl	NA	NA	NA
+beta.exposure	dbl	0x1.18p-2	-0x1.e2p-3	0x1.6cp-3
+se.exposure	dbl	0x1p-8	0x1.ap-8	0x1.2p-7
+pval.exposure	dbl	0x1p-43	0x1p-38	0x1p-6
+O 10 2 0
+SNP	chr	s1	s1
+beta.outcome	dbl	-0x1.9ep-3	0x1.31p-2
+se.outcome	dbl	0x1.08p-6	0x1.08p-6
+eaf.outcome	dbl	0x1.5ap-1	0x1.5ap-1
+effect_allele.outcome	chr	T	T
+other_allele.outcome	chr	C	C
+pval.outcome	dbl	0x1p-7	0x1p-7
+id.outcome	chr	o1	o1
+outcome	chr	out o1	out o1
+mr_keep.outcome	lgl	TRUE	TRUE
+CALL 2 16
+r$exposure_beta [1x3] 0x1.6cp-3 0x1.18p-2 -0x1.e2p-3
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x11 x6 x9
+r$exposure_pval [1x3] 0x1p-6 0x1p-43 0x1p-38
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x11 x6 x9
+r$exposure_se [1x3] 0x1.2p-7 0x1p-8 0x1.ap-8
+r$exposure_se.rownames s1
+r$exposure_se.colnames x11 x6 x9
+r$outcome_beta -0x1.9ep-3
+r$outcome_pval 0x1p-7
+r$outcome_se 0x1.08p-6
+r$expname$id.exposure x6 x9 x11
+r$expname$exposure t x6 t x9 t x11
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 2
+E 9 12 0
+SNP	chr	s1	s2	s1	s2	s3	s1	s2	s3	s1	s2	s3	s2
+exposure	chr	t x1	t x1	t x7	t x7	t x7	t x5	t x5	t x5	t x10	t x10	t x10	t x1
+id.exposure	chr	x1	x1	x7	x7	x7	x5	x5	x5	x10	x10	x10	x1
+effect_allele.exposure	chr	T	T	T	T	C	T	T	C	T	T	C	T
+other_allele.exposure	chr	A	A	A	A	G	A	A	G	A	A	G	A
+eaf.exposure	dbl	0x1.dcp-1	0x1.24p-1	0x1.1cp-1	0x1.9cp-1	0x1.5ap-1	0x1.4p-2	0x1.52p-1	0x1.a8p-1	0x1.4p-2	0x1.52p-1	0x1.a8p-1	0x1.24p-1
+beta.exposure	dbl	-0x1.a2p-3	0x1.17p-2	-0x1.8p-4	0x1.58p-3	-0x1.ep-3	0x1.9p-3	-0x1.84p-3	-0x1.24p-4	-0x1.5cp-4	-0x1.a2p-3	0x1.b8p-5	0x1.8b8p-1
+se.exposure	dbl	0x1.4p-7	0x1.ep-7	0x1.8p-7	0x1.ep-8	0x1.38p-6	0x1.7p-7	0x1p-7	0x1.fp-7	0x1.1p-6	0x1.08p-6	0x1.1p-6	0x1.ep-7
+pval.exposure	lgl	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
+O 9 3 0
+SNP	chr	s1	s2	s3
+beta.outcome	dbl	-0x1.5cp-4	0x1.7ap-3	-0x1.7p-6
+se.outcome	dbl	0x1.8p-7	0x1.2p-8	0x1.8p-7
+eaf.outcome	dbl	0x1.4p-2	0x1.5cp-2	0x1.a8p-1
+effect_allele.outcome	chr	T	A	T
+other_allele.outcome	chr	A	T	G
+pval.outcome	dbl	0x1p-37	0x1p-53	0x1p-41
+id.outcome	chr	o9	o9	o9
+outcome	chr	out o9	out o9	out o9
+CALL 2 17
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [1x4] -0x1.a2p-3 -0x1.5cp-4 0x1.9p-3 -0x1.8p-4
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x1 x10 x5 x7
+r$exposure_pval [1x4] NA NA NA NA
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x1 x10 x5 x7
+r$exposure_se [1x4] 0x1.4p-7 0x1.1p-6 0x1.7p-7 0x1.8p-7
+r$exposure_se.rownames s1
+r$exposure_se.colnames x1 x10 x5 x7
+r$outcome_beta 0x1.5cp-4
+r$outcome_pval 0x1p-37
+r$outcome_se 0x1.8p-7
+r$expname$id.exposure x1 x7 x5 x10
+r$expname$exposure t x1 t x7 t x5 t x10
+r$outname$id.outcome o9
+r$outname$outcome out o9
+CASE 3
+E 9 2 0
+SNP	chr	s1	s1
+exposure	chr	t 15	t 14
+id.exposure	int	15	14
+effect_allele.exposure	chr	A	A
+other_allele.exposure	chr	ATT	ATT
+eaf.exposure	dbl	0x1.6cp-2	0x1.6cp-2
+beta.exposure	dbl	-0x1.cp-8	-0x1.cp-7
+se.exposure	dbl	NA	NA
+pval.exposure	dbl	0x1p-75	0x1p-41
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	0x1.48p-4
+se.outcome	dbl	0x1.4p-8
+eaf.outcome	dbl	0x1.4ap-1
+effect_allele.outcome	chr	ATT
+other_allele.outcome	chr	A
+pval.outcome	dbl	0x1p-38
+id.outcome	int	10
+outcome	chr	out 10
+CALL 1 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 4
+E 9 3 0
+SNP	chr	s1	s1	s1
+exposure	chr	t x4	t x1	t x9
+id.exposure	chr	x4	x1	x9
+effect_allele.exposure	chr	C	C	C
+other_allele.exposure	chr	T	T	T
+eaf.exposure	dbl	0x1.0af237d92cp-1	0x1.1963ca08p-7	0x1.30b37be39cp-1
+beta.exposure	dbl	0x1.ce82a8fe6p-3	-0x1.da0a7e07dp-3	0x1.be33178cp-9
+se.exposure	dbl	NA	NA	NA
+pval.exposure	dbl	NA	NA	NA
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1.f60e4017cp-3
+se.outcome	dbl	0x1.e38c57cep-7
+eaf.outcome	dbl	0x1.1963ca08p-7
+effect_allele.outcome	chr	G
+other_allele.outcome	chr	A
+pval.outcome	dbl	0x1.6ecf19cp-1
+id.outcome	chr	o3
+outcome	chr	out o3
+CALL 1 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 5
+E 10 12 0
+SNP	chr	s2	s3	s1	s2	s3	s3	s2	s1	s1	s1	s2	s1
+exposure	chr	t x9	t x8	t x9	t x9	t x9	t x2	t x8	t x8	t x2	t x9	t x2	t x8
+id.exposure	chr	x9	x8	x9	x9	x9	x2	x8	x8	x2	x9	x2	x8
+effect_allele.exposure	chr	T	A	A	T	A	A	T	A	A	A	T	A
+other_allele.exposure	chr	A	T	T	A	T	T	A	<NA>	<NA>	T	A	<NA>
+eaf.exposure	dbl	0x1.38p-1	0x1.36p-1	0x1.24p-1	0x1.38p-1	0x1.36p-1	0x1.36p-1	0x1.38p-1	0x1.24p-1	0x1.24p-1	0x1.24p-1	0x1.38p-1	0x1.24p-1
+beta.exposure	dbl	0x1.48p-4	-0x1.3ep-3	0x1.748p-1	0x1.29p-1	-0x1.19p-2	0x1.66p-3	-0x1.2p-2	0x1.66p-1	-0x1.cp-3	0x1.d2p-3	-0x1.d2p-3	0x1.98p-3
+se.exposure	dbl	0x1.cp-8	0x1.6p-8	0x1.fp-7	0x1.cp-8	0x1.cp-8	0x1.ep-8	0x1.2p-8	0x1.3p-6	0x1.9p-7	0x1.fp-7	0x1.2p-8	0x1.3p-6
+pval.exposure	dbl	0x1p-10	0x1p-55	0x1p-46	0x1p-10	0x1p-69	0x1p-55	0x1p-7	0x1p-47	0x1p-18	0x1p-46	0x1p-35	0x1p-47
+mr_keep.exposure	lgl	TRUE	TRUE	TRUE	FALSE	TRUE	TRUE	FALSE	FALSE	TRUE	TRUE	TRUE	TRUE
+O 9 5 0
+SNP	chr	s1	s2	s3	s2	s1
+beta.outcome	dbl	0x1.a8p-5	0x1.d8p-4	-0x1.ep-7	0x1.3bp-1	0x1.1a8p-1
+se.outcome	dbl	0x1.ap-7	0x1p-8	0x1.4p-7	0x1p-8	0x1.ap-7
+eaf.outcome	dbl	0x1.b8p-2	0x1.38p-1	0x1.36p-1	0x1.38p-1	0x1.b8p-2
+effect_allele.outcome	chr	T	T	C	T	T
+other_allele.outcome	chr	A	A	T	A	A
+pval.outcome	lgl	NA	NA	NA	NA	NA
+id.outcome	chr	o8	o8	o8	o8	o8
+outcome	chr	out o8	out o8	out o8	out o8	out o8
+CALL 1 17
+r WARNING 3 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [2x3] -0x1.d2p-3 -0x1.cp-3 -0x1.2p-2 0x1.66p-1 0x1.48p-4 0x1.748p-1
+r$exposure_beta.rownames s2 s1
+r$exposure_beta.colnames x2 x8 x9
+r$exposure_pval [2x3] 0x1p-35 0x1p-18 0x1p-7 0x1p-47 0x1p-10 0x1p-46
+r$exposure_pval.rownames s2 s1
+r$exposure_pval.colnames x2 x8 x9
+r$exposure_se [2x3] 0x1.2p-8 0x1.9p-7 0x1.2p-8 0x1.3p-6 0x1.cp-8 0x1.fp-7
+r$exposure_se.rownames s2 s1
+r$exposure_se.colnames x2 x8 x9
+r$outcome_beta 0x1.d8p-4 -0x1.a8p-5
+r$outcome_pval NA NA
+r$outcome_se 0x1p-8 0x1.ap-7
+r$expname$id.exposure x9 x8 x2
+r$expname$exposure t x9 t x8 t x2
+r$outname$id.outcome o8
+r$outname$outcome out o8
+CASE 6
+E 10 18 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3
+exposure	chr	t x8	t x8	t x8	t x1	t x1	t x1	t x6	t x6	t x6	t x3	t x3	t x3	t x9	t x9	t x9	t x12	t x12	t x12
+id.exposure	chr	x8	x8	x8	x1	x1	x1	x6	x6	x6	x3	x3	x3	x9	x9	x9	x12	x12	x12
+effect_allele.exposure	chr	T	G	C	T	G	C	T	G	C	T	G	C	T	G	C	T	G	C
+other_allele.exposure	chr	A	C	G	A	C	G	A	C	G	A	C	G	A	C	G	A	C	G
+eaf.exposure	dbl	0x1.34p-1	0x1.6p-1	0x1.d4p-2	0x1.b4p-2	0x1.6p-5	0x1.c4p-1	0x1.b4p-2	0x1.6p-5	0x1.c4p-1	0x1.b4p-2	0x1.6p-5	0x1.c4p-1	0x1.08p-2	0x1.b4p-1	0x1.7cp-2	0x1.b4p-2	0x1.6p-5	0x1.c4p-1
+beta.exposure	dbl	-0x1.23p-2	0x1.ccp-4	0x1.1bp-2	-0x1.46p-3	0x1.28p-4	-0x1.bp-3	-0x1.25p-2	-0x1.ccp-4	-0x1.6p-5	-0x1.c8p-4	-0x1.fap-3	0x1.42p-3	0x1.56p-3	-0x1.d8p-3	0x1.a6p-3	NA	0x1.ep-5	0x1.54p-3
+se.exposure	dbl	0x1.8p-7	0x1.3p-7	0x1.1p-6	0x1p-9	0x1.3p-7	0x1.4p-8	0x1.7p-7	0x1.2p-8	0x1.cp-9	0x1.8p-7	0x1.cp-7	0x1.8p-7	0x1.7p-7	0x1.fp-7	0x1.1p-7	0x1.cp-7	0x1.3p-6	0x1p-6
+pval.exposure	dbl	0x1p-8	0x1p-49	0x1p-7	0x1p-52	0x1p-35	0x1p-71	0x1p-46	0x1p-73	0x1p-13	0x1p-65	0x1p-75	0x1p-49	0x1p-19	0x1p-14	0x1p-61	0x1p-36	0x1p-48	0x1p-14
+mr_keep.exposure	lgl	TRUE	TRUE	FALSE	FALSE	TRUE	TRUE	TRUE	TRUE	TRUE	FALSE	FALSE	TRUE	FALSE	FALSE	FALSE	TRUE	TRUE	FALSE
+O 9 6 0
+SNP	chr	s2	s3	s1	s3	s1	s2
+beta.outcome	dbl	-0x1.9cp-4	-0x1.ap-7	0x1.1cp-1	0x1.f3p-2	0x1.cp-5	0x1.99p-2
+se.outcome	dbl	0x1.2p-8	0x1.8p-7	0x1.6p-8	0x1.8p-7	0x1.6p-8	0x1.2p-8
+eaf.outcome	dbl	0x1.eap-1	0x1.ep-4	0x1.26p-1	0x1.ep-4	0x1.26p-1	0x1.eap-1
+effect_allele.outcome	chr	C	G	T	G	T	C
+other_allele.outcome	chr	G	C	A	C	A	G
+pval.outcome	dbl	0x1p-10	0x1p-60	0x1p-79	0x1p-60	0x1p-79	0x1p-10
+id.outcome	chr	o6	o6	o6	o6	o6	o6
+outcome	chr	out o6	out o6	out o6	out o6	out o6	out o6
+CALL 3 1
+r ERROR None of the 3 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 7
+E 9 20 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2
+exposure	chr	t -1	t -1	t -1	t 2	t 2	t 2	t 6	t 6	t 6	t 12	t 12	t 12	t 11	t 11	t 11	t 13	t 13	t 13	t 6	t -1
+id.exposure	int	-1	-1	-1	2	2	2	6	6	6	12	12	12	11	11	11	13	13	13	6	-1
+effect_allele.exposure	chr	A	C	C	A	<NA>	C	A	C	C	A	C	<NA>	A	<NA>	C	A	C	C	A	C
+other_allele.exposure	chr	T	A	A	T	A	A	T	A	A	T	A	A	T	A	A	T	A	A	T	A
+eaf.exposure	dbl	0x1.a8p-3	0x1.b6p-1	0x1.dap-1	0x1.9cp-2	0x1.b8p-3	0x1.cp-5	0x1.1p-4	0x1.2ep-1	0x1.7ep-1	0x1.b6p-1	0x1.98p-1	0x1.72p-1	0x1.9cp-2	0x1.b8p-3	0x1.cp-5	0x1.9cp-2	0x1.b8p-3	0x1.cp-5	0x1.1p-4	0x1.b6p-1
+beta.exposure	dbl	0x1.32p-3	-0x1.98p-4	0x1p-6	0x0p+0	0x1.3p-3	-0x1.ccp-3	0x1.1cp-4	0x1.2cp-2	0x1.d4p-3	0x1.18p-4	0x1.5p-5	0x1.ep-7	-0x1.68p-3	-0x1.e8p-3	0x1.98p-5	-0x1.28p-2	0x1.dp-5	0x1.2p-3	0x1.238p-1	0x1.9ap-2
+se.exposure	dbl	0x1.3p-7	0x1p-8	0x1p-9	0x1.ep-8	0x1.8p-8	0x1.7p-7	0x1.18p-6	0x1.28p-6	0x1.ap-8	0x1.ap-7	0x1.cp-8	0x1.4p-8	0x1.cp-8	0x1.6p-7	0x1.bp-7	0x1.4p-8	0x1.7p-7	0x1.6p-8	0x1.18p-6	0x1p-8
+pval.exposure	dbl	0x1p-47	0x1p-34	0x1p-48	0x1p-80	0x1p-76	0x1p-22	0x1p-40	0x1p-28	0x1p-35	0x1p-32	0x1p-74	0x1p-66	0x1p-48	0x1p-16	0x1p-63	0x1p-7	0x1p-60	0x1p-35	0x1p-40	0x1p-34
+O 9 3 0
+SNP	chr	s1	s2	s3
+beta.outcome	dbl	-0x1.f8p-3	-0x1.07p-2	-0x1.b4p-3
+se.outcome	dbl	0x1.5p-7	0x1p-6	0x1.dp-7
+eaf.outcome	dbl	0x1.9cp-2	0x1.92p-1	0x1.e4p-1
+effect_allele.outcome	chr	T	A	A
+other_allele.outcome	chr	A	C	C
+pval.outcome	dbl	NA	NA	NA
+id.outcome	chr	o7	o7	o7
+outcome	chr	out o7	out o7	out o7
+CALL 3 17
+r WARNING 2 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [2x6] -0x1.98p-4 0x1p-6 0x1.3p-3 -0x1.ccp-3 0x1.2cp-2 0x1.d4p-3 -0x1.e8p-3 0x1.98p-5 0x1.5p-5 0x1.ep-7 0x1.dp-5 0x1.2p-3
+r$exposure_beta.rownames s2 s3
+r$exposure_beta.colnames -1 2 6 11 12 13
+r$exposure_pval [2x6] 0x1p-34 0x1p-48 0x1p-76 0x1p-22 0x1p-28 0x1p-35 0x1p-16 0x1p-63 0x1p-74 0x1p-66 0x1p-60 0x1p-35
+r$exposure_pval.rownames s2 s3
+r$exposure_pval.colnames -1 2 6 11 12 13
+r$exposure_se [2x6] 0x1p-8 0x1p-9 0x1.8p-8 0x1.7p-7 0x1.28p-6 0x1.ap-8 0x1.6p-7 0x1.bp-7 0x1.cp-8 0x1.4p-8 0x1.7p-7 0x1.6p-8
+r$exposure_se.rownames s2 s3
+r$exposure_se.colnames -1 2 6 11 12 13
+r$outcome_beta 0x1.07p-2 0x1.b4p-3
+r$outcome_pval NA NA
+r$outcome_se 0x1p-6 0x1.dp-7
+r$expname$id.exposure -1 2 6 12 11 13
+r$expname$exposure t -1 t 2 t 6 t 12 t 11 t 13
+r$outname$id.outcome o7
+r$outname$outcome out o7
+CASE 8
+E 10 2 0
+SNP	chr	s1	s1
+exposure	chr	t x1	t x11
+id.exposure	chr	x1	x11
+effect_allele.exposure	chr	T	T
+other_allele.exposure	chr	G	G
+eaf.exposure	dbl	0x1p-7	0x1p-7
+beta.exposure	dbl	0x1.4p-6	-0x1.0bp-2
+se.exposure	dbl	0x1.8p-7	0x1.ep-7
+pval.exposure	dbl	0x1p-15	0x1p-23
+samplesize.exposure	int	1000	1000
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1.4p-3
+se.outcome	dbl	0x1.2p-8
+eaf.outcome	dbl	0x1p-7
+effect_allele.outcome	chr	T
+other_allele.outcome	chr	G
+pval.outcome	dbl	0x1p-21
+id.outcome	chr	o1
+outcome	chr	out o1
+CALL 2 16
+r$exposure_beta [1x2] 0x1.4p-6 -0x1.0bp-2
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x1 x11
+r$exposure_pval [1x2] 0x1p-15 0x1p-23
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x1 x11
+r$exposure_se [1x2] 0x1.8p-7 0x1.ep-7
+r$exposure_se.rownames s1
+r$exposure_se.colnames x1 x11
+r$outcome_beta -0x1.4p-3
+r$outcome_pval 0x1p-21
+r$outcome_se 0x1.2p-8
+r$expname$id.exposure x1 x11
+r$expname$exposure t x1 t x11
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 9
+E 9 9 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1	s2	s3
+exposure	chr	t B	t B	t B	t NA	t NA	t NA	t b	t b	t b
+id.exposure	chr	<NA>	<NA>	<NA>	NA	NA	NA	b	b	b
+effect_allele.exposure	chr	C	T	C	C	T	C	C	T	C
+other_allele.exposure	chr	T	G	T	T	G	T	T	G	T
+eaf.exposure	dbl	0x1.0ep-1	0x1.6p-4	0x1.86p-1	0x1.bp-3	0x1.9cp-1	0x1.8ap-1	0x1.bp-3	0x1.9cp-1	0x1.8ap-1
+beta.exposure	dbl	-0x1.f8p-4	0x1.cp-5	-0x1.38p-4	0x1.dp-6	-0x1.cp-3	0x1.5ep-3	-0x1.28p-2	-0x1.a4p-4	-0x1.17p-2
+se.exposure	dbl	0x1.fp-7	0x1.3p-7	0x1.28p-6	0x1.3p-7	0x1.ep-7	0x1.1p-6	0x1.8p-8	0x1.4p-6	0x1.6p-8
+pval.exposure	dbl	0x1p-2	0x1p-10	0x1p-56	0x1p-23	0x1p-18	0x1p-16	0x1p-39	0x1p-17	0x1p-22
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 3 1
+r ERROR None of the 3 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 10
+E 9 10 0
+SNP	chr	s1	s2	s1	s2	s1	s2	s1	s2	s1	s2
+exposure	chr	t x7	t x7	t x2	t x2	t x12	t x12	t x11	t x11	t x10	t x10
+id.exposure	chr	x7	x7	x2	x2	x12	x12	x11	x11	x10	x10
+effect_allele.exposure	chr	G	A	G	A	G	A	C	T	G	A
+other_allele.exposure	chr	C	T	C	T	C	T	G	A	C	T
+eaf.exposure	dbl	0x1.28p-1	0x1.cp-3	0x1.28p-1	0x1.cp-3	0x1.28p-1	NA	NA	0x1.b6p-1	NA	0x1.cp-3
+beta.exposure	dbl	-0x1.cp-5	-0x1.36p-3	-0x1p-9	0x1.06p-3	NA	0x1.f4p-3	-0x1.34p-3	0x1.21p-2	-0x1.98p-4	0x1.5p-3
+se.exposure	dbl	0x1.2p-8	0x1.cp-7	0x1.8p-7	0x1.cp-9	0x1.4p-6	0x1.ap-7	0x1.8p-9	0x1.4p-7	0x1.38p-6	0x1.4p-7
+pval.exposure	dbl	NA	0x1p-32	0x1p-8	0x1p-67	0x1p-7	0x1p-68	0x1p-37	0x1p-2	0x1p-53	0x1p-62
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 1 1
+r ERROR None of the 2 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 11
+E 10 2 0
+SNP	chr	s1	s1
+exposure	chr	t x8	t x4
+id.exposure	chr	x8	x4
+effect_allele.exposure	chr	A	A
+other_allele.exposure	chr	C	C
+eaf.exposure	dbl	0x1.0ap-1	0x1.0ap-1
+beta.exposure	dbl	-0x1.1ep-2	-0x1p-9
+se.exposure	dbl	0x1.cp-8	0x1.2p-6
+pval.exposure	dbl	NA	NA
+mr_keep.exposure	lgl	TRUE	TRUE
+O 9 2 0
+SNP	chr	<NA>	<NA>
+beta.outcome	dbl	0x1.12p-2	0x1.89p-1
+se.outcome	dbl	0x1.4p-6	0x1.4p-6
+eaf.outcome	dbl	0x1.ecp-2	0x1.ecp-2
+effect_allele.outcome	chr	C	C
+other_allele.outcome	chr	A	A
+pval.outcome	dbl	NA	NA
+id.outcome	chr	o5	o5
+outcome	chr	out o5	out o5
+CALL 3 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 12
+E 9 2 0
+SNP	chr	s1	s1
+exposure	chr	t x8	t x1
+id.exposure	chr	x8	x1
+effect_allele.exposure	chr	T	T
+other_allele.exposure	chr	G	G
+eaf.exposure	dbl	0x1.44p-1	0x1.44p-1
+beta.exposure	dbl	0x1.6p-6	0x1.08p-4
+se.exposure	dbl	0x1.08p-6	0x1.4p-7
+pval.exposure	dbl	NA	NA
+O 9 3 0
+SNP	chr	s1	s1	s1
+beta.outcome	dbl	-0x1.26p-3	0x1.1bp-2	0x1.54p-3
+se.outcome	dbl	0x1p-8	0x1.8p-7	0x1.1p-7
+eaf.outcome	dbl	0x1.44p-1	0x1.44p-1	0x1.78p-2
+effect_allele.outcome	chr	T	A	G
+other_allele.outcome	chr	G	C	T
+pval.outcome	dbl	0x1p-45	0x1p-24	0x1p-18
+id.outcome	chr	o8	o6	o1
+outcome	chr	out o8	out o6	out o1
+CALL 2 16
+r$exposure_beta [1x2] 0x1.08p-4 0x1.6p-6
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x1 x8
+r$exposure_pval [1x2] NA NA
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x1 x8
+r$exposure_se [1x2] 0x1.4p-7 0x1.08p-6
+r$exposure_se.rownames s1
+r$exposure_se.colnames x1 x8
+r$outcome_beta -0x1.54p-3
+r$outcome_pval 0x1p-18
+r$outcome_se 0x1.1p-7
+r$expname$id.exposure x8 x1
+r$expname$exposure t x8 t x1
+r$outname$id.outcome o8 o6 o1
+r$outname$outcome out o8 out o6 out o1
+CASE 13
+E 9 4 0
+SNP	chr	s2	s1	s2	s3
+exposure	chr	t x2	t x4	t x4	t x4
+id.exposure	chr	x2	x4	x4	x4
+effect_allele.exposure	chr	A	A	A	T
+other_allele.exposure	chr	C	G	<NA>	<NA>
+eaf.exposure	dbl	0x1.22p-1	0x1.06p-1	0x1.22p-1	0x1.26p-1
+beta.exposure	dbl	NA	0x1.14p-4	0x1.eap-3	0x1.8p-5
+se.exposure	dbl	0x1.3p-6	0x1.cp-9	0x1.5p-7	0x1.4p-8
+pval.exposure	dbl	0x1p-45	0x1p-28	0x1p-6	0x1p-55
+O 9 4 0
+SNP	chr	s1	s2	s3	q1
+beta.outcome	dbl	-0x1.66p-3	0x1.18p-2	-0x1.eap-3	-0x1.66p-3
+se.outcome	dbl	0x1.3p-6	0x1.cp-8	0x1p-6	0x1.3p-6
+eaf.outcome	dbl	0x1.f4p-2	0x1.bcp-2	0x1.b4p-2	0x1.f4p-2
+effect_allele.outcome	chr	G	G	C	G
+other_allele.outcome	chr	A	T	T	A
+pval.outcome	dbl	0x1p-54	0x1p-34	0x1p-11	0x1p-54
+id.outcome	chr	o9	o9	o9	o9
+outcome	chr	out o9	out o9	out o9	out o9
+CALL 3 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 14
+E 9 14 0
+SNP	chr	s2	s3	s4	s1	s3	s4	s5	s1	s2	s3	s4	s5	s2	s5
+exposure	chr	t x2	t x2	t x2	t x7	t x7	t x7	t x7	t x11	t x11	t x11	t x11	t x11	t x11	t x11
+id.exposure	chr	x2	x2	x2	x7	x7	x7	x7	x11	x11	x11	x11	x11	x11	x11
+effect_allele.exposure	chr	T	A	A	C	A	A	G	T	T	A	G	A	T	A
+other_allele.exposure	chr	C	T	G	T	T	G	A	C	C	T	A	G	C	G
+eaf.exposure	dbl	0x1.d8p-2	0x1.64p-1	0x1.dp-2	0x1.a4p-2	0x1.9p-2	0x1.98p-2	0x1.14p-1	0x1.dp-4	0x1.8p-3	NA	0x1.bcp-1	0x1.0ap-1	0x1.8p-3	0x1.0ap-1
+beta.exposure	dbl	-0x1.d6p-3	-0x1.fcp-3	0x1.8cp-4	-0x1.28p-2	-0x1.92p-3	0x1.46p-3	-0x1.a8p-3	-0x1.3p-5	0x1.24p-4	0x1.aap-3	0x1.cp-4	0x1.8ep-3	0x1.248p-1	0x1.638p-1
+se.exposure	dbl	0x1p-9	0x1.4p-8	0x1.8p-8	0x1p-9	0x1.7p-7	0x1.7p-7	0x1.ap-7	0x1.bp-7	0x1.8p-7	0x1.1p-6	0x1p-8	0x1.8p-7	0x1.8p-7	0x1.8p-7
+pval.exposure	lgl	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA
+O 8 4 0
+SNP	chr	s2	s4	s5	q1
+beta.outcome	dbl	0x1.38p-3	-0x1.6cp-3	0x1.c8p-4	0x1.38p-3
+eaf.outcome	dbl	0x1.b4p-2	0x1.98p-2	0x1.14p-1	0x1.b4p-2
+effect_allele.outcome	chr	A	C	G	A
+other_allele.outcome	chr	G	G	A	G
+pval.outcome	dbl	0x1p-12	0x1p-38	0x1p-3	0x1p-12
+id.outcome	chr	o7	o7	o7	o7
+outcome	chr	out o7	out o7	out o7	out o7
+CALL 1 2
+r WARNING 2 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR The following required columns are missing from outcome: se.outcome
+CASE 15
+E 9 12 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t x2	t x2	t x2	t x2	t x4	t x4	t x4	t x4	t x11	t x11	t x11	t x11
+id.exposure	chr	x2	x2	x2	x2	x4	x4	x4	x4	x11	x11	x11	x11
+effect_allele.exposure	chr	T	A	A	A	T	A	A	A	T	A	A	A
+other_allele.exposure	chr	A	T	T	T	A	T	T	T	A	T	T	T
+eaf.exposure	dbl	0x1.dcp-1	0x1.7cp-2	0x1.52p-1	0x1.5ap-1	0x1.dcp-1	0x1.7cp-2	0x1.52p-1	0x1.5ap-1	0x1.cp-3	0x1.18p-2	0x1.ccp-2	0x1.8p-1
+beta.exposure	dbl	-0x1.6p-6	-0x1.dp-5	0x1.4p-7	-0x1.98p-5	-0x1.4ep-3	-0x1.54p-4	0x1.4cp-3	-0x1.5p-4	-0x1.dep-3	-0x1.27p-2	-0x1.f2p-3	-0x1.dp-5
+se.exposure	dbl	0x1.3p-6	0x1.2p-8	0x1.08p-6	0x1.4p-9	0x1.5p-7	0x1.ep-8	0x1.cp-7	0x1.bp-7	0x1.cp-8	0x1.6p-8	0x1.7p-7	0x1p-8
+pval.exposure	dbl	0x1p-37	0x1p-5	0x1p-72	0x1p-39	0x1p-67	0x1p-68	0x1p-61	0x1p-16	0x1p-65	0x1p-48	0x1p-15	0x1p-3
+O 9 4 0
+SNP	chr	s1	s2	s3	s4
+beta.outcome	dbl	-0x1.bep-3	0x1.2p-7	-0x1.d8p-4	0x1.eap-3
+se.outcome	dbl	0x1.ap-8	0x1.bp-7	0x1.cp-8	0x1.3p-6
+eaf.outcome	dbl	0x1.dcp-1	0x1.42p-1	0x1.52p-1	0x1.5ap-1
+effect_allele.outcome	chr	T	T	A	T
+other_allele.outcome	chr	A	A	T	A
+pval.outcome	dbl	0x1p-27	0x1p-30	0x1p-38	0x1p-19
+id.outcome	chr	o6	o6	o6	o6
+outcome	chr	out o6	out o6	out o6	out o6
+CALL 4 1
+r ERROR all(action %in% 1:3) is not TRUE
+CASE 16
+E 9 10 0
+SNP	chr	s1	s3	s4	s5	s1	s2	s3	s4	s5	s5
+exposure	chr	t x8	t x8	t x8	t x8	t x12	t x12	t x12	t x12	t x12	t x12
+id.exposure	chr	x8	x8	x8	x8	x12	x12	x12	x12	x12	x12
+effect_allele.exposure	chr	C	G	A	C	C	G	G	A	C	C
+other_allele.exposure	chr	T	T	C	A	T	C	T	C	A	A
+eaf.exposure	dbl	0x1.bf696f9c8p-2	0x1.199cd903dp-1	0x1.2d51bcce1p-1	0x1.dcc0ae824p-2	0x1.bf696f9c8p-2	0x1.b2acbebd6p-2	0x1.199cd903dp-1	0x1.2d51bcce1p-1	0x1.dcc0ae824p-2	0x1.dcc0ae824p-2
+beta.exposure	dbl	0x1.766113b45p-3	0x1.a530ea539p-3	0x1.865de46a8p-6	-0x1.8da3f36f1p-3	0x1.52eb70d52p-4	-0x1.1c19f3684p-2	-0x1.d8b56b203p-3	-0x1.4c2598bbcp-4	0x1.6e572fa78p-3	0x1.5b95cbe9ep-1
+se.exposure	dbl	0x1.76f452a74p-7	0x1.4ba06f21p-8	0x1.42902013p-7	0x1.5412d276p-8	0x1.04193aad4p-7	0x1.3bf89b358p-8	0x1.25ab2e1a6p-6	0x1.d861ffcfp-8	0x1.8f6b5d348p-8	0x1.8f6b5d348p-8
+pval.exposure	dbl	0x1.db9bdc6ap-1	0x1.fcca244p-5	0x1.3fd3c6e2p-1	0x1.24dbc19ep-1	0x1.27a436cp-4	0x1.6265936p-1	0x1.f75c92b8p-1	0x1.bc2b71c8p-1	0x1.83d8c1d2p-1	0x1.83d8c1d2p-1
+O 9 5 0
+SNP	chr	s1	s2	s3	s4	s5
+beta.outcome	dbl	0x1.55db6ed61p-3	-0x1.e29c7dea8p-4	0x1.a1171c4bcp-3	-0x1.09a22007ep-2	0x1.809323748p-3
+se.outcome	dbl	0x1.3862b3af6p-6	0x1.0ec917918p-8	0x1.98bf444ecp-7	0x1.75f145eccp-7	0x1.951140118p-7
+eaf.outcome	dbl	0x1.bf696f9c8p-2	0x1.b2acbebd6p-2	0x1.199cd903dp-1	0x1.2d51bcce1p-1	0x1.119fa8beep-1
+effect_allele.outcome	chr	G	G	C	A	T
+other_allele.outcome	chr	A	C	A	C	G
+pval.outcome	dbl	0x1.572f8946p-1	0x1.54761648p-2	0x1.9a0712p-6	0x1.e5a4ee54p-2	0x1.a4e5681cp-2
+id.outcome	chr	o1	o1	o1	o1	o1
+outcome	chr	out o1	out o1	out o1	out o1	out o1
+CALL 3 17
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [4x2] 0x1.52eb70d52p-4 -0x1.d8b56b203p-3 -0x1.4c2598bbcp-4 0x1.6e572fa78p-3 0x1.766113b45p-3 0x1.a530ea539p-3 0x1.865de46a8p-6 -0x1.8da3f36f1p-3
+r$exposure_beta.rownames s1 s3 s4 s5
+r$exposure_beta.colnames x12 x8
+r$exposure_pval [4x2] 0x1.27a436cp-4 0x1.f75c92b8p-1 0x1.bc2b71c8p-1 0x1.83d8c1d2p-1 0x1.db9bdc6ap-1 0x1.fcca244p-5 0x1.3fd3c6e2p-1 0x1.24dbc19ep-1
+r$exposure_pval.rownames s1 s3 s4 s5
+r$exposure_pval.colnames x12 x8
+r$exposure_se [4x2] 0x1.04193aad4p-7 0x1.25ab2e1a6p-6 0x1.d861ffcfp-8 0x1.8f6b5d348p-8 0x1.76f452a74p-7 0x1.4ba06f21p-8 0x1.42902013p-7 0x1.5412d276p-8
+r$exposure_se.rownames s1 s3 s4 s5
+r$exposure_se.colnames x12 x8
+r$outcome_beta 0x1.55db6ed61p-3 0x1.a1171c4bcp-3 -0x1.09a22007ep-2 -0x1.809323748p-3
+r$outcome_pval 0x1.572f8946p-1 0x1.9a0712p-6 0x1.e5a4ee54p-2 0x1.a4e5681cp-2
+r$outcome_se 0x1.3862b3af6p-6 0x1.98bf444ecp-7 0x1.75f145eccp-7 0x1.951140118p-7
+r$expname$id.exposure x8 x12
+r$expname$exposure t x8 t x12
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 17
+E 9 2 0
+SNP	chr	s1	s1
+exposure	chr	t 	t 10
+id.exposure	chr		10
+effect_allele.exposure	chr	T	T
+other_allele.exposure	chr	C	C
+eaf.exposure	dbl	0x1.dcp-2	0x1.58p-1
+beta.exposure	dbl	-0x1.ep-3	0x1.2p-5
+se.exposure	dbl	NA	NA
+pval.exposure	dbl	0x1p-19	0x1p-7
+O 8 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1.14p-2
+se.outcome	dbl	0x1.bp-7
+eaf.outcome	dbl	0x1.dcp-2
+effect_allele.outcome	chr	T
+other_allele.outcome	chr	C
+pval.outcome	dbl	0x1p-62
+outcome	chr	out o7
+CALL 3 1
+r ERROR The following required columns are missing from outcome: id.outcome
+CASE 18
+E 10 20 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t x7	t x7	t x7	t x7	t x10	t x10	t x10	t x10	t x1	t x1	t x1	t x1	t x8	t x8	t x8	t x8	t x2	t x2	t x2	t x2
+id.exposure	chr	x7	x7	x7	x7	x10	x10	x10	x10	x1	x1	x1	x1	x8	x8	x8	x8	x2	x2	x2	x2
+effect_allele.exposure	chr	C	G	G	C	C	G	G	C	C	G	G	C	C	G	G	C	C	G	G	C
+other_allele.exposure	chr	G	A	T	A	G	A	T	A	G	A	T	A	G	A	T	A	G	A	T	A
+eaf.exposure	dbl	0x1.ep-2	0x1.b8p-2	0x1.2ap-1	0x1.acp-2	0x1.ep-2	0x1.b8p-2	0x1.2ap-1	0x1.acp-2	0x1.66p-1	0x1.9p-1	0x1.c6p-1	0x1.4ep-1	0x1.ep-2	0x1.b8p-2	0x1.2ap-1	0x1.acp-2	0x1.ep-2	0x1.b8p-2	0x1.2ap-1	0x1.acp-2
+beta.exposure	dbl	0x1.2p-2	0x1.86p-3	-0x1.ep-4	-0x1.1cp-4	-0x1.1cp-2	-0x1.46p-3	0x1.24p-4	0x1.29p-2	0x1.6ap-3	0x1.21p-2	-0x1.1dp-2	-0x1.0dp-2	-0x1.9ep-3	0x1.4p-5	-0x1.a8p-5	-0x1.5p-4	-0x1.b8p-5	0x1.dcp-3	0x1.b8p-4	-0x1.3p-3
+se.exposure	dbl	0x1.4p-7	0x1.9p-7	0x1.ep-8	0x1.2p-6	0x1.ep-7	0x1.2p-8	0x1.8p-9	0x1.2p-7	0x1.1p-7	0x1.fp-7	0x1.3p-7	0x1.2p-6	0x1.8p-8	0x1p-6	0x1.9p-7	0x1.1p-6	0x1.28p-6	0x1.dp-7	0x1.5p-7	0x1.ap-7
+pval.exposure	dbl	0x1p-26	0x1p-30	0x1p-79	0x1p-73	0x1p-74	0x1p-59	0x1p-29	0x1p-17	0x1p-6	0x1p-76	0x1p-24	0x1p-60	0x1p-9	0x1p-72	0x1p-5	0x1p-20	0x1p-47	0x1p-79	0x1p-24	0x1p-45
+mr_keep.exposure	lgl	TRUE	FALSE	TRUE	TRUE	TRUE	FALSE	TRUE	TRUE	TRUE	TRUE	TRUE	TRUE	TRUE	TRUE	FALSE	TRUE	TRUE	TRUE	FALSE	TRUE
+O 9 4 0
+SNP	chr	s3	s4	s2	s1
+beta.outcome	dbl	-0x1.5cp-3	-0x1.b4p-4	NA	-0x1.05p-2
+se.outcome	dbl	0x1p-8	0x1.ap-7	0x1.2p-6	0x1.28p-6
+eaf.outcome	dbl	0x1.acp-2	0x1.2ap-1	0x1.24p-1	0x1.ep-2
+effect_allele.outcome	chr	T	T	A	C
+other_allele.outcome	chr	G	G	G	G
+pval.outcome	dbl	0x1p-18	0x1p-35	0x1p-32	0x1p-79
+id.outcome	chr	o7	o7	o7	o7
+outcome	chr	out o7	out o7	out o7	out o7
+CALL 2 16
+r$exposure_beta [2x5] -0x1.1dp-2 -0x1.0dp-2 0x1.24p-4 0x1.29p-2 0x1.b8p-4 -0x1.3p-3 -0x1.ep-4 -0x1.1cp-4 -0x1.a8p-5 -0x1.5p-4
+r$exposure_beta.rownames s3 s4
+r$exposure_beta.colnames x1 x10 x2 x7 x8
+r$exposure_pval [2x5] 0x1p-24 0x1p-60 0x1p-29 0x1p-17 0x1p-24 0x1p-45 0x1p-79 0x1p-73 0x1p-5 0x1p-20
+r$exposure_pval.rownames s3 s4
+r$exposure_pval.colnames x1 x10 x2 x7 x8
+r$exposure_se [2x5] 0x1.3p-7 0x1.2p-6 0x1.8p-9 0x1.2p-7 0x1.5p-7 0x1.ap-7 0x1.ep-8 0x1.2p-6 0x1.9p-7 0x1.1p-6
+r$exposure_se.rownames s3 s4
+r$exposure_se.colnames x1 x10 x2 x7 x8
+r$outcome_beta 0x1.5cp-3 0x1.b4p-4
+r$outcome_pval 0x1p-18 0x1p-35
+r$outcome_se 0x1p-8 0x1.ap-7
+r$expname$id.exposure x7 x10 x1 x8 x2
+r$expname$exposure t x7 t x10 t x1 t x8 t x2
+r$outname$id.outcome o7
+r$outname$outcome out o7
+CASE 19
+E 9 20 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+exposure	chr	t 13	t 13	t 13	t 13	t 13	t 18	t 18	t 18	t 18	t 18	t 1000	t 1000	t 1000	t 1000	t 1000	t 5	t 5	t 5	t 5	t 5
+id.exposure	int	13	13	13	13	13	18	18	18	18	18	1000	1000	1000	1000	1000	5	5	5	5	5
+effect_allele.exposure	chr	A	T	T	A	C	A	T	T	A	C	A	T	T	A	C	A	T	T	A	C
+other_allele.exposure	chr	T	G	A	C	G	T	G	A	C	G	T	G	A	C	G	T	G	A	C	G
+eaf.exposure	dbl	0x1.72p-1	0x1.fp-3	0x1.0ap-1	0x1.6p-4	0x1.cp-2	0x1p-8	0x1.e8p-1	0x1.bep-1	0x1.cp-2	0x1.bp-3	0x1.72p-1	0x1.fp-3	0x1.0ap-1	0x1.6p-4	0x1.cp-2	0x1.2p-4	0x1.76p-1	0x1.d2p-1	0x1.22p-1	0x1.bep-1
+beta.exposure	dbl	0x1.6cp-3	-0x1.3cp-4	0x1.fap-3	-0x1.a2p-3	0x1.5p-3	0x1.dp-3	-0x1.2ap-3	-0x1.28p-5	-0x1.bp-4	-0x1.17p-2	0x1.bp-4	-0x1.bcp-3	0x1.fp-3	0x1.7p-4	-0x1.1dp-2	0x1.19p-2	0x1.5p-4	-0x1.9p-5	0x1.8ep-3	0x1.26p-2
+se.exposure	dbl	0x1.8p-9	0x1.2p-8	0x1.ep-8	0x1.08p-6	0x1.2p-8	0x1.bp-7	0x1p-9	0x1.38p-6	0x1.ap-8	0x1.6p-8	0x1p-9	0x1.bp-7	0x1.8p-7	0x1.bp-7	0x1.cp-9	0x1.7p-7	0x1.4p-6	0x1.38p-6	0x1.4p-7	0x1.cp-9
+pval.exposure	dbl	0x1p-55	0x1p-54	0x1p-80	0x1p-68	0x1p-15	0x1p-50	0x1p-38	0x1p-74	0x1p-44	0x1p-73	0x1p-42	0x1p-62	0x1p-12	0x1p-5	0x1p-50	0x1p-19	0x1p-63	0x1p-3	0x1p-75	0x1p-47
+O 10 5 0
+SNP	chr	s1	s2	s3	s4	s5
+beta.outcome	dbl	-0x1.e4p-3	-0x1.3p-4	0x1.14p-2	0x1.c8p-3	-0x1.6cp-4
+se.outcome	dbl	0x1.28p-6	0x1p-6	0x1.3p-7	0x1.ap-8	0x1.08p-6
+eaf.outcome	dbl	0x1.72p-1	0x1.84p-1	0x1.0ap-1	0x1.6p-4	0x1.2p-1
+effect_allele.outcome	chr	T	G	A	A	G
+other_allele.outcome	chr	A	T	T	C	C
+pval.outcome	dbl	0x1p-62	0x1p-70	0x1p-41	0x1p-42	0x1p-45
+id.outcome	int	16	16	16	16	16
+outcome	chr	out 16	out 16	out 16	out 16	out 16
+mr_keep.outcome	lgl	TRUE	TRUE	TRUE	TRUE	TRUE
+CALL 2 16
+r$exposure_beta [3x4] 0x1.19p-2 0x1.5p-4 0x1.8ep-3 0x1.6cp-3 -0x1.3cp-4 -0x1.a2p-3 0x1.dp-3 -0x1.2ap-3 -0x1.bp-4 0x1.bp-4 -0x1.bcp-3 0x1.7p-4
+r$exposure_beta.rownames s1 s2 s4
+r$exposure_beta.colnames 5 13 18 1000
+r$exposure_pval [3x4] 0x1p-19 0x1p-63 0x1p-75 0x1p-55 0x1p-54 0x1p-68 0x1p-50 0x1p-38 0x1p-44 0x1p-42 0x1p-62 0x1p-5
+r$exposure_pval.rownames s1 s2 s4
+r$exposure_pval.colnames 5 13 18 1000
+r$exposure_se [3x4] 0x1.7p-7 0x1.4p-6 0x1.4p-7 0x1.8p-9 0x1.2p-8 0x1.08p-6 0x1.bp-7 0x1p-9 0x1.ap-8 0x1p-9 0x1.bp-7 0x1.bp-7
+r$exposure_se.rownames s1 s2 s4
+r$exposure_se.colnames 5 13 18 1000
+r$outcome_beta -0x1.e4p-3 0x1.3p-4 0x1.c8p-3
+r$outcome_pval 0x1p-62 0x1p-70 0x1p-42
+r$outcome_se 0x1.28p-6 0x1p-6 0x1.ap-8
+r$expname$id.exposure 13 18 1000 5
+r$expname$exposure t 13 t 18 t 1000 t 5
+r$outname$id.outcome 16
+r$outname$outcome out 16
+CASE 20
+E 10 3 0
+SNP	chr	s1	s1	s2
+exposure	chr	t x2	t x5	t x5
+id.exposure	chr	x2	x5	x5
+effect_allele.exposure	chr	G	G	A
+other_allele.exposure	chr	C	C	C
+eaf.exposure	dbl	0x1.28p-1	0x1.28p-1	0x1.2cp-1
+beta.exposure	dbl	0x1.28p-3	0x1.6ep-3	-0x1.a2p-3
+se.exposure	dbl	0x1.8p-7	0x1.ep-7	0x1.3p-6
+pval.exposure	dbl	0x1p-41	0x1p-78	0x1p-18
+mr_keep.exposure	lgl	FALSE	TRUE	TRUE
+O 9 3 0
+SNP	chr	s1	s2	s3
+beta.outcome	dbl	-0x1.12p-2	-0x1.dp-6	-0x1.dp-6
+se.outcome	dbl	0x1p-8	0x1.2p-6	0x1.fp-7
+eaf.outcome	dbl	0x1.28p-1	0x1.2cp-1	0x1.bp-2
+effect_allele.outcome	chr	G	A	G
+other_allele.outcome	chr	C	C	A
+pval.outcome	dbl	0x1p-32	0x1p-29	0x1p-57
+id.outcome	int	7	7	7
+outcome	chr	out 7	out 7	out 7
+CALL 2 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 21
+E 9 11 0
+SNP	chr	1	rs10	a b	1	rs10	a b	1	rs10	a b	rs10	a b
+exposure	chr	t x1	t x1	t x1	t x12	t x12	t x12	t x2	t x2	t x2	t x12	t x12
+id.exposure	chr	x1	x1	x1	x12	x12	x12	x2	x2	x2	x12	x12
+effect_allele.exposure	chr	T	C	T	T	C	T	T	C	T	C	T
+other_allele.exposure	chr	A	G	A	A	G	A	A	G	A	G	A
+eaf.exposure	dbl	0x1.74p-1	0x1.62p-1	0x1.3p-2	0x1.74p-1	0x1.62p-1	0x1.3p-2	0x1.d8p-2	0x1.18p-1	0x1.fp-2	0x1.62p-1	0x1.3p-2
+beta.exposure	dbl	-0x1.6p-4	0x1.8p-9	-0x1.2cp-4	0x1.acp-3	0x1p-2	-0x1.36p-3	-0x1.f8p-3	-0x1.68p-5	-0x1.acp-3	0x1.8p-1	0x1.65p-2
+se.exposure	dbl	0x1.ap-8	0x1.bp-7	0x1.cp-8	0x1.4p-9	0x1p-6	0x1.6p-8	0x1.4p-6	0x1.ap-8	0x1.6p-8	0x1p-6	0x1.6p-8
+pval.exposure	dbl	0x1p-51	0x1p-67	0x1p-1	0x1p-76	0x1p-52	0x1p-9	0x1p-15	0x1p-54	0x1p-61	0x1p-52	0x1p-9
+O 9 4 0
+SNP	chr	1	rs10	rs10	1
+beta.outcome	dbl	-0x1.a2p-3	-0x1.dcp-4	0x1.89p-2	0x1.2fp-2
+se.outcome	dbl	0x1.fp-7	NA	NA	0x1.fp-7
+eaf.outcome	dbl	0x1.74p-1	0x1.62p-1	0x1.62p-1	0x1.74p-1
+effect_allele.outcome	chr	T	G	G	T
+other_allele.outcome	chr	A	C	C	A
+pval.outcome	dbl	0x1p-30	0x1p-22	0x1p-22	0x1p-30
+id.outcome	chr	o5	o5	o5	o5
+outcome	chr	out o5	out o5	out o5	out o5
+CALL 3 2
+r WARNING 2 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR None of the 2 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 22
+E 10 8 0
+SNP	chr	s3	s1	s2	s3	s2	s2	s1	s3
+exposure	chr	t x7	t x7	t x7	t x4	t x10	t x4	t x4	t x10
+id.exposure	chr	x7	x7	x7	x4	x10	x4	x4	x10
+effect_allele.exposure	chr	A	G	A	T	A	A	C	A
+other_allele.exposure	chr	T	C	G	A	G	G	G	T
+eaf.exposure	dbl	0x1.bep-1	0x1.fap-1	0x1.8p-4	0x1.bep-1	0x1.8p-4	0x1.8p-4	0x1.fap-1	0x1.bep-1
+beta.exposure	dbl	0x1.a2p-3	0x1.e8p-4	-0x1.c6p-3	0x1.2ep-3	0x1.c8p-5	-0x1.2cp-2	0x1.dp-3	0x1.a8p-5
+se.exposure	dbl	0x1p-8	0x1.1p-6	0x1.2p-6	0x1.2p-8	0x1.ap-7	0x1.9p-7	0x1.ap-8	0x1.6p-8
+pval.exposure	dbl	0x1p-44	0x1p-30	0x1p-47	0x1p-64	0x1p-51	0x1p-14	0x1p-2	0x1p-57
+mr_keep.exposure	lgl	FALSE	FALSE	TRUE	TRUE	TRUE	TRUE	FALSE	TRUE
+O 9 3 0
+SNP	chr	s1	s2	s3
+beta.outcome	dbl	-0x1.1p-2	NA	0x1.48p-5
+se.outcome	dbl	0x1.1p-6	0x1.cp-8	0x1.5p-7
+eaf.outcome	dbl	0x1.fap-1	0x1.8p-4	0x1.08p-3
+effect_allele.outcome	chr	G	A	A
+other_allele.outcome	chr	C	G	T
+pval.outcome	dbl	0x1p-66	0x1p-65	0x1p-70
+id.outcome	chr	<NA>	<NA>	<NA>
+outcome	chr	out o5	out o5	out o5
+CALL 2 1
+r ERROR arguments imply differing number of rows: 1, 0
+CASE 23
+E 9 8 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t 12	t 12	t 12	t 12	t -3	t -3	t -3	t -3
+id.exposure	int	12	12	12	12	-3	-3	-3	-3
+effect_allele.exposure	chr	T	G	C	C	T	G	C	C
+other_allele.exposure	chr	A	C	T	G	A	C	T	G
+eaf.exposure	dbl	0x1.58p-3	0x1.18p-1	0x1.dcp-1	0x1.e4p-2	0x1.8p-6	0x1.dp-2	0x1.4cp-1	0x1.c4p-2
+beta.exposure	dbl	-0x1.0cp-4	0x1.4p-8	-0x1.2p-5	0x1.4p-6	0x1.16p-3	0x1.4p-6	0x1.0cp-3	0x1.fp-3
+se.exposure	dbl	0x1.08p-6	0x1.6p-7	0x1.ep-8	0x1.3p-6	0x1p-8	0x1.6p-8	0x1.6p-7	0x1p-7
+pval.exposure	dbl	0x1p-1	0x1p-29	0x1p-74	0x1p-44	0x1p-46	0x1p-34	0x1p-5	0x1p-48
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 1 1
+r ERROR None of the 4 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 24
+E 9 6 0
+SNP	chr	s1	s2	s2	s1	s2	s1
+exposure	chr	t 11	t 11	t 7	t 7	t 19	t 19
+id.exposure	int	11	11	7	7	19	19
+effect_allele.exposure	chr	C	G	G	C	G	C
+other_allele.exposure	chr	A	T	T	A	T	A
+eaf.exposure	dbl	0x1.4ep-1	0x1.34p-1	0x1.0ep-1	0x1.ap-2	0x1.0ep-1	0x1.ap-2
+beta.exposure	dbl	0x1.8ep-3	-0x1.ecp-3	0x1.1cp-3	-0x1.9p-5	-0x1.acp-4	-0x1.04p-2
+se.exposure	dbl	0x1.ap-7	0x1.4p-7	0x1.7p-7	0x1.bp-7	0x1.8p-8	0x1.6p-8
+pval.exposure	dbl	0x1p-75	0x1p-33	0x1p-58	0x1p-39	0x1p-80	0x1p-32
+O 9 5 0
+SNP	chr	s1	s2	s2	s1	s2
+beta.outcome	dbl	0x1.a8p-5	0x1.2ep-3	-0x1.86p-3	0x1.5ap-3	-0x1.1ep-2
+se.outcome	dbl	0x1.2p-6	0x1.8p-8	0x1.9p-7	0x1.2p-8	0x1.4p-8
+eaf.outcome	dbl	0x1.ap-2	0x1.0ep-1	NA	0x1.ap-2	NA
+effect_allele.outcome	chr	C	G	G	C	T
+other_allele.outcome	chr	A	T	T	A	G
+pval.outcome	dbl	0x1p-20	0x1p-14	0x1p-41	0x1p-11	0x1p-34
+id.outcome	chr	o3	o3	o5	o9	o9
+outcome	chr	out o3	out o3	out o5	out o9	out o9
+CALL 2 16
+r$exposure_beta [2x3] -0x1.9p-5 0x1.1cp-3 0x1.8ep-3 -0x1.ecp-3 -0x1.04p-2 -0x1.acp-4
+r$exposure_beta.rownames s1 s2
+r$exposure_beta.colnames 7 11 19
+r$exposure_pval [2x3] 0x1p-39 0x1p-58 0x1p-75 0x1p-33 0x1p-32 0x1p-80
+r$exposure_pval.rownames s1 s2
+r$exposure_pval.colnames 7 11 19
+r$exposure_se [2x3] 0x1.bp-7 0x1.7p-7 0x1.ap-7 0x1.4p-7 0x1.6p-8 0x1.8p-8
+r$exposure_se.rownames s1 s2
+r$exposure_se.colnames 7 11 19
+r$outcome_beta 0x1.a8p-5 0x1.2ep-3
+r$outcome_pval 0x1p-20 0x1p-14
+r$outcome_se 0x1.2p-6 0x1.8p-8
+r$expname$id.exposure 11 7 19
+r$expname$exposure t 11 t 7 t 19
+r$outname$id.outcome o3 o5 o9
+r$outname$outcome out o3 out o5 out o9
+CASE 25
+E 9 2 1
+SNP	chr	s1	s1
+exposure	chr	t x4	t x8
+id.exposure	chr	x4	x8
+effect_allele.exposure	chr	G	G
+other_allele.exposure	chr	<NA>	<NA>
+eaf.exposure	dbl	0x1.dp-4	NA
+beta.exposure	dbl	-0x1.2bp-2	-0x1.74p-4
+se.exposure	dbl	0x1.ap-8	0x1.4p-9
+pval.exposure	dbl	0x1p-32	0x1p-64
+RN	r1	r2
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 2 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 26
+E 9 8 0
+SNP	chr	01	s_1	01	<NA>	s_1	01	s_1	s_1
+exposure	chr	t a	t a	t 9	t 9	t 9	t 9	t a	t 9
+id.exposure	chr	a	a	9	9	9	9	a	9
+effect_allele.exposure	chr	G	A	G	T	A	G	A	A
+other_allele.exposure	chr	C	T	C	A	T	C	T	T
+eaf.exposure	dbl	NA	0x1.5faa1f0a38p-2	0x1.788215b8bp-2	0x1.74edc96f9p-3	0x1.5faa1f0a38p-2	0x1.788215b8bp-2	0x1.5faa1f0a38p-2	0x1.5faa1f0a38p-2
+beta.exposure	dbl	-0x1.ea6dfe89p-7	0x1.1cf288418p-2	0x1.1f833c5cfp-3	0x1.1e5acf737p-2	0x1.8e9d170acp-3	0x1.47e0cf173cp-1	0x1.8e794420cp-1	0x1.63a745c2bp-1
+se.exposure	dbl	0x1.35eaad204p-6	0x1.e77a114acp-7	0x1.d9df99c8p-8	0x1.9f69252dp-8	0x1.b7e3d62e8p-7	0x1.d9df99c8p-8	0x1.e77a114acp-7	0x1.b7e3d62e8p-7
+pval.exposure	dbl	0x1.4b3fcfaep-1	0x1.c735c648p-2	0x1.86c1c78p-4	0x1.90143daep-1	0x1.d0f66d18p-1	0x1.86c1c78p-4	0x1.c735c648p-2	0x1.d0f66d18p-1
+O 8 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+id.outcome	chr
+outcome	chr
+CALL 3 2
+r WARNING 3 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR None of the 2 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 27
+E 9 3 0
+SNP	chr	s1	s1	s1
+exposure	chr	t x3	t x1	t x9
+id.exposure	chr	x3	x1	x9
+effect_allele.exposure	chr	C	C	C
+other_allele.exposure	chr	G	G	G
+eaf.exposure	dbl	0x1.7cp-1	0x1.7cp-1	0x1.7cp-1
+beta.exposure	dbl	-0x1.7cp-4	-0x1.1dp-2	0x1.ap-5
+se.exposure	dbl	NA	NA	0x1.5p-7
+pval.exposure	dbl	0x1p-44	0x1p+0	0x1p-49
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1p-6
+se.outcome	dbl	0x1.4p-8
+eaf.outcome	dbl	0x1.7cp-1
+effect_allele.outcome	chr	G
+other_allele.outcome	chr	C
+pval.outcome	dbl	NA
+id.outcome	int	30
+outcome	chr	out 30
+CALL 3 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 28
+E 10 5 1
+SNP	int	21	19	34	21	19
+exposure	chr	t 9	t 9	t 9	t 1000	t 1000
+id.exposure	int	9	9	9	1000	1000
+effect_allele.exposure	chr	T	G	G	T	G
+other_allele.exposure	chr	G	T	C	G	T
+eaf.exposure	dbl	0x1.7p-2	0x1.a4p-1	0x1.a8p-3	0x1.7p-2	0x1.a4p-1
+beta.exposure	dbl	-0x1.cp-5	0x1.b6p-3	0x1.7p-4	-0x1.8p-3	-0x1.acp-3
+se.exposure	dbl	0x1.18p-6	0x1.ap-7	0x1.3p-6	0x1.6p-7	0x1p-7
+pval.exposure	dbl	0x1p-74	0x1p-9	0x1p-14	0x1p-18	0x1p-18
+samplesize.exposure	int	1000	1000	1000	1000	1000
+RN	r1	r2	r3	r4	r5
+O 9 7 0
+SNP	chr	21	19	3	34	3	34	19
+beta.outcome	dbl	0x1.48p-4	0x1.b4p-3	-0x1.5p-3	-0x1.54p-3	0x1.58p-2	0x1.56p-2	0x1.6dp-1
+se.outcome	dbl	0x1.4p-8	0x1.4p-6	0x1.ap-7	0x1.08p-6	0x1.ap-7	0x1.08p-6	0x1.4p-6
+eaf.outcome	dbl	0x1.7p-2	0x1.a4p-1	0x1.08p-3	0x1.a8p-3	0x1.08p-3	0x1.a8p-3	0x1.a4p-1
+effect_allele.outcome	chr	A	C	A	G	A	G	C
+other_allele.outcome	chr	C	A	T	C	T	C	A
+pval.outcome	dbl	0x1p-62	0x1p-56	0x1p-56	0x1p-72	0x1p-56	0x1p-72	0x1p-56
+id.outcome	chr	o3	o3	o3	o3	o3	o3	o3
+outcome	chr	out o3	out o3	out o3	out o3	out o3	out o3	out o3
+CALL 1 17
+r$exposure_beta [2x2] -0x1.cp-5 0x1.b6p-3 -0x1.8p-3 -0x1.acp-3
+r$exposure_beta.rownames 21 19
+r$exposure_beta.colnames 9 1000
+r$exposure_pval [2x2] 0x1p-74 0x1p-9 0x1p-18 0x1p-18
+r$exposure_pval.rownames 21 19
+r$exposure_pval.colnames 9 1000
+r$exposure_se [2x2] 0x1.18p-6 0x1.ap-7 0x1.6p-7 0x1p-7
+r$exposure_se.rownames 21 19
+r$exposure_se.colnames 9 1000
+r$outcome_beta 0x1.48p-4 0x1.b4p-3
+r$outcome_pval 0x1p-62 0x1p-56
+r$outcome_se 0x1.4p-8 0x1.4p-6
+r$expname$.rownames r1 r4
+r$expname$id.exposure 9 1000
+r$expname$exposure t 9 t 1000
+r$outname$id.outcome o3
+r$outname$outcome out o3
+CASE 29
+E 9 9 0
+SNP	chr	s1	s2	s1	s3	s3	s3	s1	s2	s2
+exposure	chr	t x5	t x11	t x7	t x5	t x11	t x7	t x11	t x5	t x7
+id.exposure	chr	x5	x11	x7	x5	x11	x7	x11	x5	x7
+effect_allele.exposure	chr	C	C	C	G	G	G	C	C	C
+other_allele.exposure	chr	G	G	G	C	C	C	G	G	G
+eaf.exposure	dbl	0x1.5p-2	0x1.c2p-1	NA	0x1.ap-2	0x1.ap-2	0x1.ap-2	0x1.5p-2	NA	0x1.c2p-1
+beta.exposure	dbl	-0x1.28p-3	0x1.34p-3	0x1.2p-2	0x1.21p-2	-0x1.42p-3	-0x1.48p-4	-0x1.8p-9	0x1.48p-3	-0x1.4cp-4
+se.exposure	dbl	0x1p-7	0x1.fp-7	0x1.7p-7	0x1.6p-8	0x1.6p-8	0x1.6p-8	0x1.ap-7	0x1.28p-6	0x1.4p-9
+pval.exposure	dbl	0x1p-3	0x1p-57	0x1p-35	0x1p-23	0x1p-61	0x1p-23	0x1p-28	0x1p-26	0x1p-70
+O 9 2 0
+SNP	chr	s3	s3
+beta.outcome	dbl	-0x1.ep-7	0x1.f1p-2
+se.outcome	dbl	0x1.3p-7	0x1.3p-7
+eaf.outcome	dbl	0x1.ap-2	0x1.ap-2
+effect_allele.outcome	chr	C	C
+other_allele.outcome	chr	G	G
+pval.outcome	dbl	0x1p+0	0x1p+0
+id.outcome	chr	o1	o1
+outcome	chr	out o1	out o1
+CALL 1 16
+r$exposure_beta [1x3] -0x1.42p-3 0x1.21p-2 -0x1.48p-4
+r$exposure_beta.rownames s3
+r$exposure_beta.colnames x11 x5 x7
+r$exposure_pval [1x3] 0x1p-61 0x1p-23 0x1p-23
+r$exposure_pval.rownames s3
+r$exposure_pval.colnames x11 x5 x7
+r$exposure_se [1x3] 0x1.6p-8 0x1.6p-8 0x1.6p-8
+r$exposure_se.rownames s3
+r$exposure_se.colnames x11 x5 x7
+r$outcome_beta 0x1.ep-7
+r$outcome_pval 0x1p+0
+r$outcome_se 0x1.3p-7
+r$expname$id.exposure x5 x11 x7
+r$expname$exposure t x5 t x11 t x7
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 30
+E 10 10 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+exposure	chr	t SNP	t SNP	t SNP	t SNP	t SNP	t b	t b	t b	t b	t b
+id.exposure	chr	SNP	SNP	SNP	SNP	SNP	b	b	b	b	b
+effect_allele.exposure	chr	T	G	T	A	G	T	G	T	A	G
+other_allele.exposure	chr	C	A	C	G	C	C	A	C	G	C
+eaf.exposure	dbl	0x1p-5	0x1.cp-2	0x1.e8p-3	0x1.4p-6	0x1.bap-1	0x1p-5	0x1.cp-2	0x1.e8p-3	0x1.4p-6	0x1.bap-1
+beta.exposure	dbl	0x1.9cp-4	0x1.25p-2	0x1.7cp-3	0x1.a8p-5	-0x1.06p-2	0x1.17p-2	-0x1p-6	0x1.46p-3	0x1.7cp-3	-0x1.b6p-3
+se.exposure	dbl	0x1.38p-6	0x1.3p-6	0x1.1p-7	0x1p-7	0x1.cp-9	0x1.08p-6	0x1.cp-7	0x1.18p-6	0x1.08p-6	0x1.18p-6
+pval.exposure	dbl	0x1p-76	0x1p-61	0x1p-39	0x1p-24	0x1p-41	0x1p-60	0x1p-56	0x1p-57	0x1p-75	0x1p-43
+mr_keep.exposure	lgl	TRUE	FALSE	FALSE	TRUE	TRUE	TRUE	TRUE	TRUE	FALSE	TRUE
+O 9 7 0
+SNP	chr	s1	s2	s3	s4	s5	q1	q2
+beta.outcome	dbl	-0x1.dp-5	-0x1.a8p-3	-0x1.03p-2	0x1.28p-5	-0x1.46p-3	-0x1.dp-5	-0x1.dp-5
+se.outcome	dbl	0x1p-6	0x1.28p-6	0x1.fp-7	0x1.2p-8	0x1.08p-6	0x1p-6	0x1p-6
+eaf.outcome	dbl	0x1p-5	0x1.cp-2	0x1.e8p-3	0x1.f6p-1	0x1.bap-1	0x1p-5	0x1p-5
+effect_allele.outcome	chr	A	C	T	G	G	A	A
+other_allele.outcome	chr	G	T	C	A	C	G	G
+pval.outcome	dbl	0x1p-20	0x1p-78	0x1p-47	0x1p-67	0x1p-62	0x1p-20	0x1p-20
+id.outcome	int	26	26	26	26	26	26	26
+outcome	chr	out 26	out 26	out 26	out 26	out 26	out 26	out 26
+CALL 3 1
+r ERROR Names must be unique.\nx These names are duplicated:\n  * "SNP" at locations 1 and 2.\ni Use argument `names_repair` to specify repair strategy.
+CASE 31
+E 9 6 0
+SNP	chr	s1	s2	s1	s2	s1	s2
+exposure	chr	t x9	t x9	t x12	t x12	t x7	t x7
+id.exposure	chr	x9	x9	x12	x12	x7	x7
+effect_allele.exposure	chr	A	T	A	T	A	T
+other_allele.exposure	chr	C	C	C	C	C	C
+eaf.exposure	dbl	0x1.34p-2	0x1.acp-2	0x1.34p-2	0x1.acp-2	0x1.c8p-1	0x1.24p-2
+beta.exposure	dbl	0x1.1ap-3	0x1.78p-4	-0x1.2cp-4	-0x1.18p-5	-0x1.ap-7	-0x1.7p-4
+se.exposure	dbl	0x1.18p-6	0x1.cp-9	0x1.6p-8	0x1.dp-7	0x1p-9	0x1.cp-9
+pval.exposure	dbl	0x1p-56	0x1p-30	0x1p-29	0x1p-39	0x1p-20	0x1p-79
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	0x1.a6p-3
+se.outcome	dbl	0x1.08p-6
+eaf.outcome	dbl	0x1.34p-2
+effect_allele.outcome	chr	A
+other_allele.outcome	chr	C
+pval.outcome	dbl	0x1p-47
+id.outcome	chr	o9
+outcome	chr	out o9
+CALL 1 16
+r$exposure_beta [1x3] -0x1.2cp-4 -0x1.ap-7 0x1.1ap-3
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x12 x7 x9
+r$exposure_pval [1x3] 0x1p-29 0x1p-20 0x1p-56
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x12 x7 x9
+r$exposure_se [1x3] 0x1.6p-8 0x1p-9 0x1.18p-6
+r$exposure_se.rownames s1
+r$exposure_se.colnames x12 x7 x9
+r$outcome_beta 0x1.a6p-3
+r$outcome_pval 0x1p-47
+r$outcome_se 0x1.08p-6
+r$expname$id.exposure x9 x12 x7
+r$expname$exposure t x9 t x12 t x7
+r$outname$id.outcome o9
+r$outname$outcome out o9
+CASE 32
+E 9 17 0
+SNP	chr	s5	s3	s1	s1	s3	s2	s3	s2	s4	s5	s2	s5	s4	s2	s4	s1	s4
+exposure	chr	t x6	t x4	t x4	t x7	t x7	t x7	t x6	t x5	t x6	t x5	t x6	t x4	t x7	t x4	t x4	t x5	t x5
+id.exposure	chr	x6	x4	x4	x7	x7	x7	x6	x5	x6	x5	x6	x4	x7	x4	x4	x5	x5
+effect_allele.exposure	chr	A	T	A	A	T	C	T	C	C	A	C	A	C	C	C	A	C
+other_allele.exposure	chr	G	A	T	T	A	A	A	A	G	G	A	G	G	A	G	T	G
+eaf.exposure	dbl	0x1.84p-1	0x1.b4p-1	0x1.9cp-2	0x1.ep-1	0x1.68p-2	0x1.f4p-2	0x1p-6	0x1.f4p-2	0x1.ecp-2	0x1.3p-2	0x1.9ep-1	0x1.d4p-2	0x1.8p-7	0x1.4p-6	0x1.58p-2	0x1.ep-1	0x1.8p-7
+beta.exposure	dbl	-0x1.bcp-4	0x1.4p-5	-0x1.14p-4	0x1.22p-2	0x1.32p-3	-0x1.dp-3	-0x1.03p-2	-0x1.5cp-4	-0x1.3ep-3	0x1.1dp-2	0x1.28p-3	-0x1.82p-3	0x1.8cp-4	-0x1.24p-3	0x1.4p-5	0x1.ap-6	-0x1.8p-3
+se.exposure	dbl	0x1.8p-7	0x1.8p-8	0x1.ap-8	0x1.3p-7	0x1p-7	0x1.8p-9	0x1.4p-8	0x1.4p-6	0x1p-7	0x1.8p-7	0x1.2p-6	0x1.7p-7	0x1.cp-8	0x1.ap-7	0x1.cp-9	0x1.08p-6	0x1.dp-7
+pval.exposure	dbl	0x1p-24	0x1p-9	0x1p-16	0x1p-3	0x1p-15	0x1p-64	0x1p-40	0x1p-17	0x1p-3	0x1p-27	0x1p-54	0x1p-69	0x1p-24	0x1p-17	0x1p-68	0x1p-35	0x1p-14
+O 9 7 0
+SNP	chr	s1	s2	s3	s4	s5	s4	s3
+beta.outcome	dbl	-0x1.0fp-2	-0x1.8p-8	0x1.4ep-3	-0x1.1p-3	0x1.c6p-3	0x1.78p-2	0x1.538p-1
+se.outcome	dbl	0x1.18p-6	0x1p-8	0x1.ap-7	0x1.7p-7	0x1.fp-7	0x1.7p-7	0x1.ap-7
+eaf.outcome	dbl	0x1p-4	NA	NA	NA	0x1.68p-1	NA	NA
+effect_allele.outcome	chr	T	C	A	C	G	C	A
+other_allele.outcome	chr	A	A	T	G	A	G	T
+pval.outcome	dbl	0x1p-67	0x1p-68	0x1p-80	0x1p-34	0x1p-57	0x1p-34	0x1p-80
+id.outcome	chr	o5	o5	o5	o5	o5	o5	o5
+outcome	chr	out o5	out o5	out o5	out o5	out o5	out o5	out o5
+CALL 3 16
+r$exposure_beta [1x4] -0x1.24p-3 -0x1.5cp-4 0x1.28p-3 -0x1.dp-3
+r$exposure_beta.rownames s2
+r$exposure_beta.colnames x4 x5 x6 x7
+r$exposure_pval [1x4] 0x1p-17 0x1p-17 0x1p-54 0x1p-64
+r$exposure_pval.rownames s2
+r$exposure_pval.colnames x4 x5 x6 x7
+r$exposure_se [1x4] 0x1.ap-7 0x1.4p-6 0x1.2p-6 0x1.8p-9
+r$exposure_se.rownames s2
+r$exposure_se.colnames x4 x5 x6 x7
+r$outcome_beta -0x1.8p-8
+r$outcome_pval 0x1p-68
+r$outcome_se 0x1p-8
+r$expname$id.exposure x7 x5 x6 x4
+r$expname$exposure t x7 t x5 t x6 t x4
+r$outname$id.outcome o5
+r$outname$outcome out o5
+CASE 33
+E 9 1 0
+SNP	chr	s1
+exposure	chr	t x8
+id.exposure	chr	<NA>
+effect_allele.exposure	chr	A
+other_allele.exposure	chr	C
+eaf.exposure	dbl	0x1.32p-1
+beta.exposure	dbl	0x1.b2p-3
+se.exposure	dbl	0x1.fp-7
+pval.exposure	dbl	0x1p-78
+O 9 2 0
+SNP	chr	s1	s1
+beta.outcome	dbl	NA	NA
+se.outcome	dbl	0x1.4p-6	0x1.4p-6
+eaf.outcome	dbl	0x1.32p-1	0x1.32p-1
+effect_allele.outcome	chr	T	T
+other_allele.outcome	chr	G	G
+pval.outcome	dbl	0x1p-13	0x1p-13
+id.outcome	chr	o8	o8
+outcome	chr	out o8	out o8
+CALL 2 1
+r ERROR nexp > 1 is not TRUE
+CASE 34
+E 9 6 0
+SNP	chr	s1	s1	s1	s1	s1	s1
+exposure	chr	t 10	t 15	t 100	t 15	t 10	t 100
+id.exposure	int	10	15	100	15	10	100
+effect_allele.exposure	chr	C	C	T	C	C	T
+other_allele.exposure	chr	T	T	C	T	T	C
+eaf.exposure	dbl	0x1.f8p-2	0x1p-2	0x1.f8p-2	0x1p-2	0x1.f8p-2	0x1.f8p-2
+beta.exposure	dbl	0x1.17p-1	-0x1.d8p-5	0x1.c6p-3	0x1.c5p-2	0x1.7p-5	-0x1.1dp-2
+se.exposure	dbl	0x1.18p-6	0x1.ep-7	0x1.8p-7	0x1.ep-7	0x1.18p-6	0x1.8p-7
+pval.exposure	dbl	0x1p-69	0x1p-15	0x1p-56	0x1p-15	0x1p-69	0x1p-56
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1.ep-4
+se.outcome	dbl	0x1.18p-6
+eaf.outcome	dbl	0x1.04p-1
+effect_allele.outcome	chr	T
+other_allele.outcome	chr	C
+pval.outcome	dbl	0x1p-79
+id.outcome	chr	o1
+outcome	chr	out o1
+CALL 3 17
+r WARNING 3 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [1x3] 0x1.17p-1 -0x1.d8p-5 0x1.c6p-3
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames 10 15 100
+r$exposure_pval [1x3] 0x1p-69 0x1p-15 0x1p-56
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames 10 15 100
+r$exposure_se [1x3] 0x1.18p-6 0x1.ep-7 0x1.8p-7
+r$exposure_se.rownames s1
+r$exposure_se.colnames 10 15 100
+r$outcome_beta 0x1.ep-4
+r$outcome_pval 0x1p-79
+r$outcome_se 0x1.18p-6
+r$expname$id.exposure 10 15 100
+r$expname$exposure t 10 t 15 t 100
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 35
+E 9 6 1
+SNP	chr	s1	s2	s1	s2	s1	s2
+exposure	chr	t -3	t -3	t 14	t 14	t 15	t 15
+id.exposure	int	-3	-3	14	14	15	15
+effect_allele.exposure	chr	C	G	C	G	C	G
+other_allele.exposure	chr	T	A	T	A	T	A
+eaf.exposure	dbl	0x1.3p-3	0x1.84p-2	0x1.4p-6	0x1.9cp-1	0x1.3p-3	0x1.84p-2
+beta.exposure	dbl	-0x1.2bp-2	-0x1.27p-2	-0x1.78p-4	0x1.58p-4	-0x1.24p-4	-0x1.f8p-4
+se.exposure	dbl	0x1.1p-6	0x1.5p-7	0x1.4p-8	0x1.ap-8	0x1p-7	0x1.6p-7
+pval.exposure	dbl	0x1p-27	0x1p-51	0x1p-3	0x1p-36	0x1p-67	0x1p-78
+RN	r1	r2	r3	r4	r5	r6
+O 9 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	0x1.82p-3	0x1.1p-5
+se.outcome	dbl	0x1.1p-7	0x1.2p-7
+eaf.outcome	dbl	0x1.b4p-1	0x1.84p-2
+effect_allele.outcome	chr	A	G
+other_allele.outcome	chr	G	A
+pval.outcome	dbl	0x1p-23	0x1p-25
+id.outcome	int	28	28
+outcome	chr	out 28	out 28
+CALL 3 17
+r$exposure_beta [2x3] -0x1.2bp-2 -0x1.27p-2 -0x1.78p-4 0x1.58p-4 -0x1.24p-4 -0x1.f8p-4
+r$exposure_beta.rownames s1 s2
+r$exposure_beta.colnames -3 14 15
+r$exposure_pval [2x3] 0x1p-27 0x1p-51 0x1p-3 0x1p-36 0x1p-67 0x1p-78
+r$exposure_pval.rownames s1 s2
+r$exposure_pval.colnames -3 14 15
+r$exposure_se [2x3] 0x1.1p-6 0x1.5p-7 0x1.4p-8 0x1.ap-8 0x1p-7 0x1.6p-7
+r$exposure_se.rownames s1 s2
+r$exposure_se.colnames -3 14 15
+r$outcome_beta -0x1.82p-3 0x1.1p-5
+r$outcome_pval 0x1p-23 0x1p-25
+r$outcome_se 0x1.1p-7 0x1.2p-7
+r$expname$.rownames r1 r3 r5
+r$expname$id.exposure -3 14 15
+r$expname$exposure t -3 t 14 t 15
+r$outname$id.outcome 28
+r$outname$outcome out 28
+CASE 36
+E 9 15 0
+SNP	chr	s2	s5	s4	s1	s1	s2	s2	s3	s4	s5	s4	s5	s1	s3	s3
+exposure	chr	t x9	t x5	t x7	t x5	t x7	t x5	t x7	t x7	t x5	t x7	t x9	t x9	t x9	t x9	t x5
+id.exposure	chr	x9	x5	x7	x5	x7	x5	x7	x7	x5	x7	x9	x9	x9	x9	x5
+effect_allele.exposure	chr	G	T	A	A	A	G	G	T	A	T	A	T	A	T	T
+other_allele.exposure	chr	C	A	T	G	G	C	C	A	T	A	T	A	G	A	A
+eaf.exposure	dbl	0x1.98c7aa1354p-1	0x1.1bf1d3a2p-5	0x1.2ed5296318p-2	0x1.8637203adcp-1	0x1.e451eb648p-6	0x1.19290bf9ep-4	0x1.fa510b35p-5	0x1.7c088d6708p-2	0x1.177a9362p-3	0x1.ce5118b6c8p-2	0x1.6590457518p-1	0x1.05163d92ep-1	0x1.053669325p-3	0x1.4370b87098p-2	0x1.1f2304248p-6
+beta.exposure	dbl	-0x1.7385b4f6p-4	-0x1.f67fa51a5p-3	0x1.19e2e9dcp-3	-0x1.cf7681c49p-3	-0x1.46fbfc68cp-5	-0x1.7d7e5b33bp-3	0x1.a9c4204b7p-3	-0x1.335687eb2p-4	-0x1.c8c339d2cp-3	0x1.1fb46c94cp-5	0x1.bcba5f118p-4	0x1.61623149cp-4	-0x1.15e782115p-2	0x1.031a7f242p-3	0x1.b3aeec59bp-3
+se.exposure	dbl	0x1.4c2025398p-7	0x1.f3ec292fp-9	0x1.50d1ac634p-7	0x1.2ddc2cf04p-6	0x1.3f9270592p-6	0x1.4571bf3a4p-7	0x1.d673aaa2p-8	0x1.342dd3c44p-6	0x1.0bb07cf0ep-6	0x1.8d559f588p-8	0x1.feef4fb48p-8	0x1.f3ecf1edp-9	0x1.efa9fb1cp-7	0x1.909597268p-8	0x1.6f03d3fa8p-8
+pval.exposure	dbl	0x1.797704bp-4	0x1.e151120cp-1	0x1.c1a6dbbp-4	0x1.dd8cbdccp-2	0x1.bd6aa69ep-1	0x1.c658a54ep-1	0x1.1ad2e7ep-3	0x1.995488fp-1	0x1.81878ce8p-1	0x1.9777ae24p-1	0x1.d33e126p-5	0x1.4d0eca12p-1	0x1.f0fa51d2p-1	0x1.ce8f3cd6p-1	0x1.76d3ceeap-1
+O 9 5 0
+SNP	chr	<NA>	s2	s3	s4	s5
+beta.outcome	dbl	-0x1.c7ebf9678p-4	-0x1.1f312fe9ep-3	0x1.585ceb487p-3	-0x1.86d3af9dcp-4	0x1.63f48f18ep-3
+se.outcome	dbl	0x1.52f9319bp-8	0x1.b22625f44p-7	0x1.0285510e8p-8	0x1.3da6d6138p-7	0x1.9a00fad9cp-7
+eaf.outcome	dbl	NA	0x1.e05aef4cbp-1	0x1.7c088d6708p-2	NA	0x1.ce5118b6c8p-2
+effect_allele.outcome	chr	T	G	T	A	T
+other_allele.outcome	chr	C	C	A	T	A
+pval.outcome	dbl	0x1.f88e876ep-1	0x1.d1f80cfcp-1	0x1.b519648cp-2	0x1.97e3894p-5	0x1.3afb2db6p-1
+id.outcome	chr	o1	o1	o1	o1	o1
+outcome	chr	out o1	out o1	out o1	out o1	out o1
+CALL 2 16
+r$exposure_beta [2x3] -0x1.7d7e5b33bp-3 0x1.b3aeec59bp-3 0x1.a9c4204b7p-3 -0x1.335687eb2p-4 -0x1.7385b4f6p-4 0x1.031a7f242p-3
+r$exposure_beta.rownames s2 s3
+r$exposure_beta.colnames x5 x7 x9
+r$exposure_pval [2x3] 0x1.c658a54ep-1 0x1.76d3ceeap-1 0x1.1ad2e7ep-3 0x1.995488fp-1 0x1.797704bp-4 0x1.ce8f3cd6p-1
+r$exposure_pval.rownames s2 s3
+r$exposure_pval.colnames x5 x7 x9
+r$exposure_se [2x3] 0x1.4571bf3a4p-7 0x1.6f03d3fa8p-8 0x1.d673aaa2p-8 0x1.342dd3c44p-6 0x1.4c2025398p-7 0x1.909597268p-8
+r$exposure_se.rownames s2 s3
+r$exposure_se.colnames x5 x7 x9
+r$outcome_beta -0x1.1f312fe9ep-3 0x1.585ceb487p-3
+r$outcome_pval 0x1.d1f80cfcp-1 0x1.b519648cp-2
+r$outcome_se 0x1.b22625f44p-7 0x1.0285510e8p-8
+r$expname$id.exposure x9 x5 x7
+r$expname$exposure t x9 t x5 t x7
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 37
+E 9 4 0
+SNP	chr	s2	s1	s2	s1
+exposure	chr	t x3	t x3	t x5	t x5
+id.exposure	chr	<NA>	<NA>	<NA>	x5
+effect_allele.exposure	chr	G	G	a	a
+other_allele.exposure	chr	C	C	C	C
+eaf.exposure	dbl	0x1.72p-1	0x1.b4p-2	0x1.98p-2	0x1.14p-2
+beta.exposure	dbl	0x1.6p-3	0x1.fp-5	0x1.54p-4	0x1.f6p-3
+se.exposure	dbl	NA	0x1.ep-7	0x1.bp-7	NA
+pval.exposure	dbl	0x1p-32	0x1p-2	0x1p-29	0x1p-80
+O 9 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	-0x1.27p-2	-0x1.f4p-3
+se.outcome	dbl	0x1p-8	0x1p-6
+eaf.outcome	dbl	0x1.14p-2	0x1.34p-1
+effect_allele.outcome	chr	G	C
+other_allele.outcome	chr	C	G
+pval.outcome	dbl	0x1p-59	0x1p-33
+id.outcome	chr	o6	o6
+outcome	chr	out o6	out o6
+CALL 1 2
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 38
+E 10 18 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3
+exposure	chr	t x7	t x7	t x7	t x10	t x10	t x10	t x9	t x9	t x9	t x4	t x4	t x4	t x6	t x6	t x6	t x5	t x5	t x5
+id.exposure	chr	x7	x7	x7	x10	x10	x10	x9	x9	x9	x4	x4	x4	x6	x6	x6	x5	x5	x5
+effect_allele.exposure	chr	G	G	A	G	A	G	G	G	A	G	A	A	G	G	A	G	G	A
+other_allele.exposure	chr	A	A	G	A	G	A	A	A	G	A	G	G	A	A	G	A	A	G
+eaf.exposure	dbl	0x1.38p-1	0x1.04p-1	0x1.0ap-1	0x1.38p-1	0x1.04p-1	0x1.0ap-1	0x1.38p-1	0x1.04p-1	0x1.0ap-1	0x1.2p-5	0x1.28p-2	0x1.a4p-1	0x1.ep-1	0x1.fep-1	0x1.22p-1	0x1.38p-1	0x1.04p-1	0x1.0ap-1
+beta.exposure	dbl	-0x1.f4p-3	-0x1p-9	-0x1.b6p-3	-0x1.4p-4	-0x1.ep-7	0x1.78p-3	-0x1.0dp-2	-0x1.92p-3	-0x1.9p-4	0x1.cep-3	-0x1.bp-5	-0x1.dcp-4	-0x1.4p-8	-0x1.c8p-5	-0x1.dcp-4	-0x1.1ep-3	-0x1.bcp-4	-0x1.b2p-3
+se.exposure	dbl	0x1.7p-7	0x1.1p-6	0x1.ap-7	0x1.ap-7	0x1p-9	0x1.08p-6	0x1.cp-8	0x1p-6	0x1.bp-7	0x1.4p-8	0x1.5p-7	0x1.9p-7	0x1.ap-8	0x1.ep-7	0x1.1p-6	0x1.9p-7	0x1.6p-8	0x1.ep-8
+pval.exposure	dbl	0x1p-17	0x1p-77	0x1p-79	0x1p-5	0x1p-33	0x1p-43	0x1p-67	0x1p-55	0x1p+0	0x1p-36	0x1p-17	0x1p-70	0x1p-63	0x1p-2	0x1p-2	0x1p-37	0x1p-75	0x1p-20
+keepsnp	chr	s3	s1	<NA>	s1	s1	s1	s2	s1	<NA>	<NA>	s3	s3	s1	s2	<NA>	s1	s1	s2
+O 9 3 0
+SNP	chr	s2	s3	s1
+beta.outcome	dbl	-0x1.cp-4	-0x1.6ap-3	-0x1.e2p-3
+se.outcome	dbl	0x1.1p-6	0x1.2p-8	0x1.2p-7
+eaf.outcome	dbl	0x1.04p-1	0x1.0ap-1	0x1.9p-2
+effect_allele.outcome	chr	G	G	A
+other_allele.outcome	chr	A	G	G
+pval.outcome	dbl	0x1p-67	0x1p-58	0x1p-23
+id.outcome	int	14	14	14
+outcome	chr	out 14	out 14	out 14
+CALL 1 16
+r$exposure_beta [2x6] -0x1.4p-4 -0x1.ep-7 0x1.cep-3 -0x1.bp-5 -0x1.1ep-3 -0x1.bcp-4 -0x1.4p-8 -0x1.c8p-5 -0x1.f4p-3 -0x1p-9 -0x1.0dp-2 -0x1.92p-3
+r$exposure_beta.rownames s1 s2
+r$exposure_beta.colnames x10 x4 x5 x6 x7 x9
+r$exposure_pval [2x6] 0x1p-5 0x1p-33 0x1p-36 0x1p-17 0x1p-37 0x1p-75 0x1p-63 0x1p-2 0x1p-17 0x1p-77 0x1p-67 0x1p-55
+r$exposure_pval.rownames s1 s2
+r$exposure_pval.colnames x10 x4 x5 x6 x7 x9
+r$exposure_se [2x6] 0x1.ap-7 0x1p-9 0x1.4p-8 0x1.5p-7 0x1.9p-7 0x1.6p-8 0x1.ap-8 0x1.ep-7 0x1.7p-7 0x1.1p-6 0x1.cp-8 0x1p-6
+r$exposure_se.rownames s1 s2
+r$exposure_se.colnames x10 x4 x5 x6 x7 x9
+r$outcome_beta 0x1.e2p-3 -0x1.cp-4
+r$outcome_pval 0x1p-23 0x1p-67
+r$outcome_se 0x1.2p-7 0x1.1p-6
+r$expname$id.exposure x7 x10 x9 x4 x6 x5
+r$expname$exposure t x7 t x10 t x9 t x4 t x6 t x5
+r$outname$id.outcome 14
+r$outname$outcome out 14
+CASE 39
+E 9 12 0
+SNP	chr	s1	s2	s3	s5	s1	s3	s5	s1	s2	s3	s4	s5
+exposure	chr	t 100	t 100	t 100	t 100	t 13	t 13	t 13	t 16	t 16	t 16	t 16	t 16
+id.exposure	int	100	100	100	100	13	13	13	16	16	16	16	16
+effect_allele.exposure	chr	C	A	A	C	C	A	C	C	A	A	A	C
+other_allele.exposure	chr	A	C	T	<NA>	A	T	A	A	<NA>	<NA>	C	A
+eaf.exposure	dbl	0x1.24p-2	0x1.18p-1	0x1.aep-1	0x1.98p-1	0x1.bap-1	0x1.38p-1	0x1.a2p-1	0x1.fcp-1	0x1.aap-1	0x1.5p-4	0x1.48p-1	0x1.98p-3
+beta.exposure	dbl	-0x1.cp-5	-0x1.78p-5	-0x1.1dp-2	0x1.84p-3	0x1.38p-4	0x1.2bp-2	0x1.7cp-4	-0x1.44p-3	-0x1.7ep-3	-0x1.84p-3	0x1.fep-3	-0x1.e6p-3
+se.exposure	dbl	0x1.08p-6	0x1.8p-9	0x1.bp-7	0x1.7p-7	0x1.fp-7	0x1.fp-7	0x1.1p-6	0x1.18p-6	0x1p-8	0x1.ap-8	0x1.ap-7	0x1.cp-9
+pval.exposure	dbl	0x1p-68	0x1p-22	0x1p-36	0x1p-3	0x1p-67	0x1p-76	0x1p-76	0x1p-13	0x1p-66	0x1p-80	0x1p-51	0x1p-45
+O 9 5 0
+SNP	chr	s1	s2	s3	s4	s5
+beta.outcome	dbl	0x1.ccp-4	0x1.9cp-4	-0x1.9p-6	-0x1.58p-3	-0x1.dp-5
+se.outcome	dbl	0x1.7p-7	0x1.8p-8	0x1.18p-6	0x1.8p-7	0x1.fp-7
+eaf.outcome	dbl	0x1.44p-2	0x1.fcp-2	0x1.92p-1	0x1.44p-1	0x1.b6p-1
+effect_allele.outcome	chr	A	T	T	A	C
+other_allele.outcome	chr	C	G	A	C	A
+pval.outcome	dbl	0x1p-37	0x1p-67	0x1p-63	0x1p-50	0x1p-3
+id.outcome	chr	o1	o1	o1	o1	o1
+outcome	chr	out o1	out o1	out o1	out o1	out o1
+CALL 3 16
+r$exposure_beta [2x3] 0x1.38p-4 0x1.7cp-4 -0x1.44p-3 -0x1.e6p-3 -0x1.cp-5 0x1.84p-3
+r$exposure_beta.rownames s1 s5
+r$exposure_beta.colnames 13 16 100
+r$exposure_pval [2x3] 0x1p-67 0x1p-76 0x1p-13 0x1p-45 0x1p-68 0x1p-3
+r$exposure_pval.rownames s1 s5
+r$exposure_pval.colnames 13 16 100
+r$exposure_se [2x3] 0x1.fp-7 0x1.1p-6 0x1.18p-6 0x1.cp-9 0x1.08p-6 0x1.7p-7
+r$exposure_se.rownames s1 s5
+r$exposure_se.colnames 13 16 100
+r$outcome_beta -0x1.ccp-4 -0x1.dp-5
+r$outcome_pval 0x1p-37 0x1p-3
+r$outcome_se 0x1.7p-7 0x1.fp-7
+r$expname$id.exposure 100 13 16
+r$expname$exposure t 100 t 13 t 16
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 40
+E 9 21 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s1	s2	s3	s4	s1	s2	s4	s1	s2	s4	s1	s2	s3	s4
+exposure	chr	t x12	t x12	t x12	t x12	t x6	t x6	t x6	t x8	t x8	t x8	t x8	t x4	t x4	t x4	t x3	t x3	t x3	t x7	t x7	t x7	t x7
+id.exposure	chr	x12	x12	x12	x12	x6	x6	x6	x8	x8	x8	x8	x4	x4	x4	x3	x3	x3	x7	x7	x7	x7
+effect_allele.exposure	chr	T	G	C	T	T	G	C	T	G	C	T	T	G	A	T	G	T	T	G	C	T
+other_allele.exposure	chr	A	T	A	A	A	T	A	A	T	A	A	A	T	T	A	T	A	A	T	A	A
+eaf.exposure	dbl	0x1.d8p-2	0x1.94p-2	0x1.2ep-1	0x1.9cp-2	0x1.d8p-2	0x1.94p-2	0x1.2ep-1	0x1.d8p-2	0x1.94p-2	0x1.2ep-1	0x1.9cp-2	0x1.44p-2	0x1.5p-3	0x1.e8p-1	0x1.d8p-2	0x1.94p-2	0x1.9cp-2	0x1.98p-2	0x1.5p-3	0x1.cap-1	0x1.6cp-2
+beta.exposure	dbl	0x1.05p-2	-0x1.9p-5	-0x1.74p-4	0x1.dp-6	-0x1.dp-3	-0x1.0cp-4	-0x1.fap-3	-0x1.0bp-2	-0x1.8cp-4	0x1.9p-6	0x1.08p-3	-0x1.e4p-3	0x1.8p-3	0x1.ap-3	0x1.19p-2	0x1.3p-4	-0x1.4ap-3	-0x1p-2	0x1.22p-2	0x1.ep-6	0x1.d4p-3
+se.exposure	dbl	0x1p-8	0x1.bp-7	0x1.fp-7	0x1.bp-7	0x1.08p-6	0x1.08p-6	0x1.cp-8	0x1.8p-8	0x1.ep-7	0x1.ap-8	0x1.cp-8	0x1.dp-7	0x1.8p-8	0x1.2p-7	0x1.1p-6	0x1p-9	0x1.cp-8	0x1.6p-8	0x1.38p-6	0x1.ep-8	0x1.ep-7
+samplesize.exposure	int	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000
+O 9 5 0
+SNP	chr	s1	s2	s3	s4	q1
+beta.outcome	dbl	0x1.62p-3	0x1.58p-3	0x1.e4p-3	0x1.a8p-4	0x1.62p-3
+se.outcome	dbl	0x1.fp-7	0x1.28p-6	0x1.4p-8	0x1.cp-8	0x1.fp-7
+eaf.outcome	dbl	0x1.14p-1	0x1.94p-2	0x1.a4p-2	0x1.32p-1	0x1.14p-1
+effect_allele.outcome	chr	A	C	A	T	A
+other_allele.outcome	chr	T	A	C	A	T
+pval.outcome	dbl	0x1p-26	0x1p-1	0x1p-57	0x1p-37	0x1p-26
+id.outcome	int	1	1	1	1	1
+outcome	chr	out 1	out 1	out 1	out 1	out 1
+CALL 2 1
+r ERROR all(c("SNP", "id.exposure", "exposure", "effect_allele.exposure",  .... is not TRUE
+CASE 41
+E 9 8 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t 7	t 7	t 7	t 7	t -1	t -1	t -1	t -1
+id.exposure	int	7	7	7	7	-1	-1	-1	-1
+effect_allele.exposure	chr	C	A	A	A	C	A	A	A
+other_allele.exposure	chr	G	T	T	G	G	T	T	G
+eaf.exposure	dbl	0x1p-2	0x1.ecp-1	0x1.1ep-1	0x1.3p-1	0x1p-2	0x1.ecp-1	0x1.1ep-1	0x1.3p-1
+beta.exposure	dbl	-0x1.cap-3	-0x1.a4p-4	-0x1.58p-4	-0x1.ep-5	0x1.3cp-3	0x1.b8p-4	-0x1.b8p-5	0x1.03p-2
+se.exposure	dbl	0x1.4p-7	0x1.8p-9	0x1.5p-7	0x1.1p-7	0x1.08p-6	0x1.ep-7	0x1.4p-8	0x1.ep-7
+pval.exposure	dbl	0x1p-17	0x1p-62	0x1p-46	0x1p-17	0x1p-31	0x1p-76	0x1p-51	0x1p-30
+O 9 4 0
+SNP	chr	s1	s2	s3	s4
+beta.outcome	dbl	0x1.28p-5	-0x1.e2p-3	-0x1.6cp-3	-0x1.bp-5
+se.outcome	dbl	0x1.7p-7	0x1p-7	0x1.2p-6	0x1.8p-9
+eaf.outcome	dbl	0x1p-2	0x1.ecp-1	0x1.1ep-1	0x1.ap-2
+effect_allele.outcome	chr	C	A	A	G
+other_allele.outcome	chr	G	T	T	A
+pval.outcome	dbl	0x1p-36	0x1p-59	0x1p-21	0x1p-38
+id.outcome	chr	o7	o7	o7	o7
+outcome	chr	out o7	out o7	out o7	out o7
+CALL 2 16
+r$exposure_beta [3x2] 0x1.3cp-3 0x1.b8p-4 0x1.03p-2 -0x1.cap-3 -0x1.a4p-4 -0x1.ep-5
+r$exposure_beta.rownames s1 s2 s4
+r$exposure_beta.colnames -1 7
+r$exposure_pval [3x2] 0x1p-31 0x1p-76 0x1p-30 0x1p-17 0x1p-62 0x1p-17
+r$exposure_pval.rownames s1 s2 s4
+r$exposure_pval.colnames -1 7
+r$exposure_se [3x2] 0x1.08p-6 0x1.ep-7 0x1.ep-7 0x1.4p-7 0x1.8p-9 0x1.1p-7
+r$exposure_se.rownames s1 s2 s4
+r$exposure_se.colnames -1 7
+r$outcome_beta 0x1.28p-5 -0x1.e2p-3 0x1.bp-5
+r$outcome_pval 0x1p-36 0x1p-59 0x1p-38
+r$outcome_se 0x1.7p-7 0x1p-7 0x1.8p-9
+r$expname$id.exposure 7 -1
+r$expname$exposure t 7 t -1
+r$outname$id.outcome o7
+r$outname$outcome out o7
+CASE 42
+E 10 8 0
+SNP	int	3	33	43	14	3	33	43	14
+exposure	chr	t é	t é	t é	t é	t a	t a	t a	t a
+id.exposure	chr	é	é	é	é	a	a	a	a
+effect_allele.exposure	chr	A	C	G	T	A	C	G	T
+other_allele.exposure	chr	G	T	C	A	G	T	C	A
+eaf.exposure	dbl	0x1.b8p-3	0x1.c4p-1	0x1.24p-1	0x1.46p-1	0x1.24p-1	0x1.36p-1	0x1.32p-1	0x1.94p-2
+beta.exposure	dbl	0x1.08p-2	0x1.0ap-2	-0x1.58p-5	-0x1.dap-3	-0x1.7p-3	-0x1.03p-2	0x1.dp-3	-0x1.25p-2
+se.exposure	dbl	0x1.8p-9	0x1.2p-6	0x1.7p-7	0x1.7p-7	0x1.4p-6	0x1.3p-6	0x1.4p-6	0x1.4p-7
+pval.exposure	dbl	0x1p-37	0x1p-59	0x1p-76	0x1p-15	0x1p-23	0x1p-61	0x1p-38	0x1p-8
+mr_keep.exposure	lgl	TRUE	TRUE	TRUE	TRUE	FALSE	TRUE	TRUE	FALSE
+O 9 4 0
+SNP	int	33	43	14	3
+beta.outcome	dbl	-0x1.0dp-2	-0x1.2p-7	-0x1.02p-2	-0x1.4ap-3
+se.outcome	dbl	0x1.3p-7	0x1.38p-6	NA	0x1.4p-8
+eaf.outcome	dbl	0x1.94p-2	0x1.32p-1	0x1.94p-2	0x1.b8p-2
+effect_allele.outcome	chr	T	G	A	G
+other_allele.outcome	chr	C	C	T	A
+pval.outcome	dbl	0x1p-40	0x1p-75	0x1p-31	0x1p-66
+id.outcome	chr	o3	o3	o3	o3
+outcome	chr	out o3	out o3	out o3	out o3
+CALL 3 16
+r$exposure_beta [2x2] -0x1.7p-3 -0x1.03p-2 0x1.08p-2 0x1.0ap-2
+r$exposure_beta.rownames 3 33
+r$exposure_beta.colnames a é
+r$exposure_pval [2x2] 0x1p-23 0x1p-61 0x1p-37 0x1p-59
+r$exposure_pval.rownames 3 33
+r$exposure_pval.colnames a é
+r$exposure_se [2x2] 0x1.4p-6 0x1.3p-6 0x1.8p-9 0x1.2p-6
+r$exposure_se.rownames 3 33
+r$exposure_se.colnames a é
+r$outcome_beta 0x1.4ap-3 0x1.0dp-2
+r$outcome_pval 0x1p-66 0x1p-40
+r$outcome_se 0x1.4p-8 0x1.3p-7
+r$expname$id.exposure é a
+r$expname$exposure t é t a
+r$outname$id.outcome o3
+r$outname$outcome out o3
+CASE 43
+E 9 5 0
+SNP	chr	rs10	rs10	rs10	rs10	rs10
+exposure	chr	t 18	t 13	t 17	t 15	t 5
+id.exposure	int	18	13	17	15	5
+effect_allele.exposure	chr	A	A	T	T	T
+other_allele.exposure	chr	T	T	A	A	A
+eaf.exposure	dbl	0x1.c8p-3	0x1.b8p-2	0x1.2ap-1	0x1.bp-3	0x1.b8p-2
+beta.exposure	dbl	-0x1.2p-6	-0x1.12p-2	-0x1.24p-2	0x1.68p-3	0x1.cp-8
+se.exposure	dbl	0x1p-6	0x1.4p-8	0x1.4p-9	0x1.ep-7	0x1.cp-7
+pval.exposure	dbl	0x1p-6	0x1p-6	0x1p-77	0x1p-8	0x1p-52
+O 9 1 0
+SNP	chr	rs10
+beta.outcome	dbl	NA
+se.outcome	dbl	0x1.8p-8
+eaf.outcome	dbl	0x1.b8p-2
+effect_allele.outcome	chr	T
+other_allele.outcome	chr	A
+pval.outcome	dbl	NA
+id.outcome	chr	o2
+outcome	chr	out o2
+CALL 1 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 44
+E 9 20 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+exposure	chr	same	same	same	same	same	same	same	same	same	same	same	same	same	same	same	same	same	same	same	same
+id.exposure	chr	x11	x11	x11	x11	x11	x1	x1	x1	x1	x1	x7	x7	x7	x7	x7	x5	x5	x5	x5	x5
+effect_allele.exposure	chr	C	A	G	A	T	C	A	G	A	T	C	A	G	A	T	C	A	G	A	T
+other_allele.exposure	chr	G	T	A	T	A	G	T	A	T	A	G	T	A	T	A	G	T	A	T	A
+eaf.exposure	dbl	0x1.ap-1	0x1.a4p-1	0x1.5ap-1	0x1.3cp-2	0x1.3p-4	0x1.c4p-2	0x1.14p-2	0x1.d4p-1	0x1.94p-1	0x1.b8p-1	0x1.58p-3	0x1.9p-1	0x1.04p-1	0x1.8cp-1	0x1.e2p-1	0x1.d4p-1	0x1.4p-1	0x1.64p-2	0x1.b8p-2	0x1.28p-2
+beta.exposure	dbl	0x1.8cp-3	0x1.3p-4	0x1.7cp-3	-0x1.aap-3	-0x1.d4p-4	0x1p-8	0x1.1cp-3	0x1.b8p-5	0x1.94p-4	-0x1.12p-3	-0x1.22p-2	-0x1.14p-2	-0x1.cp-4	-0x1.44p-3	-0x1.08p-3	-0x1.eap-3	0x1.c2p-3	0x1.9ep-3	0x1.aep-3	-0x1.68p-5
+se.exposure	dbl	0x1.dp-7	0x1.28p-6	0x1.08p-6	0x1p-7	0x1.5p-7	0x1.38p-6	0x1.8p-7	0x1.6p-8	0x1.ep-7	0x1.3p-7	0x1.ep-8	0x1.8p-7	0x1.4p-9	0x1.1p-7	0x1.ap-8	0x1.6p-8	0x1.1p-6	0x1.ap-8	0x1.cp-9	0x1.9p-7
+pval.exposure	dbl	0x1p-18	0x1p-5	0x1p-18	0x1p-68	0x1p-5	0x1p-33	0x1p-3	0x1p-72	0x1p-42	0x1p-25	0x1p-15	0x1p-45	0x1p-14	0x1p-45	0x1p-10	0x1p-49	0x1p-39	0x1p-19	0x1p-79	0x1p-78
+O 9 7 0
+SNP	chr	s3	s4	s2	s5	s1	s5	s2
+beta.outcome	dbl	-0x1.26p-3	0x1.86p-3	0x1.258p-1	0x1.c4p-4	-0x1.1ep-2	0x1.388p-1	0x1.2cp-4
+se.outcome	dbl	0x1.2p-8	0x1.6p-7	0x1.fp-7	0x1.5p-7	NA	0x1.5p-7	0x1.fp-7
+eaf.outcome	dbl	0x1.04p-1	0x1.dp-3	0x1.cp-3	0x1.ep-5	0x1.aap-1	0x1.ep-5	0x1.cp-3
+effect_allele.outcome	chr	G	T	A	T	C	T	A
+other_allele.outcome	chr	A	A	T	<NA>	G	<NA>	T
+pval.outcome	dbl	0x1p-70	0x1p-80	0x1p-75	0x1p-48	0x1p-69	0x1p-48	0x1p-75
+id.outcome	chr	o2	o2	o2	o2	o2	o2	o2
+outcome	chr	out o2	out o2	out o2	out o2	out o2	out o2	out o2
+CALL 3 16
+r$exposure_beta [1x4] 0x1.b8p-5 0x1.7cp-3 0x1.9ep-3 -0x1.cp-4
+r$exposure_beta.rownames s3
+r$exposure_beta.colnames x1 x11 x5 x7
+r$exposure_pval [1x4] 0x1p-72 0x1p-18 0x1p-19 0x1p-14
+r$exposure_pval.rownames s3
+r$exposure_pval.colnames x1 x11 x5 x7
+r$exposure_se [1x4] 0x1.6p-8 0x1.08p-6 0x1.ap-8 0x1.4p-9
+r$exposure_se.rownames s3
+r$exposure_se.colnames x1 x11 x5 x7
+r$outcome_beta -0x1.26p-3
+r$outcome_pval 0x1p-70
+r$outcome_se 0x1.2p-8
+r$expname$id.exposure x11 x1 x7 x5
+r$expname$exposure same same same same
+r$outname$id.outcome o2
+r$outname$outcome out o2
+CASE 45
+E 9 15 0
+SNP	chr	s4	s4	s2	s2	s3	s2	s2	s4	s3	s4	s1	s1	s1	s3	s3
+exposure	chr	t 10	t SNP	t SNP	t 10	t é	t é	t é	t é	t SNP	t é	t é	t SNP	t 10	t SNP	t 10
+id.exposure	chr	10	SNP	SNP	10	é	é	é	é	SNP	é	é	SNP	10	SNP	10
+effect_allele.exposure	chr	C	C	C	C	T	C	C	C	T	C	C	C	C	T	T
+other_allele.exposure	chr	G	G	T	T	A	T	T	G	A	G	T	T	T	A	A
+eaf.exposure	dbl	0x1.c2p-1	0x1.c2p-1	0x1.bp-2	0x1.bp-2	0x1.6cp-2	0x1.bp-2	0x1.bp-2	0x1.c2p-1	0x1.6cp-2	0x1.c2p-1	0x1.9p-3	0x1.9p-3	0x1.9p-3	0x1.6cp-2	0x1.6cp-2
+beta.exposure	dbl	-0x1.34p-4	-0x1.8ep-3	-0x1.6p-4	-0x1.14p-4	0x1.b8p-5	0x1.d2p-3	-0x1.17p-2	0x1.76p-1	0x0p+0	0x1.d8p-3	0x1.1bp-2	-0x1.64p-3	0x1.c6p-3	0x1p-1	-0x1.78p-3
+se.exposure	dbl	0x1.ep-7	0x1.18p-6	0x1.6p-8	0x1.bp-7	0x1.8p-8	0x1.6p-8	0x1.6p-8	0x1.28p-6	0x1p-7	0x1.28p-6	0x1.7p-7	0x1.ap-7	0x1.7p-7	0x1p-7	0x1p-7
+pval.exposure	dbl	0x1p-55	0x1p-22	0x1p-59	0x1p-70	0x1p-51	0x1p-54	0x1p-54	0x1p-42	0x1p-51	0x1p-42	0x1p-63	0x1p-63	0x1p-19	0x1p-51	0x1p-23
+O 9 2 0
+SNP	chr	<NA>	s1
+beta.outcome	dbl	0x1.84p-3	-0x1.a2p-3
+se.outcome	dbl	0x1.7p-7	0x1p-8
+eaf.outcome	dbl	0x1.bp-2	0x1.9p-3
+effect_allele.outcome	chr	C	A
+other_allele.outcome	chr	<NA>	<NA>
+pval.outcome	dbl	0x1p-19	0x1p-27
+id.outcome	int	10	10
+outcome	chr	out 10	out 10
+CALL 1 2
+r WARNING 3 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR Names must be unique.\nx These names are duplicated:\n  * "SNP" at locations 1 and 3.\ni Use argument `names_repair` to specify repair strategy.
+CASE 46
+E 9 3 0
+SNP	chr	s1	s1	s1
+exposure	chr	t 10	t x 1	t dat
+id.exposure	chr	10	x 1	dat
+effect_allele.exposure	chr	I	I	I
+other_allele.exposure	chr	D	D	D
+eaf.exposure	dbl	0x1.1cp-1	0x1.1cp-1	0x1.1cp-1
+beta.exposure	dbl	0x1.4p-5	-0x1.5cp-4	0x1.48p-5
+se.exposure	dbl	0x1.4p-7	0x1.3p-6	0x1.28p-6
+pval.exposure	dbl	0x1p-23	0x1p-78	0x1p-46
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1.6p-4
+se.outcome	dbl	0x1.08p-6
+eaf.outcome	dbl	0x1.1cp-1
+effect_allele.outcome	chr	I
+other_allele.outcome	chr	D
+pval.outcome	dbl	0x1p-77
+id.outcome	chr	o5
+outcome	chr	out o5
+CALL 2 1
+r ERROR $ operator is invalid for atomic vectors
+CASE 47
+E 10 10 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+exposure	chr	t x8	t x8	t x8	t x8	t x8	t x1	t x1	t x1	t x1	t x1
+id.exposure	chr	x8	x8	x8	x8	x8	x1	x1	x1	x1	x1
+effect_allele.exposure	chr	T	T	C	G	C	T	T	C	G	C
+other_allele.exposure	chr	A	G	T	T	T	A	G	T	T	T
+eaf.exposure	dbl	0x1.b8p-2	0x1.9p-2	0x1.8p-2	0x1.14p-2	0x1.8ep-1	0x1.b8p-2	0x1.9p-2	0x1.8p-2	0x1.14p-2	0x1.8ep-1
+beta.exposure	dbl	0x1.4ap-3	-0x1.2p-7	0x1.a2p-3	0x1.02p-2	-0x1.54p-4	-0x1.3p-5	0x1.44p-3	-0x1.24p-2	-0x1.7p-5	-0x1.98p-5
+se.exposure	dbl	0x1.4p-8	0x1p-7	0x1.cp-7	0x1.bp-7	0x1.38p-6	0x1.5p-7	0x1.4p-7	0x1p-9	0x1.2p-8	0x1.8p-8
+pval.exposure	dbl	0x1p-42	0x1p-25	0x1p-22	0x1p-25	0x1p-24	0x1p-74	0x1p+0	0x1p-45	0x1p-30	0x1p-31
+keepsnp	chr	s3	s4	s1	s2	s3	s5	s3	s2	s5	s1
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	0x1.dcp-3
+se.outcome	dbl	0x1.3p-7
+eaf.outcome	dbl	0x1.b8p-2
+effect_allele.outcome	chr	A
+other_allele.outcome	chr	T
+pval.outcome	dbl	0x1p-77
+id.outcome	chr	o3
+outcome	chr	out o3
+CALL 1 16
+r$exposure_beta [1x2] -0x1.3p-5 0x1.4ap-3
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x1 x8
+r$exposure_pval [1x2] 0x1p-74 0x1p-42
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x1 x8
+r$exposure_se [1x2] 0x1.5p-7 0x1.4p-8
+r$exposure_se.rownames s1
+r$exposure_se.colnames x1 x8
+r$outcome_beta -0x1.dcp-3
+r$outcome_pval 0x1p-77
+r$outcome_se 0x1.3p-7
+r$expname$id.exposure x8 x1
+r$expname$exposure t x8 t x1
+r$outname$id.outcome o3
+r$outname$outcome out o3
+CASE 48
+E 9 4 0
+SNP	chr	s1	s1	s1	s1
+exposure	chr	t x5	t x12	t x3	t x1
+id.exposure	chr	x5	x12	x3	x1
+effect_allele.exposure	chr	A	A	A	A
+other_allele.exposure	chr	G	G	G	G
+eaf.exposure	dbl	0x1.4cp-2	0x1.b8p-1	0x1.4cp-2	0x1.58p-2
+beta.exposure	dbl	0x1.5p-5	0x1.acp-3	0x1.e4p-3	-0x1.bp-6
+se.exposure	dbl	0x1.4p-6	0x1.1p-6	0x1.2p-8	0x1.cp-9
+pval.exposure	dbl	0x1p-53	0x1p-68	0x1p-78	0x1p-37
+O 9 2 0
+SNP	chr	s1	q1
+beta.outcome	dbl	0x1.1p-4	0x1.1p-4
+se.outcome	dbl	0x1.cp-9	0x1.cp-9
+eaf.outcome	dbl	0x1.4cp-2	0x1.4cp-2
+effect_allele.outcome	chr	T	T
+other_allele.outcome	chr	C	C
+pval.outcome	dbl	0x1p-19	0x1p-19
+id.outcome	chr	o2	o2
+outcome	chr	out o2	out o2
+CALL 3 16
+r$exposure_beta [1x4] -0x1.bp-6 0x1.acp-3 0x1.e4p-3 0x1.5p-5
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x1 x12 x3 x5
+r$exposure_pval [1x4] 0x1p-37 0x1p-68 0x1p-78 0x1p-53
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x1 x12 x3 x5
+r$exposure_se [1x4] 0x1.cp-9 0x1.1p-6 0x1.2p-8 0x1.4p-6
+r$exposure_se.rownames s1
+r$exposure_se.colnames x1 x12 x3 x5
+r$outcome_beta 0x1.1p-4
+r$outcome_pval 0x1p-19
+r$outcome_se 0x1.cp-9
+r$expname$id.exposure x5 x12 x3 x1
+r$expname$exposure t x5 t x12 t x3 t x1
+r$outname$id.outcome o2
+r$outname$outcome out o2
+CASE 49
+E 9 8 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t x10	t x10	t x10	t x10	t x7	t x7	t x7	t x7
+id.exposure	chr	x10	x10	x10	x10	x7	x7	x7	x7
+effect_allele.exposure	chr	T	T	A	A	T	T	A	A
+other_allele.exposure	chr	C	G	G	C	C	G	G	C
+eaf.exposure	dbl	0x1.fcp-2	0x1.3p-4	0x1.9p-4	0x1.6ap-1	0x1.1ap-1	0x1.dcp-1	0x1.28p-3	0x1.88p-2
+beta.exposure	dbl	-0x1.1ep-2	0x1.18p-4	-0x1.12p-2	NA	-0x1.0bp-2	0x1.dp-4	0x1.28p-4	-0x1.f8p-3
+se.exposure	dbl	NA	0x1.dp-7	0x1.cp-7	0x1.4p-9	0x1.cp-7	0x1.08p-6	0x1.ep-8	0x1.1p-6
+pval.exposure	dbl	0x1p-38	0x1p-73	0x1p-13	0x1p-22	0x1p-5	0x1p-67	0x1p-9	0x1p-48
+O 9 1 0
+SNP	chr	s3
+beta.outcome	dbl	-0x1.28p-5
+se.outcome	dbl	0x1.bp-7
+eaf.outcome	dbl	0x1.e8p-2
+effect_allele.outcome	chr	A
+other_allele.outcome	chr	G
+pval.outcome	dbl	0x1p-12
+id.outcome	int	11
+outcome	chr	out 11
+CALL 1 16
+r$exposure_beta [1x2] -0x1.12p-2 0x1.28p-4
+r$exposure_beta.rownames s3
+r$exposure_beta.colnames x10 x7
+r$exposure_pval [1x2] 0x1p-13 0x1p-9
+r$exposure_pval.rownames s3
+r$exposure_pval.colnames x10 x7
+r$exposure_se [1x2] 0x1.cp-7 0x1.ep-8
+r$exposure_se.rownames s3
+r$exposure_se.colnames x10 x7
+r$outcome_beta -0x1.28p-5
+r$outcome_pval 0x1p-12
+r$outcome_se 0x1.bp-7
+r$expname$id.exposure x10 x7
+r$expname$exposure t x10 t x7
+r$outname$id.outcome 11
+r$outname$outcome out 11
+CASE 50
+E 9 17 0
+SNP	chr	s5	s4	s3	s4	s3	s3	s1	s2	s4	s5	s1	s2	s5	s1	s2	s3	s2
+exposure	chr	t x7	t x7	t x2	t x2	t x5	t x5	t x5	t x2	t x5	t x5	t x7	t x7	t x2	t x2	t x5	t x7	t x7
+id.exposure	chr	x7	x7	x2	x2	x5	x5	x5	x2	x5	x5	x7	x7	x2	x2	x5	x7	x7
+effect_allele.exposure	chr	T	C	A	C	A	A	T	T	C	T	T	T	T	T	T	A	T
+other_allele.exposure	chr	C	G	C	G	C	C	G	G	G	C	G	G	C	G	G	C	G
+eaf.exposure	dbl	0x1.98p-1	0x1.1p-4	0x1.7ap-1	0x1.9p-4	0x1.7ap-1	0x1.7ap-1	0x1.d6p-1	0x1.ecp-1	0x1.9p-4	0x1.a8p-2	0x1.1cp-1	0x1.68p-1	0x1.a8p-2	0x1.d6p-1	0x1.ecp-1	0x1.4p-1	0x1.68p-1
+beta.exposure	dbl	0x1.12p-2	-0x1.8cp-3	-0x1.01p-2	-0x1.f6p-3	0x1.f4p-4	0x1.3e8p-1	-0x1.8cp-4	-0x1.cp-4	-0x1.0cp-2	0x1.e4p-4	-0x1.aap-3	-0x1.26p-3	0x1.6ep-3	-0x1.11p-2	0x1.12p-3	0x1.68p-4	0x1.6dp-2
+se.exposure	dbl	0x1.4p-6	0x1.8p-7	0x1.28p-6	0x1.4p-9	0x1.6p-7	0x1.6p-7	0x1.1p-7	0x1.4p-6	0x1.ep-8	0x1.6p-8	0x1.4p-8	0x1.08p-6	0x1p-9	0x1.4p-9	0x1.1p-7	0x1.2p-6	0x1.08p-6
+pval.exposure	dbl	0x1p-18	NA	NA	0x1p-70	NA	NA	0x1p-6	0x1p-76	0x1p-18	0x1p-54	0x1p-6	0x1p-76	0x1p-80	0x1p-23	0x1p-71	0x1p-9	0x1p-76
+O 10 6 0
+SNP	chr	q2	s3	s5	s4	q1	s2
+beta.outcome	dbl	0x1.7ap-3	0x1.e8p-3	-0x1.98p-4	0x1.9p-5	0x1.7ap-3	0x1.7ap-3
+se.outcome	dbl	0x1.cp-8	0x1.cp-9	0x1.1p-7	0x1.6p-8	0x1.cp-8	0x1.cp-8
+eaf.outcome	dbl	0x1.ecp-1	0x1.0cp-2	0x1.a8p-2	0x1.9p-4	0x1.ecp-1	0x1.ecp-1
+effect_allele.outcome	chr	T	C	T	C	T	T
+other_allele.outcome	chr	G	A	C	G	G	G
+pval.outcome	dbl	0x1p-41	0x1p-5	0x1p-13	0x1p-61	0x1p-41	0x1p-41
+id.outcome	chr	o8	o8	o8	o8	o8	o8
+outcome	chr	out o8	out o8	out o8	out o8	out o8	out o8
+mr_keep.outcome	lgl	TRUE	FALSE	TRUE	FALSE	TRUE	TRUE
+CALL 1 17
+r WARNING 2 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [4x3] 0x1.6ep-3 -0x1.f6p-3 -0x1.01p-2 -0x1.cp-4 0x1.e4p-4 -0x1.0cp-2 0x1.f4p-4 0x1.12p-3 0x1.12p-2 -0x1.8cp-3 0x1.68p-4 -0x1.26p-3
+r$exposure_beta.rownames s5 s4 s3 s2
+r$exposure_beta.colnames x2 x5 x7
+r$exposure_pval [4x3] 0x1p-80 0x1p-70 NA 0x1p-76 0x1p-54 0x1p-18 NA 0x1p-71 0x1p-18 NA 0x1p-9 0x1p-76
+r$exposure_pval.rownames s5 s4 s3 s2
+r$exposure_pval.colnames x2 x5 x7
+r$exposure_se [4x3] 0x1p-9 0x1.4p-9 0x1.28p-6 0x1.4p-6 0x1.6p-8 0x1.ep-8 0x1.6p-7 0x1.1p-7 0x1.4p-6 0x1.8p-7 0x1.2p-6 0x1.08p-6
+r$exposure_se.rownames s5 s4 s3 s2
+r$exposure_se.colnames x2 x5 x7
+r$outcome_beta -0x1.98p-4 0x1.9p-5 -0x1.e8p-3 0x1.7ap-3
+r$outcome_pval 0x1p-13 0x1p-61 0x1p-5 0x1p-41
+r$outcome_se 0x1.1p-7 0x1.6p-8 0x1.cp-9 0x1.cp-8
+r$expname$id.exposure x7 x2 x5
+r$expname$exposure t x7 t x2 t x5
+r$outname$id.outcome o8
+r$outname$outcome out o8
+CASE 51
+E 9 7 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1
+exposure	chr	t x 1	t x 1	t x 1	t 10	t 10	t 10	t é
+id.exposure	chr	x 1	x 1	x 1	10	10	10	é
+effect_allele.exposure	chr	C	C	C	C	C	C	C
+other_allele.exposure	chr	G	T	T	G	T	T	G
+eaf.exposure	dbl	0x1.acp-1	0x1.9ep-1	0x1.0cp-2	0x1.acp-1	0x1.9ep-1	0x1.0cp-2	0x1.acp-1
+beta.exposure	dbl	-0x1.02p-3	-0x1.fep-3	-0x1.26p-3	0x1.cp-8	0x1.98p-4	0x1.f8p-5	-0x1.dp-5
+se.exposure	dbl	0x1.1p-7	0x1.4p-6	0x1.2p-7	0x1.cp-8	0x1.8p-9	0x1.cp-9	0x1.dp-7
+pval.exposure	dbl	0x1p-3	0x1p-55	0x1p-60	0x1p-20	0x1p-13	0x1p-43	0x1p-3
+O 9 5 0
+SNP	chr	q1	s2	s3	<NA>	q2
+beta.outcome	dbl	0x1.dp-3	0x1.a8p-4	-0x1.fep-3	0x1.dp-3	0x1.dp-3
+se.outcome	dbl	0x1.8p-9	0x1.38p-6	0x1p-8	0x1.8p-9	0x1.8p-9
+eaf.outcome	dbl	0x1.5p-3	0x1.9ep-1	0x1.0cp-2	0x1.5p-3	0x1.5p-3
+effect_allele.outcome	chr	C	A	C	C	C
+other_allele.outcome	chr	G	T	T	G	G
+pval.outcome	dbl	0x1p-54	0x1p-79	0x1p-45	0x1p-54	0x1p-54
+id.outcome	chr	o7	o7	o7	o7	o7
+outcome	chr	out o7	out o7	out o7	out o7	out o7
+CALL 3 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 52
+E 9 12 0
+SNP	chr	s2	s2	s1	s1	s1	s1	s2	s2	s2	s1	s2	s1
+exposure	chr	t x 1	t NA	t é	t b	t x 1	t NA	t é	t a	t B	t B	t b	t a
+id.exposure	chr	<NA>	NA	é	b	<NA>	NA	é	a	B	B	b	a
+effect_allele.exposure	chr	T	T	C	C	C	C	T	T	A	C	T	C
+other_allele.exposure	chr	A	A	G	G	G	G	A	A	T	G	A	G
+eaf.exposure	dbl	0x1.650670c81cp-1	0x1.3aed8f75b4p-1	0x1.2a5c28a96p-4	0x1.2a5c28a96p-4	0x1.0ce1bc7468p-2	0x1.2a5c28a96p-4	0x1.3aed8f75b4p-1	0x1.3aed8f75b4p-1	0x1.e4436fca5p-2	0x1.e49c4deda4p-1	0x1.3aed8f75b4p-1	0x1.2a5c28a96p-4
+beta.exposure	dbl	0x1.0f612ae56p-3	0x1.806b32428p-6	0x1.6a43c5d6p-6	0x1.128dc29318p-2	-0x1.41fbc745fp-3	0x1.42d135abap-3	0x1.c5bbcf7b5p-3	0x1.734cc34fep-4	0x1.67e671396p-4	0x1.9c25eb42p-7	0x1.5947c016p-4	-0x1.0caa9303cp-2
+se.exposure	dbl	0x1.b8c7b4cbp-8	0x1.2c0d53bdep-6	0x1.3e63f0acap-6	0x1.c38a1101p-7	0x1.5818b8e74p-7	0x1.b65f33884p-7	0x1.19a2a6dcp-9	0x1.32c28cf04p-6	0x1.e801eb12p-9	0x1.2b3c46814p-7	0x1.66b2ed614p-7	0x1.24d7660c4p-7
+pval.exposure	dbl	0x1.04cb595p-2	0x1.110b4ff6p-1	0x1.8b95975p-2	0x1.717156fap-1	0x1.f586e0acp-1	0x1.3ac4f45cp-1	0x1.4feba15cp-2	0x1.cf0ca398p-2	0x1.a120966p-4	0x1.df2d220cp-1	0x1.23e1987cp-1	0x1.515e78ep-5
+O 9 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	0x1.046c346ccp-2	-0x1.8c9e09e44p-5
+se.outcome	dbl	0x1.d404c4abp-8	0x1.cf0c9fd8p-9
+eaf.outcome	dbl	0x1.2a5c28a96p-4	0x1.3aed8f75b4p-1
+effect_allele.outcome	chr	G	T
+other_allele.outcome	chr	C	A
+pval.outcome	dbl	0x1.c477364p-2	0x1.7063f0fp-4
+id.outcome	chr	o8	o8
+outcome	chr	out o8	out o8
+CALL 0 1
+r ERROR all(action %in% 1:3) is not TRUE
+CASE 53
+E 9 14 0
+SNP	chr	s4	s3	s1	s2	s1	s2	s3	s2	s1	s4	s2	s3	s1	s4
+exposure	chr	t x3	t x4	t x3	t x5	t x5	t x3	t x3	t x10	t x10	t x10	t x4	t x10	t x4	t x5
+id.exposure	chr	x3	x4	x3	x5	x5	x3	x3	x10	x10	x10	x4	x10	x4	x5
+effect_allele.exposure	chr	T	C	C	A	C	A	C	A	C	T	A	C	C	T
+other_allele.exposure	chr	C	A	A	G	A	G	A	G	A	C	G	A	A	C
+eaf.exposure	dbl	0x1.0ep-1	0x1.14p-1	0x1.2p-1	0x1.d8p-2	0x1.2p-1	0x1.d8p-2	0x1.14p-1	0x1.d8p-2	0x1.2p-1	0x1.0ep-1	0x1.d8p-2	0x1.14p-1	0x1.2p-1	0x1.0ep-1
+beta.exposure	dbl	-0x1.98p-5	0x1.12p-2	-0x1p-10	-0x1.04p-2	0x1.3p-4	-0x1.24p-2	-0x1.09p-2	-0x1.2ap-3	-0x1.64p-3	-0x1.3ep-3	0x1.f6p-3	0x1.6cp-4	0x1.86p-3	-0x1.b8p-5
+se.exposure	dbl	0x1p-6	0x1.8p-7	0x1.fp-7	0x1.cp-7	0x1.fp-7	0x1.3p-7	0x1p-7	0x1.fp-7	0x1.4p-8	0x1.38p-6	0x1.6p-7	0x1.8p-8	0x1.4p-6	0x1.ep-8
+pval.exposure	dbl	0x1p-42	0x1p-52	0x1p-77	0x1p-44	0x1p-30	0x1p-67	0x1p-71	0x1p-19	0x1p-16	0x1p-4	0x1p-19	0x1p-37	0x1p-34	0x1p-36
+O 10 4 0
+SNP	chr	<NA>	s2	s3	s4
+beta.outcome	dbl	-0x1.98p-4	-0x1.7p-5	-0x1.d8p-3	-0x1.21p-2
+se.outcome	dbl	0x1.cp-7	0x1.cp-7	0x1p-8	0x1.7p-7
+eaf.outcome	dbl	0x1.cp-2	0x1.14p-1	0x1.d8p-2	0x1.e4p-2
+effect_allele.outcome	chr	T	G	T	G
+other_allele.outcome	chr	G	A	G	A
+pval.outcome	dbl	0x1p-77	0x1p-18	0x1p-59	0x1p-24
+id.outcome	chr	o9	o9	o9	o9
+outcome	chr	out o9	out o9	out o9	out o9
+mr_keep.outcome	lgl	FALSE	TRUE	FALSE	TRUE
+CALL 2 16
+r$exposure_beta [1x4] -0x1.2ap-3 -0x1.24p-2 0x1.f6p-3 -0x1.04p-2
+r$exposure_beta.rownames s2
+r$exposure_beta.colnames x10 x3 x4 x5
+r$exposure_pval [1x4] 0x1p-19 0x1p-67 0x1p-19 0x1p-44
+r$exposure_pval.rownames s2
+r$exposure_pval.colnames x10 x3 x4 x5
+r$exposure_se [1x4] 0x1.fp-7 0x1.3p-7 0x1.6p-7 0x1.cp-7
+r$exposure_se.rownames s2
+r$exposure_se.colnames x10 x3 x4 x5
+r$outcome_beta 0x1.7p-5
+r$outcome_pval 0x1p-18
+r$outcome_se 0x1.cp-7
+r$expname$id.exposure x3 x5 x10 x4
+r$expname$exposure t x3 t x5 t x10 t x4
+r$outname$id.outcome o9
+r$outname$outcome out o9
+CASE 54
+E 9 11 0
+SNP	chr	s1	s2	s1	s2	s1	s2	s1	s2	s1	s2	s2
+exposure	chr	t 5	t 5	t 11	t 11	t 9	t 9	t -2	t -2	t 11	t -2	t 5
+id.exposure	int	5	5	11	11	9	9	-2	-2	11	-2	5
+effect_allele.exposure	chr	G	A	G	A	G	A	G	A	G	A	A
+other_allele.exposure	chr	A	G	A	G	A	G	A	G	A	G	G
+eaf.exposure	dbl	0x1.04p-1	0x1.ep-3	0x1.04p-1	0x1.ep-3	0x1.04p-1	0x1.ep-3	0x1.dp-1	0x1.d6p-1	0x1.04p-1	0x1.d6p-1	0x1.ep-3
+beta.exposure	dbl	0x1.fap-3	0x1.dcp-3	-0x1.6ep-3	-0x1.4p-5	0x1.c8p-5	0x1.9p-4	-0x1.e8p-3	-0x1.f2p-3	0x1.49p-2	0x1.07p-2	0x1.77p-1
+se.exposure	dbl	0x1.1p-7	0x1.4p-8	0x1.7p-7	0x1.4p-6	0x1.bp-7	0x1.cp-7	0x1.08p-6	0x1.28p-6	0x1.7p-7	0x1.28p-6	0x1.4p-8
+pval.exposure	dbl	0x1p-29	0x1p-75	0x1p-2	0x1p-47	0x1p-69	0x1p-63	0x1p-77	0x1p-5	0x1p-2	0x1p-5	0x1p-75
+O 9 3 0
+SNP	chr	s1	s1	s2
+beta.outcome	dbl	-0x1.f8p-4	-0x1.9p-3	-0x1.78p-4
+se.outcome	dbl	0x1.8p-7	0x1.9p-7	0x1.8p-7
+eaf.outcome	dbl	0x1.f8p-2	0x1.04p-1	0x1.ep-3
+effect_allele.outcome	chr	A	C	A
+other_allele.outcome	chr	G	T	G
+pval.outcome	dbl	0x1p-63	0x1p-29	0x1p-52
+id.outcome	int	22	8	8
+outcome	chr	out 22	out 8	out 8
+CALL 2 17
+r WARNING 3 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [2x4] -0x1.e8p-3 -0x1.f2p-3 0x1.fap-3 0x1.dcp-3 0x1.c8p-5 0x1.9p-4 -0x1.6ep-3 -0x1.4p-5
+r$exposure_beta.rownames s1 s2
+r$exposure_beta.colnames -2 5 9 11
+r$exposure_pval [2x4] 0x1p-77 0x1p-5 0x1p-29 0x1p-75 0x1p-69 0x1p-63 0x1p-2 0x1p-47
+r$exposure_pval.rownames s1 s2
+r$exposure_pval.colnames -2 5 9 11
+r$exposure_se [2x4] 0x1.08p-6 0x1.28p-6 0x1.1p-7 0x1.4p-8 0x1.bp-7 0x1.cp-7 0x1.7p-7 0x1.4p-6
+r$exposure_se.rownames s1 s2
+r$exposure_se.colnames -2 5 9 11
+r$outcome_beta -0x1.9p-3 -0x1.78p-4
+r$outcome_pval 0x1p-29 0x1p-52
+r$outcome_se 0x1.9p-7 0x1.8p-7
+r$expname$id.exposure 5 11 9 -2
+r$expname$exposure t 5 t 11 t 9 t -2
+r$outname$id.outcome 22 8
+r$outname$outcome out 22 out 8
+CASE 55
+E 10 3 0
+SNP	chr	s1	s1	s1
+exposure	chr	t 0	t 10	t 17
+id.exposure	int	0	10	17
+effect_allele.exposure	chr	A	A	A
+other_allele.exposure	chr	C	C	C
+eaf.exposure	dbl	0x1.6ep-1	0x1.6ep-1	0x1.6ep-1
+beta.exposure	dbl	-0x1.ep-6	-0x1.4p-7	0x1.4p-4
+se.exposure	dbl	0x1p-9	0x1p-8	0x1.ap-7
+pval.exposure	dbl	0x1p-52	0x1p-10	0x1p-73
+mr_keep.exposure	lgl	TRUE	FALSE	TRUE
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 1 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 56
+E 9 3 0
+SNP	chr	s1	s1	s1
+exposure	chr	t 6	t 1000	t 1000
+id.exposure	int	6	1000	1000
+effect_allele.exposure	chr	A	A	A
+other_allele.exposure	chr	C	C	C
+eaf.exposure	dbl	0x1.0cp-2	0x1.0cp-2	0x1.0cp-2
+beta.exposure	dbl	-0x1.dp-5	0x1.16p-2	0x1.8bp-1
+se.exposure	dbl	0x1.4p-8	0x1.1p-7	0x1.1p-7
+pval.exposure	dbl	0x1p-42	0x1p-43	0x1p-43
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 3 2
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 57
+E 9 0 0
+SNP	chr
+exposure	chr
+id.exposure	chr
+effect_allele.exposure	chr
+other_allele.exposure	chr
+eaf.exposure	dbl
+beta.exposure	dbl
+se.exposure	dbl
+pval.exposure	dbl
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	0x1.e8p-5
+se.outcome	dbl	0x1.ap-7
+eaf.outcome	dbl	0x1.84p-2
+effect_allele.outcome	chr	A
+other_allele.outcome	chr	T
+pval.outcome	dbl	0x1p-54
+id.outcome	chr	o3
+outcome	chr	out o3
+CALL 1 1
+r ERROR nexp > 1 is not TRUE
+CASE 58
+E 10 12 0
+SNP	chr	s1	s2	s3	s4	s5	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t x4	t x4	t x4	t x4	t x4	t x5	t x5	t x5	t x8	t x8	t x8	t x8
+id.exposure	chr	x4	x4	x4	x4	x4	x5	x5	x5	x8	x8	x8	x8
+effect_allele.exposure	chr	G	A	G	G	T	A	G	G	G	A	G	G
+other_allele.exposure	chr	C	T	C	C	G	T	C	C	C	T	C	C
+eaf.exposure	dbl	0x1.e8p-1	0x1.8p-4	0x1.e8p-2	0x1.ep-5	NA	0x1.a8p-2	0x1.2p-2	0x1.fp-2	0x1.dp-1	0x1.f8p-3	0x1.84p-1	0x1.12p-1
+beta.exposure	dbl	0x1.01p-2	-0x1.66p-3	-0x1.2cp-2	0x1p-2	-0x1.8p-7	0x1.1p-5	0x1.14p-2	0x1.ccp-4	0x1.fp-5	-0x1.ap-6	-0x1.6cp-4	0x1p-9
+se.exposure	dbl	0x1.ap-8	0x1.3p-7	0x1.28p-6	0x1.38p-6	0x1.cp-9	0x1.ap-8	0x1p-9	0x1.cp-7	0x1.7p-7	0x1.7p-7	0x1.28p-6	0x1.08p-6
+pval.exposure	dbl	0x1p-80	0x1p-69	0x1p-42	0x1p-48	0x1p-65	0x1p-21	0x1p-44	NA	NA	0x1p-33	0x1p-4	0x1p-58
+mr_keep.exposure	lgl	TRUE	FALSE	TRUE	FALSE	TRUE	FALSE	FALSE	TRUE	TRUE	TRUE	TRUE	TRUE
+O 9 8 0
+SNP	chr	s1	s3	s4	q1	q2	s1	s2	s5
+beta.outcome	dbl	-0x1.68p-5	-0x1.9p-4	0x1.04p-4	-0x1.68p-5	-0x1.68p-5	0x1.9ep-3	0x1.42p-3	-0x1.cap-3
+se.outcome	dbl	0x1p-7	0x1.4p-7	0x1.2p-6	0x1p-7	0x1p-7	0x1.ep-7	0x1.2p-7	0x1.1p-7
+eaf.outcome	dbl	0x1.f4p-2	0x1.2cp-1	0x1.fcp-2	0x1.f4p-2	0x1.f4p-2	0x1.06p-1	0x1.2cp-1	0x1.ep-2
+effect_allele.outcome	chr	A	G	G	A	A	G	T	G
+other_allele.outcome	chr	C	C	C	C	C	C	A	G
+pval.outcome	dbl	0x1p-47	0x1p-44	0x1p-79	0x1p-47	0x1p-47	0x1p-10	0x1p-19	0x1p-48
+id.outcome	chr	o9	o9	o9	o9	o9	o6	o6	o6
+outcome	chr	out o9	out o9	out o9	out o9	out o9	out o6	out o6	out o6
+CALL 1 16
+r$exposure_beta [3x3] -0x1.66p-3 -0x1.2cp-2 0x1p-2 0x1.1p-5 0x1.14p-2 0x1.ccp-4 -0x1.ap-6 -0x1.6cp-4 0x1p-9
+r$exposure_beta.rownames s2 s3 s4
+r$exposure_beta.colnames x4 x5 x8
+r$exposure_pval [3x3] 0x1p-69 0x1p-42 0x1p-48 0x1p-21 0x1p-44 NA 0x1p-33 0x1p-4 0x1p-58
+r$exposure_pval.rownames s2 s3 s4
+r$exposure_pval.colnames x4 x5 x8
+r$exposure_se [3x3] 0x1.3p-7 0x1.28p-6 0x1.38p-6 0x1.ap-8 0x1p-9 0x1.cp-7 0x1.7p-7 0x1.28p-6 0x1.08p-6
+r$exposure_se.rownames s2 s3 s4
+r$exposure_se.colnames x4 x5 x8
+r$outcome_beta -0x1.42p-3 -0x1.9p-4 0x1.04p-4
+r$outcome_pval 0x1p-19 0x1p-44 0x1p-79
+r$outcome_se 0x1.2p-7 0x1.4p-7 0x1.2p-6
+r$expname$id.exposure x4 x5 x8
+r$expname$exposure t x4 t x5 t x8
+r$outname$id.outcome o9 o6
+r$outname$outcome out o9 out o6
+CASE 59
+E 9 7 0
+SNP	chr	s1	s2	s4	s1	s2	s3	s4
+exposure	chr	t 6	t 6	t 6	t 4	t 4	t 4	t 4
+id.exposure	int	6	6	6	4	4	4	4
+effect_allele.exposure	chr	C	A	T	C	A	G	T
+other_allele.exposure	chr	T	C	G	T	C	A	G
+eaf.exposure	dbl	0x1.5ep-1	0x1.ep-5	0x1.e8p-3	0x1.5ep-1	0x1.ep-5	0x1.1p-3	0x1.e8p-3
+beta.exposure	dbl	-0x1.18p-4	0x1.f6p-3	0x1.dcp-3	-0x1.ep-5	0x1.84p-4	0x1.ep-7	0x1.4ep-3
+se.exposure	dbl	0x1.6p-7	0x1.1p-6	0x1.ep-7	0x1.cp-7	0x1.2p-7	0x1p-8	0x1.6p-7
+pval.exposure	dbl	0x1p-77	0x1p-30	0x1p-50	0x1p-25	0x1p-36	0x1p-28	0x1p+0
+O 9 2 0
+SNP	chr	s1	q1
+beta.outcome	dbl	0x1.2p-5	0x1.2p-5
+se.outcome	dbl	0x1.8p-8	NA
+eaf.outcome	dbl	0x1.44p-2	0x1.44p-2
+effect_allele.outcome	chr	A	A
+other_allele.outcome	chr	G	G
+pval.outcome	dbl	0x1p-47	0x1p-47
+id.outcome	chr	o8	o8
+outcome	chr	out o8	out o8
+CALL 3 16
+r$exposure_beta [1x2] -0x1.ep-5 -0x1.18p-4
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames 4 6
+r$exposure_pval [1x2] 0x1p-25 0x1p-77
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames 4 6
+r$exposure_se [1x2] 0x1.cp-7 0x1.6p-7
+r$exposure_se.rownames s1
+r$exposure_se.colnames 4 6
+r$outcome_beta -0x1.2p-5
+r$outcome_pval 0x1p-47
+r$outcome_se 0x1.8p-8
+r$expname$id.exposure 6 4
+r$expname$exposure t 6 t 4
+r$outname$id.outcome o8
+r$outname$outcome out o8
+CASE 60
+E 10 8 0
+SNP	chr	s4	s2	s3	s4	s1	s3	s2	s1
+exposure	chr	t 11	t 11	t 11	t 17	t 11	t 17	t 17	t 17
+id.exposure	int	11	11	11	17	11	17	17	17
+effect_allele.exposure	chr	C	A	C	C	G	C	A	G
+other_allele.exposure	chr	G	T	G	G	T	G	T	T
+eaf.exposure	dbl	0x1.88p-2	0x1.4p-1	0x1.b6p-1	0x1.bp-2	0x1.48p-3	0x1.a4p-2	0x1.1ap-1	0x1.f8p-2
+beta.exposure	dbl	-0x1p-7	-0x1.64p-3	-0x1.2ap-2	0x1.08p-3	0x1.5p-6	-0x1.b4p-4	0x1.dp-3	0x1.4cp-3
+se.exposure	dbl	0x1p-7	0x1.ep-8	0x1p-6	0x1.ap-8	0x1.4p-9	0x1.5p-7	0x1.28p-6	0x1p-6
+pval.exposure	dbl	0x1p-79	0x1p-35	0x1p-45	0x1p-39	0x1p-54	0x1p-17	0x1p-36	0x1p-26
+keepsnp	chr	s2	s3	s2	<NA>	<NA>	<NA>	s2	s3
+O 9 4 0
+SNP	chr	s1	s2	s3	s4
+beta.outcome	dbl	-0x1.68p-3	0x1.04p-4	-0x1.ap-6	0x1.66p-3
+se.outcome	dbl	0x1.dp-7	0x1.cp-9	0x1.9p-7	0x1.ep-7
+eaf.outcome	dbl	0x1.04p-1	0x1.ccp-2	0x1.a4p-2	0x1.bp-2
+effect_allele.outcome	chr	A	T	C	T
+other_allele.outcome	chr	C	A	G	G
+pval.outcome	dbl	0x1p-72	0x1p-76	0x1p-4	0x1p-35
+id.outcome	int	10	10	10	10
+outcome	chr	out 10	out 10	out 10	out 10
+CALL 2 16
+r$exposure_beta [1x2] -0x1.2ap-2 -0x1.b4p-4
+r$exposure_beta.rownames s3
+r$exposure_beta.colnames 11 17
+r$exposure_pval [1x2] 0x1p-45 0x1p-17
+r$exposure_pval.rownames s3
+r$exposure_pval.colnames 11 17
+r$exposure_se [1x2] 0x1p-6 0x1.5p-7
+r$exposure_se.rownames s3
+r$exposure_se.colnames 11 17
+r$outcome_beta 0x1.ap-6
+r$outcome_pval 0x1p-4
+r$outcome_se 0x1.9p-7
+r$expname$id.exposure 11 17
+r$expname$exposure t 11 t 17
+r$outname$id.outcome 10
+r$outname$outcome out 10
+CASE 61
+E 9 2 0
+SNP	chr	s1	s1
+exposure	chr	t x4	t x6
+id.exposure	chr	<NA>	<NA>
+effect_allele.exposure	chr	A	A
+other_allele.exposure	chr	ATT	ATT
+eaf.exposure	dbl	NA	NA
+beta.exposure	dbl	-0x1.22p-2	-0x1.a8p-3
+se.exposure	dbl	0x1.3p-6	0x1.ap-8
+pval.exposure	dbl	0x1p-6	0x1p-63
+O 9 2 0
+SNP	chr	s1	q1
+beta.outcome	dbl	0x1.09p-2	0x1.09p-2
+se.outcome	dbl	0x1.ep-7	0x1.ep-7
+eaf.outcome	dbl	NA	NA
+effect_allele.outcome	chr	ATT	ATT
+other_allele.outcome	chr	A	A
+pval.outcome	dbl	0x1p-25	0x1p-25
+id.outcome	int	16	16
+outcome	chr	out 16	out 16
+CALL 2 2
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR nexp > 1 is not TRUE
+CASE 62
+E 9 8 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t x4	t x4	t x4	t x4	t x7	t x7	t x7	t x7
+id.exposure	chr	x4	x4	x4	x4	x7	x7	x7	x7
+effect_allele.exposure	chr	A	G	T	T	A	G	T	T
+other_allele.exposure	chr	T	C	A	A	T	C	A	A
+eaf.exposure	dbl	0x1.74p-1	0x1.96p-1	NA	0x1.58p-1	0x1.88p-3	NA	0x1.fcp-1	0x1.9ep-1
+beta.exposure	dbl	0x1.36p-3	-0x1.f8p-5	0x1.78p-5	0x1.a8p-4	0x1.8p-9	0x1.7ep-3	-0x1.ap-6	-0x1.8p-6
+se.exposure	dbl	0x1.4p-6	0x1.2p-6	0x1.cp-9	0x1.ap-8	0x1.cp-9	0x1p-9	0x1.8p-9	0x1.2p-6
+pval.exposure	dbl	0x1p-41	0x1p-35	0x1p-18	0x1p-52	0x1p-2	0x1p-71	0x1p-10	0x1p-19
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 4 1
+r ERROR all(action %in% 1:3) is not TRUE
+CASE 63
+E 9 6 0
+SNP	chr	s1	s2	s3	s1	s2	s3
+exposure	chr	same	same	same	same	same	same
+id.exposure	chr	x7	x7	x7	x4	x4	x4
+effect_allele.exposure	chr	C	A	A	C	A	A
+other_allele.exposure	chr	G	T	T	G	T	T
+eaf.exposure	dbl	0x1.9cp-1	0x1.b4p-2	0x1.72p-1	0x1.8p-4	0x1.ecp-2	0x1.f2p-1
+beta.exposure	dbl	-0x1.c2p-3	0x1.bep-3	0x1.04p-4	-0x1.24p-2	-0x1p-3	0x1.01p-2
+se.exposure	dbl	0x1.4p-8	0x1.18p-6	0x1.2p-7	0x1.4p-6	0x1.ap-7	0x1.ep-8
+pval.exposure	dbl	0x1p-52	0x1p-76	0x1p-16	0x1p-49	0x1p-6	0x1p-31
+O 9 3 0
+SNP	chr	s1	s2	s3
+beta.outcome	dbl	-0x1.c4p-4	-0x1.1cp-3	-0x1.ap-3
+se.outcome	dbl	NA	NA	NA
+eaf.outcome	dbl	0x1.8p-4	0x1.0ap-1	0x1.f2p-1
+effect_allele.outcome	chr	G	T	A
+other_allele.outcome	chr	C	A	T
+pval.outcome	dbl	0x1p-10	0x1p-21	0x1p-45
+id.outcome	chr	o2	o2	o2
+outcome	chr	out o2	out o2	out o2
+CALL 2 1
+r ERROR None of the 3 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 64
+E 10 3 0
+SNP	chr	s1	s2	s3
+exposure	chr	t TRUE	t TRUE	t TRUE
+id.exposure	lgl	TRUE	TRUE	TRUE
+effect_allele.exposure	chr	T	G	C
+other_allele.exposure	chr	A	C	G
+eaf.exposure	dbl	0x1.98p-1	0x1.48p-1	0x1.ccp-1
+beta.exposure	dbl	-0x1.6p-6	0x1.08p-4	0x1.bp-4
+se.exposure	dbl	0x1.5p-7	0x1.38p-6	0x1.2p-8
+pval.exposure	dbl	0x1p-41	0x1p-33	0x1p-34
+mr_keep.exposure	lgl	NA	TRUE	TRUE
+O 9 8 0
+SNP	chr	s2	s3	s1	s2	s1	s2	s3	s1
+beta.outcome	dbl	0x1.bp-5	0x1.78p-4	-0x1.4cp-4	-0x1.e8p-4	0x1.fp-4	-0x1.02p-3	0x1.2cp-2	0x1.adp-2
+se.outcome	dbl	0x1.08p-6	0x1.1p-7	0x1.8p-7	0x1.ep-8	0x1.ep-8	0x1.1p-7	0x1.1p-6	0x1.8p-7
+eaf.outcome	dbl	0x1.2ep-1	0x1.98p-2	0x1.74p-2	0x1.2ep-1	0x1.74p-2	0x1.a4p-2	0x1.98p-2	0x1.74p-2
+effect_allele.outcome	chr	C	G	G	C	C	G	G	G
+other_allele.outcome	chr	G	<NA>	A	G	A	<NA>	<NA>	A
+pval.outcome	dbl	0x1p+0	0x1p-43	0x1p-29	0x1p-79	0x1p-74	0x1p-44	0x1p-53	0x1p-29
+id.outcome	int	15	15	21	21	9	9	9	21
+outcome	chr	out 15	out 15	out 21	out 21	out 9	out 9	out 9	out 21
+CALL 1 1
+r ERROR nexp > 1 is not TRUE
+CASE 65
+E 10 7 0
+SNP	chr	s1	s2	s4	s1	s2	s3	s4
+exposure	chr	t x5	t x5	t x5	t x4	t x4	t x4	t x5
+id.exposure	chr	x5	x5	x5	x4	x4	x4	x5
+effect_allele.exposure	chr	I	C	T	I	C	T	T
+other_allele.exposure	chr	D	A	C	D	A	C	C
+eaf.exposure	dbl	0x1.0cp-1	0x1.a4p-2	0x1.22p-1	0x1.6cp-2	0x1p-7	0x1.5p-1	0x1.22p-1
+beta.exposure	dbl	-0x1.6cp-4	0x1.cp-7	0x1.32p-3	-0x1.7p-6	-0x1.b6p-3	-0x1.e6p-3	0x1.4c8p-1
+se.exposure	dbl	0x1.2p-6	0x1p-9	0x1.2p-7	0x1.dp-7	0x1.6p-7	0x1.2p-7	0x1.2p-7
+pval.exposure	dbl	0x1p-17	0x1p-73	0x1p-55	0x1p-27	0x1p-57	0x1p-21	0x1p-55
+keepsnp	chr	s1	s2	s1	s1	s3	<NA>	s1
+O 9 4 0
+SNP	chr	s1	s4	s2	s3
+beta.outcome	dbl	0x1p-7	-0x1.c4p-4	-0x1.dp-5	-0x1.5p-5
+se.outcome	dbl	0x1.4p-8	0x1.5p-7	0x1.9p-7	0x1.ep-8
+eaf.outcome	dbl	0x1.0cp-1	0x1.22p-1	0x1.a4p-2	0x1.d4p-2
+effect_allele.outcome	chr	I	A	G	G
+other_allele.outcome	chr	D	G	T	A
+pval.outcome	dbl	0x1p-5	0x1p-72	0x1p-38	0x1p-66
+id.outcome	chr	o1	o1	o1	o1
+outcome	chr	out o1	out o1	out o1	out o1
+CALL 2 17
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [2x2] -0x1.7p-6 -0x1.b6p-3 -0x1.6cp-4 0x1.cp-7
+r$exposure_beta.rownames s1 s2
+r$exposure_beta.colnames x4 x5
+r$exposure_pval [2x2] 0x1p-27 0x1p-57 0x1p-17 0x1p-73
+r$exposure_pval.rownames s1 s2
+r$exposure_pval.colnames x4 x5
+r$exposure_se [2x2] 0x1.dp-7 0x1.6p-7 0x1.2p-6 0x1p-9
+r$exposure_se.rownames s1 s2
+r$exposure_se.colnames x4 x5
+r$outcome_beta 0x1p-7 -0x1.dp-5
+r$outcome_pval 0x1p-5 0x1p-38
+r$outcome_se 0x1.4p-8 0x1.9p-7
+r$expname$id.exposure x5 x4
+r$expname$exposure t x5 t x4
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 66
+E 9 17 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s4	s1	s2	s3	s4	s1	s3	s1	s2	s3	s4
+exposure	chr	t x12	t x12	t x12	t x10	t x10	t x10	t x10	t x1	t x1	t x1	t x1	t x6	t x6	t x8	t x8	t x8	t x8
+id.exposure	chr	x12	x12	x12	x10	x10	x10	x10	x1	x1	x1	x1	x6	x6	x8	x8	x8	x8
+effect_allele.exposure	chr	T	A	C	T	A	C	G	T	A	C	G	T	C	A	C	G	G
+other_allele.exposure	chr	A	C	G	A	C	G	A	A	C	G	A	A	G	T	A	C	A
+eaf.exposure	dbl	0x1.8p-4	0x1.4p-3	0x1.64p-1	0x1.4p-4	0x1.44p-2	NA	0x1.9p-2	0x1.b4p-1	NA	0x1.e8p-3	NA	0x1.14p-1	0x1.12p-1	0x1.14p-1	0x1.68p-3	0x1.12p-1	0x1.8p-4
+beta.exposure	dbl	-0x1p-8	-0x1.7p-5	0x1.8p-7	-0x1.5cp-3	0x1.4ep-3	-0x1.c4p-4	0x1.78p-4	-0x1.a2p-3	-0x1.ep-5	0x1.fp-6	0x1.28p-4	0x1.fap-3	-0x1.fcp-4	-0x1.14p-4	0x1.02p-2	-0x1.4p-5	0x1p-2
+se.exposure	dbl	0x1.cp-9	0x1.6p-7	0x1.cp-9	0x1.4p-8	0x1.1p-7	0x1.ap-7	0x1.4p-7	0x1.18p-6	0x1.ep-7	0x1.1p-7	0x1.9p-7	0x1.2p-7	0x1.9p-7	0x1.1p-6	0x1.fp-7	0x1.1p-7	0x1.28p-6
+pval.exposure	dbl	0x1p-46	0x1p-52	0x1p+0	0x1p-50	0x1p-47	0x1p-46	0x1p-49	0x1p-18	0x1p-72	0x1p-34	0x1p-58	0x1p-54	0x1p-61	0x1p-38	0x1p-19	0x1p-29	0x1p-43
+O 8 4 0
+SNP	chr	s1	s2	s3	s4
+beta.outcome	dbl	-0x1.3p-6	0x1.28p-2	0x1.acp-3	-0x1.7ap-3
+se.outcome	dbl	0x1.3p-7	0x1.2p-7	0x1.6p-8	0x1.4p-9
+eaf.outcome	dbl	0x1.14p-1	0x1.a6p-1	0x1.12p-1	0x1.8p-4
+effect_allele.outcome	chr	A	C	G	G
+pval.outcome	dbl	0x1p-1	0x1p-74	0x1p-46	0x1p-75
+id.outcome	chr	o9	o9	o9	o9
+outcome	chr	out o9	out o9	out o9	out o9
+CALL 3 1
+r ERROR The following required columns are missing from outcome: other_allele.outcome
+CASE 67
+E 8 13 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s4	s5	s2
+exposure	chr	t b	t b	t b	t b	t b	t SNP	t SNP	t SNP	t SNP	t SNP	t SNP	t SNP	t SNP
+id.exposure	chr	b	b	b	b	b	SNP	SNP	SNP	SNP	SNP	SNP	SNP	SNP
+effect_allele.exposure	chr	A	G	C	G	C	A	G	C	G	C	G	C	G
+other_allele.exposure	chr	G	A	T	C	T	G	A	T	C	T	C	T	A
+eaf.exposure	dbl	0x1.7p-2	0x1.ep-3	0x1.4cp-1	0x1.ap-3	0x1.2cp-2	0x1.dp-4	0x1.8p-1	0x1.d4p-2	0x1.72p-1	0x1.9cp-2	0x1.72p-1	0x1.9cp-2	0x1.8p-1
+beta.exposure	dbl	0x1.cp-8	-0x1.74p-3	0x1.3cp-3	0x1.74p-4	-0x1.8p-8	0x1.6p-5	0x1.32p-3	0x1.a4p-4	0x1.1ep-3	-0x1.a8p-5	0x1.478p-1	0x1.cbp-2	0x1.4c8p-1
+pval.exposure	dbl	0x1p-61	0x1p-52	0x1p+0	0x1p-47	0x1p-7	0x1p-42	0x1p-58	0x1p-68	0x1p-23	0x1p-35	0x1p-23	0x1p-35	0x1p-58
+O 9 10 0
+SNP	chr	<NA>	s1	s2	s2	<NA>	s5	s4	<NA>	s4	s1
+beta.outcome	dbl	-0x1.3p-5	-0x1.ap-3	-0x1.6cp-4	0x1.76p-3	-0x1.6p-5	0x1.36p-3	0x1.ccp-3	-0x1.12p-2	-0x1.2ap-3	0x1.cap-3
+se.outcome	dbl	0x1.2p-7	0x1.ep-8	0x1.1p-7	0x1.fp-7	0x1.4p-9	0x1.8p-7	0x1.2p-7	0x1.9p-7	0x1.5p-7	0x1.5p-7
+eaf.outcome	dbl	0x1.d8p-3	0x1.fap-1	0x1.ap-5	0x1.ap-5	0x1.8ap-1	0x1.36p-1	0x1.ep-5	0x1.36p-1	0x1.ep-5	0x1.fap-1
+effect_allele.outcome	chr	G	G	G	G	A	C	G	C	C	G
+other_allele.outcome	chr	A	A	A	A	G	T	C	T	G	A
+pval.outcome	dbl	0x1p-59	0x1p-13	0x1p-11	0x1p-27	0x1p-5	0x1p-44	0x1p-20	0x1p-65	0x1p-70	0x1p-58
+id.outcome	chr	o5	o5	o5	o7	o7	o5	o5	o7	o7	o7
+outcome	chr	out o5	out o5	out o5	out o7	out o7	out o5	out o5	out o7	out o7	out o7
+CALL 4 1
+r ERROR all(c("SNP", "id.exposure", "exposure", "effect_allele.exposure",  .... is not TRUE
+CASE 68
+E 9 6 0
+SNP	chr	s2	s2	s1	s1	s1	s2
+exposure	chr	t x7	t x1	t x5	t x7	t x1	t x5
+id.exposure	chr	x7	x1	x5	x7	x1	x5
+effect_allele.exposure	chr	A	A	A	A	A	A
+other_allele.exposure	chr	C	C	T	T	T	C
+eaf.exposure	dbl	0x1.fp-2	0x1.34p-1	0x1.2p-3	0x1.64p-2	0x1.1cp-1	0x1.cp-1
+beta.exposure	dbl	-0x1.2p-7	-0x1.0cp-4	0x1.f4p-4	0x1.13p-2	0x1.94p-3	-0x1.08p-2
+se.exposure	dbl	0x1.ep-8	0x1.ap-7	0x1.cp-8	0x1p-6	0x1.8p-8	0x1.ep-7
+pval.exposure	dbl	0x1p-62	0x1p-70	0x1p-10	0x1p-9	0x1p-79	0x1p-56
+O 10 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	0x1.fcp-4	0x1.2ap-2
+se.outcome	dbl	0x1.08p-6	0x1.38p-6
+eaf.outcome	dbl	0x1.c8p-2	0x1.34p-1
+effect_allele.outcome	chr	T	A
+other_allele.outcome	chr	A	C
+pval.outcome	dbl	0x1p-67	0x1p-30
+id.outcome	chr	o1	o1
+outcome	chr	out o1	out o1
+mr_keep.outcome	lgl	TRUE	FALSE
+CALL 2 16
+r$exposure_beta [1x3] -0x1.0cp-4 -0x1.08p-2 -0x1.2p-7
+r$exposure_beta.rownames s2
+r$exposure_beta.colnames x1 x5 x7
+r$exposure_pval [1x3] 0x1p-70 0x1p-56 0x1p-62
+r$exposure_pval.rownames s2
+r$exposure_pval.colnames x1 x5 x7
+r$exposure_se [1x3] 0x1.ap-7 0x1.ep-7 0x1.ep-8
+r$exposure_se.rownames s2
+r$exposure_se.colnames x1 x5 x7
+r$outcome_beta 0x1.2ap-2
+r$outcome_pval 0x1p-30
+r$outcome_se 0x1.38p-6
+r$expname$id.exposure x7 x1 x5
+r$expname$exposure t x7 t x1 t x5
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 69
+E 9 15 0
+SNP	chr	a b	rs2	RS1	a b	rs2	RS1	a b	rs2	RS1	a b	rs2	RS1	a b	rs2	RS1
+exposure	chr	t x3	t x3	t x3	t x10	t x10	t x10	t x8	t x8	t x8	t x12	t x12	t x12	t x6	t x6	t x6
+id.exposure	chr	x3	x3	x3	x10	x10	x10	x8	x8	x8	x12	x12	x12	x6	x6	x6
+effect_allele.exposure	chr	T	T	C	T	T	C	T	T	C	G	A	A	T	T	C
+other_allele.exposure	chr	G	A	A	G	A	A	G	A	A	T	T	C	G	A	A
+eaf.exposure	dbl	0x1.c8p-2	0x1.ccp-2	NA	0x1.c8p-2	0x1.ccp-2	0x1.74p-2	0x1.c8p-2	0x1.ccp-2	0x1.74p-2	0x1.c8p-2	0x1.ccp-2	0x1.74p-2	0x1.c8p-2	0x1.ccp-2	0x1.74p-2
+beta.exposure	dbl	-0x1.bp-5	0x1.5p-3	0x1.04p-4	-0x1.acp-4	0x1.ep-5	0x1.36p-3	-0x1.7ap-3	0x1.4p-3	-0x1.46p-3	0x1.48p-5	-0x1.84p-4	-0x1.fp-5	-0x1.f8p-5	0x1.b8p-4	0x1.03p-2
+se.exposure	dbl	0x1.8p-7	0x1.3p-7	0x1.3p-6	0x1.18p-6	0x1.6p-8	0x1.5p-7	0x1p-9	0x1.4p-9	0x1.5p-7	0x1p-8	0x1.2p-7	0x1.5p-7	0x1.6p-7	0x1.2p-8	0x1.2p-6
+pval.exposure	dbl	0x1p-36	0x1p-33	0x1p-20	0x1p-44	0x1p-74	0x1p-3	0x1p-21	0x1p-6	0x1p-51	0x1p-78	0x1p-6	0x1p-73	0x1p-49	0x1p-15	0x1p-7
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 3 1
+r ERROR None of the 3 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 70
+E 9 10 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+exposure	chr	t x8	t x8	t x8	t x8	t x8	t x3	t x3	t x3	t x3	t x3
+id.exposure	chr	x8	x8	x8	x8	x8	x3	x3	x3	x3	x3
+effect_allele.exposure	chr	T	C	T	G	T	T	C	T	G	T
+other_allele.exposure	chr	A	T	C	<NA>	C	A	T	C	<NA>	C
+eaf.exposure	dbl	0x1.98p-1	0x1.c2p-1	0x1.f8p-3	0x1.18p-2	0x1.d4p-1	0x1p-4	0x1.dap-1	0x1.16p-1	0x1.9p-4	0x1.aep-1
+beta.exposure	dbl	-0x1.78p-4	0x1.b4p-4	0x1.6p-5	-0x1.ep-5	-0x1.4p-8	-0x1.21p-2	-0x1.a8p-5	0x1.2ep-3	-0x1p-3	0x1.98p-4
+se.exposure	dbl	0x1.08p-6	0x1.9p-7	0x1p-8	0x1.bp-7	0x1.4p-7	0x1.ap-8	0x1.38p-6	0x1.8p-9	0x1.3p-6	0x1.1p-7
+pval.exposure	dbl	0x1p-78	0x1p-17	0x1p-22	0x1p-37	0x1p-49	0x1p-7	0x1p-21	0x1p-20	0x1p-69	0x1p-52
+O 9 2 0
+SNP	chr	s4	s1
+beta.outcome	dbl	-0x1.5p-4	0x1.26p-2
+se.outcome	dbl	0x1.8p-7	0x1p-7
+eaf.outcome	dbl	0x1.9p-4	0x1p-4
+effect_allele.outcome	chr	G	T
+other_allele.outcome	chr	C	A
+pval.outcome	dbl	0x1p-19	0x1p-22
+id.outcome	chr	o9	o9
+outcome	chr	out o9	out o9
+CALL 1 16
+r$exposure_beta [1x2] -0x1.21p-2 -0x1.78p-4
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x3 x8
+r$exposure_pval [1x2] 0x1p-7 0x1p-78
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x3 x8
+r$exposure_se [1x2] 0x1.ap-8 0x1.08p-6
+r$exposure_se.rownames s1
+r$exposure_se.colnames x3 x8
+r$outcome_beta 0x1.26p-2
+r$outcome_pval 0x1p-22
+r$outcome_se 0x1p-7
+r$expname$id.exposure x8 x3
+r$expname$exposure t x8 t x3
+r$outname$id.outcome o9
+r$outname$outcome out o9
+CASE 71
+E 10 8 0
+SNP	chr	s1	s2	s1	s2	s1	s2	s1	s2
+exposure	chr	t x10	t x10	t x2	t x2	t x8	t x8	t x3	t x3
+id.exposure	chr	x10	x10	x2	x2	x8	x8	x3	x3
+effect_allele.exposure	chr	a	A	A	T	A	a	T	a
+other_allele.exposure	chr	A	T	T	A	T	T	A	T
+eaf.exposure	dbl	0x1.1ap-1	0x1.b8p-2	0x1.1ap-1	0x1.b8p-2	0x1.02p-1	0x1.bap-1	0x1.1ap-1	0x1.b8p-2
+beta.exposure	dbl	0x1.78p-4	0x1.7p-4	0x1.d4p-3	-0x1p-7	-0x1.7cp-4	0x1.a8p-3	-0x1.bp-5	0x1.19p-2
+se.exposure	dbl	0x1.fp-7	0x1.fp-7	0x1.ap-8	0x1.8p-9	0x1.28p-6	0x1.cp-9	0x1.8p-7	0x1.bp-7
+pval.exposure	dbl	0x1p-77	0x1p-4	0x1p-15	0x1p-13	0x1p-73	0x1p-71	0x1p-78	0x1p-61
+keepsnp	chr	s2	<NA>	s1	s1	s2	s2	s1	s2
+O 9 2 0
+SNP	chr	q1	s1
+beta.outcome	dbl	-0x1.b4p-4	-0x1.b4p-4
+se.outcome	dbl	0x1.3p-6	0x1.3p-6
+eaf.outcome	dbl	0x1.1ap-1	0x1.1ap-1
+effect_allele.outcome	chr	T	T
+other_allele.outcome	chr	A	A
+pval.outcome	dbl	0x1p-63	0x1p-63
+id.outcome	chr	o4	o4
+outcome	chr	out o4	out o4
+CALL 1 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 72
+E 9 8 0
+SNP	chr	s3	s1	s5	s3	s5	s4	s2	s4
+exposure	chr	t x9	t x9	t x9	t x6	t x6	t x6	t x6	t x9
+id.exposure	chr	x9	x9	x9	x6	x6	x6	x6	x9
+effect_allele.exposure	chr	G	A	A	G	A	A	A	A
+other_allele.exposure	chr	T	T	G	T	G	C	C	C
+eaf.exposure	dbl	0x1.dp-2	0x1.96p-1	0x1.aep-1	0x1.f2p-1	0x1.acp-2	0x1.2p-4	0x1.e4p-2	0x1.9p-4
+beta.exposure	dbl	0x1.3p-6	0x1.cep-3	-0x1p-2	-0x1.0cp-3	-0x1.58p-5	0x1.7cp-3	-0x1.34p-4	0x1.fp-6
+se.exposure	dbl	0x1.cp-7	0x1.8p-8	0x1.28p-6	0x1.2p-6	0x1.18p-6	0x1.cp-7	0x1.fp-7	0x1.ap-7
+pval.exposure	dbl	0x1p-27	0x1p+0	0x1p-77	0x1p-43	0x1p-54	0x1p-76	0x1p-78	0x1p-75
+O 9 5 0
+SNP	chr	s1	s2	s4	s5	s3
+beta.outcome	dbl	0x1.c8p-5	0x1.6p-5	0x1.bp-3	-0x1.2p-2	-0x1.4ep-3
+se.outcome	dbl	0x1.ep-7	0x1.8p-7	0x1.ap-8	0x1p-6	0x1p-7
+eaf.outcome	dbl	0x1.98p-3	0x1.e4p-2	0x1.dcp-1	0x1.2ap-1	0x1.f2p-1
+effect_allele.outcome	chr	A	T	C	G	G
+other_allele.outcome	chr	T	G	A	A	T
+pval.outcome	dbl	0x1p-63	0x1p-31	0x1p-66	0x1p-7	0x1p-68
+id.outcome	chr	o9	o9	o9	o9	o9
+outcome	chr	out o9	out o9	out o9	out o9	out o9
+CALL 2 16
+r$exposure_beta [3x2] -0x1.0cp-3 -0x1.58p-5 0x1.7cp-3 0x1.3p-6 -0x1p-2 0x1.fp-6
+r$exposure_beta.rownames s3 s5 s4
+r$exposure_beta.colnames x6 x9
+r$exposure_pval [3x2] 0x1p-43 0x1p-54 0x1p-76 0x1p-27 0x1p-77 0x1p-75
+r$exposure_pval.rownames s3 s5 s4
+r$exposure_pval.colnames x6 x9
+r$exposure_se [3x2] 0x1.2p-6 0x1.18p-6 0x1.cp-7 0x1.cp-7 0x1.28p-6 0x1.ap-7
+r$exposure_se.rownames s3 s5 s4
+r$exposure_se.colnames x6 x9
+r$outcome_beta -0x1.4ep-3 0x1.2p-2 -0x1.bp-3
+r$outcome_pval 0x1p-68 0x1p-7 0x1p-66
+r$outcome_se 0x1p-7 0x1p-6 0x1.ap-8
+r$expname$id.exposure x9 x6
+r$expname$exposure t x9 t x6
+r$outname$id.outcome o9
+r$outname$outcome out o9
+CASE 73
+E 9 16 0
+SNP	chr	s1	s3	s4	s4	s2	s2	s3	s1	s3	s4	s1	s4	s2	s2	s3	s1
+exposure	chr	t dat	t 9	t dat	t 9	t 9	t Z	t Z	t Z	t dat	t Z	t a	t a	t a	t dat	t a	t 9
+id.exposure	chr	dat	9	dat	9	9	Z	Z	Z	dat	Z	a	a	a	dat	a	9
+effect_allele.exposure	chr	G	C	A	A	C	C	C	G	C	A	G	A	C	C	C	G
+other_allele.exposure	chr	C	G	T	T	G	G	G	C	G	T	C	T	G	G	G	C
+eaf.exposure	dbl	0x1.a4p-2	0x1.14p-1	0x1.2p-1	0x1.2p-1	0x1.9cp-2	0x1.9cp-2	0x1.14p-1	0x1.a4p-2	0x1.14p-1	0x1.2p-1	0x1.86p-1	0x1.22p-1	0x1.f2p-1	0x1.9cp-2	0x1.fap-1	0x1.a4p-2
+beta.exposure	dbl	-0x1.bap-3	-0x1.12p-3	0x1.d6p-3	0x1.9ep-3	0x1.6cp-4	0x1.0ep-2	0x1.5p-4	-0x1.7ep-3	-0x1.1fp-2	0x1.f4p-3	0x1.94p-4	0x1.dp-5	0x1.24p-2	0x1.7cp-4	-0x1.25p-2	0x1.dp-3
+se.exposure	dbl	0x1.2p-8	0x1.ep-7	0x1.18p-6	0x1.ep-8	0x1.18p-6	0x1.ep-7	0x1.cp-9	0x1.cp-9	0x1.9p-7	0x1.4p-6	0x1.ap-7	0x1.2p-7	0x1.ep-8	0x1.8p-8	0x1p-9	0x1.1p-6
+pval.exposure	dbl	0x1p-42	0x1p-3	0x1p-80	0x1p-69	0x1p-13	0x1p-36	0x1p-43	0x1p-17	0x1p-63	0x1p-46	0x1p-12	0x1p-47	0x1p-49	0x1p-78	0x1p-45	0x1p-45
+O 9 4 0
+SNP	chr	s1	s2	s3	s4
+beta.outcome	dbl	0x1p-4	-0x1.23p-2	-0x1.98p-5	0x1.8ap-3
+se.outcome	dbl	0x1.1p-6	0x1.38p-6	0x1.fp-7	0x1.1p-7
+eaf.outcome	dbl	0x1.a4p-2	0x1.9cp-2	0x1.d8p-2	0x1.2p-1
+effect_allele.outcome	chr	G	G	C	T
+other_allele.outcome	chr	C	C	G	A
+pval.outcome	dbl	0x1p-74	0x1p-66	0x1p-59	0x1p-68
+id.outcome	chr	o6	o6	o6	o6
+outcome	chr	out o6	out o6	out o6	out o6
+CALL 3 1
+r ERROR None of the 4 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 74
+E 9 6 0
+SNP	chr	s1	s2	s4	s1	s2	s4
+exposure	chr	t 8	t 8	t 8	t 11	t 11	t 11
+id.exposure	int	8	8	8	11	11	11
+effect_allele.exposure	chr	A	G	A	A	G	A
+other_allele.exposure	chr	G	A	C	G	A	C
+eaf.exposure	dbl	0x1.c6p-1	0x1.bp-3	0x1.a4p-2	0x1.44p-1	0x1p-1	0x1.d6p-1
+beta.exposure	dbl	0x1.ep-7	0x1.b8p-3	-0x1.15p-2	0x1.ap-3	0x1.b6p-3	-0x1.c8p-5
+se.exposure	dbl	0x1.1p-6	0x1.3p-7	0x1.2p-8	0x1.2p-7	0x1.8p-7	0x1.8p-8
+pval.exposure	dbl	0x1p-32	0x1p+0	0x1p-37	0x1p-29	0x1p-28	0x1p-18
+O 9 4 0
+SNP	chr	s1	s2	s3	s4
+beta.outcome	dbl	-0x1.ap-4	0x1.c2p-3	-0x1.c2p-3	-0x1.fap-3
+se.outcome	dbl	0x1.8p-9	0x1.7p-7	0x1.8p-7	0x1.cp-8
+eaf.outcome	dbl	0x1.c6p-1	0x1.bp-3	0x1.6p-2	0x1.2ep-1
+effect_allele.outcome	chr	A	G	A	G
+other_allele.outcome	chr	G	A	G	T
+pval.outcome	dbl	0x1p-49	0x1p-29	0x1p-13	0x1p-79
+id.outcome	chr	o7	o7	o7	o7
+outcome	chr	out o7	out o7	out o7	out o7
+CALL 3 16
+r$exposure_beta [3x2] 0x1.ep-7 0x1.b8p-3 -0x1.15p-2 0x1.ap-3 0x1.b6p-3 -0x1.c8p-5
+r$exposure_beta.rownames s1 s2 s4
+r$exposure_beta.colnames 8 11
+r$exposure_pval [3x2] 0x1p-32 0x1p+0 0x1p-37 0x1p-29 0x1p-28 0x1p-18
+r$exposure_pval.rownames s1 s2 s4
+r$exposure_pval.colnames 8 11
+r$exposure_se [3x2] 0x1.1p-6 0x1.3p-7 0x1.2p-8 0x1.2p-7 0x1.8p-7 0x1.8p-8
+r$exposure_se.rownames s1 s2 s4
+r$exposure_se.colnames 8 11
+r$outcome_beta -0x1.ap-4 0x1.c2p-3 0x1.fap-3
+r$outcome_pval 0x1p-49 0x1p-29 0x1p-79
+r$outcome_se 0x1.8p-9 0x1.7p-7 0x1.cp-8
+r$expname$id.exposure 8 11
+r$expname$exposure t 8 t 11
+r$outname$id.outcome o7
+r$outname$outcome out o7
+CASE 75
+E 10 16 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t x1	t x1	t x1	t x1	t x2	t x2	t x2	t x2	t x5	t x5	t x5	t x5	t x9	t x9	t x9	t x9
+id.exposure	chr	x1	x1	x1	x1	x2	x2	x2	x2	x5	x5	x5	x5	x9	x9	x9	x9
+effect_allele.exposure	chr	T	T	G	G	T	T	G	G	T	T	G	G	T	T	G	G
+other_allele.exposure	chr	A	G	C	C	A	G	C	C	A	G	C	C	A	G	C	C
+eaf.exposure	dbl	NA	0x1.96p-1	0x1.c4p-2	0x1.3cp-2	0x1.8cp-2	0x1.8p-6	0x1.08p-2	0x1.e4p-2	0x1.8p-7	0x1.3ap-1	0x1.eap-1	0x1.6ap-1	0x1.8p-7	0x1.3ap-1	0x1.eap-1	0x1.6ap-1
+beta.exposure	dbl	NA	-0x1.6cp-4	0x1.29p-2	NA	0x1.7p-3	0x1.74p-4	-0x1.23p-2	NA	-0x1.acp-4	0x1.1p-2	-0x1.0ep-3	0x1.5p-3	-0x1.c8p-4	0x1.3p-3	0x1.5p-5	0x1.ap-5
+se.exposure	dbl	0x1p-8	0x1.6p-7	0x1.8p-8	0x1.5p-7	0x1p-9	0x1p-9	0x1.8p-9	0x1.1p-7	0x1.2p-6	0x1.5p-7	0x1p-9	0x1.4p-9	0x1.3p-7	0x1.2p-6	0x1.8p-8	0x1.ep-8
+pval.exposure	dbl	0x1p-12	0x1p-79	0x1p-34	0x1p-10	0x1p-15	0x1p-77	0x1p-43	0x1p-51	0x1p-73	0x1p-9	0x1p-35	0x1p-52	0x1p-13	0x1p-66	0x1p-20	0x1p-65
+mr_keep.exposure	lgl	FALSE	TRUE	FALSE	TRUE	FALSE	TRUE	FALSE	TRUE	FALSE	TRUE	FALSE	FALSE	FALSE	TRUE	TRUE	TRUE
+O 9 7 0
+SNP	chr	s2	s3	s4	s1	s2	s3	s4
+beta.outcome	dbl	0x1.dp-4	0x1.88p-4	-0x1.b6p-3	-0x1.88p-5	-0x1.24p-2	0x1.f8p-3	-0x1.4cp-3
+se.outcome	dbl	0x1.4p-9	0x1.ep-7	0x1p-7	0x1.1p-7	0x1.cp-7	0x1p-9	0x1.2p-8
+eaf.outcome	dbl	0x1.3ap-1	0x1.6p-5	0x1.6ap-1	0x1.8p-7	0x1.3ap-1	0x1.6p-5	0x1.6ap-1
+effect_allele.outcome	chr	C	C	G	T	A	C	G
+other_allele.outcome	chr	G	G	C	A	C	G	C
+pval.outcome	dbl	0x1p-24	0x1p-30	0x1p-11	0x1p+0	0x1p-2	0x1p-20	0x1p-35
+id.outcome	chr	o1	o1	o1	o5	o5	o5	o5
+outcome	chr	out o1	out o1	out o1	out o5	out o5	out o5	out o5
+CALL 3 16
+r$exposure_beta [1x4] -0x1.6cp-4 0x1.74p-4 0x1.1p-2 0x1.3p-3
+r$exposure_beta.rownames s2
+r$exposure_beta.colnames x1 x2 x5 x9
+r$exposure_pval [1x4] 0x1p-79 0x1p-77 0x1p-9 0x1p-66
+r$exposure_pval.rownames s2
+r$exposure_pval.colnames x1 x2 x5 x9
+r$exposure_se [1x4] 0x1.6p-7 0x1p-9 0x1.5p-7 0x1.2p-6
+r$exposure_se.rownames s2
+r$exposure_se.colnames x1 x2 x5 x9
+r$outcome_beta -0x1.24p-2
+r$outcome_pval 0x1p-2
+r$outcome_se 0x1.cp-7
+r$expname$id.exposure x1 x2 x5 x9
+r$expname$exposure t x1 t x2 t x5 t x9
+r$outname$id.outcome o1 o5
+r$outname$outcome out o1 out o5
+CASE 76
+E 9 5 0
+SNP	chr	s1	s2	s3	s4	s5
+exposure	chr	t 10	t 10	t 10	t 10	t 10
+id.exposure	int	10	10	10	10	10
+effect_allele.exposure	chr	A	C	G	T	C
+other_allele.exposure	chr	C	T	A	A	A
+eaf.exposure	dbl	0x1.e8p-3	0x1.0ep-1	0x1.2cp-1	0x1.7cp-1	0x1.d6p-1
+beta.exposure	dbl	NA	-0x1.dp-5	NA	0x1.ap-3	NA
+se.exposure	dbl	0x1.dp-7	0x1.38p-6	0x1.ap-7	0x1.6p-7	0x1.3p-6
+pval.exposure	dbl	0x1p-10	0x1p-20	0x1p-6	0x1p-74	0x1p-23
+O 9 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	0x1.6p-4	-0x1.92p-3
+se.outcome	dbl	0x1.cp-9	0x1.08p-6
+eaf.outcome	dbl	0x1.fp-3	0x1.68p-2
+effect_allele.outcome	chr	C	T
+other_allele.outcome	chr	A	C
+pval.outcome	dbl	0x1p-46	0x1p-32
+id.outcome	chr	o5	o5
+outcome	chr	out o5	out o5
+CALL 1 1
+r ERROR nexp > 1 is not TRUE
+CASE 77
+E 9 1 1
+SNP	chr	s1
+exposure	chr	t x2
+id.exposure	chr	x2
+effect_allele.exposure	chr	T
+other_allele.exposure	chr	A
+eaf.exposure	dbl	0x1.64p-2
+beta.exposure	dbl	0x1.5p-6
+se.exposure	dbl	0x1p-9
+pval.exposure	dbl	0x1p-15
+RN	r1
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 3 1
+r ERROR nexp > 1 is not TRUE
+CASE 78
+E 9 12 1
+SNP	chr	<NA>	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	<NA>
+exposure	chr	t x8	t x8	t x8	t x8	t x7	t x7	t x7	t x7	t x4	t x4	t x4	t x4
+id.exposure	chr	x8	x8	x8	x8	x7	x7	x7	x7	x4	x4	x4	x4
+effect_allele.exposure	chr	C	C	G	A	C	C	G	A	C	C	G	A
+other_allele.exposure	chr	G	G	A	G	G	G	A	G	G	G	A	G
+eaf.exposure	dbl	0x1.98p-3	0x1.38p-3	0x1.86p-1	0x1p-2	0x1.4p-2	0x1.56p-1	0x1.ep-1	0x1p-8	0x1.bep-1	0x1.74p-2	0x1.cp-5	0x1.48p-1
+beta.exposure	dbl	-0x1.6cp-4	0x1.44p-4	-0x1.cp-3	0x1.72p-3	0x1.01p-2	0x1.15p-2	0x1.44p-4	-0x1.fcp-3	0x1.44p-3	0x1.88p-3	0x1.06p-3	-0x1.62p-3
+se.exposure	dbl	0x1.5p-7	0x1.18p-6	0x1.2p-6	0x1p-6	0x1.4p-6	0x1.8p-8	0x1p-6	0x1.2p-7	0x1.2p-8	0x1.3p-6	0x1.2p-7	0x1.cp-9
+pval.exposure	dbl	0x1p-13	0x1p-37	0x1p-30	0x1p-26	0x1p-22	0x1p-14	0x1p-30	0x1p-76	0x1p-19	0x1p-74	0x1p-2	0x1p-67
+RN	r1	r2	r3	r4	r5	r6	r7	r8	r9	r10	r11	r12
+O 10 6 0
+SNP	chr	s2	s4	q1	s1	q2	s3
+beta.outcome	dbl	-0x1.64p-4	-0x1.5cp-3	0x1.a8p-5	0x1.a8p-5	0x1.a8p-5	0x1.a2p-3
+se.outcome	dbl	0x1.4p-6	0x1.cp-9	0x1.28p-6	0x1.28p-6	0x1.28p-6	0x1.ep-7
+eaf.outcome	dbl	0x1.46p-1	0x1.48p-1	0x1.bep-1	0x1.bep-1	0x1.bep-1	0x1.e4p-1
+effect_allele.outcome	chr	G	T	G	G	G	A
+other_allele.outcome	chr	C	C	C	C	C	G
+pval.outcome	dbl	0x1p-76	0x1p-8	0x1p-20	0x1p-20	0x1p-20	0x1p-53
+id.outcome	chr	o5	o5	o5	o5	o5	o5
+outcome	chr	out o5	out o5	out o5	out o5	out o5	out o5
+mr_keep.outcome	lgl	TRUE	TRUE	TRUE	FALSE	FALSE	TRUE
+CALL 3 17
+r$exposure_beta [1x3] 0x1.06p-3 0x1.44p-4 -0x1.cp-3
+r$exposure_beta.rownames s3
+r$exposure_beta.colnames x4 x7 x8
+r$exposure_pval [1x3] 0x1p-2 0x1p-30 0x1p-30
+r$exposure_pval.rownames s3
+r$exposure_pval.colnames x4 x7 x8
+r$exposure_se [1x3] 0x1.2p-7 0x1p-6 0x1.2p-6
+r$exposure_se.rownames s3
+r$exposure_se.colnames x4 x7 x8
+r$outcome_beta -0x1.a2p-3
+r$outcome_pval 0x1p-53
+r$outcome_se 0x1.ep-7
+r$expname$.rownames r2 r6 r10
+r$expname$id.exposure x8 x7 x4
+r$expname$exposure t x8 t x7 t x4
+r$outname$id.outcome o5
+r$outname$outcome out o5
+CASE 79
+E 10 2 0
+SNP	chr	s1	s1
+exposure	chr	t 3	t 100
+id.exposure	int	3	100
+effect_allele.exposure	chr	C	C
+other_allele.exposure	chr	<NA>	<NA>
+eaf.exposure	dbl	0x1.8p-1	0x1.8p-1
+beta.exposure	dbl	-0x1.5p-5	0x1.8p-5
+se.exposure	dbl	0x1.5p-7	0x1.3p-7
+pval.exposure	dbl	0x1p-73	0x1p-69
+samplesize.exposure	int	1000	1000
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 1 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 80
+E 9 17 0
+SNP	chr	s3	s3	s3	s2	s1	s1	s1	s2	s2	s2	s3	s2	s1	s2	s3	s3	s1
+exposure	chr	t 4	t 1000	t 8	t 4	t 15	t 18	t 20	t 15	t 18	t 1000	t 20	t 20	t 1000	t 8	t 18	t 15	t 8
+id.exposure	int	4	1000	8	4	15	18	20	15	18	1000	20	20	1000	8	18	15	8
+effect_allele.exposure	chr	G	G	G	G	A	A	A	G	G	G	G	G	A	G	G	G	A
+other_allele.exposure	chr	T	T	T	A	G	G	G	A	A	A	T	A	G	A	T	T	G
+eaf.exposure	dbl	0x1.e26aa83778p-2	0x1.e26aa83778p-2	0x1.7a459494a4p-1	0x1.61be77f22p-1	0x1.7d6cc9f68p-4	0x1.392630a98p-3	0x1.8df7267fbcp-1	0x1.61be77f22p-1	0x1.f4e3b175c4p-1	0x1.61be77f22p-1	0x1.9ba45653p-7	0x1.5f9f82f96p-3	0x1.7d6cc9f68p-4	0x1.d00d06816p-1	0x1.7f5cd55fep-4	0x1.e26aa83778p-2	0x1.e42608c8bcp-1
+beta.exposure	dbl	0x1.e9011892p-7	0x1.2d8cca32cp-4	-0x1.101dc937dp-3	0x1.0fa20b85f8p-2	-0x1.c01e9a175p-3	-0x1.75613f796p-3	-0x1.b5963208p-6	-0x1.5c0f7b315p-3	-0x1.9e9660e1p-4	-0x1.d6464409dp-3	-0x1.e4c0a7dc2p-3	-0x1.d0aec7828p-6	-0x1.56f1a610fp-3	-0x1.794fcd01dp-3	0x1.1d4ad96eb8p-2	0x1.0d9a74da8p-5	-0x1.b63cbaaddp-3
+se.exposure	dbl	0x1.e250b5e48p-7	0x1.b004b0d84p-7	0x1.8583a6f18p-8	0x1.cb7bbc11p-7	0x1.a9b41ac1p-8	0x1.7743cbe3p-8	0x1.316985494p-6	0x1.2ddb6852ap-6	0x1.7dd61adfp-7	0x1.5ca8091e8p-8	0x1.5f5da3f3cp-7	0x1.6b44e51e4p-7	0x1.1049dd3d8p-6	0x1.e8b3547p-8	0x1.8b629f55p-8	0x1.0ae22e94p-8	0x1.0c52e7af8p-8
+pval.exposure	dbl	0x1.0d370e6p-3	0x1.ba10ecd8p-3	0x1.81a76962p-1	0x1.1a2c10d8p-3	0x1.5dd29e64p-2	0x1.e54e47dcp-2	0x1.60655a8ep-1	0x1.746a9416p-1	0x1.385f428p-6	0x1.750e08e6p-1	0x1.bffee644p-1	0x1.c4968afap-1	0x1.0d8b5664p-1	0x1.654a653p-3	0x1.e4a50aaep-1	0x1.41f709c8p-1	0x1.fc6e9e6p-1
+O 9 6 0
+SNP	chr	s1	s2	s3	s3	s1	s2
+beta.outcome	dbl	0x1.2803c68b18p-2	0x1.92b36629bp-3	0x1.179b742c6p-2	0x1.8bcdba163p-1	0x1.9401e3458cp-1	0x1.64acd98a6cp-1
+se.outcome	dbl	0x1.3f463c3fp-6	NA	0x1.847f6dbcp-8	0x1.847f6dbcp-8	0x1.3f463c3fp-6	NA
+eaf.outcome	dbl	0x1.7d6cc9f68p-4	0x1.61be77f22p-1	0x1.e26aa83778p-2	0x1.e26aa83778p-2	0x1.7d6cc9f68p-4	0x1.61be77f22p-1
+effect_allele.outcome	chr	A	C	C	C	A	C
+other_allele.outcome	chr	G	T	A	A	G	T
+pval.outcome	dbl	0x1.5be92ddap-1	0x1.3b40d6ep-5	0x1.513e6e7p-2	0x1.513e6e7p-2	0x1.5be92ddap-1	0x1.3b40d6ep-5
+id.outcome	chr	o3	o3	o3	o3	o3	o3
+outcome	chr	out o3	out o3	out o3	out o3	out o3	out o3
+CALL 3 16
+r$exposure_beta [1x6] 0x1.e9011892p-7 -0x1.101dc937dp-3 0x1.0d9a74da8p-5 0x1.1d4ad96eb8p-2 -0x1.e4c0a7dc2p-3 0x1.2d8cca32cp-4
+r$exposure_beta.rownames s3
+r$exposure_beta.colnames 4 8 15 18 20 1000
+r$exposure_pval [1x6] 0x1.0d370e6p-3 0x1.81a76962p-1 0x1.41f709c8p-1 0x1.e4a50aaep-1 0x1.bffee644p-1 0x1.ba10ecd8p-3
+r$exposure_pval.rownames s3
+r$exposure_pval.colnames 4 8 15 18 20 1000
+r$exposure_se [1x6] 0x1.e250b5e48p-7 0x1.8583a6f18p-8 0x1.0ae22e94p-8 0x1.8b629f55p-8 0x1.5f5da3f3cp-7 0x1.b004b0d84p-7
+r$exposure_se.rownames s3
+r$exposure_se.colnames 4 8 15 18 20 1000
+r$outcome_beta 0x1.179b742c6p-2
+r$outcome_pval 0x1.513e6e7p-2
+r$outcome_se 0x1.847f6dbcp-8
+r$expname$id.exposure 4 1000 8 15 18 20
+r$expname$exposure t 4 t 1000 t 8 t 15 t 18 t 20
+r$outname$id.outcome o3
+r$outname$outcome out o3
+CASE 81
+E 9 2 0
+SNP	chr	s1	s1
+exposure	chr	t -3	t 17
+id.exposure	int	-3	17
+effect_allele.exposure	chr	A	A
+other_allele.exposure	chr	T	T
+eaf.exposure	dbl	0x1.32p-1	0x1.7cp-1
+beta.exposure	dbl	-0x1.32p-3	-0x1.1p-2
+se.exposure	dbl	0x1.cp-8	0x1.18p-6
+pval.exposure	lgl	NA	NA
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 3 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 82
+E 9 10 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+exposure	chr	t x6	t x6	t x6	t x6	t x6	t x11	t x11	t x11	t x11	t x11
+id.exposure	chr	x6	x6	x6	x6	x6	x11	x11	x11	x11	x11
+effect_allele.exposure	chr	A	C	G	A	A	A	C	G	A	A
+other_allele.exposure	chr	C	G	C	T	T	C	G	C	T	T
+eaf.exposure	dbl	0x1.68p-2	0x1.c2p-1	0x1.6cp-1	0x1.a8p-3	0x1.3ep-1	0x1.5cp-1	0x1.2p-5	0x1.7p-4	0x1p-3	0x1.22p-1
+beta.exposure	dbl	0x1p-3	-0x1.6p-7	-0x1.a2p-3	0x1.24p-3	-0x1.18p-2	-0x1.8p-5	-0x1.54p-3	0x1.92p-3	-0x1.ep-3	0x1.4ep-3
+se.exposure	dbl	0x1.4p-7	0x1.6p-7	0x1.8p-8	0x1.ep-7	0x1.ep-7	0x1.6p-7	0x1p-9	0x1.dp-7	0x1.4p-7	0x1.ep-8
+pval.exposure	dbl	0x1p-10	0x1p-41	0x1p-74	0x1p-71	0x1p-19	0x1p-45	0x1p-39	0x1p-40	0x1p-2	0x1p-73
+O 9 5 0
+SNP	chr	s4	s3	s1	s5	s2
+beta.outcome	dbl	-0x1.d4p-4	-0x1.fcp-3	0x1.9p-4	0x1.34p-4	0x1.36p-3
+se.outcome	dbl	0x1.4p-9	0x1.cp-8	0x1.8p-8	0x1.fp-7	0x1.9p-7
+eaf.outcome	dbl	0x1.44p-2	0x1.b8p-1	0x1.1cp-1	0x1.cp-5	0x1.8ep-1
+effect_allele.outcome	chr	T	G	T	T	C
+other_allele.outcome	chr	A	C	G	A	G
+pval.outcome	dbl	0x1p-56	0x1p-20	0x1p-7	0x1p-18	0x1p-15
+id.outcome	chr	o2	o2	o2	o2	o2
+outcome	chr	out o2	out o2	out o2	out o2	out o2
+CALL 2 16
+r$exposure_beta [5x2] -0x1.8p-5 -0x1.54p-3 0x1.92p-3 -0x1.ep-3 0x1.4ep-3 0x1p-3 -0x1.6p-7 -0x1.a2p-3 0x1.24p-3 -0x1.18p-2
+r$exposure_beta.rownames s1 s2 s3 s4 s5
+r$exposure_beta.colnames x11 x6
+r$exposure_pval [5x2] 0x1p-45 0x1p-39 0x1p-40 0x1p-2 0x1p-73 0x1p-10 0x1p-41 0x1p-74 0x1p-71 0x1p-19
+r$exposure_pval.rownames s1 s2 s3 s4 s5
+r$exposure_pval.colnames x11 x6
+r$exposure_se [5x2] 0x1.6p-7 0x1p-9 0x1.dp-7 0x1.4p-7 0x1.ep-8 0x1.4p-7 0x1.6p-7 0x1.8p-8 0x1.ep-7 0x1.ep-7
+r$exposure_se.rownames s1 s2 s3 s4 s5
+r$exposure_se.colnames x11 x6
+r$outcome_beta 0x1.9p-4 0x1.36p-3 -0x1.fcp-3 -0x1.d4p-4 -0x1.34p-4
+r$outcome_pval 0x1p-7 0x1p-15 0x1p-20 0x1p-56 0x1p-18
+r$outcome_se 0x1.8p-8 0x1.9p-7 0x1.cp-8 0x1.4p-9 0x1.fp-7
+r$expname$id.exposure x6 x11
+r$expname$exposure t x6 t x11
+r$outname$id.outcome o2
+r$outname$outcome out o2
+CASE 83
+E 9 1 0
+SNP	chr	s1
+exposure	chr	t 4
+id.exposure	int	4
+effect_allele.exposure	chr	C
+other_allele.exposure	chr	A
+eaf.exposure	dbl	0x1.fe384ddbp-2
+beta.exposure	dbl	-0x1.15cb89c88p-5
+se.exposure	dbl	0x1.ae09780d8p-7
+pval.exposure	dbl	0x1.570f73d8p-3
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1.807d3ca7ep-4
+se.outcome	dbl	0x1.eaee1ba8p-8
+eaf.outcome	dbl	0x1.fe384ddbp-2
+effect_allele.outcome	chr	G
+other_allele.outcome	chr	T
+pval.outcome	dbl	0x1.e6eca3cp-4
+id.outcome	chr	o6
+outcome	chr	out o6
+CALL 3 1
+r ERROR nexp > 1 is not TRUE
+CASE 84
+E 11 3 0
+SNP	chr	s1	s1	s1
+exposure	chr	t 18	t 20	t 11
+id.exposure	int	18	20	11
+effect_allele.exposure	chr	C	C	C
+other_allele.exposure	chr	G	G	G
+eaf.exposure	dbl	0x1.fcp-2	0x1.fcp-2	0x1.bap-1
+beta.exposure	dbl	-0x1.dp-5	-0x1.8p-7	0x1.ap-7
+se.exposure	dbl	0x1.5p-7	0x1.28p-6	0x1.7p-7
+pval.exposure	dbl	0x1p-77	0x1p-27	0x1p-56
+mr_keep.exposure	lgl	TRUE	TRUE	TRUE
+samplesize.exposure	int	1000	1000	1000
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	NA
+se.outcome	dbl	0x1.ep-7
+eaf.outcome	dbl	NA
+effect_allele.outcome	chr	C
+other_allele.outcome	chr	G
+pval.outcome	dbl	0x1p-43
+id.outcome	chr	o2
+outcome	chr	out o2
+CALL 3 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 85
+E 9 6 0
+SNP	chr	s1	s2	s1	s2	s1	s2
+exposure	chr	t 10	t 10	t a	t a	t SNP	t SNP
+id.exposure	chr	10	10	a	a	SNP	SNP
+effect_allele.exposure	chr	A	G	A	G	A	G
+other_allele.exposure	chr	T	T	T	T	T	T
+eaf.exposure	dbl	0x1.bp-2	0x1.2p-1	0x1.bp-2	0x1.2p-1	0x1.28p-3	0x1.ap-2
+beta.exposure	dbl	-0x1.2bp-2	-0x1.0ep-3	-0x1.34p-3	0x1.14p-4	-0x1p-7	-0x1.01p-2
+se.exposure	dbl	0x1.8p-9	0x1.3p-7	0x1p-9	0x1.8p-7	0x1.cp-9	0x1.bp-7
+pval.exposure	dbl	0x1p-21	0x1p-11	0x1p-56	0x1p-5	0x1p-73	NA
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 3 1
+r ERROR None of the 2 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 86
+E 9 12 0
+SNP	chr	s1	s3	s1	s1	s2	s1	s3	s2	s3	s3	s2	s2
+exposure	chr	t x9	t x6	t x6	t x7	t x7	t x3	t x9	t x9	t x7	t x3	t x3	t x6
+id.exposure	chr	x9	x6	x6	x7	x7	x3	x9	x9	x7	x3	x3	x6
+effect_allele.exposure	chr	G	T	G	G	G	G	T	G	T	T	G	G
+other_allele.exposure	chr	C	C	C	C	C	C	C	C	C	C	C	C
+eaf.exposure	dbl	0x1.2ap-1	0x1.dcp-2	0x1.2ap-1	0x1.2ap-1	0x1.9cp-2	0x1.2p-4	0x1.dcp-2	0x1.9cp-2	0x1.dcp-2	0x1.4p-5	0x1.24p-1	0x1.9cp-2
+beta.exposure	dbl	0x1.fp-4	0x1.d2p-3	-0x1.24p-4	0x1p-4	-0x1.2p-6	0x1.06p-2	-0x1.4ep-3	0x1.3p-3	-0x1.8ap-3	0x1.e4p-4	-0x1.4ap-3	-0x1.1ap-3
+se.exposure	dbl	0x1.8p-9	0x1.5p-7	0x1.38p-6	0x1.4p-6	0x1.cp-9	0x1.1p-6	0x1.4p-8	0x1.ep-8	0x1.18p-6	0x1.08p-6	0x1.4p-9	0x1.38p-6
+pval.exposure	dbl	0x1p-35	0x1p-8	0x1p-42	0x1p-15	0x1p-67	0x1p-79	0x1p-20	0x1p-33	0x1p-70	0x1p-4	0x1p-38	0x1p-14
+O 8 3 0
+SNP	chr	s1	s2	s3
+beta.outcome	dbl	0x1.1cp-4	0x1.48p-4	0x1.1ep-3
+se.outcome	dbl	0x1.bp-7	0x1p-8	0x1.bp-7
+eaf.outcome	dbl	0x1.2ap-1	0x1.9cp-2	0x1.12p-1
+effect_allele.outcome	chr	G	G	C
+other_allele.outcome	chr	C	C	T
+pval.outcome	dbl	0x1p-44	0x1p-61	0x1p-11
+outcome	chr	out 17	out 17	out 17
+CALL 3 1
+r ERROR The following required columns are missing from outcome: id.outcome
+CASE 87
+E 9 15 0
+SNP	chr	s5	s5	s3	s2	s4	s4	s3	s5	s2	s1	s1	s2	s1	s3	s4
+exposure	chr	t 19	t 100	t 19	t 100	t 100	t 9	t 100	t 9	t 19	t 100	t 19	t 9	t 9	t 9	t 19
+id.exposure	int	19	100	19	100	100	9	100	9	19	100	19	9	9	9	19
+effect_allele.exposure	chr	T	T	T	T	A	A	T	T	T	G	G	T	G	T	A
+other_allele.exposure	chr	A	A	A	A	T	T	A	A	A	C	C	A	C	A	T
+eaf.exposure	dbl	0x1.fp-1	0x1.fp-1	0x1.dp-4	0x1.2p-4	0x1.8p-4	0x1.68p-2	0x1.dp-4	0x1.18p-1	0x1.2p-4	0x1.7p-2	0x1.7p-2	0x1.94p-2	0x1.98p-3	0x1.dp-2	0x1.8p-4
+beta.exposure	dbl	-0x1.14p-3	0x1.1p-3	-0x1.c8p-4	0x1.ccp-3	0x1.f8p-5	-0x1.eap-3	-0x1.32p-3	-0x1.02p-3	-0x1p-4	0x1.36p-3	-0x1.5p-6	-0x1.1p-3	-0x1.28p-2	-0x1.34p-3	0x1.52p-3
+se.exposure	dbl	NA	0x1p-7	0x1.3p-7	0x1p-8	0x1.28p-6	0x1.cp-9	0x1.4p-9	0x1.ep-8	0x1.2p-6	0x1.cp-9	0x1.3p-7	0x1.cp-8	0x1.2p-7	0x1.8p-9	0x1.8p-8
+pval.exposure	dbl	0x1p-78	0x1p-63	0x1p-15	0x1p-62	0x1p+0	0x1p-38	0x1p-24	0x1p-27	0x1p-21	0x1p-59	0x1p-24	0x1p-8	0x1p-34	0x1p-40	0x1p+0
+O 9 4 0
+SNP	chr	s4	s3	s2	s1
+beta.outcome	dbl	-0x1p-6	-0x1.6p-7	-0x1.26p-3	0x1.ap-3
+se.outcome	dbl	0x1.cp-8	0x1.8p-7	0x1.2p-7	0x1.1p-6
+eaf.outcome	dbl	0x1.8p-4	0x1.c6p-1	0x1.dcp-1	0x1.7p-2
+effect_allele.outcome	chr	A	T	A	G
+other_allele.outcome	chr	T	A	T	C
+pval.outcome	lgl	NA	NA	NA	NA
+id.outcome	chr	o3	o3	o3	o3
+outcome	chr	out o3	out o3	out o3	out o3
+CALL 3 1
+r ERROR None of the 4 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 88
+E 9 4 0
+SNP	chr	s1	s2	s2	s1
+exposure	chr	t 17	t 16	t 17	t 16
+id.exposure	int	17	16	17	16
+effect_allele.exposure	chr	A	C	C	A
+other_allele.exposure	chr	C	T	T	C
+eaf.exposure	dbl	0x1.d4p-2	0x1.dp-2	0x1.dp-2	0x1.d4p-2
+beta.exposure	dbl	0x1p-3	-0x1.8p-8	0x1.58p-5	-0x1.44p-3
+se.exposure	dbl	0x1.2p-8	0x1.8p-9	0x1.4p-9	0x1.8p-8
+pval.exposure	dbl	0x1p-69	0x1p-1	0x1p-61	0x1p-69
+O 9 4 0
+SNP	chr	s1	s2	s1	s2
+beta.outcome	dbl	-0x1.cp-4	0x1.fp-6	0x1.9p-2	0x1.0f8p-1
+se.outcome	dbl	0x1.4p-7	0x1.cp-9	0x1.4p-7	0x1.cp-9
+eaf.outcome	dbl	0x1.d4p-2	0x1.dp-2	0x1.d4p-2	0x1.dp-2
+effect_allele.outcome	chr	A	G	A	G
+other_allele.outcome	chr	C	T	C	T
+pval.outcome	dbl	0x1p-7	0x1p-57	0x1p-7	0x1p-57
+id.outcome	chr	o7	o7	o7	o7
+outcome	chr	out o7	out o7	out o7	out o7
+CALL 1 16
+r$exposure_beta [1x2] -0x1.44p-3 0x1p-3
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames 16 17
+r$exposure_pval [1x2] 0x1p-69 0x1p-69
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames 16 17
+r$exposure_se [1x2] 0x1.8p-8 0x1.2p-8
+r$exposure_se.rownames s1
+r$exposure_se.colnames 16 17
+r$outcome_beta -0x1.cp-4
+r$outcome_pval 0x1p-7
+r$outcome_se 0x1.4p-7
+r$expname$id.exposure 17 16
+r$expname$exposure t 17 t 16
+r$outname$id.outcome o7
+r$outname$outcome out o7
+CASE 89
+E 9 17 1
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s2	s1
+exposure	chr	t x12	t x12	t x12	t x12	t x12	t x7	t x7	t x7	t x7	t x7	t x4	t x4	t x4	t x4	t x4	t x4	t x12
+id.exposure	chr	x12	x12	x12	x12	x12	x7	x7	x7	x7	x7	x4	x4	x4	x4	x4	x4	x12
+effect_allele.exposure	chr	T	T	T	C	C	T	T	T	C	C	T	T	T	C	C	T	T
+other_allele.exposure	chr	C	G	C	A	G	C	G	C	A	G	C	G	C	A	G	G	C
+eaf.exposure	dbl	0x1.ep-5	0x1.f4p-1	0x1.0ap-1	NA	0x1.6cp-1	0x1.e8p-1	0x1.fp-4	0x1.98p-3	0x1.ep-5	0x1.04p-1	0x1p-5	0x1.ap-3	0x1.f8p-2	0x1.86p-1	NA	0x1.ap-3	0x1.ep-5
+beta.exposure	dbl	-0x1.f2p-3	-0x1.1p-5	-0x1.38p-5	0x1.a4p-3	0x1.1ep-3	0x1.58p-3	-0x1.0ep-2	0x1.4p-6	0x1p-5	-0x1.92p-3	0x1.d4p-3	0x1.0ap-2	-0x1.14p-3	0x1.5p-6	0x1.d4p-4	0x1.85p-1	0x1.07p-2
+se.exposure	dbl	0x1.cp-8	0x1.ep-8	0x1p-6	0x1.cp-8	0x1.ap-8	0x1.cp-9	0x1p-9	0x1.4p-6	0x1.cp-8	0x1p-6	0x1.7p-7	0x1.2p-8	0x1.ap-7	0x1p-8	0x1p-6	0x1.2p-8	0x1.cp-8
+pval.exposure	dbl	0x1p-4	0x1p-15	0x1p-77	0x1p-58	0x1p-28	0x1p-66	0x1p-11	0x1p-6	0x1p-7	0x1p-42	0x1p-53	0x1p-13	0x1p-9	0x1p-16	0x1p-18	0x1p-13	0x1p-4
+RN	r1	r2	r3	r4	r5	r6	r7	r8	r9	r10	r11	r12	r13	r14	r15	r16	r17
+O 9 7 0
+SNP	chr	s1	s2	s3	s4	s5	q1	q2
+beta.outcome	dbl	-0x1.38p-3	0x1.cp-6	-0x1.eep-3	-0x1.dp-3	-0x1.a4p-3	-0x1.38p-3	-0x1.38p-3
+se.outcome	dbl	0x1.8p-7	NA	0x1.bp-7	NA	0x1.1p-6	0x1.8p-7	NA
+eaf.outcome	dbl	0x1.e2p-1	0x1.f4p-1	0x1.ecp-2	0x1.bap-1	0x1.6cp-1	0x1.e2p-1	0x1.e2p-1
+effect_allele.outcome	chr	C	T	C	A	C	C	C
+other_allele.outcome	chr	<NA>	G	T	C	G	T	T
+pval.outcome	dbl	0x1p-10	0x1p-29	0x1p-24	0x1p-80	0x1p-29	0x1p-10	0x1p-10
+id.outcome	chr	o5	o5	o5	o5	o5	o5	o5
+outcome	chr	out o5	out o5	out o5	out o5	out o5	out o5	out o5
+CALL 3 18
+r WARNING 2 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [2x3] -0x1.f2p-3 -0x1.38p-5 0x1.d4p-3 -0x1.14p-3 0x1.58p-3 0x1.4p-6
+r$exposure_beta.rownames s1 s3
+r$exposure_beta.colnames x12 x4 x7
+r$exposure_pval [2x3] 0x1p-4 0x1p-77 0x1p-53 0x1p-9 0x1p-66 0x1p-6
+r$exposure_pval.rownames s1 s3
+r$exposure_pval.colnames x12 x4 x7
+r$exposure_se [2x3] 0x1.cp-8 0x1p-6 0x1.7p-7 0x1.ap-7 0x1.cp-9 0x1.4p-6
+r$exposure_se.rownames s1 s3
+r$exposure_se.colnames x12 x4 x7
+r$outcome_beta 0x1.38p-3 0x1.eep-3
+r$outcome_pval 0x1p-10 0x1p-24
+r$outcome_se 0x1.8p-7 0x1.bp-7
+r$expname$.rownames r1 r6 r11
+r$expname$id.exposure x12 x7 x4
+r$expname$exposure t x12 t x7 t x4
+r$outname$id.outcome o5
+r$outname$outcome out o5
+CASE 90
+E 9 8 0
+SNP	chr	s1	s5	s2	s5	s4	s2	s4	s3
+exposure	chr	t 1	t 13	t 13	t 1	t 13	t 1	t 1	t 1
+id.exposure	int	1	13	13	1	13	1	1	1
+effect_allele.exposure	chr	T	A	C	A	A	C	A	T
+other_allele.exposure	chr	A	G	T	G	T	T	T	A
+eaf.exposure	dbl	0x1.58p-2	0x1.8p-3	0x1.fcp-1	0x1.3ap-1	0x1.2cp-2	0x1.ap-3	0x1.98p-3	0x1.c4p-2
+beta.exposure	dbl	-0x1p-5	0x1.44p-4	0x1.ap-7	0x1.38p-5	0x1.15p-2	0x1.98p-3	-0x1.7ap-3	0x1.fp-3
+se.exposure	dbl	0x1.fp-7	0x1.dp-7	0x1.ep-7	0x1p-6	0x1.28p-6	0x1.28p-6	0x1.5p-7	0x1.ep-8
+pval.exposure	dbl	0x1p-59	0x1p-79	0x1p-59	0x1p-69	0x1p-36	0x1p-21	0x1p-29	0x1p-29
+O 9 7 0
+SNP	chr	s1	s2	s3	s4	s5	s3	s2
+beta.outcome	dbl	-0x1.68p-5	-0x1.6p-3	-0x1.23p-2	0x1.38p-3	0x1.02p-3	0x1.bap-3	0x1.5p-2
+se.outcome	dbl	0x1.4p-8	0x1.dp-7	0x1.7p-7	0x1.3p-6	0x1.2p-7	0x1.7p-7	0x1.dp-7
+eaf.outcome	dbl	0x1.ep-4	0x1.fcp-1	0x1.32p-1	0x1.2cp-2	0x1.8p-3	0x1.32p-1	0x1.fcp-1
+effect_allele.outcome	chr	T	G	T	T	A	T	G
+other_allele.outcome	chr	A	A	A	A	G	A	A
+pval.outcome	dbl	0x1p-62	0x1p-2	0x1p-59	0x1p-39	0x1p-46	0x1p-59	0x1p-2
+id.outcome	chr	o5	o5	<NA>	<NA>	<NA>	<NA>	o5
+outcome	chr	out o5	out o5	out o5	out o5	out o5	out o5	out o5
+CALL 2 1
+r ERROR arguments imply differing number of rows: 1, 0
+CASE 91
+E 9 9 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1	s2	s3
+exposure	chr	t x12	t x12	t x12	t x1	t x1	t x1	t x4	t x4	t x4
+id.exposure	chr	x12	x12	x12	x1	x1	x1	x4	x4	x4
+effect_allele.exposure	chr	C	A	G	C	A	G	C	A	G
+other_allele.exposure	chr	G	T	T	G	T	T	G	T	T
+eaf.exposure	dbl	0x1.bp-1	0x1.5p-4	0x1.14p-1	0x1.bp-1	0x1.5p-4	0x1.14p-1	0x1.bp-1	0x1.5p-4	0x1.14p-1
+beta.exposure	dbl	0x1.a4p-3	-0x1.bcp-4	0x1.08p-4	0x1.08p-2	0x1.7p-5	-0x1p-5	0x1.06p-2	-0x1.ap-6	0x1.4p-5
+se.exposure	dbl	0x1.6p-7	0x1.ap-8	0x1.9p-7	0x1.dp-7	0x1.18p-6	0x1.fp-7	0x1p-7	0x1.cp-9	0x1.cp-9
+pval.exposure	lgl	NA	NA	NA	NA	NA	NA	NA	NA	NA
+O 9 3 0
+SNP	chr	s1	s2	s3
+beta.outcome	dbl	-0x1.09p-2	-0x1.08p-3	0x1.cap-3
+se.outcome	dbl	0x1.2p-8	0x1.4p-9	0x1.ep-8
+eaf.outcome	dbl	0x1.4p-3	0x1.5p-4	0x1.14p-1
+effect_allele.outcome	chr	C	A	G
+other_allele.outcome	chr	G	T	T
+pval.outcome	dbl	0x1p-39	0x1p-11	0x1p-40
+id.outcome	chr	o7	o7	o7
+outcome	chr	out o7	out o7	out o7
+CALL 2 16
+r$exposure_beta [3x3] 0x1.08p-2 0x1.7p-5 -0x1p-5 0x1.a4p-3 -0x1.bcp-4 0x1.08p-4 0x1.06p-2 -0x1.ap-6 0x1.4p-5
+r$exposure_beta.rownames s1 s2 s3
+r$exposure_beta.colnames x1 x12 x4
+r$exposure_pval [3x3] NA NA NA NA NA NA NA NA NA
+r$exposure_pval.rownames s1 s2 s3
+r$exposure_pval.colnames x1 x12 x4
+r$exposure_se [3x3] 0x1.dp-7 0x1.18p-6 0x1.fp-7 0x1.6p-7 0x1.ap-8 0x1.9p-7 0x1p-7 0x1.cp-9 0x1.cp-9
+r$exposure_se.rownames s1 s2 s3
+r$exposure_se.colnames x1 x12 x4
+r$outcome_beta 0x1.09p-2 -0x1.08p-3 0x1.cap-3
+r$outcome_pval 0x1p-39 0x1p-11 0x1p-40
+r$outcome_se 0x1.2p-8 0x1.4p-9 0x1.ep-8
+r$expname$id.exposure x12 x1 x4
+r$expname$exposure t x12 t x1 t x4
+r$outname$id.outcome o7
+r$outname$outcome out o7
+CASE 92
+E 9 16 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t 9	t 9	t 9	t 9	t 20	t 20	t 20	t 20	t 12	t 12	t 12	t 12	t 13	t 13	t 13	t 13
+id.exposure	int	9	9	9	9	20	20	20	20	12	12	12	12	13	13	13	13
+effect_allele.exposure	chr	G	A	T	G	G	A	T	G	A	A	G	G	G	A	T	G
+other_allele.exposure	chr	A	C	G	A	A	C	G	A	G	C	T	A	A	C	G	A
+eaf.exposure	dbl	0x1.f2p-1	0x1.c6p-1	0x1.28p-3	0x1.fp-2	0x1.62p-1	0x1.4p-5	0x1.dap-1	0x1.eap-1	0x1.8p-4	0x1.f8p-3	0x1.cp-4	0x1.18p-3	0x1.62p-1	0x1.4p-5	0x1.dap-1	0x1.eap-1
+beta.exposure	dbl	-0x1.5p-3	-0x1.bap-3	-0x1.ccp-4	0x1.84p-3	0x1.c4p-3	0x1.6cp-4	-0x1.f2p-3	0x1.28p-5	0x1.a8p-4	0x1.17p-2	0x1.3ap-3	-0x1.c8p-5	-0x1.ep-5	0x1.bp-4	-0x1.bap-3	-0x1.f2p-3
+se.exposure	dbl	0x1.38p-6	0x1.08p-6	0x1.2p-8	0x1.cp-7	0x1.6p-8	0x1.18p-6	0x1.38p-6	0x1.cp-9	0x1.cp-7	0x1.18p-6	0x1.08p-6	0x1.ep-7	0x1.cp-8	0x1.8p-9	0x1.38p-6	0x1.9p-7
+pval.exposure	dbl	0x1p-1	NA	0x1p-45	0x1p-70	0x1p-27	0x1p-62	NA	0x1p-72	0x1p-18	0x1p-57	0x1p-50	0x1p-65	0x1p-43	0x1p-52	0x1p-51	0x1p-72
+O 9 4 0
+SNP	chr	s1	s2	s3	s4
+beta.outcome	dbl	0x1.9p-3	0x1.1p-5	0x1.1fp-2	-0x1.0fp-2
+se.outcome	dbl	0x1.2p-8	0x1p-8	0x1p-7	0x1.2p-7
+eaf.outcome	dbl	0x1.3cp-2	0x1.ecp-1	0x1.dap-1	0x1.eap-1
+effect_allele.outcome	chr	A	C	T	C
+other_allele.outcome	chr	G	A	G	T
+pval.outcome	dbl	0x1p-39	0x1p-78	0x1p-50	0x1p-33
+id.outcome	chr	o8	o8	o8	o8
+outcome	chr	out o8	out o8	out o8	out o8
+CALL 1 16
+r$exposure_beta [4x4] -0x1.5p-3 -0x1.bap-3 -0x1.ccp-4 0x1.84p-3 0x1.a8p-4 0x1.17p-2 0x1.3ap-3 -0x1.c8p-5 -0x1.ep-5 0x1.bp-4 -0x1.bap-3 -0x1.f2p-3 0x1.c4p-3 0x1.6cp-4 -0x1.f2p-3 0x1.28p-5
+r$exposure_beta.rownames s1 s2 s3 s4
+r$exposure_beta.colnames 9 12 13 20
+r$exposure_pval [4x4] 0x1p-1 NA 0x1p-45 0x1p-70 0x1p-18 0x1p-57 0x1p-50 0x1p-65 0x1p-43 0x1p-52 0x1p-51 0x1p-72 0x1p-27 0x1p-62 NA 0x1p-72
+r$exposure_pval.rownames s1 s2 s3 s4
+r$exposure_pval.colnames 9 12 13 20
+r$exposure_se [4x4] 0x1.38p-6 0x1.08p-6 0x1.2p-8 0x1.cp-7 0x1.cp-7 0x1.18p-6 0x1.08p-6 0x1.ep-7 0x1.cp-8 0x1.8p-9 0x1.38p-6 0x1.9p-7 0x1.6p-8 0x1.18p-6 0x1.38p-6 0x1.cp-9
+r$exposure_se.rownames s1 s2 s3 s4
+r$exposure_se.colnames 9 12 13 20
+r$outcome_beta -0x1.9p-3 -0x1.1p-5 0x1.1fp-2 -0x1.0fp-2
+r$outcome_pval 0x1p-39 0x1p-78 0x1p-50 0x1p-33
+r$outcome_se 0x1.2p-8 0x1p-8 0x1p-7 0x1.2p-7
+r$expname$id.exposure 9 20 12 13
+r$expname$exposure t 9 t 20 t 12 t 13
+r$outname$id.outcome o8
+r$outname$outcome out o8
+CASE 93
+E 9 3 0
+SNP	chr	s1	s1	s1
+exposure	chr	t x6	t x3	t x8
+id.exposure	chr	x6	x3	x8
+effect_allele.exposure	chr	T	T	T
+other_allele.exposure	chr	A	A	A
+eaf.exposure	dbl	0x1.a8p-2	0x1.a8p-2	0x1.a8p-2
+beta.exposure	dbl	NA	-0x1.7ep-3	NA
+se.exposure	dbl	0x1.5p-7	0x1.dp-7	0x1.1p-7
+pval.exposure	dbl	0x1p-76	0x1p-59	0x1p-20
+O 8 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+id.outcome	chr
+outcome	chr
+CALL 1 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 94
+E 10 8 0
+SNP	chr	s3	s4	s3	s4	s2	s1	s2	s1
+exposure	chr	t -2	t 20	t 20	t -2	t -2	t -2	t 20	t 20
+id.exposure	int	-2	20	20	-2	-2	-2	20	20
+effect_allele.exposure	chr	T	T	T	T	T	C	T	C
+other_allele.exposure	chr	C	A	C	A	C	G	C	G
+eaf.exposure	dbl	0x1p-1	0x1.0ep-1	0x1p-1	0x1.0ep-1	0x1.36p-1	0x1.ap-2	0x1.36p-1	0x1.ap-2
+beta.exposure	dbl	0x1.ep-6	0x1.6p-7	-0x1.54p-3	0x1.5ap-3	0x1.8cp-4	-0x1.0cp-3	0x1.04p-2	-0x1.a8p-3
+se.exposure	dbl	0x1.8p-7	0x1.4p-9	0x1.2p-8	0x1.28p-6	0x1.8p-7	0x1.6p-7	0x1.8p-9	0x1.38p-6
+pval.exposure	lgl	NA	NA	NA	NA	NA	NA	NA	NA
+mr_keep.exposure	lgl	FALSE	TRUE	TRUE	FALSE	TRUE	FALSE	FALSE	TRUE
+O 9 4 0
+SNP	chr	s2	s3	s1	s4
+beta.outcome	dbl	-0x1.3p-5	NA	0x1.2p-5	NA
+se.outcome	dbl	0x1.ep-8	0x1.28p-6	0x1p-8	0x1.cp-7
+eaf.outcome	dbl	0x1.94p-2	0x1p-1	0x1.3p-1	0x1.e4p-2
+effect_allele.outcome	chr	C	T	C	A
+other_allele.outcome	chr	T	C	G	T
+pval.outcome	dbl	0x1p-55	0x1p-24	0x1p-33	0x1p-16
+id.outcome	int	14	14	14	14
+outcome	chr	out 14	out 14	out 14	out 14
+CALL 3 16
+r$exposure_beta [1x2] 0x1.8cp-4 0x1.04p-2
+r$exposure_beta.rownames s2
+r$exposure_beta.colnames -2 20
+r$exposure_pval [1x2] NA NA
+r$exposure_pval.rownames s2
+r$exposure_pval.colnames -2 20
+r$exposure_se [1x2] 0x1.8p-7 0x1.8p-9
+r$exposure_se.rownames s2
+r$exposure_se.colnames -2 20
+r$outcome_beta 0x1.3p-5
+r$outcome_pval 0x1p-55
+r$outcome_se 0x1.ep-8
+r$expname$id.exposure -2 20
+r$expname$exposure t -2 t 20
+r$outname$id.outcome 14
+r$outname$outcome out 14
+CASE 95
+E 8 11 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s5
+exposure	chr	t x9	t x9	t x9	t x9	t x9	t x12	t x12	t x12	t x12	t x12	t x9
+id.exposure	chr	x9	x9	x9	x9	x9	x12	x12	x12	x12	x12	x9
+effect_allele.exposure	chr	C	C	T	T	N	N	C	T	T	C	N
+eaf.exposure	dbl	0x1.d8p-1	0x1.cp-6	0x1.46p-1	0x1.c8p-1	0x1.ap-1	0x1.18p-1	0x1.cp-6	0x1.f4p-1	0x1.3ep-1	0x1.12p-1	0x1.ap-1
+beta.exposure	dbl	0x1.bcp-4	0x1.c4p-3	0x1.a2p-3	-0x1.dp-3	-0x1.f4p-3	-0x1.64p-3	0x1.7p-6	-0x1.eap-3	-0x1.dp-4	-0x1.14p-2	0x1.06p-2
+se.exposure	dbl	0x1.8p-8	0x1.6p-8	0x1.38p-6	0x1p-6	0x1.ap-8	0x1.dp-7	0x1.08p-6	0x1.3p-6	0x1.38p-6	0x1.2p-8	0x1.ap-8
+pval.exposure	dbl	0x1p-8	0x1p-37	0x1p-47	0x1p-29	0x1p-17	0x1p-44	0x1p-4	0x1p-51	0x1p-21	0x1p-4	0x1p-17
+O 10 5 0
+SNP	chr	s1	s4	s5	s3	s2
+beta.outcome	dbl	0x1.54p-4	0x1.02p-2	-0x1.78p-3	-0x1.28p-5	0x1.22p-2
+se.outcome	dbl	NA	NA	NA	0x1.ap-8	0x1.ap-8
+eaf.outcome	dbl	0x1.a8p-2	0x1.44p-2	0x1.a2p-1	0x1.5ep-1	0x1.6cp-2
+effect_allele.outcome	chr	G	A	G	A	T
+other_allele.outcome	chr	C	C	C	T	C
+pval.outcome	dbl	0x1p-51	0x1p-72	0x1p-70	0x1p-76	0x1p-61
+id.outcome	chr	o4	o4	o4	o4	o4
+outcome	chr	out o4	out o4	out o4	out o4	out o4
+mr_keep.outcome	lgl	FALSE	TRUE	TRUE	FALSE	FALSE
+CALL 2 2
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR The following required columns are missing from exposure: other_allele.exposure
+CASE 96
+E 9 4 0
+SNP	chr	s1	s1	s1	s1
+exposure	chr	t x1	t x7	t x6	t x4
+id.exposure	chr	x1	x7	x6	x4
+effect_allele.exposure	chr	C	C	C	C
+other_allele.exposure	chr	A	A	A	A
+eaf.exposure	dbl	0x1.f4p-2	0x1.f4p-2	0x1.f4p-2	0x1.f4p-2
+beta.exposure	dbl	-0x1.a4p-3	0x1.7p-4	-0x1.d2p-3	-0x1.acp-4
+se.exposure	dbl	0x1.cp-9	0x1.1p-7	0x1.9p-7	0x1.4p-8
+pval.exposure	dbl	0x1p-67	0x1p-29	0x1p-28	0x1p-59
+O 10 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+mr_keep.outcome	lgl
+CALL 1 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 97
+E 9 5 0
+SNP	chr	s1	s1	s1	s1	s1
+exposure	chr	t 15	t 14	t 15	t 4	t 17
+id.exposure	int	15	14	15	4	17
+effect_allele.exposure	chr	G	G	G	G	G
+other_allele.exposure	chr	C	C	C	C	C
+eaf.exposure	dbl	0x1.54p-2	0x1.54p-2	0x1.54p-2	0x1.54p-2	0x1.54p-2
+beta.exposure	dbl	0x1.6p-3	0x1.c8p-3	0x1.58p-1	0x1.cp-4	0x1.14p-3
+se.exposure	dbl	0x1.ep-8	0x1.ap-8	0x1.ep-8	0x1p-6	0x1.08p-6
+pval.exposure	dbl	0x1p-31	0x1p-25	0x1p-31	0x1p-39	0x1p-55
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	0x1.9cp-3
+se.outcome	dbl	0x1.fp-7
+eaf.outcome	dbl	NA
+effect_allele.outcome	chr	G
+other_allele.outcome	chr	C
+pval.outcome	dbl	0x1p-43
+id.outcome	chr	o3
+outcome	chr	out o3
+CALL 2 2
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 98
+E 9 6 0
+SNP	chr	s2	s2	s1	s1	s1	s2
+exposure	chr	t x5	t x1	t x2	t x1	t x5	t x2
+id.exposure	chr	x5	x1	x2	x1	x5	x2
+effect_allele.exposure	chr	G	G	C	C	C	G
+other_allele.exposure	chr	C	C	G	G	G	C
+eaf.exposure	dbl	0x1.0cp-1	0x1.0cp-1	0x1.42p-1	0x1.9cp-2	0x1.9cp-2	0x1.ep-1
+beta.exposure	dbl	-0x1.68p-3	0x1.1p-4	0x1.2cp-4	0x1.19p-2	0x1.98p-5	-0x1.68p-3
+se.exposure	dbl	0x1.2p-8	0x1.8p-7	0x1.2p-7	0x1.4p-7	0x1p-8	0x1.ep-8
+pval.exposure	dbl	0x1p-60	0x1p-15	0x1p-72	0x1p-60	0x1p-8	0x1p-76
+O 8 2 0
+SNP	chr	s1	s1
+beta.outcome	dbl	0x1.24p-4	0x1.248p-1
+se.outcome	dbl	0x1.38p-6	0x1.38p-6
+eaf.outcome	dbl	0x1.9cp-2	0x1.9cp-2
+effect_allele.outcome	chr	C	C
+other_allele.outcome	chr	G	G
+id.outcome	chr	o1	o1
+outcome	chr	out o1	out o1
+CALL 1 16
+r$exposure_beta [1x3] 0x1.19p-2 0x1.2cp-4 0x1.98p-5
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x1 x2 x5
+r$exposure_pval [1x3] 0x1p-60 0x1p-72 0x1p-8
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x1 x2 x5
+r$exposure_se [1x3] 0x1.4p-7 0x1.2p-7 0x1p-8
+r$exposure_se.rownames s1
+r$exposure_se.colnames x1 x2 x5
+r$outcome_beta 0x1.24p-4
+r$outcome_pval NULL
+r$outcome_se 0x1.38p-6
+r$expname$id.exposure x5 x1 x2
+r$expname$exposure t x5 t x1 t x2
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 99
+E 10 4 0
+SNP	chr	s1	s1	s1	s1
+exposure	chr	t 6	t 5	t 9	t 10
+id.exposure	int	6	5	9	10
+effect_allele.exposure	chr	A	A	A	A
+other_allele.exposure	chr	G	G	G	G
+eaf.exposure	dbl	0x1.dap-1	0x1.cap-1	0x1.cp-4	0x1.d8p-3
+beta.exposure	dbl	0x1.6p-4	0x1.84p-4	-0x1.34p-4	-0x1.96p-3
+se.exposure	dbl	0x1.dp-7	0x1p-8	0x1.cp-9	0x1.2p-6
+pval.exposure	dbl	0x1p-69	0x1p-29	0x1p-64	0x1p-26
+mr_keep.exposure	lgl	FALSE	NA	TRUE	TRUE
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	0x1.84p-3
+se.outcome	dbl	0x1.1p-7
+eaf.outcome	dbl	0x1.bp-4
+effect_allele.outcome	chr	C
+other_allele.outcome	chr	T
+pval.outcome	dbl	0x1p-16
+id.outcome	chr	o5
+outcome	chr	out o5
+CALL 3 16
+r$exposure_beta [1x4] 0x1.84p-4 0x1.6p-4 -0x1.34p-4 -0x1.96p-3
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames 5 6 9 10
+r$exposure_pval [1x4] 0x1p-29 0x1p-69 0x1p-64 0x1p-26
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames 5 6 9 10
+r$exposure_se [1x4] 0x1p-8 0x1.dp-7 0x1.cp-9 0x1.2p-6
+r$exposure_se.rownames s1
+r$exposure_se.colnames 5 6 9 10
+r$outcome_beta -0x1.84p-3
+r$outcome_pval 0x1p-16
+r$outcome_se 0x1.1p-7
+r$expname$id.exposure 6 5 9 10
+r$expname$exposure t 6 t 5 t 9 t 10
+r$outname$id.outcome o5
+r$outname$outcome out o5
+CASE 100
+E 9 8 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t 4	t 4	t 4	t 4	t 3	t 3	t 3	t 3
+id.exposure	int	4	4	4	4	3	3	3	3
+effect_allele.exposure	chr	T	G	C	C	T	G	C	C
+other_allele.exposure	chr	G	C	T	T	G	C	T	T
+eaf.exposure	dbl	0x1.ccp-1	0x1.38p-1	0x1.4p-2	0x1.1cp-2	0x1.ccp-1	0x1.38p-1	0x1.4p-2	0x1.1cp-2
+beta.exposure	dbl	-0x1.1ep-2	0x1.88p-5	0x1.a8p-5	-0x1.f4p-3	-0x1.cp-6	0x1.78p-3	-0x1.acp-3	-0x1.ecp-3
+se.exposure	dbl	0x1.28p-6	0x1.ep-8	0x1.8p-8	0x1.6p-7	0x1.7p-7	0x1.1p-6	0x1.4p-9	0x1.1p-7
+pval.exposure	dbl	0x1p-61	0x1p-72	0x1p-25	0x1p-13	0x1p-59	0x1p-9	0x1p-58	0x1p-73
+O 8 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+id.outcome	int
+outcome	chr
+CALL 2 1
+r ERROR None of the 4 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 101
+E 9 9 0
+SNP	chr	rs2	01	a b	rs2	01	a b	rs2	01	a b
+exposure	chr	t 3	t 3	t 3	t -3	t -3	t -3	t 11	t 11	t 11
+id.exposure	int	3	3	3	-3	-3	-3	11	11	11
+effect_allele.exposure	chr	T	C	C	T	C	C	T	C	C
+other_allele.exposure	chr	A	G	A	A	G	A	A	G	A
+eaf.exposure	dbl	0x1.88p-2	0x1.3ap-1	0x1.a8p-3	0x1p-1	0x1.bp-2	0x1p-8	0x1.78p-3	0x1.f4p-1	0x1.4p-3
+beta.exposure	dbl	0x1.e8p-5	0x1.fep-3	-0x1.2p-7	-0x1.2ap-2	0x1.a4p-3	-0x1.5p-5	0x1.04p-3	0x1.22p-2	-0x1.4p-8
+se.exposure	dbl	0x1.cp-7	0x1.fp-7	0x1.4p-7	0x1.8p-8	0x1.8p-9	0x1.ap-7	0x1.6p-8	0x1.2p-7	0x1.8p-8
+pval.exposure	dbl	0x1p-75	0x1p-56	0x1p-47	0x1p-59	0x1p-71	0x1p-46	0x1p-77	0x1p-10	0x1p-36
+O 9 3 0
+SNP	chr	rs2	01	a b
+beta.outcome	dbl	0x1.e8p-5	-0x1.0bp-2	0x1.bp-5
+se.outcome	dbl	0x1.ep-8	0x1.1p-6	0x1.9p-7
+eaf.outcome	dbl	0x1p-1	0x1.bp-2	0x1.fep-1
+effect_allele.outcome	chr	A	C	A
+other_allele.outcome	chr	T	G	C
+pval.outcome	dbl	0x1p-65	0x1p-56	0x1p-79
+id.outcome	chr	o1	o1	o1
+outcome	chr	out o1	out o1	out o1
+CALL 2 16
+r$exposure_beta [1x3] -0x1.5p-5 -0x1.2p-7 -0x1.4p-8
+r$exposure_beta.rownames a b
+r$exposure_beta.colnames -3 3 11
+r$exposure_pval [1x3] 0x1p-46 0x1p-47 0x1p-36
+r$exposure_pval.rownames a b
+r$exposure_pval.colnames -3 3 11
+r$exposure_se [1x3] 0x1.ap-7 0x1.4p-7 0x1.8p-8
+r$exposure_se.rownames a b
+r$exposure_se.colnames -3 3 11
+r$outcome_beta -0x1.bp-5
+r$outcome_pval 0x1p-79
+r$outcome_se 0x1.9p-7
+r$expname$id.exposure 3 -3 11
+r$expname$exposure t 3 t -3 t 11
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 102
+E 9 4 0
+SNP	chr	s1	s2	s1	s2
+exposure	chr	t x6	t x6	t x3	t x3
+id.exposure	chr	<NA>	<NA>	x3	<NA>
+effect_allele.exposure	chr	C	C	C	C
+other_allele.exposure	chr	G	G	G	G
+eaf.exposure	dbl	NA	0x1.d8p-1	0x1.cp-5	NA
+beta.exposure	dbl	-0x1.8cp-3	-0x1.1p-6	0x1.17p-2	0x1p-3
+se.exposure	dbl	0x1.4p-6	0x1.dp-7	0x1.28p-6	0x1p-6
+pval.exposure	dbl	0x1p-70	0x1p-54	0x1p+0	0x1p-13
+O 9 1 0
+SNP	chr	s2
+beta.outcome	dbl	0x1.07p-2
+se.outcome	dbl	NA
+eaf.outcome	dbl	0x1.3ap-1
+effect_allele.outcome	chr	C
+other_allele.outcome	chr	G
+pval.outcome	dbl	0x1p-60
+id.outcome	chr	o5
+outcome	chr	out o5
+CALL 2 2
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 103
+E 9 12 0
+SNP	chr	s2	s2	s3	s1	s1	s3	s1	s3	s3	s2	s2	s1
+exposure	chr	t x10	t x6	t x8	t x10	t x6	t x10	t x3	t x6	t x3	t x8	t x3	t x8
+id.exposure	chr	x10	x6	x8	x10	x6	x10	x3	x6	x3	x8	x3	x8
+effect_allele.exposure	chr	G	G	G	A	A	G	A	G	G	G	G	A
+other_allele.exposure	chr	T	T	T	C	C	T	C	T	T	T	T	C
+eaf.exposure	dbl	0x1.58p-2	0x1.58p-3	0x1.3p-3	0x1.aap-1	0x1.0cp-2	0x1.7ap-1	0x1.28p-1	0x1.46p-1	0x1.b2p-1	0x1.dcp-1	0x1.d2p-1	0x1.68p-2
+beta.exposure	dbl	0x1.bp-6	0x1.aap-3	0x1.18p-2	0x1.fp-3	-0x1.0ap-3	-0x1.84p-4	-0x1.5p-4	0x1.28p-4	-0x1.2cp-4	-0x1.8ap-3	-0x1.66p-3	-0x1.bap-3
+se.exposure	dbl	0x1p-6	0x1.cp-8	0x1.2p-8	0x1.5p-7	0x1.18p-6	0x1.bp-7	0x1.fp-7	0x1.18p-6	0x1.4p-7	0x1.7p-7	0x1p-6	0x1.3p-7
+pval.exposure	dbl	0x1p-17	0x1p-71	0x1p-77	0x1p-8	0x1p-66	0x1p-10	0x1p-76	0x1p-28	0x1p-3	0x1p-38	0x1p-51	0x1p-51
+O 9 10 0
+SNP	chr	s1	s1	s3	q1	s1	s1	s2	s3	s2	s2
+beta.outcome	dbl	0x1.32p-3	0x1.598p-1	-0x1.cp-5	0x1.32p-3	0x1.4c8p-1	0x1.66p-3	0x1.138p-1	0x1.21p-2	-0x1.eep-3	0x1.38p-5
+se.outcome	dbl	0x1.6p-7	0x1.1p-6	0x1.ep-7	0x1.6p-7	0x1.6p-7	0x1.1p-6	0x1.8p-7	0x1.4p-6	0x1.9p-7	0x1.8p-7
+eaf.outcome	dbl	0x1.f6p-1	0x1.4p-6	0x1.98p-1	0x1.f6p-1	0x1.f6p-1	0x1.4p-6	0x1.64p-1	0x1.98p-1	0x1.64p-1	0x1.64p-1
+effect_allele.outcome	chr	C	T	G	C	C	T	C	G	G	C
+other_allele.outcome	chr	<NA>	G	T	A	<NA>	G	A	<NA>	<NA>	A
+pval.outcome	dbl	0x1p-72	0x1p-28	0x1p-47	0x1p-72	0x1p-72	0x1p-28	0x1p-76	0x1p-49	0x1p-25	0x1p-76
+id.outcome	chr	o6	o8	o6	o6	o6	o8	o8	o8	o6	o8
+outcome	chr	out o6	out o8	out o6	out o6	out o6	out o8	out o8	out o8	out o6	out o8
+CALL 1 16
+r$exposure_beta [3x4] 0x1.bp-6 -0x1.84p-4 0x1.fp-3 -0x1.66p-3 -0x1.2cp-4 -0x1.5p-4 0x1.aap-3 0x1.28p-4 -0x1.0ap-3 -0x1.8ap-3 0x1.18p-2 -0x1.bap-3
+r$exposure_beta.rownames s2 s3 s1
+r$exposure_beta.colnames x10 x3 x6 x8
+r$exposure_pval [3x4] 0x1p-17 0x1p-10 0x1p-8 0x1p-51 0x1p-3 0x1p-76 0x1p-71 0x1p-28 0x1p-66 0x1p-38 0x1p-77 0x1p-51
+r$exposure_pval.rownames s2 s3 s1
+r$exposure_pval.colnames x10 x3 x6 x8
+r$exposure_se [3x4] 0x1p-6 0x1.bp-7 0x1.5p-7 0x1p-6 0x1.4p-7 0x1.fp-7 0x1.cp-8 0x1.18p-6 0x1.18p-6 0x1.7p-7 0x1.2p-8 0x1.3p-7
+r$exposure_se.rownames s2 s3 s1
+r$exposure_se.colnames x10 x3 x6 x8
+r$outcome_beta -0x1.eep-3 -0x1.cp-5 -0x1.32p-3
+r$outcome_pval 0x1p-25 0x1p-47 0x1p-72
+r$outcome_se 0x1.9p-7 0x1.ep-7 0x1.6p-7
+r$expname$id.exposure x10 x6 x8 x3
+r$expname$exposure t x10 t x6 t x8 t x3
+r$outname$id.outcome o6 o8
+r$outname$outcome out o6 out o8
+CASE 104
+E 9 3 0
+SNP	chr	s2	s1	s3
+exposure	chr	t x8	t x6	t x6
+id.exposure	chr	x8	x6	x6
+effect_allele.exposure	chr	C	A	T
+other_allele.exposure	chr	A	T	C
+eaf.exposure	dbl	0x1.7cp-2	0x1.ap-1	0x1.7cp-2
+beta.exposure	dbl	-0x1.23p-2	0x1.2ap-2	-0x1.3ep-3
+se.exposure	dbl	0x1.08p-6	0x1.28p-6	0x1.3p-6
+pval.exposure	dbl	0x1p-77	NA	0x1p-43
+O 9 2 0
+SNP	chr	s2	s3
+beta.outcome	dbl	0x1.2p-4	0x1.13p-2
+se.outcome	dbl	0x1.4p-6	0x1.4p-7
+eaf.outcome	dbl	NA	0x1.7cp-2
+effect_allele.outcome	chr	T	T
+other_allele.outcome	chr	A	C
+pval.outcome	dbl	0x1p-26	0x1p-38
+id.outcome	chr	o4	o4
+outcome	chr	out o4	out o4
+CALL 1 1
+r ERROR None of the SNPs in exposure_dat are present for all 2 exposures. mv_harmonise_data() only uses SNPs that have an effect for every exposure. Obtain exposure_dat with mv_extract_exposures() or mv_extract_exposures_local(), rather than by combining the output of extract_instruments() for each exposure, or check the overlap of SNPs between the exposures.
+CASE 105
+E 10 4 0
+SNP	chr	rs1	rs1	rs1	rs1
+exposure	chr	t x8	t x3	t x6	t x5
+id.exposure	chr	x8	x3	x6	x5
+effect_allele.exposure	chr	C	C	C	C
+other_allele.exposure	chr	T	T	T	T
+eaf.exposure	dbl	0x1.5p-2	0x1.5p-2	0x1.5p-2	0x1.5p-2
+beta.exposure	dbl	-0x1.74p-3	0x1.5p-4	-0x1.0dp-2	-0x1.d8p-3
+se.exposure	dbl	0x1p-6	NA	NA	0x1.4p-6
+pval.exposure	dbl	0x1p-50	0x1p-18	0x1p-77	0x1p-44
+exposure_dat	int	1	1	1	1
+O 9 1 0
+SNP	chr	rs1
+beta.outcome	dbl	0x1.4cp-4
+se.outcome	dbl	0x1.18p-6
+eaf.outcome	dbl	0x1.58p-1
+effect_allele.outcome	chr	T
+other_allele.outcome	chr	C
+pval.outcome	dbl	0x1p-49
+id.outcome	chr	o3
+outcome	chr	out o3
+CALL 2 1
+r ERROR $ operator is invalid for atomic vectors
+CASE 106
+E 9 10 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+exposure	chr	t x8	t x8	t x8	t x8	t x8	t x2	t x2	t x2	t x2	t x2
+id.exposure	chr	x8	x8	x8	x8	x8	x2	x2	x2	x2	x2
+effect_allele.exposure	chr	T	T	G	T	T	T	T	G	T	T
+other_allele.exposure	chr	G	A	C	G	C	G	A	C	G	C
+eaf.exposure	dbl	0x1.54p-1	0x1p-4	0x1.c2p-1	0x1.cp-3	0x1.4p-6	0x1.d2p-1	0x1.8p-7	0x1.9p-3	0x1.58p-3	0x1.ep-4
+beta.exposure	dbl	0x1.bp-4	-0x1.c8p-4	-0x1.24p-4	-0x1.8ap-3	-0x1.bp-3	-0x1p-8	0x1.22p-3	0x1.92p-3	0x1.9p-5	-0x1.cp-7
+se.exposure	dbl	0x1.6p-8	0x1.4p-8	0x1.9p-7	0x1.ap-7	0x1p-7	0x1.bp-7	0x1.8p-8	0x1p-8	0x1.2p-8	0x1.2p-8
+pval.exposure	dbl	0x1p-49	0x1p-65	0x1p-45	0x1p-58	0x1p-77	0x1p-21	0x1p-49	0x1p-25	0x1p-47	0x1p-28
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 3 1
+r ERROR None of the 5 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 107
+E 9 3 0
+SNP	chr	s1	s1	s1
+exposure	chr	t 20	t 7	t -3
+id.exposure	int	20	7	-3
+effect_allele.exposure	chr	G	G	G
+other_allele.exposure	chr	C	C	C
+eaf.exposure	dbl	0x1.cap-1	0x1.cap-1	0x1.8cp-1
+beta.exposure	dbl	0x1.9ap-3	0x1.4p-4	0x1.e2p-3
+se.exposure	dbl	0x1.8p-9	0x1.4p-9	0x1.8p-7
+pval.exposure	dbl	0x1p-71	0x1p-52	0x1p-15
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	int
+outcome	chr
+CALL 3 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 108
+E 9 9 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1	s2	s3
+exposure	chr	t 2	t 2	t 2	t 20	t 20	t 20	t 1000	t 1000	t 1000
+id.exposure	int	2	2	2	20	20	20	1000	1000	1000
+effect_allele.exposure	chr	G	C	T	G	C	T	G	C	T
+other_allele.exposure	chr	C	G	C	C	G	C	C	G	C
+eaf.exposure	dbl	0x1.96p-1	0x1.68p-2	0x1.f4p-2	0x1.9cp-2	0x1.e8p-2	0x1.74p-2	0x1.fp-2	0x1.5ep-1	0x1.f4p-1
+beta.exposure	dbl	0x1.34p-4	-0x1.28p-5	0x1.8p-7	-0x1.44p-4	0x1.82p-3	-0x1.04p-2	-0x1.78p-5	-0x1.f4p-4	0x1.5ap-3
+se.exposure	dbl	0x1.fp-7	0x1p-7	0x1.3p-6	0x1.4p-6	0x1.08p-6	0x1p-6	0x1.38p-6	0x1.1p-7	0x1.5p-7
+pval.exposure	dbl	0x1p-40	0x1p-79	0x1p-4	0x1p-8	0x1p-30	0x1p-46	0x1p-60	0x1p-66	0x1p-30
+O 9 3 0
+SNP	chr	s3	s2	s1
+beta.outcome	dbl	0x1.7p-6	0x1.94p-4	-0x1p-8
+se.outcome	dbl	0x1p-7	0x1.bp-7	0x1.7p-7
+eaf.outcome	dbl	0x1.f4p-2	0x1.4cp-1	0x1.a8p-3
+effect_allele.outcome	chr	T	C	C
+other_allele.outcome	chr	C	G	G
+pval.outcome	dbl	0x1p-47	0x1p-32	0x1p-31
+id.outcome	chr	o3	o3	o3
+outcome	chr	out o3	out o3	out o3
+CALL 3 16
+r$exposure_beta [1x3] 0x1.8p-7 -0x1.04p-2 0x1.5ap-3
+r$exposure_beta.rownames s3
+r$exposure_beta.colnames 2 20 1000
+r$exposure_pval [1x3] 0x1p-4 0x1p-46 0x1p-30
+r$exposure_pval.rownames s3
+r$exposure_pval.colnames 2 20 1000
+r$exposure_se [1x3] 0x1.3p-6 0x1p-6 0x1.5p-7
+r$exposure_se.rownames s3
+r$exposure_se.colnames 2 20 1000
+r$outcome_beta 0x1.7p-6
+r$outcome_pval 0x1p-47
+r$outcome_se 0x1p-7
+r$expname$id.exposure 2 20 1000
+r$expname$exposure t 2 t 20 t 1000
+r$outname$id.outcome o3
+r$outname$outcome out o3
+CASE 109
+E 9 2 0
+SNP	chr	s1	s1
+exposure	chr	t x6	t x6
+id.exposure	chr	x6	x6
+effect_allele.exposure	chr	C	C
+other_allele.exposure	chr	T	T
+eaf.exposure	dbl	0x1.2ap-1	0x1.2ap-1
+beta.exposure	dbl	0x1.2p-3	0x1.48p-1
+se.exposure	dbl	0x1.4p-6	0x1.4p-6
+pval.exposure	dbl	NA	NA
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 2 2
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR nexp > 1 is not TRUE
+CASE 110
+E 9 6 0
+SNP	chr	s1	s2	s3	s1	s2	s3
+exposure	chr	t x11	t x11	t x11	t x2	t x2	t x2
+id.exposure	chr	x11	x11	x11	x2	x2	x2
+effect_allele.exposure	chr	T	A	T	T	A	T
+other_allele.exposure	chr	G	C	G	G	C	G
+eaf.exposure	dbl	0x1.08p-2	0x1.26p-1	0x1.ccp-2	0x1.2p-1	0x1.fcp-1	0x1.1p-4
+beta.exposure	dbl	-0x1.24p-4	-0x1.b8p-3	-0x1.24p-2	0x1.8p-8	0x1.78p-5	0x1.3ep-3
+se.exposure	dbl	0x1.bp-7	0x1.4p-7	0x1.bp-7	0x1.ap-7	0x1.08p-6	0x1.fp-7
+pval.exposure	dbl	0x1p-30	0x1p-61	0x1p-35	0x1p-65	0x1p-15	0x1p-23
+O 9 4 0
+SNP	chr	s2	s1	s2	s3
+beta.outcome	dbl	-0x1.21p-2	-0x1.5ap-3	0x1.aap-3	0x1.ccp-4
+se.outcome	dbl	0x1.cp-9	0x1.4p-7	0x1.4p-7	0x1.9p-7
+eaf.outcome	dbl	0x1.a8p-2	0x1.b4p-2	0x1.a8p-2	0x1.fcp-2
+effect_allele.outcome	chr	T	T	T	G
+other_allele.outcome	chr	G	G	G	T
+pval.outcome	dbl	NA	NA	0x1p-9	0x1p-62
+id.outcome	int	18	12	12	12
+outcome	chr	out 18	out 12	out 12	out 12
+CALL 2 16
+r$exposure_beta [3x2] -0x1.24p-4 -0x1.b8p-3 -0x1.24p-2 0x1.8p-8 0x1.78p-5 0x1.3ep-3
+r$exposure_beta.rownames s1 s2 s3
+r$exposure_beta.colnames x11 x2
+r$exposure_pval [3x2] 0x1p-30 0x1p-61 0x1p-35 0x1p-65 0x1p-15 0x1p-23
+r$exposure_pval.rownames s1 s2 s3
+r$exposure_pval.colnames x11 x2
+r$exposure_se [3x2] 0x1.bp-7 0x1.4p-7 0x1.bp-7 0x1.ap-7 0x1.08p-6 0x1.fp-7
+r$exposure_se.rownames s1 s2 s3
+r$exposure_se.colnames x11 x2
+r$outcome_beta -0x1.5ap-3 0x1.aap-3 -0x1.ccp-4
+r$outcome_pval NA 0x1p-9 0x1p-62
+r$outcome_se 0x1.4p-7 0x1.4p-7 0x1.9p-7
+r$expname$id.exposure x11 x2
+r$expname$exposure t x11 t x2
+r$outname$id.outcome 18 12
+r$outname$outcome out 18 out 12
+CASE 111
+E 9 8 0
+SNP	chr	s1	s2	s1	s2	s1	s2	s2	s1
+exposure	chr	t 3	t 3	t 11	t 11	t 1	t 1	t 1	t 1
+id.exposure	int	3	3	11	11	1	1	1	1
+effect_allele.exposure	chr	C	A	C	A	C	A	A	C
+other_allele.exposure	chr	A	T	A	T	A	T	T	A
+eaf.exposure	dbl	0x1.b8p-3	0x1.8cp-1	0x1.b8p-3	0x1.8cp-1	0x1.dap-1	0x1.38p-1	0x1.38p-1	0x1.dap-1
+beta.exposure	dbl	NA	-0x1.9p-5	-0x1.38p-5	0x1.54p-3	0x1.c6p-3	-0x1.86p-3	0x1.3dp-2	0x1.718p-1
+se.exposure	dbl	0x1.fp-7	0x1.fp-7	0x1.cp-9	0x1.8p-9	0x1.2p-8	0x1.4p-8	0x1.4p-8	0x1.2p-8
+pval.exposure	dbl	0x1p-19	0x1p-38	0x1p-29	0x1p-69	0x1p-53	0x1p-45	0x1p-45	0x1p-53
+O 9 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	-0x1.bp-3	-0x1.14p-2
+se.outcome	dbl	0x1.3p-7	0x1.3p-6
+eaf.outcome	dbl	0x1.92p-1	0x1.8cp-1
+effect_allele.outcome	chr	A	T
+other_allele.outcome	chr	C	A
+pval.outcome	dbl	0x1p-20	0x1p-9
+id.outcome	chr	o9	o9
+outcome	chr	out o9	out o9
+CALL 2 17
+r WARNING 2 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [1x3] -0x1.86p-3 -0x1.9p-5 0x1.54p-3
+r$exposure_beta.rownames s2
+r$exposure_beta.colnames 1 3 11
+r$exposure_pval [1x3] 0x1p-45 0x1p-38 0x1p-69
+r$exposure_pval.rownames s2
+r$exposure_pval.colnames 1 3 11
+r$exposure_se [1x3] 0x1.4p-8 0x1.fp-7 0x1.8p-9
+r$exposure_se.rownames s2
+r$exposure_se.colnames 1 3 11
+r$outcome_beta -0x1.14p-2
+r$outcome_pval 0x1p-9
+r$outcome_se 0x1.3p-6
+r$expname$id.exposure 3 11 1
+r$expname$exposure t 3 t 11 t 1
+r$outname$id.outcome o9
+r$outname$outcome out o9
+CASE 112
+E 9 10 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+exposure	chr	t x1	t x1	t x1	t x1	t x1	t x8	t x8	t x8	t x8	t x8
+id.exposure	chr	x1	x1	x1	x1	x1	x8	x8	x8	x8	x8
+effect_allele.exposure	chr	T	G	G	A	C	T	G	G	A	C
+other_allele.exposure	chr	A	C	A	G	T	A	C	A	G	<NA>
+eaf.exposure	dbl	0x1.cap-1	0x1.18p-3	0x1.3p-1	0x1.eep-1	0x1.fp-2	0x1.fp-1	0x1.bep-1	0x1.56p-1	0x1.b8p-3	0x1.6cp-2
+beta.exposure	dbl	0x1.6ep-3	0x1.6cp-4	0x1.54p-4	0x1.a6p-3	-0x1.52p-3	-0x1.2bp-2	0x1.24p-3	0x1.84p-3	0x1.18p-5	-0x1.38p-5
+se.exposure	dbl	0x1.8p-8	0x1.6p-8	0x1.9p-7	0x1.dp-7	0x1.7p-7	0x1.6p-8	0x1.cp-8	0x1.08p-6	0x1.dp-7	0x1.6p-8
+pval.exposure	dbl	0x1p-23	0x1p-52	0x1p-37	0x1p-33	0x1p-5	0x1p-76	0x1p-31	0x1p-18	0x1p-44	0x1p-62
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 3 1
+r ERROR None of the 5 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 113
+E 9 2 0
+SNP	chr	s1	s1
+exposure	chr	t x10	t x12
+id.exposure	chr	x10	x12
+effect_allele.exposure	chr	T	T
+other_allele.exposure	chr	G	G
+eaf.exposure	dbl	0x1.1ep-1	0x1.9p-1
+beta.exposure	dbl	-0x1.3p-5	-0x1.e8p-4
+se.exposure	dbl	0x1.4p-9	0x1.4p-8
+pval.exposure	dbl	0x1p-80	0x1p-52
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1.4p-6
+se.outcome	dbl	0x1.18p-6
+eaf.outcome	dbl	0x1.c4p-2
+effect_allele.outcome	chr	C
+other_allele.outcome	chr	A
+pval.outcome	dbl	0x1p-63
+id.outcome	chr	o1
+outcome	chr	out o1
+CALL 1 16
+r$exposure_beta [1x2] -0x1.3p-5 -0x1.e8p-4
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x10 x12
+r$exposure_pval [1x2] 0x1p-80 0x1p-52
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x10 x12
+r$exposure_se [1x2] 0x1.4p-9 0x1.4p-8
+r$exposure_se.rownames s1
+r$exposure_se.colnames x10 x12
+r$outcome_beta 0x1.4p-6
+r$outcome_pval 0x1p-63
+r$outcome_se 0x1.18p-6
+r$expname$id.exposure x10 x12
+r$expname$exposure t x10 t x12
+r$outname$id.outcome o1
+r$outname$outcome out o1
+CASE 114
+E 10 0 0
+SNP	chr
+exposure	chr
+id.exposure	chr
+effect_allele.exposure	chr
+other_allele.exposure	chr
+eaf.exposure	dbl
+beta.exposure	dbl
+se.exposure	dbl
+pval.exposure	dbl
+mr_keep.exposure	lgl
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1.fp-3
+se.outcome	dbl	0x1.ep-8
+eaf.outcome	dbl	0x1.18p-3
+effect_allele.outcome	chr	C
+other_allele.outcome	chr	G
+pval.outcome	dbl	0x1p-25
+id.outcome	chr	o4
+outcome	chr	out o4
+CALL 1 1
+r ERROR nexp > 1 is not TRUE
+CASE 115
+E 9 6 0
+SNP	chr	s1	s2	s3	s1	s2	s3
+exposure	chr	t x3	t x3	t x3	t x1	t x1	t x1
+id.exposure	chr	x3	x3	x3	x1	x1	x1
+effect_allele.exposure	chr	A	T	C	A	T	C
+other_allele.exposure	chr	G	A	A	G	A	A
+eaf.exposure	dbl	0x1.28p-3	0x1.36p-1	0x1.2cp-2	0x1.ep-4	0x1.ep-2	0x1.acp-2
+beta.exposure	dbl	-0x1.c8p-5	-0x1.ep-6	0x1.8ap-3	0x1.d6p-3	-0x1.a2p-3	0x1.36p-3
+se.exposure	dbl	0x1.bp-7	0x1.28p-6	0x1.2p-6	0x1.9p-7	0x1.ap-7	0x1.28p-6
+pval.exposure	dbl	0x1p-48	0x1p-5	0x1p-43	0x1p-49	0x1p-75	0x1p-68
+O 9 3 0
+SNP	chr	s2	s1	s3
+beta.outcome	dbl	-0x1.3cp-4	-0x1.92p-3	-0x1.58p-5
+se.outcome	dbl	0x1.1p-7	0x1.dp-7	0x1.cp-9
+eaf.outcome	dbl	0x1.36p-1	0x1.28p-3	0x1.2cp-2
+effect_allele.outcome	chr	T	T	G
+other_allele.outcome	chr	A	C	T
+pval.outcome	dbl	0x1p-30	0x1p-54	0x1p-11
+id.outcome	chr	o5	o5	o5
+outcome	chr	out o5	out o5	out o5
+CALL 2 16
+r$exposure_beta [3x2] 0x1.d6p-3 -0x1.a2p-3 0x1.36p-3 -0x1.c8p-5 -0x1.ep-6 0x1.8ap-3
+r$exposure_beta.rownames s1 s2 s3
+r$exposure_beta.colnames x1 x3
+r$exposure_pval [3x2] 0x1p-49 0x1p-75 0x1p-68 0x1p-48 0x1p-5 0x1p-43
+r$exposure_pval.rownames s1 s2 s3
+r$exposure_pval.colnames x1 x3
+r$exposure_se [3x2] 0x1.9p-7 0x1.ap-7 0x1.28p-6 0x1.bp-7 0x1.28p-6 0x1.2p-6
+r$exposure_se.rownames s1 s2 s3
+r$exposure_se.colnames x1 x3
+r$outcome_beta -0x1.92p-3 -0x1.3cp-4 -0x1.58p-5
+r$outcome_pval 0x1p-54 0x1p-30 0x1p-11
+r$outcome_se 0x1.dp-7 0x1.1p-7 0x1.cp-9
+r$expname$id.exposure x3 x1
+r$expname$exposure t x3 t x1
+r$outname$id.outcome o5
+r$outname$outcome out o5
+CASE 116
+E 9 8 0
+SNP	chr	s1	s2	s1	s2	s1	s2	s2	s1
+exposure	chr	t x3	t x3	t x5	t x5	t x4	t x4	t x3	t x5
+id.exposure	chr	x3	x3	x5	x5	x4	x4	x3	x5
+effect_allele.exposure	chr	T	C	T	C	T	C	C	T
+other_allele.exposure	chr	A	G	A	G	A	G	G	A
+eaf.exposure	dbl	0x1.f8p-3	0x1.1p-4	0x1.a8p-1	0x1.68p-3	0x1.f8p-2	0x1.34p-1	0x1.1p-4	0x1.a8p-1
+beta.exposure	dbl	0x1.24p-4	-0x1.fcp-3	-0x1.fp-3	0x1.1cp-3	-0x1.4p-3	0x1.e8p-4	0x1.02p-2	0x1.08p-2
+se.exposure	dbl	0x1.cp-7	0x1.ep-7	NA	NA	0x1.6p-8	0x1.8p-7	0x1.ep-7	NA
+pval.exposure	dbl	0x1p-64	0x1p-75	0x1p-33	0x1p-45	0x1p-6	0x1p-25	0x1p-75	0x1p-33
+O 9 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	0x1.38p-4	-0x1.c4p-4
+se.outcome	dbl	0x1.ep-7	0x1.2p-7
+eaf.outcome	dbl	0x1.04p-1	0x1.34p-1
+effect_allele.outcome	chr	A	C
+other_allele.outcome	chr	T	G
+pval.outcome	dbl	0x1p-64	0x1p-19
+id.outcome	chr	o6	o6
+outcome	chr	out o6	out o6
+CALL 2 17
+r WARNING 2 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [1x3] -0x1.fcp-3 0x1.e8p-4 0x1.1cp-3
+r$exposure_beta.rownames s2
+r$exposure_beta.colnames x3 x4 x5
+r$exposure_pval [1x3] 0x1p-75 0x1p-25 0x1p-45
+r$exposure_pval.rownames s2
+r$exposure_pval.colnames x3 x4 x5
+r$exposure_se [1x3] 0x1.ep-7 0x1.8p-7 NA
+r$exposure_se.rownames s2
+r$exposure_se.colnames x3 x4 x5
+r$outcome_beta 0x1.c4p-4
+r$outcome_pval 0x1p-19
+r$outcome_se 0x1.2p-7
+r$expname$id.exposure x3 x5 x4
+r$expname$exposure t x3 t x5 t x4
+r$outname$id.outcome o6
+r$outname$outcome out o6
+CASE 117
+E 9 2 0
+SNP	chr	s1	s1
+exposure	chr	t x2	t x7
+id.exposure	chr	x2	x7
+effect_allele.exposure	chr	C	C
+other_allele.exposure	chr	G	G
+eaf.exposure	dbl	0x1.dcp-1	0x1.6cp-1
+beta.exposure	dbl	0x1.dap-3	0x1.d4p-4
+se.exposure	dbl	0x1.1p-6	0x1.5p-7
+pval.exposure	dbl	0x1p-10	0x1p-73
+O 9 1 1
+SNP	chr	s1
+beta.outcome	dbl	-0x1.fap-3
+se.outcome	dbl	0x1.dp-7
+eaf.outcome	dbl	0x1.2p-4
+effect_allele.outcome	chr	G
+other_allele.outcome	chr	C
+pval.outcome	dbl	0x1p-34
+id.outcome	int	17
+outcome	chr	out 17
+RN	w1
+CALL 3 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 118
+E 9 6 0
+SNP	chr	s1	s2	s3	s1	s2	s3
+exposure	chr	t x2	t x2	t x2	t x7	t x7	t x7
+id.exposure	chr	x2	x2	x2	x7	x7	x7
+effect_allele.exposure	chr	A	G	T	A	G	T
+other_allele.exposure	chr	ATT	A	C	ATT	A	C
+eaf.exposure	dbl	0x1.1p-1	0x1.22p-1	0x1.bcp-2	0x1.1p-1	0x1.22p-1	0x1.bcp-2
+beta.exposure	dbl	-0x1.fcp-4	0x1.22p-3	-0x1.2bp-2	0x1.54p-3	0x1.2p-4	0x1.48p-5
+se.exposure	dbl	0x1.dp-7	0x1.28p-6	0x1p-7	0x1.08p-6	0x1.2p-6	0x1.ep-7
+pval.exposure	lgl	NA	NA	NA	NA	NA	NA
+O 9 3 0
+SNP	chr	s1	s2	s3
+beta.outcome	dbl	0x1.1p-3	NA	NA
+se.outcome	dbl	0x1.dp-7	0x1.4p-7	0x1.4p-7
+eaf.outcome	dbl	0x1.1p-1	0x1.22p-1	0x1.bcp-2
+effect_allele.outcome	chr	A	C	T
+other_allele.outcome	chr	ATT	T	C
+pval.outcome	dbl	0x1p-47	0x1p-37	0x1p-63
+id.outcome	chr	o4	o4	o4
+outcome	chr	out o4	out o4	out o4
+CALL 1 16
+r$exposure_beta [1x2] -0x1.fcp-4 0x1.54p-3
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x2 x7
+r$exposure_pval [1x2] NA NA
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x2 x7
+r$exposure_se [1x2] 0x1.dp-7 0x1.08p-6
+r$exposure_se.rownames s1
+r$exposure_se.colnames x2 x7
+r$outcome_beta 0x1.1p-3
+r$outcome_pval 0x1p-47
+r$outcome_se 0x1.dp-7
+r$expname$id.exposure x2 x7
+r$expname$exposure t x2 t x7
+r$outname$id.outcome o4
+r$outname$outcome out o4
+CASE 119
+E 9 12 0
+SNP	int	15	3	15	3	15	3	15	3	15	3	15	3
+exposure	chr	t x10	t x10	t x2	t x2	t x9	t x9	t x4	t x4	t x12	t x12	t x7	t x7
+id.exposure	chr	x10	x10	x2	x2	x9	x9	x4	x4	x12	x12	x7	x7
+effect_allele.exposure	chr	C	C	C	C	C	C	C	C	C	C	C	C
+other_allele.exposure	chr	G	G	G	G	<NA>	G	G	G	<NA>	<NA>	G	G
+eaf.exposure	dbl	0x1.9cp-1	0x1.fap-1	0x1.9cp-1	0x1.fap-1	0x1.9cp-1	0x1.fap-1	0x1.9cp-1	0x1.fap-1	0x1.9cp-1	0x1.fap-1	0x1.9cp-1	0x1.fap-1
+beta.exposure	dbl	-0x1.a8p-5	0x1.04p-3	0x1.25p-2	0x1.e8p-5	-0x1.f4p-4	0x1.72p-3	0x1.2p-6	0x1.ep-3	0x1.48p-4	0x1.aap-3	-0x1.16p-3	0x1.8cp-3
+se.exposure	dbl	0x1.3p-7	0x1.5p-7	0x1.3p-6	0x1p-7	0x1.18p-6	0x1.fp-7	0x1.7p-7	0x1.2p-7	0x1.2p-6	0x1.dp-7	0x1.6p-7	0x1.28p-6
+pval.exposure	dbl	0x1p-43	0x1p-42	0x1p-76	0x1p-74	0x1p-30	0x1p-48	0x1p-73	0x1p-18	0x1p-13	0x1p-6	0x1p-30	0x1p-69
+O 9 2 0
+SNP	chr	15	3
+beta.outcome	dbl	-0x1.8ap-3	-0x1.0ap-2
+se.outcome	dbl	0x1p-6	0x1.4p-7
+eaf.outcome	dbl	NA	NA
+effect_allele.outcome	chr	C	C
+other_allele.outcome	chr	G	G
+pval.outcome	dbl	0x1p-19	0x1p-33
+id.outcome	int	12	12
+outcome	chr	out 12	out 12
+CALL 3 1
+r ERROR None of the 2 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 120
+E 9 9 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1	s2	s3
+exposure	chr	t -3	t -3	t -3	t 12	t 12	t 12	t 6	t 6	t 6
+id.exposure	int	-3	-3	-3	12	12	12	6	6	6
+effect_allele.exposure	chr	G	T	T	G	T	T	G	T	T
+other_allele.exposure	chr	C	A	A	C	A	A	C	A	A
+eaf.exposure	dbl	0x1.8p-7	0x1.2p-2	0x1.9ap-1	0x1.b4p-1	0x1.22p-1	0x1.cp-6	0x1.cep-1	0x1.38p-3	0x1.22p-1
+beta.exposure	dbl	-0x1.2p-3	0x1.0bp-2	0x1.18p-2	-0x1.9p-4	0x1.86p-3	0x1.dp-5	0x1.fp-4	0x1.b4p-3	-0x1.d8p-4
+se.exposure	dbl	0x1.6p-8	0x1.2p-7	0x1.4p-7	0x1.cp-7	0x1.6p-8	0x1.4p-7	0x1.28p-6	0x1.ep-7	0x1.cp-9
+pval.exposure	dbl	0x1p-65	0x1p-30	0x1p-5	0x1p-67	0x1p-55	0x1p-31	0x1p-55	0x1p-42	0x1p-66
+O 9 3 0
+SNP	chr	s1	s2	s3
+beta.outcome	dbl	-0x1.24p-3	0x1.54p-3	0x1.ep-6
+se.outcome	dbl	0x1.2p-6	0x1.ap-7	0x1p-8
+eaf.outcome	dbl	0x1.8p-7	0x1.2p-2	0x1.9ap-1
+effect_allele.outcome	chr	T	A	A
+other_allele.outcome	chr	C	<NA>	T
+id.outcome	chr	o5	o5	o5
+outcome	chr	out o5	out o5	out o5
+mr_keep.outcome	lgl	TRUE	TRUE	TRUE
+CALL 1 16
+r$exposure_beta [1x3] 0x1.18p-2 -0x1.d8p-4 0x1.dp-5
+r$exposure_beta.rownames s3
+r$exposure_beta.colnames -3 6 12
+r$exposure_pval [1x3] 0x1p-5 0x1p-66 0x1p-31
+r$exposure_pval.rownames s3
+r$exposure_pval.colnames -3 6 12
+r$exposure_se [1x3] 0x1.4p-7 0x1.cp-9 0x1.4p-7
+r$exposure_se.rownames s3
+r$exposure_se.colnames -3 6 12
+r$outcome_beta -0x1.ep-6
+r$outcome_pval NULL
+r$outcome_se 0x1p-8
+r$expname$id.exposure -3 12 6
+r$expname$exposure t -3 t 12 t 6
+r$outname$id.outcome o5
+r$outname$outcome out o5
+CASE 121
+E 9 0 0
+SNP	chr
+exposure	chr
+id.exposure	int
+effect_allele.exposure	chr
+other_allele.exposure	chr
+eaf.exposure	dbl
+beta.exposure	dbl
+se.exposure	dbl
+pval.exposure	dbl
+O 8 2 0
+beta.outcome	dbl	0x1.34p-4	0x1.268p-1
+se.outcome	dbl	0x1.fp-7	0x1.fp-7
+eaf.outcome	dbl	0x1.1ap-1	0x1.1ap-1
+effect_allele.outcome	chr	T	T
+other_allele.outcome	chr	A	A
+pval.outcome	dbl	NA	NA
+id.outcome	int	14	14
+outcome	chr	out 14	out 14
+CALL 3 1
+r ERROR nexp > 1 is not TRUE
+CASE 122
+E 9 4 0
+SNP	chr	s1	<NA>	s1	s1
+exposure	chr	t -2	t 15	t 18	t -3
+id.exposure	int	-2	15	18	-3
+effect_allele.exposure	chr	C	a	C	C
+other_allele.exposure	chr	A	A	A	A
+eaf.exposure	dbl	0x1.38p-1	0x1.38p-1	0x1.38p-1	0x1.3cp-1
+beta.exposure	dbl	0x1.9p-4	-0x1.25p-2	-0x1.05p-2	0x1.34p-4
+se.exposure	dbl	0x1.4p-8	0x1.ap-8	0x1.ap-8	0x1.7p-7
+pval.exposure	dbl	0x1p-48	0x1p-66	0x1p-78	0x1p-23
+O 9 3 1
+SNP	chr	s1	q1	s1
+beta.outcome	dbl	0x1.2p-2	0x1.2p-2	-0x1.38p-3
+se.outcome	dbl	0x1.8p-8	0x1.8p-8	0x1.28p-6
+eaf.outcome	dbl	NA	NA	NA
+effect_allele.outcome	chr	G	G	A
+other_allele.outcome	chr	T	T	C
+pval.outcome	dbl	0x1p-49	0x1p-49	0x1p-22
+id.outcome	chr	o7	o7	o8
+outcome	chr	out o7	out o7	out o8
+RN	w1	w2	w3
+CALL 3 1
+r ERROR None of the SNPs in exposure_dat are present for all 4 exposures. mv_harmonise_data() only uses SNPs that have an effect for every exposure. Obtain exposure_dat with mv_extract_exposures() or mv_extract_exposures_local(), rather than by combining the output of extract_instruments() for each exposure, or check the overlap of SNPs between the exposures.
+CASE 123
+E 9 8 0
+SNP	chr	s1	s2	s1	s3	s2	s3	s3	s2
+exposure	chr	t x9	t x9	t x4	t x9	t x6	t x4	t x6	t x4
+id.exposure	chr	x9	x9	x4	x9	x6	x4	x6	x4
+effect_allele.exposure	chr	C	C	C	T	C	A	A	C
+other_allele.exposure	chr	T	T	T	<NA>	T	T	T	T
+eaf.exposure	dbl	0x1.52p-1	0x1.24p-1	0x1.52p-1	0x1.8p-2	0x1.24p-1	0x1.8p-2	0x1.8p-2	0x1.24p-1
+beta.exposure	dbl	0x1.b8p-5	-0x1.bcp-4	0x1.6p-4	0x1.c2p-3	-0x1.bep-3	-0x1.44p-3	-0x1.3cp-3	0x1.ap-7
+se.exposure	dbl	0x1.6p-8	0x1p-9	0x1.8p-7	0x1.9p-7	0x1.ap-8	0x1.bp-7	0x1.28p-6	0x1.dp-7
+pval.exposure	dbl	0x1p-58	0x1p-64	0x1p-41	0x1p-51	0x1p-47	0x1p-56	0x1p-35	0x1p-9
+O 9 1 0
+SNP	chr	s3
+beta.outcome	dbl	0x1.b2p-3
+se.outcome	dbl	0x1.9p-7
+eaf.outcome	dbl	0x1.8p-2
+effect_allele.outcome	chr	A
+other_allele.outcome	chr	T
+pval.outcome	dbl	0x1p-49
+id.outcome	int	23
+outcome	chr	out 23
+CALL 2 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 124
+E 9 16 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t x7	t x7	t x7	t x7	t x4	t x4	t x4	t x4	t x6	t x6	t x6	t x6	t x5	t x5	t x5	t x5
+id.exposure	chr	x7	x7	x7	x7	x4	x4	x4	x4	x6	x6	x6	x6	x5	x5	x5	x5
+effect_allele.exposure	chr	G	C	G	T	G	C	G	T	G	C	G	T	G	C	G	T
+other_allele.exposure	chr	C	T	C	C	C	T	C	C	C	T	C	C	C	T	C	C
+eaf.exposure	dbl	0x1.ap-1	0x1.ap-5	0x1.6p-3	0x1.fap-1	0x1.ap-1	0x1.ap-5	0x1.6p-3	0x1.fap-1	0x1.12p-1	0x1.88p-1	0x1.dp-2	0x1.92p-1	0x1.ap-1	0x1.ap-5	0x1.6p-3	0x1.fap-1
+beta.exposure	dbl	0x1.28p-2	-0x1.2p-2	-0x1.b4p-3	-0x1.e4p-4	-0x1.2p-7	0x1.ccp-3	0x1.dp-6	-0x1.bp-4	-0x1.2p-7	-0x1.34p-3	0x1.08p-2	-0x1.4p-7	-0x1.38p-5	-0x1.dp-3	0x1.f4p-3	-0x1.9p-5
+se.exposure	dbl	0x1.4p-7	0x1.cp-8	0x1.cp-9	0x1.8p-9	0x1.18p-6	0x1.4p-6	0x1.6p-8	0x1.ep-7	0x1.1p-7	0x1.7p-7	0x1.2p-7	0x1.1p-7	0x1.6p-8	0x1.3p-7	0x1.9p-7	0x1p-7
+pval.exposure	dbl	0x1p-80	0x1p-33	0x1p-64	0x1p-69	0x1p-41	0x1p-69	0x1p-18	0x1p-29	0x1p-27	0x1p-54	0x1p-47	0x1p-47	0x1p-31	0x1p-64	0x1p-15	0x1p-62
+O 9 1 0
+SNP	chr	s4
+beta.outcome	dbl	-0x1.d2p-3
+se.outcome	dbl	0x1.5p-7
+eaf.outcome	dbl	0x1.8p-7
+effect_allele.outcome	chr	C
+other_allele.outcome	chr	T
+pval.outcome	dbl	0x1p-37
+id.outcome	chr	o3
+outcome	chr	out o3
+CALL 4 1
+r ERROR all(action %in% 1:3) is not TRUE
+CASE 125
+E 9 8 0
+SNP	chr	s1	s2	s1	s2	s2	s1	s2	s2
+exposure	chr	t x8	t x8	t x3	t x3	t x6	t x8	t x6	t x8
+id.exposure	chr	x8	x8	x3	x3	x6	x8	x6	x8
+effect_allele.exposure	chr	A	A	A	A	A	A	A	A
+other_allele.exposure	chr	T	G	T	G	G	T	G	G
+eaf.exposure	dbl	0x1.93b569b418p-2	0x1.9405898948p-1	0x1.c7ed7a1ap-2	0x1.608906cfe8p-1	0x1.608906cfe8p-1	0x1.93b569b418p-2	0x1.608906cfe8p-1	0x1.9405898948p-1
+beta.exposure	dbl	0x1.1cc16aa8ep-4	-0x1.cf3be4fd2p-3	0x1.c3040a4cep-3	-0x1.54dcb9677p-3	0x1.9cc5175dap-3	0x1.23982d551cp-1	0x1.673145d768p-1	0x1.18620d817p-2
+se.exposure	dbl	0x1.1e16b1b76p-6	0x1.2539e98c8p-6	0x1.3be56284ep-6	0x1.e99036f68p-8	0x1.0e8fcaa88p-8	0x1.1e16b1b76p-6	0x1.0e8fcaa88p-8	0x1.2539e98c8p-6
+pval.exposure	dbl	0x1.db66563p-3	0x1.c61fdf9p-3	0x1.ef86b848p-2	0x1.93b7be2p-4	0x1.030bdf78p-3	0x1.db66563p-3	0x1.030bdf78p-3	0x1.c61fdf9p-3
+O 9 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	0x1.56e3086f2p-4	-0x1.0cc3955eep-3
+se.outcome	dbl	0x1.7146fd93p-8	0x1.a59fea12p-9
+eaf.outcome	dbl	NA	NA
+effect_allele.outcome	chr	A	A
+other_allele.outcome	chr	T	G
+pval.outcome	dbl	0x1.a100744p-5	0x1.2d04f0ap-4
+id.outcome	chr	o4	o4
+outcome	chr	out o4	out o4
+CALL 2 17
+r WARNING 3 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [1x3] -0x1.54dcb9677p-3 0x1.9cc5175dap-3 -0x1.cf3be4fd2p-3
+r$exposure_beta.rownames s2
+r$exposure_beta.colnames x3 x6 x8
+r$exposure_pval [1x3] 0x1.93b7be2p-4 0x1.030bdf78p-3 0x1.c61fdf9p-3
+r$exposure_pval.rownames s2
+r$exposure_pval.colnames x3 x6 x8
+r$exposure_se [1x3] 0x1.e99036f68p-8 0x1.0e8fcaa88p-8 0x1.2539e98c8p-6
+r$exposure_se.rownames s2
+r$exposure_se.colnames x3 x6 x8
+r$outcome_beta -0x1.0cc3955eep-3
+r$outcome_pval 0x1.2d04f0ap-4
+r$outcome_se 0x1.a59fea12p-9
+r$expname$id.exposure x8 x3 x6
+r$expname$exposure t x8 t x3 t x6
+r$outname$id.outcome o4
+r$outname$outcome out o4
+CASE 126
+E 9 12 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1	s2	s3	s1	s2	s3
+exposure	chr	t x11	t x11	t x11	t x5	t x5	t x5	t x2	t x2	t x2	t x1	t x1	t x1
+id.exposure	chr	x11	x11	x11	x5	x5	x5	x2	x2	x2	x1	x1	x1
+effect_allele.exposure	chr	T	C	C	T	C	C	T	C	C	T	C	C
+other_allele.exposure	chr	C	T	A	C	T	A	C	T	A	C	T	A
+eaf.exposure	dbl	NA	0x1.14p-1	0x1.dcp-1	0x1.ap-1	0x1.14p-1	0x1.dcp-1	0x1.0cp-2	0x1.8p-4	0x1.4p-4	0x1p-5	0x1.04p-1	0x1.96p-1
+beta.exposure	dbl	0x1.f8p-5	0x1.04p-4	-0x1.9p-6	0x1.84p-4	-0x1.bp-3	0x1.d8p-5	0x1.24p-2	-0x1.28p-2	0x1.a4p-4	-0x1.58p-5	0x1.2p-5	-0x1.bp-4
+se.exposure	dbl	0x1.4p-7	0x1.2p-7	0x1.4p-7	0x1.3p-6	0x1.bp-7	0x1.5p-7	0x1.28p-6	0x1.fp-7	0x1p-8	0x1.ap-7	0x1.cp-9	0x1.6p-7
+pval.exposure	dbl	0x1p-64	0x1p-32	0x1p-51	0x1p-19	0x1p-41	0x1p-13	0x1p-2	0x1p-20	0x1p-73	0x1p-17	0x1p-27	0x1p-64
+O 9 11 0
+SNP	chr	s1	s2	s3	s1	s2	s3	s1	s2	s3	q1	q2
+beta.outcome	dbl	0x1.52p-3	-0x1.2ep-3	0x1.5ap-3	-0x1.ap-7	0x1.0dp-2	-0x1.6p-7	-0x1.fp-5	0x1.1ap-2	-0x1.0cp-3	-0x1.fp-5	-0x1.fp-5
+se.outcome	dbl	0x1.4p-7	0x1.7p-7	0x1.18p-6	0x1.8p-9	0x1.fp-7	0x1.9p-7	0x1.4p-7	0x1.38p-6	0x1.fp-7	0x1.4p-7	0x1.4p-7
+eaf.outcome	dbl	0x1.ap-1	0x1.d8p-2	0x1.dcp-1	0x1.ap-1	0x1.d8p-2	0x1.2p-4	0x1.ap-1	0x1.14p-1	0x1.dcp-1	0x1.ap-1	0x1.ap-1
+effect_allele.outcome	chr	A	T	C	T	T	A	T	G	C	T	T
+other_allele.outcome	chr	G	C	A	C	C	C	C	A	A	C	C
+pval.outcome	dbl	0x1p-25	0x1p-42	0x1p-36	0x1p-71	0x1p-55	0x1p-27	0x1p-66	0x1p-60	0x1p-4	0x1p-66	0x1p-66
+id.outcome	chr	o2	o2	o2	o9	o9	o9	o8	o8	o8	o8	o8
+outcome	chr	out o2	out o2	out o2	out o9	out o9	out o9	out o8	out o8	out o8	out o8	out o8
+CALL 2 16
+r$exposure_beta [3x4] -0x1.58p-5 0x1.2p-5 -0x1.bp-4 0x1.f8p-5 0x1.04p-4 -0x1.9p-6 0x1.24p-2 -0x1.28p-2 0x1.a4p-4 0x1.84p-4 -0x1.bp-3 0x1.d8p-5
+r$exposure_beta.rownames s1 s2 s3
+r$exposure_beta.colnames x1 x11 x2 x5
+r$exposure_pval [3x4] 0x1p-17 0x1p-27 0x1p-64 0x1p-64 0x1p-32 0x1p-51 0x1p-2 0x1p-20 0x1p-73 0x1p-19 0x1p-41 0x1p-13
+r$exposure_pval.rownames s1 s2 s3
+r$exposure_pval.colnames x1 x11 x2 x5
+r$exposure_se [3x4] 0x1.ap-7 0x1.cp-9 0x1.6p-7 0x1.4p-7 0x1.2p-7 0x1.4p-7 0x1.28p-6 0x1.fp-7 0x1p-8 0x1.3p-6 0x1.bp-7 0x1.5p-7
+r$exposure_se.rownames s1 s2 s3
+r$exposure_se.colnames x1 x11 x2 x5
+r$outcome_beta 0x1.52p-3 0x1.2ep-3 0x1.5ap-3
+r$outcome_pval 0x1p-25 0x1p-42 0x1p-36
+r$outcome_se 0x1.4p-7 0x1.7p-7 0x1.18p-6
+r$expname$id.exposure x11 x5 x2 x1
+r$expname$exposure t x11 t x5 t x2 t x1
+r$outname$id.outcome o2 o9 o8
+r$outname$outcome out o2 out o9 out o8
+CASE 127
+E 9 9 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	<NA>	s5
+exposure	chr	t x6	t x6	t x6	t x6	t x6	t x1	t x1	t x1	t x1
+id.exposure	chr	x6	x6	x6	x6	x6	x1	x1	x1	x1
+effect_allele.exposure	chr	C	T	T	A	C	C	T	A	C
+other_allele.exposure	chr	G	G	C	T	T	G	G	T	T
+eaf.exposure	dbl	0x1.98p-1	0x1.04p-1	0x1.1p-3	0x1.7p-1	0x1.78p-3	0x1.98p-1	0x1.04p-1	0x1.7p-1	0x1.78p-3
+beta.exposure	dbl	0x1.acp-3	-0x1.12p-3	0x1.84p-4	0x1.29p-2	0x1.4ep-3	0x1.64p-4	-0x1.e6p-3	0x1.e6p-3	0x1.4p-7
+se.exposure	dbl	NA	0x1.7p-7	0x1.1p-6	NA	0x1.2p-8	0x1.8p-7	NA	0x1.ep-7	0x1.cp-9
+pval.exposure	dbl	0x1p-10	0x1p-38	0x1p-10	0x1p-32	0x1p-47	0x1p-27	0x1p-73	0x1p-21	0x1p-24
+O 9 12 0
+SNP	chr	s3	s4	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+beta.outcome	dbl	0x1.88p-5	-0x1.f2p-3	-0x1.4ep-3	0x1.3cp-4	-0x1.09p-2	-0x1.aap-3	-0x1.58p-4	0x1.bcp-4	-0x1.a6p-3	-0x1.4p-7	-0x1.a6p-3	-0x1.5cp-3
+se.outcome	dbl	0x1.6p-8	0x1.ap-8	0x1.fp-7	0x1.ep-8	0x1.ap-8	0x1.6p-8	0x1.2p-8	0x1.28p-6	0x1.cp-7	0x1.4p-6	0x1.2p-6	0x1.8p-7
+eaf.outcome	dbl	0x1.bcp-1	0x1.2p-2	0x1.98p-1	0x1.04p-1	0x1.1p-3	0x1.7p-1	0x1.a2p-1	0x1.98p-1	0x1.04p-1	0x1.1p-3	0x1.2p-2	0x1.78p-3
+effect_allele.outcome	chr	C	A	C	T	A	A	T	G	T	T	T	G
+other_allele.outcome	chr	T	T	G	G	G	T	C	C	G	C	A	A
+pval.outcome	dbl	0x1p-49	0x1p-80	0x1p-5	0x1p-48	0x1p-65	0x1p-8	0x1p-6	0x1p-75	0x1p-32	0x1p-41	0x1p-72	0x1p-33
+id.outcome	chr	o7	o7	o9	o9	o9	o9	o9	o4	o4	o4	o4	o4
+outcome	chr	out o7	out o7	out o9	out o9	out o9	out o9	out o9	out o4	out o4	out o4	out o4	out o4
+CALL 0 1
+r ERROR all(action %in% 1:3) is not TRUE
+CASE 128
+E 10 6 0
+SNP	chr	s2	s2	s1	s1	s2	s1
+exposure	chr	t 3	t 100	t 3	t 100	t 10	t 10
+id.exposure	int	3	100	3	100	10	10
+effect_allele.exposure	chr	T	T	C	C	T	C
+other_allele.exposure	chr	G	G	T	T	G	T
+eaf.exposure	dbl	0x1.2ep-1	0x1.2ep-1	0x1.24p-1	0x1.24p-1	0x1.2ep-1	0x1.24p-1
+beta.exposure	dbl	0x1.42p-3	0x1.9ep-3	0x1.6ep-3	-0x1.fap-3	0x1.78p-5	-0x1.1cp-2
+se.exposure	dbl	0x1.bp-7	0x1.cp-7	0x1p-8	0x1.cp-9	0x1p-6	0x1.ep-8
+pval.exposure	dbl	0x1p-10	0x1p-12	0x1p-54	0x1p-78	0x1p-79	0x1p-45
+mr_keep.exposure	lgl	TRUE	TRUE	TRUE	FALSE	TRUE	FALSE
+O 9 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	0x1.29p-2	-0x1.1cp-2
+se.outcome	dbl	0x1.ep-8	0x1.2p-7
+eaf.outcome	dbl	0x1.24p-1	0x1.2ep-1
+effect_allele.outcome	chr	<NA>	<NA>
+other_allele.outcome	chr	A	G
+pval.outcome	lgl	NA	NA
+id.outcome	chr	o1	o1
+outcome	chr	out o1	out o1
+CALL 1 1
+r ERROR arguments imply differing number of rows: 1, 0
+CASE 129
+E 10 4 0
+SNP	chr	s1	s2	s1	s2
+exposure	chr	t x1	t x1	t x7	t x7
+id.exposure	chr	x1	x1	x7	x7
+effect_allele.exposure	chr	G	C	G	C
+other_allele.exposure	chr	T	G	T	G
+eaf.exposure	dbl	0x1.8p-1	0x1.8p-7	0x1.0ep-1	0x1.b6p-1
+beta.exposure	dbl	0x1.8p-4	-0x1.98p-5	0x1.17p-2	0x1.78p-4
+se.exposure	dbl	0x1.cp-8	0x1.cp-7	0x1.fp-7	0x1.cp-8
+pval.exposure	dbl	0x1p-33	0x1p-21	0x1p-61	0x1p-53
+mr_keep.exposure	lgl	FALSE	FALSE	TRUE	NA
+O 9 2 0
+SNP	chr	s1	s2
+beta.outcome	dbl	0x1.8p-3	-0x1.eep-3
+se.outcome	dbl	0x1.6p-8	0x1.4p-8
+eaf.outcome	dbl	0x1.8p-1	0x1.fap-1
+effect_allele.outcome	chr	G	G
+other_allele.outcome	chr	T	C
+pval.outcome	dbl	0x1p-55	0x1p-33
+id.outcome	chr	o3	o3
+outcome	chr	out o3	out o3
+CALL 2 16
+r$exposure_beta [2x2] 0x1.8p-4 -0x1.98p-5 0x1.17p-2 0x1.78p-4
+r$exposure_beta.rownames s1 s2
+r$exposure_beta.colnames x1 x7
+r$exposure_pval [2x2] 0x1p-33 0x1p-21 0x1p-61 0x1p-53
+r$exposure_pval.rownames s1 s2
+r$exposure_pval.colnames x1 x7
+r$exposure_se [2x2] 0x1.cp-8 0x1.cp-7 0x1.fp-7 0x1.cp-8
+r$exposure_se.rownames s1 s2
+r$exposure_se.colnames x1 x7
+r$outcome_beta 0x1.8p-3 0x1.eep-3
+r$outcome_pval 0x1p-55 0x1p-33
+r$outcome_se 0x1.6p-8 0x1.4p-8
+r$expname$id.exposure x1 x7
+r$expname$exposure t x1 t x7
+r$outname$id.outcome o3
+r$outname$outcome out o3
+CASE 130
+E 9 12 0
+SNP	chr	s1	s3	s3	s1	s2	s3	s1	s2	s3	s2	s1	s2
+exposure	chr	same	same	same	same	same	same	same	same	same	same	same	same
+id.exposure	int	14	14	15	15	-3	-3	-3	15	10	14	10	10
+effect_allele.exposure	chr	C	G	G	C	C	G	C	C	G	C	C	C
+other_allele.exposure	chr	G	C	C	G	T	C	G	T	C	T	G	T
+eaf.exposure	dbl	0x1.2386844d4p-1	0x1.ab6d2cba4p-2	0x1.23503b3018p-2	0x1.676fbdfd0cp-1	0x1.5d6cee0fp-2	0x1.729a129e7p-1	0x1.521a79870cp-1	0x1.7449d120d8p-1	0x1.ab6d2cba4p-2	0x1.25189c4bp-1	0x1.2386844d4p-1	0x1.25189c4bp-1
+beta.exposure	dbl	0x1.775dfcfp-4	0x1.bc411e8dap-4	-0x1.09c4ec4b8p-6	-0x1.0a673b9dp-4	0x1.832f9d83dp-3	0x1.87ce805e6p-4	0x1.5feee3decp-3	0x1.3333070ap-4	0x1.434aceefdp-3	0x1.27976fa8ap-3	0x1.4a5e7a81p-5	-0x1.29139db56p-4
+se.exposure	dbl	0x1.92da4cf1cp-7	0x1.869741ebcp-7	0x1.bba73c43p-8	0x1.3bc8401cap-6	0x1.a2481821cp-7	0x1.f638c7a8p-9	0x1.ecf0017ecp-7	0x1.3e43ea258p-7	0x1.892bbe3cp-8	0x1.376365178p-6	0x1.9e0a2178cp-7	0x1.a920efc98p-8
+pval.exposure	dbl	0x1.cb2b997p-2	NA	0x1.d401e6ccp-1	0x1.740050d2p-1	0x1.8f6c2ceep-1	0x1.af224d1cp-1	0x1.6485c798p-2	0x1.181ee91p-4	0x1.7de847a4p-1	0x1.39057b04p-1	0x1.237e136p-2	0x1.8bc04daap-1
+O 8 5 0
+SNP	chr	s3	s2	q1	q2	s1
+beta.outcome	dbl	-0x1.3650680e2p-4	0x1.a19e572bp-5	-0x1.25cc607ffp-2	-0x1.25cc607ffp-2	-0x1.25cc607ffp-2
+se.outcome	dbl	0x1.05538b92p-6	0x1.3513febp-6	0x1.8bef262d8p-8	0x1.8bef262d8p-8	0x1.8bef262d8p-8
+effect_allele.outcome	chr	C	A	G	G	G
+other_allele.outcome	chr	G	G	C	C	C
+pval.outcome	dbl	0x1.fcf0ecaep-1	0x1.66245d28p-2	0x1.d725dc8p-1	0x1.d725dc8p-1	0x1.d725dc8p-1
+id.outcome	chr	o8	o8	o8	o8	o8
+outcome	chr	out o8	out o8	out o8	out o8	out o8
+CALL 2 1
+r ERROR replacement has 0 rows, data has 3
+CASE 131
+E 10 11 0
+SNP	chr	s5	s2	s1	s3	s5	s3	s2	s3	s4	s4	s1
+exposure	chr	<NA>	<NA>	<NA>	<NA>	<NA>	<NA>	<NA>	<NA>	<NA>	<NA>	<NA>
+id.exposure	chr	x4	x4	x8	x8	x8	x4	x8	x4	x4	x8	x4
+effect_allele.exposure	chr	A		A	A	A	A	T	A			A
+other_allele.exposure	chr	T	A	T	G	T	G	A	G	T	T	T
+eaf.exposure	dbl	0x1.4cp-2	0x1.94p-1	0x1.72p-1	0x1.8cp-2	0x1.4cp-2	0x1.8cp-2	0x1.94p-1	0x1.8cp-2	0x1.74p-1	0x1.74p-1	0x1.72p-1
+beta.exposure	dbl	0x1.36p-3	-0x1.b4p-4	-0x1.8cp-4	-0x1.ecp-4	-0x1.0dp-2	-0x1.18p-5	0x1.acp-3	0x1.ddp-2	-0x1.7p-5	0x1.64p-4	0x1.26p-2
+se.exposure	dbl	0x1.38p-6	0x1.dp-7	0x1.1p-7	0x1.3p-6	0x1.cp-9	0x1.4p-9	0x1p-7	0x1.4p-9	0x1.9p-7	0x1.3p-6	0x1.8p-9
+pval.exposure	dbl	0x1p-6	0x1p-21	0x1p+0	NA	0x1p-35	0x1p-1	0x1p-8	0x1p-1	0x1p-41	NA	0x1p-28
+mr_keep.exposure	lgl	FALSE	TRUE	TRUE	TRUE	TRUE	TRUE	TRUE	FALSE	TRUE	TRUE	TRUE
+O 9 6 0
+SNP	chr	s1	s2	s3	s4	s5	q1
+beta.outcome	dbl	-0x1.8p-6	0x1.0cp-4	-0x1.1cp-2	-0x1.16p-3	-0x1.14p-4	-0x1.8p-6
+se.outcome	dbl	0x1.38p-6	0x1p-8	0x1.fp-7	0x1.2p-6	0x1.8p-9	0x1.38p-6
+eaf.outcome	dbl	0x1.1cp-2	0x1.94p-1	0x1.8cp-2	0x1.74p-1	0x1.5ap-1	0x1.1cp-2
+effect_allele.outcome	chr	A	T	A	A	T	A
+other_allele.outcome	chr	<NA>	A	<NA>	<NA>	A	T
+pval.outcome	dbl	0x1p-43	0x1p-70	0x1p-4	0x1p-9	0x1p-47	0x1p-43
+id.outcome	chr	o6	o6	o6	o6	o6	o6
+outcome	chr	out o6	out o6	out o6	out o6	out o6	out o6
+CALL 1 17
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r$exposure_beta [3x2] 0x1.36p-3 -0x1.18p-5 -0x1.7p-5 -0x1.0dp-2 -0x1.ecp-4 0x1.64p-4
+r$exposure_beta.rownames s5 s3 s4
+r$exposure_beta.colnames x4 x8
+r$exposure_pval [3x2] 0x1p-6 0x1p-1 0x1p-41 0x1p-35 NA NA
+r$exposure_pval.rownames s5 s3 s4
+r$exposure_pval.colnames x4 x8
+r$exposure_se [3x2] 0x1.38p-6 0x1.4p-9 0x1.9p-7 0x1.cp-9 0x1.3p-6 0x1.3p-6
+r$exposure_se.rownames s5 s3 s4
+r$exposure_se.colnames x4 x8
+r$outcome_beta 0x1.14p-4 -0x1.1cp-2 0x1.16p-3
+r$outcome_pval 0x1p-47 0x1p-4 0x1p-9
+r$outcome_se 0x1.8p-9 0x1.fp-7 0x1.2p-6
+r$expname$id.exposure x4 x8
+r$expname$exposure NA NA
+r$outname$id.outcome o6
+r$outname$outcome out o6
+CASE 132
+E 9 10 0
+SNP	chr	s1	s5	s4	s3	s3	s2	s4	s2	s1	s5
+exposure	chr	t x5	t x5	t x3	t x3	t x5	t x3	t x5	t x5	t x3	t x3
+id.exposure	chr	x5	x5	x3	x3	x5	x3	x5	x5	x3	x3
+effect_allele.exposure	chr	A	T	A	T	T	G	A	G	A	T
+other_allele.exposure	chr	G	C	C	G	G	C	C	C	G	C
+eaf.exposure	dbl	0x1.cp-2	0x1.fcp-2	0x1.2ap-1	0x1.dcp-2	0x1.dcp-2	0x1.ccp-2	0x1.2ap-1	0x1.ccp-2	0x1.cp-2	0x1.fcp-2
+beta.exposure	dbl	-0x1.17p-2	0x1.1p-3	0x1p-7	-0x1.23p-2	-0x1.07p-2	-0x1.26p-3	0x1.e2p-3	-0x1.6p-7	-0x1.1p-3	0x1.b6p-3
+se.exposure	dbl	0x1.8p-9	0x1.3p-6	0x1.6p-8	0x1.ap-7	0x1.3p-6	0x1.8p-7	0x1.2p-8	0x1.08p-6	0x1.6p-8	0x1.ep-7
+pval.exposure	dbl	0x1p-60	0x1p-14	0x1p-73	0x1p-5	0x1p-11	0x1p-38	0x1p-43	0x1p-46	0x1p-77	0x1p-5
+O 8 7 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s4
+beta.outcome	dbl	0x1.2p-3	0x1.58p-3	0x1.f6p-3	-0x1.32p-3	-0x1.2p-4	0x1.48p-1	0x1.67p-2
+eaf.outcome	dbl	0x1.2p-1	0x1.ccp-2	0x1.dcp-2	0x1.2ap-1	0x1.fcp-2	0x1.2p-1	0x1.2ap-1
+effect_allele.outcome	chr	G	C	A	T	T	G	T
+other_allele.outcome	chr	A	G	G	G	C	A	G
+pval.outcome	dbl	0x1p-9	0x1p-22	0x1p-58	0x1p-16	0x1p-57	0x1p-9	0x1p-16
+id.outcome	chr	o4	o4	o4	o4	o4	o4	o4
+outcome	chr	out o4	out o4	out o4	out o4	out o4	out o4	out o4
+CALL 3 1
+r ERROR The following required columns are missing from outcome: se.outcome
+CASE 133
+E 10 4 0
+SNP	chr	s2	s3	s1	s3
+exposure	chr	t x6	t x12	t x6	t x6
+id.exposure	chr	x6	x12	x6	x6
+effect_allele.exposure	chr	C	A	T	A
+other_allele.exposure	chr	<NA>	T	A	<NA>
+eaf.exposure	dbl	0x1.bp-2	0x1.3ap-1	0x1.f8p-2	0x1.3ap-1
+beta.exposure	dbl	0x1.8p-3	-0x1.16p-3	0x1.dep-3	0x1p-10
+se.exposure	dbl	0x1.8p-7	0x1.38p-6	0x1p-8	0x1.4p-8
+pval.exposure	dbl	0x1p-25	0x1p-68	0x1p-80	0x1p-19
+samplesize.exposure	int	1000	1000	1000	1000
+O 9 0 0
+SNP	chr
+beta.outcome	dbl
+se.outcome	dbl
+eaf.outcome	lgl
+effect_allele.outcome	chr
+other_allele.outcome	lgl
+pval.outcome	dbl
+id.outcome	chr
+outcome	chr
+CALL 1 1
+r ERROR None of the 1 SNPs present for all exposures were found in outcome_dat. Check that outcome_dat was extracted for these SNPs, e.g. with extract_outcome_data(exposure_dat$SNP, ...).
+CASE 134
+E 9 6 0
+SNP	chr	s1	s1	s1	s1	s1	s1
+exposure	chr	t x2	t x9	t x7	t x11	t x4	t x6
+id.exposure	chr	x2	x9	x7	x11	x4	x6
+effect_allele.exposure	chr	A	T	A	A	A	A
+other_allele.exposure	chr	<NA>	A	T	T	T	T
+eaf.exposure	dbl	0x1.bcp-1	0x1.32p-1	NA	NA	0x1.32p-1	0x1.d8p-3
+beta.exposure	dbl	-0x1.7p-5	-0x1.94p-4	0x1.17p-2	-0x1.78p-4	-0x1.04p-4	-0x1.22p-2
+se.exposure	dbl	NA	0x1.4p-8	0x1p-6	NA	0x1.cp-9	0x1.cp-9
+pval.exposure	dbl	0x1p-23	0x1p-52	0x1p-31	0x1p-60	0x1p-37	0x1p-51
+O 10 1 0
+SNP	chr	s1
+beta.outcome	dbl	0x1p-6
+se.outcome	dbl	0x1.3p-6
+eaf.outcome	dbl	0x1.32p-1
+effect_allele.outcome	chr	A
+other_allele.outcome	chr	T
+pval.outcome	dbl	0x1p-26
+id.outcome	chr	o8
+outcome	chr	out o8
+mr_keep.outcome	lgl	TRUE
+CALL 3 1
+r ERROR None of the 1 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 135
+E 9 12 0
+SNP	int	44	38	28	44	38	28	44	38	28	44	38	28
+exposure	chr	t x11	t x11	t x11	t x1	t x1	t x1	t x12	t x12	t x12	t x6	t x6	t x6
+id.exposure	chr	x11	x11	x11	x1	x1	x1	x12	x12	x12	x6	x6	x6
+effect_allele.exposure	chr	C	A	T	C	A	T	C	A	T	C	A	T
+other_allele.exposure	chr	G	T	A	G	T	A	G	T	A	G	T	A
+eaf.exposure	dbl	0x1.64p-1	0x1.4p-5	0x1.ep-1	0x1.64p-1	0x1.4p-5	0x1.ep-1	0x1.64p-1	0x1.4p-5	0x1.ep-1	0x1.ecp-2	0x1.2cp-1	0x1.7ep-1
+beta.exposure	dbl	-0x1.09p-2	0x1.fp-6	0x1p-7	0x1.7p-4	0x1.8cp-4	-0x1.e8p-4	0x1.94p-4	-0x1.4p-5	-0x1.54p-3	-0x1.f8p-3	0x1p-7	-0x1.fp-6
+se.exposure	dbl	0x1.ep-7	0x1.8p-8	0x1.8p-9	0x1p-9	0x1.1p-7	0x1.bp-7	0x1.cp-7	0x1.3p-6	0x1.6p-8	0x1.ep-7	0x1.bp-7	0x1.4p-6
+pval.exposure	dbl	0x1p-54	0x1p-52	0x1p-24	0x1p-45	0x1p-46	0x1p-57	0x1p-39	0x1p-74	0x1p-1	0x1p-19	0x1p-50	0x1p-27
+O 9 3 0
+SNP	chr	28	44	38
+beta.outcome	dbl	0x1.2p-2	0x1.7cp-3	-0x1.7p-5
+se.outcome	dbl	0x1.2p-8	0x1.8p-8	0x1.fp-7
+eaf.outcome	dbl	0x1.ep-1	0x1.64p-1	0x1.ecp-1
+effect_allele.outcome	chr	A	G	A
+other_allele.outcome	chr	T	C	T
+pval.outcome	dbl	0x1p-25	0x1p-70	0x1p-57
+id.outcome	chr	o5	o5	o5
+outcome	chr	out o5	out o5	out o5
+CALL 2 16
+r$exposure_beta [3x4] 0x1.7p-4 0x1.8cp-4 -0x1.e8p-4 -0x1.09p-2 0x1.fp-6 0x1p-7 0x1.94p-4 -0x1.4p-5 -0x1.54p-3 -0x1.f8p-3 0x1p-7 -0x1.fp-6
+r$exposure_beta.rownames 44 38 28
+r$exposure_beta.colnames x1 x11 x12 x6
+r$exposure_pval [3x4] 0x1p-45 0x1p-46 0x1p-57 0x1p-54 0x1p-52 0x1p-24 0x1p-39 0x1p-74 0x1p-1 0x1p-19 0x1p-50 0x1p-27
+r$exposure_pval.rownames 44 38 28
+r$exposure_pval.colnames x1 x11 x12 x6
+r$exposure_se [3x4] 0x1p-9 0x1.1p-7 0x1.bp-7 0x1.ep-7 0x1.8p-8 0x1.8p-9 0x1.cp-7 0x1.3p-6 0x1.6p-8 0x1.ep-7 0x1.bp-7 0x1.4p-6
+r$exposure_se.rownames 44 38 28
+r$exposure_se.colnames x1 x11 x12 x6
+r$outcome_beta 0x1.7cp-3 0x1.7p-5 0x1.2p-2
+r$outcome_pval 0x1p-70 0x1p-57 0x1p-25
+r$outcome_se 0x1.8p-8 0x1.fp-7 0x1.2p-8
+r$expname$id.exposure x11 x1 x12 x6
+r$expname$exposure t x11 t x1 t x12 t x6
+r$outname$id.outcome o5
+r$outname$outcome out o5
+CASE 136
+E 9 2 0
+SNP	chr	s1	s1
+exposure	chr	t 8	t 1
+id.exposure	int	8	1
+effect_allele.exposure	chr	A	A
+other_allele.exposure	chr	T	T
+eaf.exposure	dbl	0x1.b9bc410b7p-2	0x1.530d18a8c8p-2
+beta.exposure	dbl	-0x1.17451e642p-4	-0x1.1e527384p-7
+se.exposure	dbl	0x1.36b867754p-7	0x1.b649f77dp-7
+pval.exposure	dbl	NA	NA
+O 8 1 0
+SNP	chr	s1
+beta.outcome	dbl	0x1.3412e91ap-5
+se.outcome	dbl	0x1.3d0facbbap-6
+eaf.outcome	dbl	0x1.2321df7a48p-1
+effect_allele.outcome	chr	A
+pval.outcome	dbl	0x1.8a529548p-2
+id.outcome	int	13
+outcome	chr	out 13
+CALL 1 1
+r ERROR The following required columns are missing from outcome: other_allele.outcome
+CASE 137
+E 9 8 0
+SNP	chr	s1	s2	s3	s4	s1	s2	s3	s4
+exposure	chr	t -3	t -3	t -3	t -3	t 5	t 5	t 5	t 5
+id.exposure	int	-3	-3	-3	-3	5	5	5	5
+effect_allele.exposure	chr	A	T	C	A	A	T	C	A
+other_allele.exposure	chr	T	G	G	C	T	G	G	C
+eaf.exposure	dbl	NA	0x1.e6p-1	0x1.06p-1	NA	0x1.68p-2	NA	0x1.cp-4	0x1.fp-3
+beta.exposure	dbl	-0x1.1p-5	-0x1.34p-4	-0x1.c8p-5	-0x1.9p-3	0x1.a8p-3	-0x1.25p-2	-0x1.6p-3	-0x1.e8p-3
+se.exposure	dbl	0x1.3p-6	0x1.ep-8	0x1.2p-6	0x1.1p-7	0x1.2p-8	0x1p-6	0x1.4p-6	0x1.ap-7
+pval.exposure	dbl	0x1p-38	0x1p-47	0x1p-2	0x1p-30	0x1p-1	0x1p-74	0x1p-48	0x1p-59
+O 9 4 0
+SNP	chr	s2	s3	s1	s4
+beta.outcome	dbl	-0x1.7cp-3	0x1.98p-4	0x1.8cp-4	0x1.14p-3
+se.outcome	dbl	NA	NA	0x1.4p-6	NA
+eaf.outcome	dbl	0x1.1ap-1	0x1p-6	0x1.9p-2	0x1.f4p-2
+effect_allele.outcome	chr	G	C	A	T
+other_allele.outcome	chr	T	G	T	G
+pval.outcome	dbl	0x1p-4	0x1p+0	0x1p-4	0x1p-34
+id.outcome	chr	o4	o4	o4	o4
+outcome	chr	out o4	out o4	out o4	out o4
+CALL 2 1
+r ERROR None of the 4 SNPs present for all exposures and in outcome_dat were kept after harmonising the alleles (e.g. palindromic SNPs or SNPs with incompatible alleles can be removed). Check the alleles in exposure_dat and outcome_dat, and see the harmonise_strictness argument.
+CASE 138
+E 9 16 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s1
+exposure	int	1	1	1	1	1	2	2	2	2	2	3	3	3	3	3	1
+id.exposure	chr	x6	x6	x6	x6	x6	x3	<NA>	x3	x3	x3	x12	x12	x12	x12	x12	x6
+effect_allele.exposure	chr	G	G	G	C	T	G	G	G	C	T	G	G	G	C	T	G
+other_allele.exposure	chr	C	C	T	T	C	C	C	T	T	C	C	C	T	T	C	C
+eaf.exposure	dbl	0x1.ccp-1	0x1.cp-2	0x1.4p-2	0x1.fp-3	0x1.5ap-1	0x1.e4p-2	0x1.3ep-1	0x1.9ep-1	0x1.e2p-1	0x1.bp-4	0x1.f6p-1	0x1.cp-4	0x1.fp-4	0x1.1p-1	0x1.6ap-1	0x1.ccp-1
+beta.exposure	dbl	0x1.f4p-4	0x1.7p-6	-0x1.21p-2	-0x1.6p-6	0x1.6p-4	-0x1.16p-2	0x1.e8p-5	0x1.3p-6	-0x1.01p-2	-0x1.34p-3	-0x1.8p-6	0x1.03p-2	-0x1.1cp-2	0x1.5p-4	0x1.7p-5	0x1.3e8p-1
+se.exposure	dbl	0x1.bp-7	0x1.ep-7	0x1.1p-6	0x1.cp-7	0x1.cp-7	0x1.1p-7	0x1.38p-6	0x1.ap-7	0x1.1p-7	0x1.4p-6	0x1.4p-7	0x1.4p-9	0x1.3p-6	0x1.6p-7	0x1.4p-9	0x1.bp-7
+pval.exposure	dbl	0x1p-3	0x1p-45	0x1p-67	0x1p-32	0x1p-75	0x1p-7	0x1p-4	0x1p-8	0x1p-46	0x1p-27	0x1p-78	0x1p-59	0x1p-64	0x1p-43	0x1p-24	0x1p-3
+O 9 17 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5	q1	q2
+beta.outcome	dbl	0x1.ep-5	-0x1.6ep-3	-0x1.02p-3	0x1.d4p-4	0x1.d8p-3	0x1p-7	-0x1.8p-9	-0x1.28p-3	-0x1.3p-3	0x1.96p-3	-0x1.ep-5	-0x1.bp-6	-0x1.cp-4	-0x1.4p-4	0x1.0fp-2	-0x1.ep-5	-0x1.ep-5
+se.outcome	dbl	0x1.6p-7	0x1p-7	0x1.2p-7	0x1.2p-6	0x1.2p-8	0x1.1p-6	0x1.08p-6	0x1.2p-6	0x1.4p-9	0x1.cp-8	0x1.4p-8	0x1p-6	0x1.2p-6	0x1.2p-6	0x1p-9	0x1.4p-8	0x1.4p-8
+eaf.outcome	dbl	0x1.4p-6	0x1.c8p-1	0x1.fp-4	0x1.1p-1	0x1.6ap-1	0x1.f6p-1	0x1.c8p-1	0x1.c2p-1	0x1.1p-1	0x1.2cp-2	0x1.f6p-1	0x1.c8p-1	0x1.fp-4	0x1.ep-2	0x1.2cp-2	0x1.f6p-1	0x1.f6p-1
+effect_allele.outcome	chr	G	C	A	C	T	G	G	T	G	C	G	C	G	A	C	G	G
+other_allele.outcome	chr	C	G	T	T	C	C	C	G	A	T	C	G	T	G	T	C	C
+pval.outcome	dbl	0x1p-47	0x1p-49	0x1p-65	0x1p-38	0x1p-73	0x1p-61	0x1p-78	0x1p-54	0x1p-3	0x1p-5	0x1p-42	0x1p-13	0x1p-72	0x1p+0	0x1p-45	0x1p-42	0x1p-42
+id.outcome	chr	o2	o2	o2	o2	o2	o9	o9	o9	o9	o9	o8	o8	o8	o8	o8	o8	o8
+outcome	chr	out o2	out o2	out o2	out o2	out o2	out o9	out o9	out o9	out o9	out o9	out o8	out o8	out o8	out o8	out o8	out o8	out o8
+CALL 3 2
+r WARNING 1 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+r ERROR None of the SNPs in exposure_dat are present for all 4 exposures. mv_harmonise_data() only uses SNPs that have an effect for every exposure. Obtain exposure_dat with mv_extract_exposures() or mv_extract_exposures_local(), rather than by combining the output of extract_instruments() for each exposure, or check the overlap of SNPs between the exposures.
+CASE 139
+E 9 4 0
+SNP	chr	s1	s1	s1	s1
+exposure	chr	t x8	t x11	t x2	t x4
+id.exposure	chr	x8	x11	x2	x4
+effect_allele.exposure	chr	A	A	T	A
+other_allele.exposure	chr	T	T	A	T
+eaf.exposure	dbl	0x1.ccp-2	0x1.ccp-2	0x1.14p-2	0x1.ccp-2
+beta.exposure	dbl	0x1.78p-5	-0x1.dp-4	-0x1.1cp-2	0x1.1cp-4
+se.exposure	dbl	0x1.dp-7	0x1.8p-9	0x1.4p-6	0x1.cp-7
+pval.exposure	dbl	0x1p-57	0x1p-51	0x1p-39	0x1p-17
+O 9 1 0
+SNP	chr	s1
+beta.outcome	dbl	-0x1.fp-5
+se.outcome	dbl	0x1.4p-9
+eaf.outcome	dbl	0x1.ccp-2
+effect_allele.outcome	chr	A
+other_allele.outcome	chr	T
+pval.outcome	dbl	0x1p-32
+id.outcome	chr	o5
+outcome	chr	out o5
+CALL 1 16
+r$exposure_beta [1x4] -0x1.dp-4 -0x1.1cp-2 0x1.1cp-4 0x1.78p-5
+r$exposure_beta.rownames s1
+r$exposure_beta.colnames x11 x2 x4 x8
+r$exposure_pval [1x4] 0x1p-51 0x1p-39 0x1p-17 0x1p-57
+r$exposure_pval.rownames s1
+r$exposure_pval.colnames x11 x2 x4 x8
+r$exposure_se [1x4] 0x1.8p-9 0x1.4p-6 0x1.cp-7 0x1.dp-7
+r$exposure_se.rownames s1
+r$exposure_se.colnames x11 x2 x4 x8
+r$outcome_beta -0x1.fp-5
+r$outcome_pval 0x1p-32
+r$outcome_se 0x1.4p-9
+r$expname$id.exposure x8 x11 x2 x4
+r$expname$exposure t x8 t x11 t x2 t x4
+r$outname$id.outcome o5
+r$outname$outcome out o5
+CASE 140
+E 10 10 0
+SNP	chr	s1	s2	s3	s4	s5	s1	s2	s3	s4	s5
+exposure	chr	t TRUE	t TRUE	t TRUE	t TRUE	t TRUE	t FALSE	t FALSE	t FALSE	t FALSE	t FALSE
+id.exposure	lgl	TRUE	TRUE	TRUE	TRUE	TRUE	FALSE	FALSE	FALSE	FALSE	FALSE
+effect_allele.exposure	chr	A	T	C	A	G	A	T	C	A	G
+other_allele.exposure	chr	C	G	G	T	A	C	G	G	T	A
+eaf.exposure	dbl	0x1.36p-1	0x1.acp-2	0x1.ecp-2	0x1.02p-1	0x1.acp-2	0x1.54p-1	0x1.8ap-1	0x1.3p-4	0x1.f8p-2	0x1.2ep-1
+beta.exposure	dbl	-0x1.3ep-3	-0x1.dp-4	-0x1.8cp-3	0x1.84p-3	-0x1.0ap-2	0x1.6p-7	-0x1p-9	0x1.0ap-2	0x1.2cp-2	0x1.c6p-3
+se.exposure	dbl	0x1.4p-7	0x1.18p-6	0x1.3p-6	0x1.fp-7	0x1.2p-7	0x1p-6	0x1.ap-7	0x1p-8	0x1.3p-6	0x1.cp-9
+pval.exposure	dbl	0x1p-80	0x1p-79	0x1p-61	0x1p-42	0x1p-70	0x1p-2	0x1p-65	0x1p-80	0x1p-39	0x1p-69
+samplesize.exposure	int	1000	1000	1000	1000	1000	1000	1000	1000	1000	1000
+O 9 6 0
+SNP	chr	s1	s2	s3	s4	s5	q1
+beta.outcome	dbl	0x1.cp-8	-0x1.27p-2	-0x1.ap-4	0x1.dcp-4	0x1.e4p-3	NA
+se.outcome	dbl	0x1.4p-8	0x1.3p-6	0x1.7p-7	0x1.ap-7	0x1.4p-7	0x1.4p-8
+eaf.outcome	dbl	0x1.36p-1	0x1.2ap-1	0x1.0ap-1	0x1.02p-1	0x1.acp-2	0x1.36p-1
+effect_allele.outcome	chr	A	G	G	A	G	A
+other_allele.outcome	chr	C	T	C	T	A	C
+pval.outcome	dbl	0x1p-77	0x1p-17	0x1p-68	0x1p-64	0x1p-14	0x1p-77
+id.outcome	chr	o3	o3	o3	o3	o3	o3
+outcome	chr	out o3	out o3	out o3	out o3	out o3	out o3
+CALL 3 16
+r$exposure_beta [3x2] 0x1.6p-7 -0x1p-9 0x1.c6p-3 -0x1.3ep-3 -0x1.dp-4 -0x1.0ap-2
+r$exposure_beta.rownames s1 s2 s5
+r$exposure_beta.colnames FALSE TRUE
+r$exposure_pval [3x2] 0x1p-2 0x1p-65 0x1p-69 0x1p-80 0x1p-79 0x1p-70
+r$exposure_pval.rownames s1 s2 s5
+r$exposure_pval.colnames FALSE TRUE
+r$exposure_se [3x2] 0x1p-6 0x1.ap-7 0x1.cp-9 0x1.4p-7 0x1.18p-6 0x1.2p-7
+r$exposure_se.rownames s1 s2 s5
+r$exposure_se.colnames FALSE TRUE
+r$outcome_beta 0x1.cp-8 0x1.27p-2 0x1.e4p-3
+r$outcome_pval 0x1p-77 0x1p-17 0x1p-14
+r$outcome_se 0x1.4p-8 0x1.3p-6 0x1.4p-7
+r$expname$id.exposure TRUE FALSE
+r$expname$exposure t TRUE t FALSE
+r$outname$id.outcome o3
+r$outname$outcome out o3

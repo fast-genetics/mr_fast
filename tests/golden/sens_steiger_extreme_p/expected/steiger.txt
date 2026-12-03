@@ -1,0 +1,10 @@
+steiger WARNING P-value of 0 cannot be converted to R value
+steiger WARNING number of items to replace is not a multiple of replacement length
+steiger$id.exposure e1
+steiger$id.outcome o1
+steiger$exposure e1
+steiger$outcome o1
+steiger$snp_r2.exposure 0x1.fb54cbadb4b41p-5
+steiger$snp_r2.outcome 0x1.b5db22914edc5p-10
+steiger$correct_causal_direction TRUE
+steiger$steiger_pval NA

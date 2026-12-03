@@ -1,0 +1,10 @@
+# SignifThreshold=0.05 NbDistribution=30 OUTLIERtest=TRUE DISTORTIONtest=TRUE seed=3
+se_exposure_zero WARNING No outlier were identified, therefore the results for the outlier-corrected MR are set to NA
+se_exposure_zero$Main MR results$Exposure bx bx
+se_exposure_zero$Main MR results$MR Analysis Raw Outlier-corrected
+se_exposure_zero$Main MR results$Causal Estimate -0x1.d05c0e038358bp-10 NA
+se_exposure_zero$Main MR results$Sd 0x1.86c9e155ea17cp-4 NA
+se_exposure_zero$Main MR results$T-stat -0x1.3031ff57f4e7fp-6 NA
+se_exposure_zero$Main MR results$P-value 0x1.f8ae5252965dp-1 NA
+se_exposure_zero$MR-PRESSO results$Global Test$RSSobs 0x1.e7f078cee6357p+3
+se_exposure_zero$MR-PRESSO results$Global Test$Pvalue 0x1.999999999999ap-3

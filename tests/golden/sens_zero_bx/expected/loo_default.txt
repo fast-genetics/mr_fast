@@ -1,0 +1,9 @@
+loo_default$exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+loo_default$outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+loo_default$id.exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+loo_default$id.outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+loo_default$samplesize 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+loo_default$SNP rs1 rs2 rs3 rs4 rs5 rs6 rs7 rs8 rs9 All
+loo_default$b 0x1.30e6adc55b615p-2 0x1.2fcd47d811ab8p-2 0x1.1efc22128b898p-2 0x1.19688e9db591cp-2 0x1.2bb1b10962acp-2 0x1.4e7d2791fc85cp-2 0x1.267220c43b515p-2 0x1.4953f4fd9f08ep-2 0x1.2fcd47d811ab8p-2 0x1.2fcd47d811ab8p-2
+loo_default$se 0x1.6fa2785660e77p-4 0x1.6f0c7efd52751p-4 0x1.ae277f34d6a9ap-4 0x1.92261744c4395p-4 0x1.6ae43eef86f7ep-4 0x1.d74b56a0621cap-4 0x1.7d955512151e8p-4 0x1.6353c0608a828p-4 0x1.8bb6b1ae9746fp-5 0x1.5a80bf71abcbfp-4
+loo_default$p 0x1.dc4dd40399a52p-11 0x1.e7d3d484d7b49p-11 0x1.f312778c4380dp-8 0x1.4fe52df7e02f3p-8 0x1.f4cc5a0e6a5dfp-11 0x1.28ae4586fb3f3p-8 0x1.096558cb6bdaep-9 0x1.b746c81df23a6p-13 0x1.c067a7d7920f5p-31 0x1.db17527e6260bp-12

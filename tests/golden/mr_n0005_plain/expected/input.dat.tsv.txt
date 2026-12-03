@@ -1,0 +1,10 @@
+input$beta.exposure -0x1.a465a57646ae4p-4 -0x1.c68986fcdee35p-4 0x1.eca25529fe005p-7 -0x1.1868fd199bb28p-3 -0x1.c555c52e72da1p-3
+input$se.exposure 0x1.89755f27adc3fp-7 0x1.23358f2e05ccdp-7 0x1.bcc99f70c915ep-8 0x1.ccd8b63a0e43cp-8 0x1.44588a04d1202p-6
+input$beta.outcome -0x1.cddf1b83ea04fp-7 -0x1.f676b4924364p-5 0x1.db394c26f50c6p-8 -0x1.8967f32e6065ap-6 -0x1.f37eb28d8665ep-5
+input$se.outcome 0x1.95a1bd5489c51p-7 0x1.6858aeedbeb4ep-7 0x1.03af4c89458e8p-7 0x1.f35fde8ce8b13p-7 0x1.afdf812f6a7bdp-8
+input$pval.exposure 0x1.cf2ed8309b2a8p-57 0x1.764c2390838bfp-117 0x1.b6460d2a8aeep-6 0x1.e10930c50e801p-279 0x1.fd601f45351dep-95
+input$pval.outcome 0x1.04f722e1ac57ep-2 0x1.a3103aa85b199p-26 0x1.70d5a5b9628ccp-2 0x1.d78811b1d92b8p-4 0x1.9dc4a12db46f6p-66
+input$samplesize.exposure 0x1.d4cp+14 0x1.d4cp+14 0x1.d4cp+14 0x1.d4cp+14 0x1.d4cp+14
+input$samplesize.outcome 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+input$eaf.exposure 0x1.633b5393250b5p-3 0x1.4f5e41d4b6a62p-3 0x1.6cb1ee2435697p-1 0x1.c1059ea57214fp-2 0x1.a73d5bab21816p-4
+input$eaf.outcome NA NA NA NA NA

@@ -1,0 +1,16 @@
+s3$exposure_beta [6x3] 0x1.eb32e9615809bp-5 -0x1.b9ffd60e94ee4p-3 0x1.5c094b025cd19p-5 0x1.e7e9d94d0dcfdp-3 -0x1.7f3519bd4067dp-3 0x1.4003c65e1dc29p-4 0x1.4b2394da98118p-9 0x1.cf620832d468ap-5 0x1.88f1aba966963p-4 0x1.8b0e86ab804bfp-5 -0x1.7ad263e582a64p-5 -0x1.711c376e2b56cp-6 0x1.73f0c8549807dp-5 -0x1.4d4603f04f88dp-5 -0x1.710d1df5b44cap-5 0x1.dc725c3dee782p-6 0x1.279e59f2ba9d2p-4 -0x1.59d0f6fdf8becp-4
+s3$exposure_beta.rownames rs1 rs5 rs8 rs10 rs12 rs13
+s3$exposure_beta.colnames x1 x2 x3
+s3$exposure_pval [6x3] 0x1.b2a0e2ca4b4e7p-11 0x1.dd8a3efc1b3edp-122 0x1.1682b8d77775bp-7 0x1.a803a000f7414p-115 0x1.10850f5a21221p-289 0x1.707e1ef2c5404p-82 0x1.ba84167a95c85p-1 0x1.1bfc5fe268c06p-9 0x1.271a0a0e37eep-121 0x1.86ae048aa93bdp-7 0x1.50a1d9033bf4ap-11 0x1.caa00192a7371p-4 0x1.3cd407211e3ap-37 0x1.713a5a0cf481bp-15 0x1.3b67e96cfbfc8p-27 0x1.3914f483cafb4p-5 0x1.96e4ba82d73ccp-44 0x1.476800c4b9b2cp-91
+s3$exposure_pval.rownames rs1 rs5 rs8 rs10 rs12 rs13
+s3$exposure_pval.colnames x1 x2 x3
+s3$exposure_se [6x3] 0x1.25df8d99b1169p-6 0x1.158892e118b43p-6 0x1.08828580dde0fp-6 0x1.3ba55d1c3ac93p-6 0x1.34dc153f2c65cp-7 0x1.ed283700c826fp-8 0x1.e45b5ecb6772p-7 0x1.2e3be80d9af33p-6 0x1.ee1aa547cd9fp-8 0x1.3a3b6530dc40ep-6 0x1.bbf360b54c7d8p-7 0x1.d076a578caedp-7 0x1.b431756deb4p-8 0x1.46501b7653188p-7 0x1.00f1c27a8e669p-7 0x1.cbc7134f681d2p-7 0x1.3d4280ae10492p-7 0x1.f840c3ea7b089p-8
+s3$exposure_se.rownames rs1 rs5 rs8 rs10 rs12 rs13
+s3$exposure_se.colnames x1 x2 x3
+s3$outcome_beta 0x1.6c91f99227b55p-6 -0x1.221e52d15e2cp-4 -0x1.22bb814aee3aep-7 0x1.29eecbfb15b57p-4 -0x1.46acdd433c95bp-4 0x1.3e59acef8cc04p-9
+s3$outcome_pval 0x1.5cf7db4bf427ep-11 0x1.0f670aad00746p-14 0x1.077bbf93ff25ep-1 0x1.7aff0181b4329p-78 0x1.5839c6d8e97c1p-15 0x1.b257eaa2a0a96p-1
+s3$outcome_se 0x1.ac7b48a0adb5p-8 0x1.227c2bca8925bp-6 0x1.be22e5de15ca7p-7 0x1.d76c380c8bd49p-8 0x1.3e95d264bc424p-6 0x1.a0232096787cfp-7
+s3$expname$id.exposure x1 x2 x3
+s3$expname$exposure trait x1 trait x2 trait x3
+s3$outname$id.outcome o1
+s3$outname$outcome trait o1

@@ -1,0 +1,1 @@
+action1_2_3 ERROR Action argument must be of length 1 (where the same action will be used for all outcomes), or number of unique id.outcome values (where each outcome will use a different action value)

@@ -1,0 +1,9 @@
+threshold_0 WARNING No outlier were identified, therefore the results for the outlier-corrected MR are set to NA
+threshold_0$Main MR results$Exposure beta.exposure beta.exposure
+threshold_0$Main MR results$MR Analysis Raw Outlier-corrected
+threshold_0$Main MR results$Causal Estimate 0x1.1b6b8f4b30731p-1 NA
+threshold_0$Main MR results$Sd 0x1.0e1c9d51d3187p-3 NA
+threshold_0$Main MR results$T-stat 0x1.0c9cf3ba3c28fp+2 NA
+threshold_0$Main MR results$P-value 0x1.002580ddb7531p-11 NA
+threshold_0$MR-PRESSO results$Global Test$RSSobs 0x1.c77c5ecefc7f6p+9
+threshold_0$MR-PRESSO results$Global Test$Pvalue <0.001

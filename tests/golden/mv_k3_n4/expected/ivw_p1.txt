@@ -1,0 +1,32 @@
+ivw_p1$result$id.exposure x1 x2 x3
+ivw_p1$result$exposure trait x1 trait x2 trait x3
+ivw_p1$result$id.outcome o1 o1 o1
+ivw_p1$result$outcome trait o1 trait o1 trait o1
+ivw_p1$result$nsnp 4 4 4
+ivw_p1$result$b 0x1.1880f3319d6f7p-3 -0x1.8ac6456d54df3p-4 -0x1.27ba0a8b5df9cp-4
+ivw_p1$result$se 0x1.91555f8e34452p-3 0x1.9f8a7bde6bf9bp-3 0x1.75382880c0ee2p-3
+ivw_p1$result$pval 0x1.f03a00057e7e5p-2 0x1.45019b85ac1efp-1 0x1.6249d8948fcb6p-1
+ivw_p1$plots$1$data$.rownames rs1 rs2 rs3 rs4
+ivw_p1$plots$1$data$outcome -0x1.c5d70f45ee20ep-7 0x1.b64e054690de1p-7 0x1.0198867422e79p-6 -0x1.0a12a879306d8p-6
+ivw_p1$plots$1$data$exposure 0x1.d3bc0a06e9ff1p-4 0x1.3bed66a048098p-4 0x1.dbb05faebc409p-4 0x1.e09e7098ef4fbp-5
+ivw_p1$plots$1$theme EMPTY
+ivw_p1$plots$1$labels$x SNP effect on trait x1
+ivw_p1$plots$1$labels$y Marginal SNP effect on outcome
+ivw_p1$plots$1$labels$intercept intercept
+ivw_p1$plots$1$labels$slope slope
+ivw_p1$plots$2$data$.rownames rs1 rs2 rs3 rs4
+ivw_p1$plots$2$data$outcome -0x1.c5d70f45ee20ep-7 -0x1.b64e054690de1p-7 0x1.0198867422e79p-6 -0x1.0a12a879306d8p-6
+ivw_p1$plots$2$data$exposure 0x1.25604189374bcp-3 0x1.b6deb95e5aff3p-6 0x1.375a2438c46cbp-4 0x1.7b1d0c804103p-3
+ivw_p1$plots$2$theme EMPTY
+ivw_p1$plots$2$labels$x SNP effect on trait x2
+ivw_p1$plots$2$labels$y Marginal SNP effect on outcome
+ivw_p1$plots$2$labels$intercept intercept
+ivw_p1$plots$2$labels$slope slope
+ivw_p1$plots$3$data$.rownames rs1 rs2 rs3 rs4
+ivw_p1$plots$3$data$outcome -0x1.c5d70f45ee20ep-7 0x1.b64e054690de1p-7 -0x1.0198867422e79p-6 -0x1.0a12a879306d8p-6
+ivw_p1$plots$3$data$exposure 0x1.485172b95bp-5 0x1.ea40502734cd4p-8 0x1.88e43fb01937ep-5 0x1.3bc7f77af6406p-3
+ivw_p1$plots$3$theme EMPTY
+ivw_p1$plots$3$labels$x SNP effect on trait x3
+ivw_p1$plots$3$labels$y Marginal SNP effect on outcome
+ivw_p1$plots$3$labels$intercept intercept
+ivw_p1$plots$3$labels$slope slope

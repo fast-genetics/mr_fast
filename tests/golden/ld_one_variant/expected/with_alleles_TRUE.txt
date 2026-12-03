@@ -1,0 +1,2 @@
+with_alleles_TRUE [1x1] 1
+with_alleles_TRUE_names rs20200_C_T

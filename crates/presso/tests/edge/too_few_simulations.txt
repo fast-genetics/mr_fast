@@ -1,0 +1,2 @@
+# SignifThreshold=0.05 NbDistribution=8 OUTLIERtest=TRUE DISTORTIONtest=TRUE seed=3
+too_few_simulations ERROR Not enough elements to compute empirical P-values, increase NbDistribution

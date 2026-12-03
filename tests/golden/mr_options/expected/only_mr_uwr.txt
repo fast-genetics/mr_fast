@@ -1,0 +1,9 @@
+only_mr_uwr$id.exposure e1
+only_mr_uwr$id.outcome o1
+only_mr_uwr$outcome o1
+only_mr_uwr$exposure e1
+only_mr_uwr$method Unweighted regression
+only_mr_uwr$nsnp 0x1.8p+3
+only_mr_uwr$b 0x1.316f5f91a6d2ep-1
+only_mr_uwr$se 0x1.f4f49bce2ec18p+1
+only_mr_uwr$pval 0x1.c1f8ba2d55d0bp-1

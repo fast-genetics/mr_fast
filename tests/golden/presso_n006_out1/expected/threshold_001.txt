@@ -1,0 +1,14 @@
+threshold_001$Main MR results$Exposure beta.exposure beta.exposure
+threshold_001$Main MR results$MR Analysis Raw Outlier-corrected
+threshold_001$Main MR results$Causal Estimate 0x1.40d45e568148ep-2 0x1.248e582ce40dep-2
+threshold_001$Main MR results$Sd 0x1.5c0493e57fcf8p-1 0x1.64b29e5f1c96ep-5
+threshold_001$Main MR results$T-stat 0x1.d80037e6287b1p-2 0x1.a3ee84d4fe49dp+2
+threshold_001$Main MR results$P-value 0x1.5411c6ba070ffp-1 0x1.6dcbe6ec8d265p-9
+threshold_001$MR-PRESSO results$Global Test$RSSobs 0x1.a3a904cc0a2e7p+8
+threshold_001$MR-PRESSO results$Global Test$Pvalue <0.001
+threshold_001$MR-PRESSO results$Outlier Test$.rownames 1 2 3 4 5 6
+threshold_001$MR-PRESSO results$Outlier Test$RSSobs 0x1.121804d67142bp-4 0x1.5dc0c22e6b2cfp-13 0x1.1a7d56658596ap-20 0x1.38f65acb26cb8p-17 0x1.102ede1f290e9p-16 0x1.e631373c6b2c6p-13
+threshold_001$MR-PRESSO results$Outlier Test$Pvalue <0.006 1 1 1 1 1
+threshold_001$MR-PRESSO results$Distortion Test$Outliers Indices 1
+threshold_001$MR-PRESSO results$Distortion Test$Distortion Coefficient 0x1.35420dea8a369p+3
+threshold_001$MR-PRESSO results$Distortion Test$Pvalue 0x1.53f7ced916873p-2

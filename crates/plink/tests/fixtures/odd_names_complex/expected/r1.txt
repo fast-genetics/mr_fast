@@ -1,0 +1,3 @@
+r1$rsid 2+3i
+r1$pval 0x1.813ef8c6f837ep-15
+r1$id x

@@ -1,0 +1,9 @@
+only_mr_two_sample_ml$id.exposure e1
+only_mr_two_sample_ml$id.outcome o1
+only_mr_two_sample_ml$outcome o1
+only_mr_two_sample_ml$exposure e1
+only_mr_two_sample_ml$method Maximum likelihood
+only_mr_two_sample_ml$nsnp 0x1.8p+3
+only_mr_two_sample_ml$b 0x1.87b5425838d2ep-1
+only_mr_two_sample_ml$se 0x1.1772a34509475p-3
+only_mr_two_sample_ml$pval 0x1.61e70f752a6b4p-26

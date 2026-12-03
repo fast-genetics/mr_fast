@@ -1,0 +1,2 @@
+with_alleles_FALSE WARNING cannot open file '{tmp}.bim': No such file or directory
+with_alleles_FALSE ERROR cannot open the connection

@@ -1,0 +1,9 @@
+s2_multiple_i1_s1_p0.001 WARNING 4 duplicated SNP-exposure rows found in exposure_dat; keeping the first occurrence of each.
+s2_multiple_i1_s1_p0.001$result$id.exposure x1 x2 x3
+s2_multiple_i1_s1_p0.001$result$exposure trait x1 trait x2 trait x3
+s2_multiple_i1_s1_p0.001$result$id.outcome o1 o1 o1
+s2_multiple_i1_s1_p0.001$result$outcome trait o1 trait o1 trait o1
+s2_multiple_i1_s1_p0.001$result$nsnp 8 10 10
+s2_multiple_i1_s1_p0.001$result$b 0x1.07661d6c3456ep-8 0x1.a188309ef7a8ep-3 0x1.3cfb5ad0857b5p+0
+s2_multiple_i1_s1_p0.001$result$se 0x1.06c9252b42c75p-2 0x1.fa0612df2f237p-3 0x1.8fac2290dd304p-2
+s2_multiple_i1_s1_p0.001$result$pval 0x1.f99a2fc331a26p-1 0x1.a31ff2fdcce0dp-2 0x1.8c4c6e66e050bp-10

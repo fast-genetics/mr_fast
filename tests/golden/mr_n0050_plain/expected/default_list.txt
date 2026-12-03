@@ -1,0 +1,9 @@
+default_list$id.exposure e1 e1 e1 e1 e1
+default_list$id.outcome o1 o1 o1 o1 o1
+default_list$outcome o1 o1 o1 o1 o1
+default_list$exposure e1 e1 e1 e1 e1
+default_list$method MR Egger Weighted median Inverse variance weighted Simple mode Weighted mode
+default_list$nsnp 0x1.9p+5 0x1.9p+5 0x1.9p+5 0x1.9p+5 0x1.9p+5
+default_list$b 0x1.1dde4d5682ecep-2 0x1.151bda78940e9p-2 0x1.20fe64f4fb1efp-2 0x1.2ad128ffe6cp-2 0x1.229d30936f3c8p-2
+default_list$se 0x1.a0706bfb7cac1p-6 0x1.9200f323cc318p-6 0x1.03714a5925483p-6 0x1.54f9ac738433ap-5 0x1.3368b782f35cep-6
+default_list$pval 0x1.8368c7b61f2e8p-47 0x1.5ea3d7961e1f6p-92 0x1.4e764f7bda304p-234 0x1.b6852940fb463p-28 0x1.964b713777dc1p-65

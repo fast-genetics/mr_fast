@@ -1,0 +1,9 @@
+all_nboot100$id.exposure e1
+all_nboot100$id.outcome o1
+all_nboot100$outcome o1
+all_nboot100$exposure e1
+all_nboot100$method Wald ratio
+all_nboot100$nsnp 0x1p+0
+all_nboot100$b 0x1.296a3d9137f6ap-2
+all_nboot100$se 0x1.a67d2463815b4p-5
+all_nboot100$pval 0x1.329abccde5a7p-26

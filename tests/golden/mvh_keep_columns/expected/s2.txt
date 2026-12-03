@@ -1,0 +1,16 @@
+s2$exposure_beta [9x2] 0x1.c5c7f5cd7716bp-6 -0x1.73125781ad4ffp-11 -0x1.6c63f141205bcp-3 -0x1.8693d8648590ap-8 -0x1.5d23c785652f3p-4 0x1.0c21ac223259fp-5 -0x1.7eacae495406fp-4 0x1.ee7c144d94de5p-5 0x1.60f6badce0404p-7 0x1.0a0cc93c1e944p-7 -0x1.7dea10aa722efp-4 0x1.049129888f862p-3 -0x1.079fec99f1ae3p-4 0x1.647d581a7348dp-5 -0x1.d5410f94c8798p-5 0x1.dc106c5ecdebbp-5 -0x1.43939dd715fbfp-5 0x1.358b11c1737d5p-7
+s2$exposure_beta.rownames rs1 rs3 rs4 rs5 rs6 rs7 rs10 rs11 rs12
+s2$exposure_beta.colnames x1 x2
+s2$exposure_pval [9x2] 0x1.bb1ea485dbccap-8 0x1.ec53f39d1b2e6p-1 0x1.c8cdb5df85effp-115 0x1.8481908e581cfp-1 0x1.eed323a64de58p-31 0x1.04ebdd334c5dap-4 0x1.2b61953a280d1p-35 0x1.9be7902a9d0a7p-27 0x1.32856605ee569p-2 0x1.3d25cc426351ep-1 0x1.b7a57fda6f5cp-84 0x1.24e34785bcfb5p-58 0x1.815bf67b0ff97p-18 0x1.1455a273ddc84p-7 0x1.c577bd4eb73cep-31 0x1.524399c50fcb7p-28 0x1.24c8b0223c323p-38 0x1.ababead4f5904p-3
+s2$exposure_pval.rownames rs1 rs3 rs4 rs5 rs6 rs7 rs10 rs11 rs12
+s2$exposure_pval.colnames x1 x2
+s2$exposure_se [9x2] 0x1.4f186c0790174p-7 0x1.e16c97020fa4cp-7 0x1.d7b2d9dc7fc83p-7 0x1.3e00812f3f88bp-6 0x1.c7ee40badb32cp-7 0x1.2134988e00df2p-6 0x1.cde4240167085p-7 0x1.5b035bd512ec7p-7 0x1.5416d88999715p-7 0x1.0bd6cdd78ec7bp-6 0x1.230de19505e11p-7 0x1.e053924e4bbd7p-7 0x1.d0fb2fb6a6f0ap-7 0x1.0ea9102f222c8p-6 0x1.31b315ec7b68dp-7 0x1.4586c7daca916p-7 0x1.757349a3b8009p-8 0x1.ec9640c99ec5p-8
+s2$exposure_se.rownames rs1 rs3 rs4 rs5 rs6 rs7 rs10 rs11 rs12
+s2$exposure_se.colnames x1 x2
+s2$outcome_beta -0x1.71504f4dc6069p-10 0x1.5b9ef7a76bea3p-6 -0x1.a5de15ca6ca04p-4 0x1.f0c2f6344f3dp-8 -0x1.2876767ee25e3p-5 0x1.47877e0e22d87p-6 -0x1.6b44f27858007p-5 0x1.15454152b0a7p-5 0x1.b5f81f0b081bep-9
+s2$outcome_pval 0x1.bb682730c6717p-1 0x1.65e5da5c4ed7dp-13 0x1.62df79f3acfaap-41 0x1.4a89fc6da4485p-1 0x1.c9d4f5bb2d931p-10 0x1.944be75f1f4a5p-4 0x1.9a0c608944a91p-35 0x1.3e9424e592967p-5 0x1.ba4d6e47dc37ap-1
+s2$outcome_se 0x1.11a3c165bb70bp-7 0x1.71ead3f3dd87ep-8 0x1.d52637a22dbcdp-7 0x1.0e08d73f16964p-6 0x1.7ad58933f0c85p-7 0x1.8cb9b74652cabp-7 0x1.b992de3e8f31ep-8 0x1.0c7efee3a04dfp-6 0x1.3f514ea72d001p-6
+s2$expname$id.exposure x1 x2
+s2$expname$exposure trait x1 trait x2
+s2$outname$id.outcome o1
+s2$outname$outcome trait o1

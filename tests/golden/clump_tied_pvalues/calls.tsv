@@ -1,0 +1,4 @@
+call	fn	seed	args
+kb10000_r0.001_p1	ld_clump_local		clump_kb=10000;clump_r2=0.001;clump_p=1
+kb10000_r0.1_p1	ld_clump_local		clump_kb=10000;clump_r2=0.1;clump_p=1
+kb250_r0.5_p1	ld_clump_local		clump_kb=250;clump_r2=0.5;clump_p=1

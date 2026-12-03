@@ -1,0 +1,9 @@
+residual_i0_s0_p1$result$id.exposure x1 x2 x3
+residual_i0_s0_p1$result$exposure trait x1 trait x2 trait x3
+residual_i0_s0_p1$result$id.outcome o1 o1 o1
+residual_i0_s0_p1$result$outcome trait o1 trait o1 trait o1
+residual_i0_s0_p1$result$nsnp 4 4 4
+residual_i0_s0_p1$result$b 0x1.61009cfa40c66p-5 -0x1.38958655921f2p-6 -0x1.c320b203aaccap-7
+residual_i0_s0_p1$result$se 0x1.bccdd51d0ceaep-5 0x1.48fdb27700f75p-5 0x1.8882d8eb581ecp-5
+residual_i0_s0_p1$result$pval 0x1.b5adbe2d59139p-2 0x1.44fcbef283e7cp-1 0x1.8c36e554cc4d2p-1
+residual_i0_s0_p1$marginal_outcome [4x3] -0x1.0cd878fe33418p-7 -0x1.d3e133bf5b091p-7 0x1.3cb7c2ab67934p-7 -0x1.23639a23791e4p-8 -0x1.aa544f93634bp-7 -0x1.6a11d0acbd68ep-7 0x1.c701765ec246ep-9 -0x1.01427b844792cp-8 -0x1.36e48736f472ap-7 0x1.52dd946676644p-9 0x1.37293195de16bp-7 -0x1.923581e4651bep-9

@@ -1,0 +1,8 @@
+het_default$id.exposure e1 e1
+het_default$id.outcome o1 o1
+het_default$outcome o1 o1
+het_default$exposure e1 e1
+het_default$method MR Egger Inverse variance weighted
+het_default$Q 0x1.c500f6c97ce1ep+2 0x1.044cbbe6d6508p+3
+het_default$Q_df 0x1p+3 0x1.2p+3
+het_default$Q_pval 0x1.0e730361fcd05p-1 0x1.0a947d1174afap-1

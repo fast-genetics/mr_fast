@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = ["crates/fixes", "crates/plink", "crates/tsmr", "crates/mv", "crates/presso", "crates/cli"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "GPL-3.0-only"
+repository = "https://github.com/fast-genetics/mr_fast"
+rust-version = "1.89"
+
+# The shared foundations (R's runtime bit for bit, glibc's maths functions, the panel reader):
+# https://github.com/fast-genetics/fast_core, pinned by tag.
+[workspace.dependencies]
+fast_base = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.4.0" }
+fast_libm = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.4.0" }
+fast_rlib = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.4.0" }
+fast_rstats = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.4.0" }
+fast_plink = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.4.0" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+debug = false
+
+[profile.test]
+opt-level = 2

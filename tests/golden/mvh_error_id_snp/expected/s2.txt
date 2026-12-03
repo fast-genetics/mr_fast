@@ -1,0 +1,1 @@
+s2 ERROR Names must be unique.\nx These names are duplicated:\n  * "SNP" at locations 1 and 2.\ni Use argument `names_repair` to specify repair strategy.

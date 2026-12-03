@@ -1,0 +1,8 @@
+het_all$id.exposure e1 e1 e1 e1 e3 e3 e3 e3 e1 e1 e1 e1 e2 e2 e2
+het_all$id.outcome o1 o1 o1 o1 o1 o1 o1 o1 o2 o2 o2 o2 o2 o2 o2
+het_all$outcome o1 o1 o1 o1 o1 o1 o1 o1 o2 o2 o2 o2 o2 o2 o2
+het_all$exposure e1 e1 e1 e1 e3 e3 e3 e3 e1 e1 e1 e1 e2 e2 e2
+het_all$method Maximum likelihood MR Egger Inverse variance weighted Unweighted regression Maximum likelihood MR Egger Inverse variance weighted Unweighted regression Maximum likelihood MR Egger Inverse variance weighted Unweighted regression Maximum likelihood Inverse variance weighted Unweighted regression
+het_all$Q 0x1.b7f821750626ap+2 0x1.c6317ad5a3fe5p+2 0x1.0ea07f33c6113p+3 0x1.df64d2d8b303ap-11 0x1.6bde4df6d65e4p+9 0x1.07bc5e065b9dep+10 0x1.47b58ef4ad876p+10 0x1.f9fe74f5e804ep-4 0x1.da2df2fc4d4b7p-2 0x1.69964cf1d6b2p-2 0x1.da31cf1b8691p-2 0x1.db213b89a3bf7p-15 0x1.a5f1d555d19c2p-3 0x1.0b22cf1e30c59p-2 0x1.09a01675e8ffep-14
+het_all$Q_df 0x1.cp+2 0x1.8p+2 0x1.cp+2 0x1.cp+2 0x1.3p+4 0x1.2p+4 0x1.3p+4 0x1.3p+4 0x1p+1 0x1p+0 0x1p+1 0x1p+1 0x1p+0 0x1p+0 0x1p+0
+het_all$Q_pval 0x1.c4ab99a1158b1p-2 0x1.3f7a7b1e19a84p-2 0x1.2d12bc3497142p-2 0x1.ffffffffff9d2p-1 0x1.71cb3c87a01ecp-470 0x1.0fab3de27d27bp-704 0x1.150fced775ddp-883 0x1p+0 0x1.962d96505e215p-1 0x1.1ace79c31f691p-1 0x1.962cd2575e17ep-1 0x1.fffc49c0fabfp-1 0x1.4cbf8af5819f9p-1 0x1.3812f66858568p-1 0x1.fcbfc1c3ebec7p-1

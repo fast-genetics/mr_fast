@@ -1,0 +1,1 @@
+s2 ERROR $ operator is invalid for atomic vectors

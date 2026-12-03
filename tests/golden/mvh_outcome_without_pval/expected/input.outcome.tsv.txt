@@ -1,0 +1,3 @@
+input$beta.outcome -0x1.5e9ffe37a8e3cp-5 -0x1.278e0e760f7bdp-8 0x1.11375fe89de3bp-6 0x1.935fc3b4f6167p-7 0x1.398deb3aa110bp-7 0x1.3f16156b21363p-7
+input$se.outcome 0x1.2936c58eeae9fp-6 0x1.c654e38723755p-7 0x1.669bc0656057p-8 0x1.0f49491f2dc2bp-7 0x1.80a907cba65c2p-7 0x1.483e5d32e0fdep-7
+input$eaf.outcome 0x1.85038fd778f84p-4 0x1.43e35c5b4aa97p-2 0x1.46d0917d6b65bp-1 0x1.f9f98b71b8aap-3 0x1.cecfa69be09bbp-4 0x1.7f80baa582dbep-1

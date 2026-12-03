@@ -1,0 +1,9 @@
+only_mr_egger_regression_bootstrap$id.exposure e1
+only_mr_egger_regression_bootstrap$id.outcome o1
+only_mr_egger_regression_bootstrap$outcome o1
+only_mr_egger_regression_bootstrap$exposure e1
+only_mr_egger_regression_bootstrap$method MR Egger (bootstrap)
+only_mr_egger_regression_bootstrap$nsnp 0x1.8p+3
+only_mr_egger_regression_bootstrap$b 0x1.9e529537d3c1ap-3
+only_mr_egger_regression_bootstrap$se 0x1.03320714c2327p-4
+only_mr_egger_regression_bootstrap$pval 0x0p+0

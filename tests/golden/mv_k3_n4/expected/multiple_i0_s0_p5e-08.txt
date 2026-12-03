@@ -1,0 +1,8 @@
+multiple_i0_s0_p5e-08$result$id.exposure x1 x2 x3
+multiple_i0_s0_p5e-08$result$exposure trait x1 trait x2 trait x3
+multiple_i0_s0_p5e-08$result$id.outcome o1 o1 o1
+multiple_i0_s0_p5e-08$result$outcome trait o1 trait o1 trait o1
+multiple_i0_s0_p5e-08$result$nsnp 4 4 4
+multiple_i0_s0_p5e-08$result$b 0x1.1880f3319d6f7p-3 -0x1.8ac6456d54df3p-4 -0x1.27ba0a8b5df9cp-4
+multiple_i0_s0_p5e-08$result$se 0x1.91555f8e34452p-3 0x1.9f8a7bde6bf9bp-3 0x1.75382880c0ee2p-3
+multiple_i0_s0_p5e-08$result$pval 0x1.f03a00057e7e5p-2 0x1.45019b85ac1efp-1 0x1.6249d8948fcb6p-1

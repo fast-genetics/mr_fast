@@ -1,0 +1,9 @@
+residual_i1_s0_p0.001$result$id.exposure x1 x2 x3
+residual_i1_s0_p0.001$result$exposure trait x1 trait x2 trait x3
+residual_i1_s0_p0.001$result$id.outcome o1 o1 o1
+residual_i1_s0_p0.001$result$outcome trait o1 trait o1 trait o1
+residual_i1_s0_p0.001$result$nsnp 3 3 3
+residual_i1_s0_p0.001$result$b NA NA NA
+residual_i1_s0_p0.001$result$se NA NA NA
+residual_i1_s0_p0.001$result$pval NA NA NA
+residual_i1_s0_p0.001$marginal_outcome [3x3] 0x0p+0 0x0p+0 0x0p+0 0x0p+0 0x0p+0 0x0p+0 0x0p+0 0x0p+0 0x0p+0

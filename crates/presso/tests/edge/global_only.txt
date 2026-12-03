@@ -1,0 +1,10 @@
+# SignifThreshold=0.05 NbDistribution=50 OUTLIERtest=FALSE DISTORTIONtest=TRUE seed=3
+global_only WARNING No outlier were identified, therefore the results for the outlier-corrected MR are set to NA
+global_only$Main MR results$Exposure bx bx
+global_only$Main MR results$MR Analysis Raw Outlier-corrected
+global_only$Main MR results$Causal Estimate -0x1.d05c0e038358bp-10 NA
+global_only$Main MR results$Sd 0x1.86c9e155ea17cp-4 NA
+global_only$Main MR results$T-stat -0x1.3031ff57f4e7fp-6 NA
+global_only$Main MR results$P-value 0x1.f8ae5252965dp-1 NA
+global_only$MR-PRESSO results$Global Test$RSSobs 0x1.e7f078cee6357p+3
+global_only$MR-PRESSO results$Global Test$Pvalue 0x1.999999999999ap-3

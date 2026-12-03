@@ -1,0 +1,15 @@
+# SignifThreshold=0.5 NbDistribution=100.5 OUTLIERtest=TRUE DISTORTIONtest=TRUE seed=3
+fractional_nb$Main MR results$Exposure bx bx
+fractional_nb$Main MR results$MR Analysis Raw Outlier-corrected
+fractional_nb$Main MR results$Causal Estimate -0x1.332e609835f1dp+1 -0x1.4202361f2ff0dp-7
+fractional_nb$Main MR results$Sd 0x1.3321f26d3fedfp+1 NaN
+fractional_nb$Main MR results$T-stat -0x1.000a5c636e705p+0 NaN
+fractional_nb$Main MR results$P-value 0x1.66f559b31413ap-2 NaN
+fractional_nb$MR-PRESSO results$Global Test$RSSobs 0x1.60460d4c21c01p+13
+fractional_nb$MR-PRESSO results$Global Test$Pvalue <0.00995024875621891
+fractional_nb$MR-PRESSO results$Outlier Test$.rownames 1 2 3 4 5 6 7 8
+fractional_nb$MR-PRESSO results$Outlier Test$RSSobs 0x1.9e31a37f82dd4p-1 0x1.d959fd185d3cap-1 0x1.966eb90f12642p-1 0x1.22ec6c4d7ad02p-1 0x1.a8af447d17526p-8 0x1.3f5023421c646p-5 0x1.6cdc5c23dfdffp-6 0x1.77645873cb52ep-5
+fractional_nb$MR-PRESSO results$Outlier Test$Pvalue <0.0796019900497512 <0.0796019900497512 <0.0796019900497512 <0.0796019900497512 0.96 <0.0796019900497512 0.08 <0.0796019900497512
+fractional_nb$MR-PRESSO results$Distortion Test$Outliers Indices 1 2 3 4 6 7 8
+fractional_nb$MR-PRESSO results$Distortion Test$Distortion Coefficient -0x1.7c04cdfd1827dp+14
+fractional_nb$MR-PRESSO results$Distortion Test$Pvalue <0.00995024875621891

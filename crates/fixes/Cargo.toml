@@ -1,0 +1,10 @@
+[package]
+name = "mr_fixes"
+description = "mr_fast: the named changes of the default mode, each with its switch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]

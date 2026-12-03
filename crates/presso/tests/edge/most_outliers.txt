@@ -1,0 +1,15 @@
+# SignifThreshold=0.2 NbDistribution=400 OUTLIERtest=TRUE DISTORTIONtest=TRUE seed=3
+most_outliers$Main MR results$Exposure bx bx
+most_outliers$Main MR results$MR Analysis Raw Outlier-corrected
+most_outliers$Main MR results$Causal Estimate 0x1.a2698f74d7d85p-1 0x1.70ccca31a8d4fp-1
+most_outliers$Main MR results$Sd 0x1.19437d25ba305p-3 0x1.54d10469f655ap-3
+most_outliers$Main MR results$T-stat 0x1.7cd46b386d5d5p+2 0x1.1504fa3e351b8p+2
+most_outliers$Main MR results$P-value 0x1.2abd50f973fa8p-11 0x1.952d24265eba8p-7
+most_outliers$MR-PRESSO results$Global Test$RSSobs 0x1.cca191d557c4bp+5
+most_outliers$MR-PRESSO results$Global Test$Pvalue 0x1.d70a3d70a3d71p-5
+most_outliers$MR-PRESSO results$Outlier Test$.rownames 1 2 3 4 5 6 7 8
+most_outliers$MR-PRESSO results$Outlier Test$RSSobs 0x1.5db8575302288p-20 0x1.39e3e31f60a7bp-19 0x1.2fd787429dd7bp-12 0x1.03c05b4f47a88p-7 0x1.5c990c32495bp-13 0x1.224ba7bc196cp-9 0x1.a0fcac33a58fcp-11 0x1.ea0e193980cefp-10
+most_outliers$MR-PRESSO results$Outlier Test$Pvalue 1 1 1 <0.02 1 0.1 1 0.12
+most_outliers$MR-PRESSO results$Distortion Test$Outliers Indices 4 6 8
+most_outliers$MR-PRESSO results$Distortion Test$Distortion Coefficient 0x1.ae79ecf45af26p+3
+most_outliers$MR-PRESSO results$Distortion Test$Pvalue <0.0025

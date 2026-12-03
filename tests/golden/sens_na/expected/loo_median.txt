@@ -1,0 +1,239 @@
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING NAs produced
+loo_median WARNING NAs produced
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median WARNING no non-missing arguments to max; returning -Inf
+loo_median$exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+loo_median$outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+loo_median$id.exposure e1 e1 e1 e1 e1 e1 e1 e1 e1 e1
+loo_median$id.outcome o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+loo_median$samplesize 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+loo_median$SNP rs1 rs2 rs3 rs4 rs5 rs6 rs7 rs8 rs9 All
+loo_median$b NA NA NA NA NA NA NA NA NA NA
+loo_median$se NA NA NA NA NA NA NA NA NA NA
+loo_median$p NA NA NA NA NA NA NA NA NA NA

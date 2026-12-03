@@ -1,0 +1,5 @@
+SNP	beta.exposure	se.exposure	beta.outcome	se.outcome	id.exposure	id.outcome	exposure	outcome	mr_keep	pval.exposure	pval.outcome	samplesize.exposure	samplesize.outcome	effect_allele.exposure	other_allele.exposure	effect_allele.outcome	other_allele.outcome	eaf.exposure	eaf.outcome
+rs1	0.120234	0.00544283	0.0397652	0.0132677	e1	o1	e1	o1	TRUE	3.90939e-108	0.00272525	30000	50000	A	G	A	G	0.479515	NA
+rs2	-0.0551457	0.00935391	-0.00612653	0.00627397	e1	o1	e1	o1	TRUE	3.73628e-09	0.328817	30000	50000	A	G	A	G	0.651772	NA
+rs3	0.0126309	0.0166586	-0.00241396	0.00746132	e1	o1	e1	o1	TRUE	0.44832	0.746294	30000	50000	A	G	A	G	0.204997	NA
+rs4	0.258591	0.0183432	0.0699949	0.0130936	e1	o1	e1	o1	TRUE	3.94304e-45	9.00498e-08	30000	50000	A	G	A	G	0.398292	NA

@@ -1,0 +1,14 @@
+[package]
+name = "mr_plink"
+description = "mr_fast: PLINK 1.9 --clump and --r square, and the ieugwasr functions that run them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+mr_fixes = { path = "../fixes" }
+fast_base = { workspace = true }
+fast_libm = { workspace = true }
+fast_plink = { workspace = true }

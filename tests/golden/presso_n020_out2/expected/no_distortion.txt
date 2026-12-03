@@ -1,0 +1,12 @@
+no_distortion WARNING No outlier were identified, therefore the results for the outlier-corrected MR are set to NA
+no_distortion$Main MR results$Exposure beta.exposure beta.exposure
+no_distortion$Main MR results$MR Analysis Raw Outlier-corrected
+no_distortion$Main MR results$Causal Estimate 0x1.b2609bcf4bc82p-1 NA
+no_distortion$Main MR results$Sd 0x1.2c6a733d1008ap-2 NA
+no_distortion$Main MR results$T-stat 0x1.7227d7a046b8cp+1 NA
+no_distortion$Main MR results$P-value 0x1.3234ceee5b7a4p-7 NA
+no_distortion$MR-PRESSO results$Global Test$RSSobs 0x1.c484a465b474p+11
+no_distortion$MR-PRESSO results$Global Test$Pvalue <0.001
+no_distortion$MR-PRESSO results$Outlier Test$.rownames 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
+no_distortion$MR-PRESSO results$Outlier Test$RSSobs 0x1.fc1eb2a9af08p-5 0x1.dcae77405c604p-5 0x1.57f239cec0c84p-12 0x1.2a45499b50ddcp-10 0x1.ae345c51c8ac6p-12 0x1.b6b90283bff02p-9 0x1.03cf6506ec5c4p-8 0x1.838dce93d44f5p-9 0x1.67421990561ebp-6 0x1.0478f93bc658ep-5 0x1.22ec602245222p-8 0x1.8c027db7790cp-12 0x1.a432e58ea2524p-13 0x1.06c08d985a446p-9 0x1.d1bb0cab9adacp-9 0x1.c14867534155bp-13 0x1.2221b232048eap-9 0x1.3fcfefefbb8fcp-11 0x1.9af5a51fa517dp-11 0x1.3727a6f444169p-23
+no_distortion$MR-PRESSO results$Outlier Test$Pvalue <0.02 <0.02 1 0.68 1 0.04 0.02 0.16 <0.02 <0.02 <0.02 1 1 0.42 <0.02 1 0.08 0.88 0.34 1

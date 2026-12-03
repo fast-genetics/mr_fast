@@ -1,0 +1,4 @@
+SNP	id.outcome	outcome	beta.outcome	se.outcome	pval.outcome
+rs1	o1	trait o1	-0.0214633	0.0147423	0.145421
+rs2	o1	trait o1	-0.0251761	0.0177391	0.155828
+rs3	o1	trait o1	-0.000165556	0.0175476	0.992472

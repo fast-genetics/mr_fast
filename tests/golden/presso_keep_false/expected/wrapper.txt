@@ -1,0 +1,14 @@
+wrapper$1$Main MR results$Exposure beta.exposure beta.exposure
+wrapper$1$Main MR results$MR Analysis Raw Outlier-corrected
+wrapper$1$Main MR results$Causal Estimate 0x1.4570fbcc8984fp-1 0x1.587e9afcd782bp-2
+wrapper$1$Main MR results$Sd 0x1.0937d4b7a39edp-2 0x1.1221eb802d9a2p-5
+wrapper$1$Main MR results$T-stat 0x1.3a214de2e883bp+1 0x1.41b53c6de11eep+3
+wrapper$1$Main MR results$P-value 0x1.2b128245b8f1dp-5 0x1.d75611db4f7e4p-15
+wrapper$1$MR-PRESSO results$Global Test$RSSobs 0x1.3212a74c1514bp+9
+wrapper$1$MR-PRESSO results$Global Test$Pvalue <0.001
+wrapper$1$MR-PRESSO results$Outlier Test$.rownames 1 3 4 6 7 9 10 12 13 15
+wrapper$1$MR-PRESSO results$Outlier Test$RSSobs 0x1.dbb2f4fef9326p-4 0x1.80b6010d01d98p-12 0x1.37e0700b14e71p-11 0x1.06d8e5c9e8a18p-36 0x1.d4a87e4e9d23ep-10 0x1.0be1be2a95202p-17 0x1.d5646f661de41p-11 0x1.09fcd75db5cc8p-9 0x1.bf587b0a8b68fp-11 0x1.06741bb97a527p-6
+wrapper$1$MR-PRESSO results$Outlier Test$Pvalue <0.01 1 1 1 0.15 1 1 0.18 <0.01 <0.01
+wrapper$1$MR-PRESSO results$Distortion Test$Outliers Indices 1 9 10
+wrapper$1$MR-PRESSO results$Distortion Test$Distortion Coefficient 0x1.63c0fa4cff538p+6
+wrapper$1$MR-PRESSO results$Distortion Test$Pvalue <0.001

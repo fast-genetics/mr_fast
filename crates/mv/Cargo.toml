@@ -1,0 +1,17 @@
+[package]
+name = "mr_mv"
+description = "mr_fast: part mv"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+mr_fixes = { path = "../fixes" }
+fast_base = { workspace = true }
+fast_libm = { workspace = true }
+fast_rlib = { workspace = true }
+fast_rstats = { workspace = true }
+mr_plink = { path = "../plink" }
+mr_tsmr = { path = "../tsmr" }

@@ -1,0 +1,24 @@
+ivw_p5e-08$result$id.exposure x1 x2
+ivw_p5e-08$result$exposure trait x1 trait x2
+ivw_p5e-08$result$id.outcome o1 o1
+ivw_p5e-08$result$outcome trait o1 trait o1
+ivw_p5e-08$result$nsnp 10 13
+ivw_p5e-08$result$b 0x1.24737994a9e36p-2 -0x1.0af55e2c4c722p-2
+ivw_p5e-08$result$se 0x1.4559ccb0773abp-6 0x1.9def3c1a3913fp-6
+ivw_p5e-08$result$pval 0x1.88086ba4bf1ep-154 0x1.6665387f84042p-81
+ivw_p5e-08$plots$1$data$.rownames rs2 rs4 rs5 rs6 rs9 rs12 rs13 rs20 rs24 rs26
+ivw_p5e-08$plots$1$data$outcome 0x1.c8e581cf7878bp-5 0x1.2cca2db61bb06p-5 0x1.8c606092e7cebp-6 0x1.a3cbb723175c4p-6 0x1.466c607b6ada7p-5 0x1.46835737f539dp-4 0x1.2f8d8c451d408p-4 -0x1.6c93a71151612p-10 0x1.5d2432e52f9a2p-6 0x1.2fac2a95d5bfcp-6
+ivw_p5e-08$plots$1$data$exposure 0x1.18cf398e97072p-3 0x1.aa92e62131a8fp-4 0x1.441d664254386p-5 0x1.3fad2999567dcp-3 0x1.a864883fd5022p-3 0x1.3d98b2130d23p-4 0x1.61e4c1b618556p-4 0x1.d4b2745bf26f2p-4 0x1.5f3676b492436p-4 0x1.3294573a79789p-4
+ivw_p5e-08$plots$1$theme EMPTY
+ivw_p5e-08$plots$1$labels$x SNP effect on trait x1
+ivw_p5e-08$plots$1$labels$y Marginal SNP effect on outcome
+ivw_p5e-08$plots$1$labels$intercept intercept
+ivw_p5e-08$plots$1$labels$slope slope
+ivw_p5e-08$plots$2$data$.rownames rs5 rs6 rs10 rs12 rs13 rs16 rs19 rs20 rs22 rs25 rs27 rs28 rs30
+ivw_p5e-08$plots$2$data$outcome -0x1.8c606092e7cebp-6 0x1.a3cbb723175c4p-6 -0x1.2d31fcd24e161p-6 -0x1.46835737f539dp-4 -0x1.2f8d8c451d408p-4 -0x1.76499dd8c37b1p-6 -0x1.2bff97fb33e86p-5 -0x1.6c93a71151612p-10 -0x1.24b29c9fde574p-4 0x1.457e1fa6ca95dp-12 -0x1.e874c8ffb8b26p-6 -0x1.c01c8571c4688p-5 -0x1.323fb87cb3afcp-5
+ivw_p5e-08$plots$2$data$exposure 0x1.30628382d6df7p-4 0x1.8aa8d06e41fdp-5 0x1.5bfc6540cc78fp-4 0x1.eb074a771c971p-3 0x1.5a1e3eaf6837fp-3 0x1.1eca25529fep-3 0x1.bb38f0e255cb1p-5 0x1.f6e3f78bbd38p-4 0x1.5224aada33bdap-3 0x1.b6512a94ff002p-4 0x1.05780f0556811p-4 0x1.5a113e15e5449p-4 0x1.0e66cb10342abp-3
+ivw_p5e-08$plots$2$theme EMPTY
+ivw_p5e-08$plots$2$labels$x SNP effect on trait x2
+ivw_p5e-08$plots$2$labels$y Marginal SNP effect on outcome
+ivw_p5e-08$plots$2$labels$intercept intercept
+ivw_p5e-08$plots$2$labels$slope slope

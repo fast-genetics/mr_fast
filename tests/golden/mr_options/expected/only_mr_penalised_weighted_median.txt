@@ -1,0 +1,9 @@
+only_mr_penalised_weighted_median$id.exposure e1
+only_mr_penalised_weighted_median$id.outcome o1
+only_mr_penalised_weighted_median$outcome o1
+only_mr_penalised_weighted_median$exposure e1
+only_mr_penalised_weighted_median$method Penalised weighted median
+only_mr_penalised_weighted_median$nsnp 0x1.8p+3
+only_mr_penalised_weighted_median$b 0x1.36f7a4ac2960bp-2
+only_mr_penalised_weighted_median$se 0x1.e1838104b42e6p-5
+only_mr_penalised_weighted_median$pval 0x1.001c8f52c513cp-22

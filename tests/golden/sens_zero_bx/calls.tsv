@@ -1,0 +1,12 @@
+call	fn	seed	args
+het_default	mr_heterogeneity	1	
+het_all	mr_heterogeneity	1	method_list=mr_two_sample_ml,mr_egger_regression,mr_ivw,mr_uwr
+pleiotropy	mr_pleiotropy_test	1	
+single_default	mr_singlesnp	1	
+single_other	mr_singlesnp	1	single_method=mr_meta_fixed_simple;all_method=mr_ivw,mr_weighted_median;nboot=50
+single_not_ported	mr_singlesnp	1	single_method=mr_meta_fixed;all_method=mr_ivw
+loo_default	mr_leaveoneout	1	
+loo_egger	mr_leaveoneout	1	method=mr_egger_regression
+loo_median	mr_leaveoneout	3	method=mr_weighted_median;nboot=20
+steiger	directionality_test	1	
+steiger_filtering	steiger_filtering	1	

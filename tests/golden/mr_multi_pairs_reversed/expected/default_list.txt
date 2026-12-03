@@ -1,0 +1,9 @@
+default_list$id.exposure e2 e1 e1 e1 e1 e1 e3 e3 e3 e3 e3 e2 e1 e1 e1 e1 e1
+default_list$id.outcome o2 o2 o2 o2 o2 o2 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+default_list$outcome o2 o2 o2 o2 o2 o2 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1 o1
+default_list$exposure e2 e1 e1 e1 e1 e1 e3 e3 e3 e3 e3 e2 e1 e1 e1 e1 e1
+default_list$method Inverse variance weighted MR Egger Weighted median Inverse variance weighted Simple mode Weighted mode MR Egger Weighted median Inverse variance weighted Simple mode Weighted mode Wald ratio MR Egger Weighted median Inverse variance weighted Simple mode Weighted mode
+default_list$nsnp 0x1p+1 0x1p+3 0x1p+3 0x1p+3 0x1p+3 0x1p+3 0x1.4p+4 0x1.4p+4 0x1.4p+4 0x1.4p+4 0x1.4p+4 0x1p+0 0x1p+3 0x1p+3 0x1p+3 0x1p+3 0x1p+3
+default_list$b 0x1.8399621b26706p-3 -0x1.6b556067460b8p-4 -0x1.2ccb5ac0189a4p-7 0x1.3bbf8cb391fd1p-8 0x1.befbd465d2fp-9 0x1.befbd465d2fp-9 0x1.434c08c0f2709p+0 0x1.1cc3a189625dfp-2 0x1.9b354d7f767bep-1 0x1.bff3ee3644a6p-3 0x1.1b853b7eff9c8p-2 0x1.06d69cf7c3789p-3 0x1.8d0f020542619p-3 0x1.d507e6979785bp-3 0x1.02cc293e94b4ap-2 0x1.2d35c71d666bbp-2 0x1.f863f977fcd76p-3
+default_list$se 0x1.910fd26c51793p-3 0x1.bd40c04db1829p-5 0x1.494a592edf2b9p-5 0x1.45aad58eefea5p-5 0x1.1636037db1096p-4 0x1.55b7cd179d987p-5 0x1.70cc4673d48dcp-2 0x1.159b7415e55e6p-5 0x1.95f1395ba706bp-3 0x1.899877b9d39a4p-5 0x1.21648f6480bb1p-5 0x1.4e02e91461dfp-2 0x1.a4f39462c7027p-4 0x1.ac4fac89f5884p-5 0x1.8703beaf33a6ep-5 0x1.35a2bcf78699bp-4 0x1.4b0c0759277cbp-4
+default_list$pval 0x1.55d6f5bc0da71p-2 0x1.3af7e53191562p-3 0x1.a3836cd91bc8ap-1 0x1.ce9c93b59a69dp-1 0x1.ec3757fc86beap-1 0x1.dfcfb5f4acf02p-1 0x1.4a513313e0ff8p-9 0x1.071bd6f82aba5p-52 0x1.aa30cc85a1c65p-15 0x1.c88f75d96c428p-13 0x1.e75a7dae359c8p-23 0x1.635196fa55069p-1 0x1.bb1965ee57d5ep-4 0x1.8db5749390f4fp-17 0x1.ff79a46e64038p-24 0x1.870557afd1661p-8 0x1.31a6cca964bf4p-6

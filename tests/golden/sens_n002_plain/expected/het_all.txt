@@ -1,0 +1,8 @@
+het_all$id.exposure e1 e1 e1
+het_all$id.outcome o1 o1 o1
+het_all$outcome o1 o1 o1
+het_all$exposure e1 e1 e1
+het_all$method Maximum likelihood Inverse variance weighted Unweighted regression
+het_all$Q 0x1.33ba14b695cbp-8 0x1.342be825cebc2p-8 0x1.f0da3d8edb2c4p-21
+het_all$Q_df 0x1p+0 0x1p+0 0x1p+0
+het_all$Q_pval 0x1.e4075763fc2a1p-1 0x1.e4022d9aa4106p-1 0x1.ff9b6493acc6bp-1

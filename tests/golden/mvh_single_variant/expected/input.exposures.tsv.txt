@@ -1,0 +1,4 @@
+input$eaf.exposure 0x1.416e7a311e86p-1 0x1.363da2f8bdec6p-1
+input$beta.exposure 0x1.223e186983516p-2 0x1.145953586ca8ap-4
+input$se.exposure 0x1.8d4bad7d7c2cap-7 0x1.f4f6b781e1ecfp-7
+input$pval.exposure 0x1.df151c6aede52p-400 0x1.55f5bdcd4ea99p-17

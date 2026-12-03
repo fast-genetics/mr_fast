@@ -1,0 +1,1 @@
+s2 ERROR None of the SNPs in exposure_dat are present for all 2 exposures. mv_harmonise_data() only uses SNPs that have an effect for every exposure. Obtain exposure_dat with mv_extract_exposures() or mv_extract_exposures_local(), rather than by combining the output of extract_instruments() for each exposure, or check the overlap of SNPs between the exposures.

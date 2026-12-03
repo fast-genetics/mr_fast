@@ -1,0 +1,9 @@
+order_random_first$id.exposure e1 e1 e1 e1 e1 e1 e1 e1
+order_random_first$id.outcome o1 o1 o1 o1 o1 o1 o1 o1
+order_random_first$outcome o1 o1 o1 o1 o1 o1 o1 o1
+order_random_first$exposure e1 e1 e1 e1 e1 e1 e1 e1
+order_random_first$method MR Egger (bootstrap) Weighted median Penalised weighted median Simple mode Weighted mode Weighted mode (NOME) Simple mode (NOME) Inverse variance weighted
+order_random_first$nsnp 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3
+order_random_first$b 0x1.9e529537d3c1ap-3 0x1.373eccfdd8e88p-2 0x1.36f7a4ac2960bp-2 0x1.4b0c562dfd984p-2 0x1.35e2f54fedb74p-2 0x1.35e2f54fedb74p-2 0x1.4b0c562dfd984p-2 0x1.9bca63f4d72b1p-2
+order_random_first$se 0x1.03320714c2327p-4 0x1.e21e2d075c807p-5 0x1.b543e8f016cc2p-5 0x1.abdb9b90ccbcp-5 0x1.8cdd4715b1b8ap-5 0x1.757725ce427ecp-5 0x1.bbd1e84c15ff5p-5 0x1.4fc6b6b9c3d74p-3
+order_random_first$pval 0x0p+0 0x1.02acad9fb5303p-22 0x1.b643b2e6e5dc6p-27 0x1.1dbd91b4d46e7p-14 0x1.07cb0debc61ecp-14 0x1.33d77aa6f8a0cp-15 0x1.88722d2c30e7fp-14 0x1.d0865e6c0ae43p-7

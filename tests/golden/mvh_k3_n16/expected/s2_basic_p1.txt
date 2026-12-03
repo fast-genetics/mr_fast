@@ -1,0 +1,33 @@
+s2_basic_p1$result$id.exposure x1 x2 x3
+s2_basic_p1$result$exposure trait x1 trait x2 trait x3
+s2_basic_p1$result$id.outcome o1 o1 o1
+s2_basic_p1$result$outcome trait o1 trait o1 trait o1
+s2_basic_p1$result$nsnp 16 16 16
+s2_basic_p1$result$b 0x1.2d29aa8a7fae6p-2 -0x1.25eaeeaa63ff7p-3 -0x1.5f431dfcf3bcdp-5
+s2_basic_p1$result$se 0x1.43d6bc09785dbp-5 0x1.0b4acc5c36e01p-5 0x1.15d48ea17789dp-5
+s2_basic_p1$result$pval 0x1.c611833452c98p-44 0x1.6dd605913e5f2p-17 0x1.a622964059435p-3
+s2_basic_p1$marginal_outcome [16x3] 0x1.e03e2633e7ecdp-5 -0x1.a3322716af97p-5 -0x1.0f5225fd360fdp-4 -0x1.ae02e1cc839ecp-6 -0x1.1f68a82feb3c6p-8 -0x1.d4f6a9a57a80dp-7 -0x1.f7a50afa7bdc6p-8 0x1.2693386da2d78p-7 0x1.61dcc1b23e6f5p-5 -0x1.ca97c8ae6ca54p-6 0x1.11322e9a3cd35p-4 0x1.48155c97f3aedp-5 0x1.54acf2761283cp-9 0x1.246fca296f61ap-6 -0x1.2694af9d271b7p-5 -0x1.07225a7d7647ap-8 0x1.1c3dc5852760bp-5 0x1.1d7bfd61a96ep-9 -0x1.9de48c34a2dcdp-7 -0x1.87f38bd137644p-9 0x1.3d67130101b36p-6 0x1.be8a161e9f68cp-6 -0x1.a0079b3958d68p-6 -0x1.3983d6d02fe64p-6 -0x1.641df19d499bep-6 -0x1.a09def0d691bp-6 0x1.82e0b7a5002aap-6 -0x1.a0d24f7f8a854p-8 -0x1.c1f29bf179208p-9 0x1.bcc74ae1f99a1p-7 -0x1.f37d33b38455bp-7 0x1.7e11f528cb785p-7 0x1.b1da4edcbe3p-7 -0x1.2ae75700c3649p-6 0x1.8eadf181b99cp-11 0x1.ef37ce8314d0ap-11 0x1.79c15ca95bc08p-8 0x1.f74528aed633cp-7 -0x1.85766b6656082p-7 -0x1.ebc478705262ep-7 -0x1.39c89f780125p-6 0x1.98de0775d4824p-7 0x1.f42f47f98d60ap-7 0x1.74e49c6bd1e0ap-10 0x1.e237bff247b34p-9 0x1.66ac0c9e6d9dp-7 0x1.4c52c8b9acc2bp-9 -0x1.289e216f52432p-6
+s2_basic_p1$plots$1$data$.rownames rs1 rs2 rs3 rs4 rs5 rs6 rs7 rs8 rs9 rs10 rs11 rs12 rs13 rs14 rs15 rs16
+s2_basic_p1$plots$1$data$outcome 0x1.e03e2633e7ecdp-5 0x1.a3322716af97p-5 0x1.0f5225fd360fdp-4 0x1.ae02e1cc839ecp-6 0x1.1f68a82feb3c6p-8 0x1.d4f6a9a57a80dp-7 -0x1.f7a50afa7bdc6p-8 0x1.2693386da2d78p-7 0x1.61dcc1b23e6f5p-5 0x1.ca97c8ae6ca54p-6 0x1.11322e9a3cd35p-4 0x1.48155c97f3aedp-5 0x1.54acf2761283cp-9 0x1.246fca296f61ap-6 0x1.2694af9d271b7p-5 0x1.07225a7d7647ap-8
+s2_basic_p1$plots$1$data$exposure 0x1.ba8a3f8982cb2p-5 0x1.7caf2d7f950b9p-3 0x1.c59103c8e25c8p-3 0x1.15c025f55d0edp-4 0x1.3124b5c1ee4c8p-4 0x1.5a394c51e82a2p-4 0x1.9306827b19fcbp-12 0x1.79939f8495259p-4 0x1.a7418d6909aedp-3 0x1.91e032045f0a5p-5 0x1.7065f9591cd1cp-3 0x1.496a924511821p-4 0x1.688f359289042p-5 0x1.0fa4b8b18cd56p-5 0x1.424950abe9fe3p-5 0x1.dc84d0b4b8d9dp-6
+s2_basic_p1$plots$1$theme EMPTY
+s2_basic_p1$plots$1$labels$x SNP effect on trait x1
+s2_basic_p1$plots$1$labels$y Marginal SNP effect on outcome
+s2_basic_p1$plots$1$labels$intercept intercept
+s2_basic_p1$plots$1$labels$slope slope
+s2_basic_p1$plots$2$data$.rownames rs1 rs2 rs3 rs4 rs5 rs6 rs7 rs8 rs9 rs10 rs11 rs12 rs13 rs14 rs15 rs16
+s2_basic_p1$plots$2$data$outcome -0x1.1c3dc5852760bp-5 -0x1.1d7bfd61a96ep-9 -0x1.9de48c34a2dcdp-7 0x1.87f38bd137644p-9 -0x1.3d67130101b36p-6 -0x1.be8a161e9f68cp-6 -0x1.a0079b3958d68p-6 -0x1.3983d6d02fe64p-6 -0x1.641df19d499bep-6 -0x1.a09def0d691bp-6 -0x1.82e0b7a5002aap-6 -0x1.a0d24f7f8a854p-8 0x1.c1f29bf179208p-9 -0x1.bcc74ae1f99a1p-7 -0x1.f37d33b38455bp-7 -0x1.7e11f528cb785p-7
+s2_basic_p1$plots$2$data$exposure 0x1.63e29307af20fp-5 0x1.cf7caa7589efep-4 0x1.0f55f930d8e5ep-4 0x1.031055b899392p-6 0x1.4c5004fb1183bp-4 0x1.2c4c5974e65bfp-3 0x1.1333333333333p-3 0x1.12a3dc12baedap-5 0x1.fd8d2948cea5fp-5 0x1.943d03968d75ap-3 0x1.b442c7fbacb43p-5 0x1.32a1f8e3ac0c6p-3 0x1.0c17f77eb853p-11 0x1.1f36918c84de2p-5 0x1.1f340d4dc65c7p-6 0x1.4f640639d5e4ap-3
+s2_basic_p1$plots$2$theme EMPTY
+s2_basic_p1$plots$2$labels$x SNP effect on trait x2
+s2_basic_p1$plots$2$labels$y Marginal SNP effect on outcome
+s2_basic_p1$plots$2$labels$intercept intercept
+s2_basic_p1$plots$2$labels$slope slope
+s2_basic_p1$plots$3$data$.rownames rs1 rs2 rs3 rs4 rs5 rs6 rs7 rs8 rs9 rs10 rs11 rs12 rs13 rs14 rs15 rs16
+s2_basic_p1$plots$3$data$outcome 0x1.b1da4edcbe3p-7 -0x1.2ae75700c3649p-6 0x1.8eadf181b99cp-11 -0x1.ef37ce8314d0ap-11 -0x1.79c15ca95bc08p-8 -0x1.f74528aed633cp-7 -0x1.85766b6656082p-7 0x1.ebc478705262ep-7 0x1.39c89f780125p-6 -0x1.98de0775d4824p-7 -0x1.f42f47f98d60ap-7 0x1.74e49c6bd1e0ap-10 -0x1.e237bff247b34p-9 -0x1.66ac0c9e6d9dp-7 -0x1.4c52c8b9acc2bp-9 0x1.289e216f52432p-6
+s2_basic_p1$plots$3$data$exposure 0x1.27c98d7d2ba4dp-4 0x1.c9dbec2480e8dp-5 0x1.0e5e679463cfbp-5 0x1.88085cc5d3b44p-4 0x1.314f2d64bd19p-6 0x1.3ddebd9018e75p-3 0x1.600ba3a23117dp-5 0x1.6e0886b73ec61p-4 0x1.41579e4c86c15p-4 0x1.5e6ff7dfa00e2p-4 0x1.44cf0739b024fp-3 0x1.7fb10acf66dbp-4 0x1.4a1d755bccaf7p-3 0x1.c8765ba6efc37p-4 0x1.9f5515054ac2ap-3 0x1.13c833e0d81c9p-6
+s2_basic_p1$plots$3$theme EMPTY
+s2_basic_p1$plots$3$labels$x SNP effect on trait x3
+s2_basic_p1$plots$3$labels$y Marginal SNP effect on outcome
+s2_basic_p1$plots$3$labels$intercept intercept
+s2_basic_p1$plots$3$labels$slope slope

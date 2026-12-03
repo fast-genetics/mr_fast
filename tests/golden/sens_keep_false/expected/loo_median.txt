@@ -1,0 +1,9 @@
+loo_median$exposure e1 e1 e1 e1 e1 e1 e1
+loo_median$outcome o1 o1 o1 o1 o1 o1 o1
+loo_median$id.exposure e1 e1 e1 e1 e1 e1 e1
+loo_median$id.outcome o1 o1 o1 o1 o1 o1 o1
+loo_median$samplesize 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15 0x1.86ap+15
+loo_median$SNP rs1 rs3 rs4 rs6 rs7 rs9 All
+loo_median$b 0x1.61328b2f55f16p-2 0x1.6b0eee52b5542p-2 0x1.46fc094b2341p-2 0x1.8fcbd4e745648p-2 0x1.5c2be646bfbep-2 0x1.468107e545542p-2 0x1.6115e16d7a31ep-2
+loo_median$se 0x1.87fefa261f0a3p-5 0x1.950ac963d0e95p-5 0x1.4650a80d65bb1p-5 0x1.95c1ac88b079dp-5 0x1.c16d9e944c905p-5 0x1.63a5820ccc041p-5 0x1.6937991ac59f8p-5
+loo_median$p 0x1.3f355a7b1680bp-41 0x1.a3cfe66be5b92p-41 0x1.39d2261f46a16p-50 0x1.ce83cc40f5df9p-49 0x1.3b32a2e295c7dp-31 0x1.d1325acc4a65fp-43 0x1.7cebfcd1fe6d5p-48

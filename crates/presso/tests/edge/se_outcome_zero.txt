@@ -1,0 +1,2 @@
+# SignifThreshold=0.05 NbDistribution=30 OUTLIERtest=TRUE DISTORTIONtest=TRUE seed=3
+se_outcome_zero ERROR infinite or missing values in 'x'

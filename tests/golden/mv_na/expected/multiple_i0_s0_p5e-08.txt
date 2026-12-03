@@ -1,0 +1,1 @@
+multiple_i0_s0_p5e-08 ERROR NAs are not allowed in subscripted assignments

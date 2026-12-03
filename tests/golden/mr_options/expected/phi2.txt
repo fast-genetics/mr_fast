@@ -1,0 +1,9 @@
+phi2$id.exposure e1 e1 e1 e1
+phi2$id.outcome o1 o1 o1 o1
+phi2$outcome o1 o1 o1 o1
+phi2$exposure e1 e1 e1 e1
+phi2$method Simple mode Weighted mode Weighted mode (NOME) Simple mode (NOME)
+phi2$nsnp 0x1.8p+3 0x1.8p+3 0x1.8p+3 0x1.8p+3
+phi2$b 0x1.6b69c4e48babcp-2 0x1.48484cd1f422p-2 0x1.48484cd1f422p-2 0x1.6b69c4e48babcp-2
+phi2$se 0x1.dc3d7338f6454p-5 0x1.b1944f7685511p-5 0x1.d5f90b1ce11f4p-6 0x1.bdf85646f1e63p-5
+phi2$pval 0x1.425cea557d986p-14 0x1.58f609cdc7426p-14 0x1.028a3eb3c43e8p-22 0x1.69ddf31fe603fp-15

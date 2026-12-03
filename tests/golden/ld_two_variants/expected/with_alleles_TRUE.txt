@@ -1,0 +1,2 @@
+with_alleles_TRUE [2x2] 1 1 1 1
+with_alleles_TRUE_names rs10044_A_G rs10045_C_T
