@@ -164,10 +164,10 @@ The exact definition of every table, message, exit status and seed is in
   (`mr_fast-X.Y.Z-x86_64.sif`) and their checksums, and pushes the Docker image
   `ghcr.io/fast-genetics/mr_fast`. Nobody makes a tag by hand, and nobody builds an image by
   hand. No binary is released for the other platforms (fast-genetics/skills, issue 26).
-  Before merging a version that changes platform-specific code of mr_fast itself, start
-  `release.yml` by hand on the branch: it builds and tests the four platforms and the
-  Apptainer image and publishes nothing. Not for every release: a macOS minute is billed
-  ten times and a Windows minute twice while the repository is private.
+  Started by hand on a branch, `release.yml` builds and tests the Linux x86-64 binary and
+  the Apptainer image and publishes nothing. No workflow here runs on macOS, Windows or
+  Linux arm64: the routines the results rest on are tested on all four platforms in
+  fast_core.
 * The work follows the
   [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md);
   rules for contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
