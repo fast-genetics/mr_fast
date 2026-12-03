@@ -153,9 +153,6 @@ The exact definition of every table, message, exit status and seed is in
   rerun.**
 * A new bundled case: add it to `validation/golden/make_golden*.R`, run the script against
   the pinned originals (`container/original`), and commit the case under `tests/golden`.
-  The workflow `originals.yml` then builds the recipe and makes the whole bundled key again
-  inside it (about 40 minutes); it runs on a pull request that changes the recipe or the
-  scripts, and fails on one byte of difference.
 * **Releasing.** A release is made by merging a pull request: raise `version` in
   `Cargo.toml` and write `docs/releases/vX.Y.Z.md` (what changed, and any result that
   changes) in it. A new version without its notes fails the pull request. When it is merged,

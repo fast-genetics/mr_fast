@@ -14,10 +14,10 @@ Measured on 1 December 2026.
 
 Platform: Ubuntu 24.04, x86-64, glibc 2.39, R 4.3.3 (the distribution's `r-base-core`) with
 the reference BLAS and LAPACK 3.12.0. `container/original/Dockerfile` and
-`container/original/mr_originals.def` describe this installation. The workflow
-`.github/workflows/originals.yml` builds both, makes the bundled answer key again inside each
-with the scripts of `validation/golden`, and fails on one byte of difference from
-`tests/golden`. No image of the originals is published.
+`container/original/mr_originals.def` describe this installation, for whoever wants to run
+the originals. They are recipes: no image of the originals is built or published here, and
+the recipes themselves have not been built (the key was made on an installation of the same
+packages and versions).
 
 ## Do the originals reproduce their own output?
 
