@@ -1,0 +1,29 @@
+case	program	cpu_s	wall_s	peak_mb	note
+MR-PRESSO, pair of 430 rows (423 kept), GCST90029026_GCST90029007	original	517.90	522.22	169	
+MR-PRESSO, pair of 430 rows (423 kept), GCST90029026_GCST90029007	mr_fast exact, 1 thread	0.41	0.41	11	
+MR-PRESSO, pair of 430 rows (423 kept), GCST90029026_GCST90029007	mr_fast default, 1 thread	0.38	0.38	12	
+MR-PRESSO, pair of 430 rows (423 kept), GCST90029026_GCST90029007	mr_fast default, 4 threads	0.61	0.21	13	
+MR-PRESSO, pair of 835 instruments, GCST90029008_GCST90029021	original	1098.87	1109.14	220	run once; the validation campaign never ran it
+MR-PRESSO, pair of 835 instruments, GCST90029008_GCST90029021	mr_fast exact, 1 thread	1.64	1.65	19	
+MR-PRESSO, pair of 835 instruments, GCST90029008_GCST90029021	mr_fast default, 1 thread	1.63	1.65	20	
+MR-PRESSO, pair of 835 instruments, GCST90029008_GCST90029021	mr_fast exact, 4 threads	2.57	0.82	19	
+MR-PRESSO, pair of 835 instruments, GCST90029008_GCST90029021	mr_fast default, 4 threads	2.45	0.76	20	
+MR-PRESSO, the 18 pairs of 588 to 835 instruments	original				one of the 18 run (the row above)
+MR-PRESSO, the 18 pairs of 588 to 835 instruments	mr_fast exact, 1 thread	18.65	18.87	19	
+MR-PRESSO, the 18 pairs of 588 to 835 instruments	mr_fast default, 1 thread	18.82	19.00	20	
+MR-PRESSO, the 18 pairs of 588 to 835 instruments	mr_fast default, 4 threads	25.64	7.95	21	
+mr(), 17 methods, pair of 835 instruments, GCST90029008_GCST90029021	original	50.63	50.76	188	
+mr(), 17 methods, pair of 835 instruments, GCST90029008_GCST90029021	mr_fast exact, 1 thread	10.27	10.37	28	
+mr(), 17 methods, pair of 835 instruments, GCST90029008_GCST90029021	mr_fast default, 1 thread	10.19	10.29	32	
+mr(), 17 methods, pair of 835 instruments, GCST90029008_GCST90029021	mr_fast exact, 4 threads	11.37	3.99	63	
+mr(), 17 methods, pair of 835 instruments, GCST90029008_GCST90029021	mr_fast default, 4 threads	11.23	3.93	63	
+clumping one trait of 304,956 rows, panel of 8.5 million variants	original	4.38	4.42	455	peak memory: PLINK
+clumping one trait of 304,956 rows, panel of 8.5 million variants	mr_fast exact, 1 thread	1.59	1.61	663	
+clumping one trait of 304,956 rows, panel of 8.5 million variants	mr_fast default, 1 thread	1.57	1.59	664	
+clumping one trait of 304,956 rows, panel of 8.5 million variants	mr_fast exact, 4 threads	2.07	1.01	663	
+clumping one trait of 304,956 rows, panel of 8.5 million variants	mr_fast default, 4 threads	2.28	1.15	664	
+clumping the gene table: 4,564 ids, 709,545 rows	original	441.14	448.39	176	three calls, one PLINK run per id
+clumping the gene table: 4,564 ids, 709,545 rows	mr_fast exact, 1 thread	1.55	1.59	464	
+clumping the gene table: 4,564 ids, 709,545 rows	mr_fast default, 1 thread	1.58	1.59	287	
+clumping the gene table: 4,564 ids, 709,545 rows	mr_fast exact, 4 threads	1.52	0.95	476	
+clumping the gene table: 4,564 ids, 709,545 rows	mr_fast default, 4 threads	1.76	0.87	304	

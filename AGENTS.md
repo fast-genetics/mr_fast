@@ -11,8 +11,9 @@ work follows the
 [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md)
 step by step, and its state, the scope and the open decisions are in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8). Read both
-before doing anything here. Steps 8 to 12 (benchmark, releases, the README for users) are not
-done.
+before doing anything here. The benchmark (step 8) is in
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md). Steps 9 to 12 (releases, the README for users) are
+not done.
 
 ## Using it (from source, for now)
 

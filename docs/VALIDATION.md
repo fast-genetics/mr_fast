@@ -53,7 +53,10 @@ Real data that anyone can download: ten traits of Loh et al. 2018 from the GWAS 
 
 The originals ran once, on the platform of `docs/ORIGINALS.md`, in about 2.5 hours on four
 threads, nearly all of it MR-PRESSO. The cap of 500 instruments is a limit of the original's
-cost, not of the port.
+cost, not of the port. The benchmark later ran the original on one of the 18 pairs above it
+(835 instruments, 18.5 minutes): identical on every number to `mr_fast presso --exact`
+([BENCHMARKS.md](BENCHMARKS.md), `validation/bench/check_presso_835.py`). The other 17 have
+not been run in R.
 
 The key is in `validation/public/key/` as three archives (8.5 MB): `expected.tar.xz` (the
 results, in the format of `tests/golden`), `pairs.tar.xz` (the harmonised tables and the

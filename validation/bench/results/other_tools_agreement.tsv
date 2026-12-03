@@ -1,0 +1,17 @@
+genal_method	pairs	b_median_rel_diff	b_max_rel_diff	se_median_rel_diff	se_max_rel_diff
+MR Egger	90	8.4e-16	3.4e-14	3.5e-16	1e-15
+Weighted Median	90	6.2e-16	1.9e-14	0.02	0.08
+Inverse-Variance Weighted	90	7.2e-16	3.5e-14	2.1e-16	9e-16
+Simple mode	90	0.047	1.6	0.034	0.13
+Weighted mode	90	0.071	25	0.039	0.17
+MR Egger bootstrap	90	0.34	13	0.055	0.35
+Penalised Weighted Median	90	2.8e-16	1.3e-13	0.023	0.092
+Simple Median	90	8.5e-15	1.9e-12	0.02	0.11
+Inverse Variance Weighted (Random Effects)	90	7.2e-16	3.5e-14	2.1e-16	9e-16
+Inverse Variance Weighted (Fixed Effects)	90	7.2e-16	3.5e-14	2e-16	1.1e-15
+Unweighted Regression	90	5.8e-16	4.1e-15	0.99	1
+Sign concordance test	90	0	0		
+MR-PRESSO, raw	90	5.4e-16	3.8e-14	2.3e-16	1.2e-15
+MR-PRESSO, observed RSS of the global test	90	0	2.8e-16		
+MR-PRESSO, pairs with the same number of outliers	90	14 of 90			
+MR-PRESSO, outlier-corrected	90	0.097	45	0.014	0.093
