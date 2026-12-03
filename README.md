@@ -52,8 +52,8 @@ runs cases of the answer key through the binary. On macOS, a file downloaded wit
 first needs
 `xattr -d com.apple.quarantine mr_fast`. Containers:
 `apptainer pull docker://ghcr.io/fast-genetics/mr_fast:latest` (or
-`docker run ghcr.io/fast-genetics/mr_fast:latest`); from the next release on, each release
-also carries an Apptainer image, `mr_fast-<version>-x86_64.sif`.
+`docker run ghcr.io/fast-genetics/mr_fast:latest`), or the Apptainer image of the release,
+`mr_fast-<version>-x86_64.sif`.
 From source: `./build.sh` (needs a Rust toolchain).
 
 ## Quick start

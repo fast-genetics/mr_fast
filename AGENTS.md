@@ -7,7 +7,7 @@ and its sensitivity analyses, the multivariable functions), MRPRESSO 1.0, and cl
 (every gene against every trait) and for any MR-PRESSO; for a handful of pairs in an R
 session, TwoSampleMR is fine.
 
-**State: `v0.1.0` released.** Validated on Linux x86-64 against the whole answer key; the
+**State: `v0.1.1` released.** Validated on Linux x86-64 against the whole answer key; the
 binaries for Linux arm64, macOS and Windows give the same bits on the bundled cases. The
 state of the port is in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8).

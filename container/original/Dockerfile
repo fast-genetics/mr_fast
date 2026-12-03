@@ -3,7 +3,7 @@
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      r-base-core r-base-dev plink1.9 ca-certificates git libcurl4-openssl-dev libssl-dev \
+      r-base-core r-base-dev plink1.9 python3 ca-certificates git libcurl4-openssl-dev libssl-dev \
       r-cran-ggplot2 r-cran-dplyr r-cran-glmnet r-cran-data.table r-cran-cowplot \
       r-cran-gridextra r-cran-jsonlite r-cran-knitr r-cran-lattice r-cran-magrittr \
       r-cran-mass r-cran-pbapply r-cran-psych r-cran-rmarkdown r-cran-tidyr r-cran-cli \
