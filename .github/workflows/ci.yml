@@ -14,8 +14,8 @@
 #   * a run that hangs stops after 20 minutes instead of 6 hours.
 # A branch without a pull request is tested on demand:
 #   gh api -X POST repos/fast-genetics/mr_fast/actions/workflows/ci.yml/dispatches -f ref=BRANCH
-# The macOS, Windows and Linux arm64 builds are not here: they run in release.yml, on demand
-# only.
+# No job of this repository runs on macOS, Windows or Linux arm64: those platforms build
+# from source, and what the results rest on across platforms is tested in fast_core.
 name: ci
 
 on:
