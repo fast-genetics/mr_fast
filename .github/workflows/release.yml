@@ -4,26 +4,26 @@
 # its notes, docs/releases/vX.Y.Z.md (issue fast-genetics/skills#26). On every pull request
 # and push to main the shared job release-version checks the version: a new version without
 # its notes fails the pull request. On the push to main of a new version: build and test the
-# binary natively on each platform, tag the commit vX.Y.Z, publish the release with the notes,
-# the binaries and their checksums (the shared job release-publish), and publish the Docker
-# image ghcr.io/<owner>/<tool>:<version> (and :latest). Nobody makes a tag by hand. The
-# Apptainer image mr_fast-X.Y.Z-x86_64.sif is built here too (job apptainer), from the
-# commit that is released, checked with selftest and attached to the release with the
-# binaries: Apptainer is not on the runners, but it installs from its Ubuntu archive in under
-# a minute (issue fast-genetics/skills#26).
+# binary of the reference platform, Linux x86-64, tag the commit vX.Y.Z, publish the release
+# with the notes, the binary, the Apptainer image and their checksums (the shared job
+# release-publish), and publish the Docker image ghcr.io/<owner>/<tool>:<version> (and
+# :latest). Nobody makes a tag or an image by hand.
 #
-# On demand (Actions tab, or
+# No binary is released for Linux arm64, macOS or Windows: their users build from source and
+# run selftest. Those three builds run only on demand (Actions tab, or
 #   gh api -X POST repos/fast-genetics/mr_fast/actions/workflows/release.yml/dispatches -f ref=BRANCH):
-# the same builds and tests, nothing published. Use it before merging a new version that changes code that touches
-# platform-specific code.
+# then all four platforms and the Apptainer image are built and tested, and nothing is
+# published. Use it before merging a new version that changes platform-specific code of the
+# tool itself, not for every release.
 #
 # Platforms: Linux x86-64 is the reference platform (exact mode identical to the original).
 # Linux arm64, macOS arm64 and Windows x86-64 run the same bundled cases and must give the
 # same bits: the maths functions, the 80-bit sums and the NaN rules come from fast_core, not
-# from the platform. Minutes: a macOS job is billed ten times its length, a Windows job twice, which is
-# why these builds run here and not in ci.yml. If the repository cannot use the
-# ubuntu-24.04-arm runner, that job waits for a runner and is cancelled after a day without
-# cost; build it under QEMU instead (docker/setup-qemu-action with the same image).
+# from the platform. Minutes: a macOS job is billed ten times its length, a Windows job twice, and a
+# macOS runner can keep a run waiting, which is why a release does not wait for them. If the
+# repository cannot use the ubuntu-24.04-arm runner, that job waits for a runner and is
+# cancelled after a day without cost; build it under QEMU instead (docker/setup-qemu-action
+# with the same image).
 name: release
 
 on:
@@ -55,18 +55,8 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        include:
-          - platform: x86_64-linux
-            os: ubuntu-latest
-            image: quay.io/pypa/manylinux2014_x86_64
-          - platform: aarch64-linux
-            os: ubuntu-24.04-arm
-            image: quay.io/pypa/manylinux2014_aarch64
-          - platform: arm64-macos
-            os: macos-15
-          - platform: x86_64-windows
-            os: windows-latest
-            ext: .exe
+        # a release builds the reference platform only; started by hand, all four
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[{"platform":"x86_64-linux","os":"ubuntu-latest","image":"quay.io/pypa/manylinux2014_x86_64"},{"platform":"aarch64-linux","os":"ubuntu-24.04-arm","image":"quay.io/pypa/manylinux2014_aarch64"},{"platform":"arm64-macos","os":"macos-15"},{"platform":"x86_64-windows","os":"windows-latest","ext":".exe"}]' || '[{"platform":"x86_64-linux","os":"ubuntu-latest","image":"quay.io/pypa/manylinux2014_x86_64"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:

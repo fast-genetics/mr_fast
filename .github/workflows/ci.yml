@@ -8,14 +8,14 @@
 #   * the build is the profile `ci` of Cargo.toml: the release profile without link-time
 #     optimisation, which made up 4 of the 12 minutes of a run and changes no result;
 #   * six tests that run every call of `mr()` of the bundled key again on the plain path are
-#     marked `#[ignore]` and run in release.yml (`--include-ignored`), on the four platforms,
+#     marked `#[ignore]` and run in release.yml (`--include-ignored`), on Linux x86-64,
 #     before anything is published. Every bundled case is still compared here with the stored
 #     result of the original, through the binary;
 #   * a run that hangs stops after 20 minutes instead of 6 hours.
 # A branch without a pull request is tested on demand:
 #   gh api -X POST repos/fast-genetics/mr_fast/actions/workflows/ci.yml/dispatches -f ref=BRANCH
-# The macOS, Windows and Linux arm64 builds are not here: they run in release.yml, on a tag or
-# on demand.
+# The macOS, Windows and Linux arm64 builds are not here: they run in release.yml, on demand
+# only.
 name: ci
 
 on:

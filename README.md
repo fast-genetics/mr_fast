@@ -36,25 +36,32 @@ curl -L -o mr_fast https://github.com/fast-genetics/mr_fast/releases/latest/down
 chmod +x mr_fast && ./mr_fast selftest
 ```
 
-One file, nothing else to install. For other systems replace the last part of the address:
+One file, nothing else to install. That is the Linux binary for Intel or AMD processors
+(x86-64, glibc 2.17 or newer), the reference platform, where the results are identical to
+the originals. On other systems build it from source, which needs a Rust toolchain and a
+few minutes:
 
-| System | File | Results |
-|---|---|---|
-| Linux, Intel or AMD (glibc 2.17 or newer) | `mr_fast-x86_64-linux` | identical to the originals (the reference platform) |
-| Linux, arm64 (glibc 2.17 or newer) | `mr_fast-aarch64-linux` | identical on the bundled cases |
-| macOS 11 or newer, Apple silicon | `mr_fast-arm64-macos` | identical on the bundled cases |
-| Windows 10 or newer, x86-64 | `mr_fast-x86_64-windows.exe` | identical on the bundled cases |
+```bash
+git clone https://github.com/fast-genetics/mr_fast && cd mr_fast
+cargo build --release && target/release/mr_fast selftest
+```
+
+| System | Against the reference |
+|---|---|
+| Linux, arm64 | identical on the bundled cases |
+| macOS, Apple silicon | identical on the bundled cases |
+| Windows, x86-64 | identical on the bundled cases |
 
 No part of the program calls the system's maths library (`exp`, `log`, `pow` and the others
-are those of glibc 2.39, carried in the binary), so every system gives the same
-bits: the release workflow runs the bundled cases on each and fails on one bit. `selftest`
-runs cases of the answer key through the binary. On macOS, a file downloaded with a browser
-first needs
-`xattr -d com.apple.quarantine mr_fast`. Containers:
-`apptainer pull docker://ghcr.io/fast-genetics/mr_fast:latest` (or
-`docker run ghcr.io/fast-genetics/mr_fast:latest`), or the Apptainer image of the release,
-`mr_fast-<version>-x86_64.sif`.
-From source: `./build.sh` (needs a Rust toolchain).
+are those of glibc 2.39, carried in the binary), so every system gives the same bits.
+`selftest` runs cases of the answer key through the build on your machine. No binary is
+released for these three systems after version 0.1.1 (the releases up to it hold them): the routines
+the results rest on are tested on all four systems in
+[fast_core](https://github.com/fast-genetics/fast_core) before each of its releases.
+Containers:
+`docker run ghcr.io/fast-genetics/mr_fast:latest` (or
+`apptainer pull docker://ghcr.io/fast-genetics/mr_fast:latest`), or the Apptainer image of
+the release, `mr_fast-<version>-x86_64.sif`.
 
 ## Quick start
 
