@@ -24,5 +24,16 @@ lto = true
 codegen-units = 1
 debug = false
 
+# The profile of CI (`cargo test --profile ci`): the release profile without link-time
+# optimisation. Each test binary is then linked in seconds instead of being optimised as a
+# whole again, which was 4 of the 12 minutes of a CI run. The results do not depend on it
+# (Rust does not reorder floating-point arithmetic at any optimisation level, and the tests
+# compare bits); the binaries that are released are built and tested with the release profile
+# by release.yml.
+[profile.ci]
+inherits = "release"
+lto = false
+codegen-units = 16
+
 [profile.test]
 opt-level = 2

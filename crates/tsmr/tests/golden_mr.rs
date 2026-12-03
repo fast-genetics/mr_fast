@@ -6,6 +6,7 @@ mod common;
 use fast_base::golden;
 
 #[test]
+#[ignore = "full tier (a release, and every change to a result path): cargo test --release --workspace -- --include-ignored"]
 fn bundled_answer_key() {
     let rep = golden::run("mr_", &|case, call| if call.function == "mr" { common::port(case, call) } else { None });
     assert!(rep.different.is_empty() && rep.not_ported.is_empty(), "{} different, {} not ported", rep.different.len(), rep.not_ported.len());

@@ -181,6 +181,7 @@ fn none_is_the_exact_mode() {
 /// The shortcuts of step 6 with every set of the changes of this part: the plain path, one
 /// thread and four threads give the same outcome, the same notes and leave the same stream.
 #[test]
+#[ignore = "full tier (a release, and every change to a result path): cargo test --release --workspace -- --include-ignored"]
 fn shortcuts_are_the_plain_path_with_any_set() {
     let mut sets = vec![Fixes::all(), Fixes::none()];
     sets.extend(MINE.iter().map(|f| only(*f)));
