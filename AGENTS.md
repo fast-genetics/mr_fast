@@ -8,7 +8,7 @@ and its sensitivity analyses, the multivariable functions), MRPRESSO 1.0, and cl
 session, TwoSampleMR is fine.
 
 **State: `v0.1.1` released.** Validated on Linux x86-64 against the whole answer key; the
-binaries for Linux arm64, macOS and Windows give the same bits on the bundled cases. The
+builds for Linux arm64, macOS and Windows give the same bits on the bundled cases. The
 state of the port is in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8).
 
@@ -19,9 +19,11 @@ curl -L -o mr_fast https://github.com/fast-genetics/mr_fast/releases/latest/down
 chmod +x mr_fast && ./mr_fast selftest     # Linux x86-64, glibc 2.17 or newer, nothing else needed
 ```
 
-Also `-aarch64-linux`, `-arm64-macos`, `-x86_64-windows.exe`. Container:
-`apptainer pull docker://ghcr.io/fast-genetics/mr_fast:latest` (or `docker run ghcr.io/fast-genetics/mr_fast:latest`).
-From source: `./build.sh && bin/mr_fast selftest` (needs a Rust toolchain).
+Other platforms (Linux arm64, macOS on M chips, Windows): no binary is released after
+version 0.1.1; build from source with `cargo build --release` (a Rust toolchain is all it
+needs) and run `target/release/mr_fast selftest`. Containers:
+`ghcr.io/fast-genetics/mr_fast:X.Y.Z` (Docker; `apptainer pull docker://...` works too) and
+`mr_fast-X.Y.Z-x86_64.sif` on the release page.
 
 ## Pick the command
 
@@ -145,7 +147,7 @@ The exact definition of every table, message, exit status and seed is in
   minutes). Without `--include-ignored` it is the part CI runs on a pull request (about two
   minutes): every bundled case against the original's stored result, without the six tests
   marked `#[ignore]`, which run every call of `mr()` again on the plain path, pair by pair
-  and with each change. Those run at every release on the four platforms, and by you before
+  and with each change. Those run at every release (on Linux x86-64), and by you before
   a change to a result path is pushed. CI builds with `--profile ci` (no link-time
   optimisation; the results do not depend on it). The public campaigns are added through the
   environment variables the tests name (`MR_FAST_MR_KEYS` and the like, see
@@ -156,14 +158,16 @@ The exact definition of every table, message, exit status and seed is in
 * **Releasing.** A release is made by merging a pull request: raise `version` in
   `Cargo.toml` and write `docs/releases/vX.Y.Z.md` (what changed, and any result that
   changes) in it. A new version without its notes fails the pull request. When it is merged,
-  `release.yml` builds and tests the four platforms, tags the merge commit `vX.Y.Z`,
+  `release.yml` builds and tests the Linux x86-64 binary, tags the merge commit `vX.Y.Z`,
   builds the Apptainer image from `container/mr_fast.def` and runs `selftest` in it,
-  publishes the release with the notes, the binaries, the image
+  publishes the release with the notes, the binary, the image
   (`mr_fast-X.Y.Z-x86_64.sif`) and their checksums, and pushes the Docker image
   `ghcr.io/fast-genetics/mr_fast`. Nobody makes a tag by hand, and nobody builds an image by
-  hand. Before merging a
-  version that touches platform-specific code, start `release.yml` by hand on the branch: it
-  builds and tests the four platforms and the Apptainer image and publishes nothing.
+  hand. No binary is released for the other platforms (fast-genetics/skills, issue 26).
+  Before merging a version that changes platform-specific code of mr_fast itself, start
+  `release.yml` by hand on the branch: it builds and tests the four platforms and the
+  Apptainer image and publishes nothing. Not for every release: a macOS minute is billed
+  ten times and a Windows minute twice while the repository is private.
 * The work follows the
   [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md);
   rules for contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
