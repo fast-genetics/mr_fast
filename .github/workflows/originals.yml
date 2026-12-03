@@ -1,0 +1,84 @@
+# The originals' container (fast-genetics/skills, port-tool step 3): build the recipe of
+# container/original, make the bundled answer key again inside it with the scripts of
+# validation/golden, and compare it with tests/golden. One byte of difference fails the job.
+# Both forms of the recipe are built: the Dockerfile and the Apptainer definition file.
+#
+# It runs when the recipe, the scripts of the key or this file change in a pull request, and
+# on demand (Actions tab, or
+#   gh api -X POST repos/fast-genetics/mr_fast/actions/workflows/originals.yml/dispatches -f ref=BRANCH).
+# No image is published or kept. About 40 minutes, almost all of it MR-PRESSO in R.
+name: originals
+
+on:
+  pull_request:
+    paths:
+      - container/original/**
+      - validation/golden/**
+      - .github/workflows/originals.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: originals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  key:
+    strategy:
+      fail-fast: false
+      matrix:
+        recipe: [docker, apptainer]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the recipe (Dockerfile)
+        if: matrix.recipe == 'docker'
+        run: |
+          docker build -f container/original/Dockerfile -t originals container/original
+          echo 'docker run --rm -v "$PWD":/w -w /w originals "$@"' > "$RUNNER_TEMP/inside"
+
+      - name: Build the recipe (Apptainer definition file)
+        if: matrix.recipe == 'apptainer'
+        run: |
+          sudo add-apt-repository -y ppa:apptainer/ppa
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apptainer
+          sudo apptainer build "$RUNNER_TEMP/originals.sif" container/original/mr_originals.def
+          sudo chown "$(id -u):$(id -g)" "$RUNNER_TEMP/originals.sif"
+          echo 'apptainer exec --cleanenv --no-home --bind "$PWD":/w --pwd /w "$RUNNER_TEMP/originals.sif" "$@"' > "$RUNNER_TEMP/inside"
+
+      - name: What the image holds
+        run: |
+          bash "$RUNNER_TEMP/inside" Rscript -e 'cat(R.version.string, "\n"); for (p in c("TwoSampleMR", "MRPRESSO", "ieugwasr", "RadialMR")) cat(p, as.character(packageVersion(p)), "\n"); print(extSoftVersion()[c("BLAS")]); print(La_library())'
+          bash "$RUNNER_TEMP/inside" plink1.9 --version
+
+      - name: Make the bundled answer key again inside it
+        run: |
+          mkdir again
+          for part in mr sens harmonise mv presso; do
+            bash "$RUNNER_TEMP/inside" Rscript validation/golden/make_golden.R again $part > "$RUNNER_TEMP/$part.log" 2>&1 &
+          done
+          bash "$RUNNER_TEMP/inside" Rscript validation/golden/make_golden_clump.R again /usr/bin/plink1.9
+          bash "$RUNNER_TEMP/inside" Rscript validation/golden/make_golden_ld.R again /usr/bin/plink1.9
+          fail=0; for job in $(jobs -p); do wait "$job" || fail=1; done
+          for part in mr sens harmonise mv presso; do echo "== $part"; tail -n 5 "$RUNNER_TEMP/$part.log"; done
+          exit $fail
+
+      - name: Compare with tests/golden
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" again
+          python3 validation/golden/check_inputs.py again
+          echo "files in tests/golden: $(find tests/golden -type f ! -name README.md | wc -l), made again: $(find again -type f | wc -l)"
+          if diff -r -q -x README.md tests/golden again > "$RUNNER_TEMP/diff.txt"; then
+            echo "identical: every file of the bundled answer key came out the same"
+          else
+            echo "::error::the key made in the container differs from tests/golden in $(wc -l < "$RUNNER_TEMP/diff.txt") files"
+            head -n 60 "$RUNNER_TEMP/diff.txt"
+            first=$(grep -m1 '^Files ' "$RUNNER_TEMP/diff.txt" | awk '{print $2" "$4}') || true
+            [ -n "$first" ] && diff $first | head -n 40
+            exit 1
+          fi

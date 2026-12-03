@@ -13,8 +13,11 @@ Measured on 1 December 2026.
 | PLINK 1.9 (`--clump`) | v1.90b7.2 64-bit (11 Dec 2023), the Ubuntu 24.04 package `plink1.9` | | GPL-3 |
 
 Platform: Ubuntu 24.04, x86-64, glibc 2.39, R 4.3.3 (the distribution's `r-base-core`) with
-the reference BLAS and LAPACK 3.12.0. `container/originals/Dockerfile` describes this
-installation; it has not been built yet (no Docker daemon where it was written).
+the reference BLAS and LAPACK 3.12.0. `container/original/Dockerfile` and
+`container/original/mr_originals.def` describe this installation. The workflow
+`.github/workflows/originals.yml` builds both, makes the bundled answer key again inside each
+with the scripts of `validation/golden`, and fails on one byte of difference from
+`tests/golden`. No image of the originals is published.
 
 ## Do the originals reproduce their own output?
 
@@ -42,7 +45,7 @@ of `mr_fast` must give every number with the same bits as the pinned originals o
 platform, for the same seed. Against an R linked to OpenBLAS or MKL the last digits can
 differ by the amount the original differs from itself.
 
-Still to run: another machine, and another version of R.
+A second machine and another version of R are not part of the method and were not run.
 
 ## Where the originals draw random numbers
 
