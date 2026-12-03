@@ -1,0 +1,36 @@
+# Apptainer / Singularity image of mr_fast, built from source. From a clean checkout of a tag:
+#   apptainer build mr_fast-X.Y.Z-x86_64.sif container/mr_fast.def
+#   apptainer run mr_fast-X.Y.Z-x86_64.sif selftest
+#   apptainer run mr_fast-X.Y.Z-x86_64.sif mr --help
+Bootstrap: docker
+From: rust:1-bookworm
+Stage: build
+
+%files
+    Cargo.toml /src/Cargo.toml
+    Cargo.lock /src/Cargo.lock
+    rust-toolchain.toml /src/rust-toolchain.toml
+    crates /src/crates
+    tests/golden /src/tests/golden
+
+%post
+    cd /src && cargo build --release --locked
+
+Bootstrap: docker
+From: debian:bookworm-slim
+Stage: final
+
+%files from build
+    /src/target/release/mr_fast /usr/local/bin/mr_fast
+
+%test
+    mr_fast selftest
+
+%runscript
+    exec mr_fast "$@"
+
+%help
+    mr_fast: Mendelian randomisation for very many exposure-outcome pairs, giving the numbers
+    TwoSampleMR, MR-PRESSO and local clumping give. Run with the sub-commands harmonise,
+    clump, ld, mr, presso or mv; add --help for the options. --exact is the originals bit
+    for bit.
