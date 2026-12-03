@@ -3,8 +3,8 @@
 //! The haplotype frequencies of two variants from their table of genotype counts, by maximum
 //! likelihood, as `--clump` needs them for r2. Follows plink_ld.c (`em_phase_hethet_nobase`,
 //! `em_phase_hethet`, `calc_lnlike`) and plink_common.c (`cubic_real_roots`), operation for
-//! operation. `cos`, `pow` and `log` are glibc's, from `fast_libm`, so that every platform
-//! gives the same bits; `acos` is still the platform's, because the library does not hold it yet.
+//! operation. `acos`, `cos`, `pow` and `log` are glibc's, from `fast_libm`, so that every
+//! platform gives the same bits.
 //! The constants are written as plink_common.h writes them.
 #![allow(clippy::excessive_precision, clippy::approx_constant)]
 
@@ -27,7 +27,7 @@ fn cubic_real_roots(coef_a: f64, coef_b: f64, coef_c: f64, solutions: &mut [f64;
     if r2 < q3 {
         // three real roots
         let mut sq = qq.sqrt();
-        let mut dxx = (rr / (qq * sq)).acos() * (1.0 / 3.0);
+        let mut dxx = (rr / (qq * sq)).glibc_acos() * (1.0 / 3.0);
         sq *= -2.0;
         solutions[0] = sq * dxx.glibc_cos() - adiv3;
         solutions[1] = sq * (dxx + (2.0 * PI / 3.0)).glibc_cos() - adiv3;
