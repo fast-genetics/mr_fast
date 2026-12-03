@@ -7,8 +7,10 @@
 # binary natively on each platform, tag the commit vX.Y.Z, publish the release with the notes,
 # the binaries and their checksums (the shared job release-publish), and publish the Docker
 # image ghcr.io/<owner>/<tool>:<version> (and :latest). Nobody makes a tag by hand. The
-# Apptainer image is not built here: it is built locally and attached to the release
-# afterwards (see the port-tool skill, step 9).
+# Apptainer image mr_fast-X.Y.Z-x86_64.sif is built here too (job apptainer), from the
+# commit that is released, checked with selftest and attached to the release with the
+# binaries: Apptainer is not on the runners, but it installs from its Ubuntu archive in under
+# a minute (issue fast-genetics/skills#26).
 #
 # On demand (Actions tab, or
 #   gh api -X POST repos/fast-genetics/mr_fast/actions/workflows/release.yml/dispatches -f ref=BRANCH):
@@ -110,8 +112,43 @@ jobs:
           path: dist/${{ env.ASSET }}
           retention-days: 7
 
+  # The Apptainer image, from container/mr_fast.def and the sources of this commit. Built as
+  # root on the runner (a build needs it or user namespaces), run once, read for anything
+  # that names the machine, and kept as an artifact that publish attaches to the release.
+  apptainer:
+    needs: version
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && needs.version.outputs.release == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SIF: mr_fast-${{ needs.version.outputs.version }}-x86_64.sif
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Apptainer
+        run: |
+          sudo add-apt-repository -y ppa:apptainer/ppa
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apptainer
+          apptainer --version
+      - name: Build the image from this commit
+        run: |
+          mkdir dist
+          sudo apptainer build dist/$SIF container/$TOOL.def
+          sudo chown "$(id -u):$(id -g)" dist/$SIF
+      - name: Selftest in the image, and what the image says about itself
+        run: |
+          apptainer run dist/$SIF selftest
+          apptainer inspect --all dist/$SIF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.SIF }}
+          path: dist/${{ env.SIF }}
+          retention-days: 7
+
   publish:
-    needs: [version, build]
+    needs: [version, build, apptainer]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.release == 'true'
     permissions:
       contents: write
