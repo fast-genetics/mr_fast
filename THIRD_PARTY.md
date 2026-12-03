@@ -2,8 +2,7 @@
 
 mr_fast is distributed under the GNU General Public License, version 3 only (see `LICENSE`).
 Its parts follow the code of other projects operation for operation. This file lists, per
-part, the files that were followed. It is filled in as the port is written; the full notices
-of each project are added before the first release.
+part, the files that were followed. The notices of the projects are at the end.
 
 ## fast_core v0.4.0 (GPL-3.0-or-later, the fast-genetics organisation)
 
@@ -91,3 +90,73 @@ they follow are listed in the library's own `THIRD_PARTY.md`.
   from running it, no code is copied. The same holds for `rbindlist` in
   `crates/tsmr/src/frame_ops.rs`.
 
+# Notices
+
+## TwoSampleMR 0.7.14
+
+> # MIT License
+>
+> Copyright (c) 2019 Gibran Hemani
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
+## ieugwasr 1.2.1
+
+> # MIT License
+>
+> Copyright (c) 2019 Gibran Hemani
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
+## MRPRESSO 1.0
+
+MRPRESSO, by Marie Verbanck, is distributed under the GNU General Public License, version 3
+(its `DESCRIPTION` says `License: GPL-3`). Source of the version followed:
+https://github.com/rondolab/MR-PRESSO (the package states version 1.0). The text of the
+licence is this repository's `LICENSE`.
+
+## PLINK 1.9, v1.90b7.2
+
+PLINK 1.9, by Shaun Purcell and Christopher Chang, is distributed under the GNU General Public
+License, version 3 or (at the user's option) any later version, as its source files say. Source
+of the version followed: https://github.com/chrchang/plink-ng (directory `1.9`). The text of
+the licence is this repository's `LICENSE`.
+
+## R 4.3.3, psych 2.4.1, glibc 2.39
+
+Followed through fast_core, whose `THIRD_PARTY.md` holds their notices. R and psych are
+distributed under the GNU General Public License, version 2 or later, glibc under the GNU
+Lesser General Public License, version 2.1 or later; this program uses them under version 3
+of the GNU General Public License.

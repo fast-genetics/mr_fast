@@ -1,30 +1,152 @@
-# mr_fast (notes for AI agents and scripts)
+# Using mr_fast (notes for AI agents and scripts)
 
-`mr_fast` will be one command-line binary that reproduces the Mendelian randomisation
-computations of TwoSampleMR, MR-PRESSO and local clumping (PLINK 1.9 `--clump`, as
-`ieugwasr::ld_clump_local` runs it), for analyses with very many exposure-outcome pairs.
+`mr_fast` is one command-line binary. It runs a two-sample Mendelian randomisation analysis
+and returns the numbers the R originals return: TwoSampleMR 0.7.14 (`harmonise_data`, `mr`
+and its sensitivity analyses, the multivariable functions), MRPRESSO 1.0, and clumping as
+`ieugwasr::ld_clump` runs it with PLINK 1.9. Use it for thousands of exposure-outcome pairs
+(every gene against every trait) and for any MR-PRESSO; for a handful of pairs in an R
+session, TwoSampleMR is fine.
 
-**State: both modes are written; nothing is released.** `--exact` is identical to the
-originals on the whole answer key. The default mode is the exact mode plus named changes
-(`mr_fast changes`, [docs/MR_FAST_NOTES.md](docs/MR_FAST_NOTES.md)), each with a switch. The
-work follows the
-[`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md)
-step by step, and its state, the scope and the open decisions are in
-[fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8). Read both
-before doing anything here. The benchmark (step 8) is in
-[docs/BENCHMARKS.md](docs/BENCHMARKS.md). Steps 9 to 12 (releases, the README for users) are
-not done.
+**State: nothing is released.** Validated on Linux x86-64 against the whole answer key. The
+state of the port is in
+[fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8).
 
-## Using it (from source, for now)
+## Get it
 
 ```bash
-cargo build --release && target/release/mr_fast selftest
+./build.sh && bin/mr_fast selftest          # from source, needs a Rust toolchain
 ```
 
-The commands, their options, the tables they read and write and the exit statuses are in
-[docs/INTERFACE.md](docs/INTERFACE.md); `mr_fast <command> --help` prints the options.
+After the first release: `curl -L -o mr_fast https://github.com/fast-genetics/mr_fast/releases/latest/download/mr_fast-x86_64-linux`
+(also `-aarch64-linux`, `-arm64-macos`, `-x86_64-windows.exe`), or the container
+`ghcr.io/fast-genetics/mr_fast:latest`.
+
+## Pick the command
+
+| you have | command |
+|---|---|
+| summary statistics of the exposures (`rsid`, `pval`, `id`) and a PLINK panel, and need independent instruments | `mr_fast clump` |
+| an exposure table and an outcome table in TwoSampleMR's format | `mr_fast harmonise` |
+| a harmonised table (what `harmonise_data()` returns) with any number of pairs | `mr_fast mr`, `mr_fast presso` |
+| several exposures for one outcome | `mr_fast mv` |
+| a list of variants and a panel, and need the LD matrix of PLINK 1.9 `--r square` | `mr_fast ld` |
+| an R script that calls `mr()` | `source("r/mr_fast.R")`, then `mr_fast(dat)` |
+
+Every command prints its options with `--help`. Nothing is read from stdin, nothing is
+interactive, there is no config file. An unknown option or an option given twice is an
+error. On/off options are on when given alone or with `true`, off with `false`. Options
+carry the names and defaults of the R arguments.
+
+## The usual run
+
+```bash
+mr_fast clump     --bfile panel --in eqtl.tsv --clump-kb 10000 --clump-r2 0.1 --clump-p 1 --out run/eqtl
+mr_fast harmonise --exposure run/eqtl.clumped.tsv --outcome outcome.tsv --action 2 --out run/h
+mr_fast mr        --dat run/h.harmonised.tsv --heterogeneity --pleiotropy --directionality --out run/mr
+mr_fast presso    --dat run/h.harmonised.tsv --OUTLIERtest --DISTORTIONtest --out run/presso
+```
+
+A runnable copy on public data is in `examples/` (`./run.sh`, under a second).
+
+Inputs
+
+* Tables: tab-separated text with a header line, **not compressed**. Column names are
+  TwoSampleMR's: `SNP`, `beta.exposure`, `se.exposure`, `effect_allele.exposure`,
+  `other_allele.exposure`, `eaf.exposure`, `pval.exposure`, `samplesize.exposure`,
+  `exposure`, `id.exposure`, and the same with `.outcome`. From R:
+  `data.table::fwrite(dat, sep = "\t", na = "NA")`. Missing values are `NA` or empty.
+* One table holds any number of pairs. A pair is one value of `id.exposure` with one value
+  of `id.outcome`; ids are compared as text (`007` is not `7`).
+* `clump --in`: columns `rsid`, `pval`, `id` (one clumping per `id`); other columns are
+  returned with the rows kept, so a table that also has the exposure columns can go straight
+  to `harmonise --exposure`. `--function ld_clump_local` clumps the whole table once.
+* Panel (`--bfile`): PLINK 1 binary fileset, variant names equal to the `rsid` values.
+
+Outputs (`--out PREFIX`; the directory is created)
+
+* `clump`: `PREFIX.clumped.tsv`. `harmonise`: `PREFIX.harmonised.tsv`.
+* `mr`: `PREFIX.mr.tsv` (`id.exposure`, `id.outcome`, `outcome`, `exposure`, `method`,
+  `nsnp`, `b`, `se`, `pval`, `seed`), and per analysis asked for `PREFIX.heterogeneity.tsv`,
+  `.pleiotropy.tsv`, `.singlesnp.tsv`, `.leaveoneout.tsv`, `.directionality.tsv`,
+  `.steiger_filtering.tsv`. Default methods are R's six; `--method-list all` runs 17.
+* `presso`: `PREFIX.presso.tsv` (raw and outlier-corrected estimate per pair),
+  `PREFIX.presso_global.tsv` (global and distortion test), `PREFIX.presso_outliers.tsv`.
+* Every command: `PREFIX.log`, and `PREFIX.messages.tsv` with one line per pair and
+  message: `kind` is `error` (the original stops on this pair: it has no rows), `warning`
+  (a warning of the original) or `changed` (a correction acted on this pair; the text
+  starts with its name).
+* Two commands with the same prefix overwrite each other's log and messages: give each
+  its own prefix.
+
+Exit status: 0 = done. 1 = done, but the original stopped on some pairs (they have no rows;
+see `PREFIX.messages.tsv`). 2 = bad arguments, unreadable input, or something not ported.
+3 = the original stopped on the call as a whole.
+
+Check after a run: the exit status, and the counts of `kind` in `PREFIX.messages.tsv`.
+`presso` on a table of many small pairs ends with status 1 by design: MR-PRESSO needs at
+least four instruments and says "Not enough intrumental variables" for the others.
+
+## The two modes
+
+* **Default**: the originals with 17 named changes (`mr_fast changes` lists them,
+  `--without NAME[,NAME]` switches some off). Each pair is computed apart from the others,
+  with a random stream of its own from `--seed` (default 1) and the pair's ids; the column
+  `seed` states it, and `set.seed(seed); mr(<rows of the pair>)` in R gives the same rows.
+  A pair's result does not depend on the other pairs, the row order, the split into jobs or
+  `--threads`. Errors of the originals are corrected; four changes are choices of method
+  (`steiger-r-from-beta`, `steiger-kept-variants`, `clump-single-variant`, `clump-tiny-p`),
+  see `docs/MR_FAST_NOTES.md`.
+* **`--exact`**: the originals bit for bit, errors included. `mr --exact --seed 42` is
+  `set.seed(42); mr(dat)`: one random stream through all pairs, so a pair's bootstrap
+  results depend on the pairs before it, and one pair that stops takes the call with it
+  (exit status 3). `--seed` is required when a method draws. Use it to reproduce an
+  existing R analysis.
+
+## Things that go wrong
+
+* **The Steiger figures differ from TwoSampleMR's** in the default mode, for nearly every
+  pair: r comes from beta, se and sample size instead of the p-value
+  (`--without steiger-r-from-beta` gives the original's).
+* **A compressed table.** Not read; decompress first.
+* **Numbers through R.** `fwrite` writes at most 15 significant digits, so a table written
+  with it is not always the doubles R held. `r/mr_fast.R` writes 17 digits.
+* **P-values of 0** in a clumping table (below 4.9e-324 in the source). Give the p-values
+  as the source file writes them (text such as `1e-400` is read), or have `beta` and `se`
+  columns (`--beta-col`, `--se-col`); otherwise the tied variants are taken in panel order,
+  as PLINK does.
+* **Variants not in the panel** are dropped by clumping, as in PLINK. In the default mode
+  this also holds for an id with a single row (`clump-single-variant`).
+* **Memory.** One table of 40,000 pairs needs 0.3 GB (0.9 GB with `--exact`); clumping on
+  a panel of 8.5 million variants 0.7 GB, more than PLINK.
+* **Speed on single large pairs.** `mr --method-list all` on a pair of hundreds of
+  instruments is only 5 to 8 times faster than R (10 s for 835 instruments).
+
+## Do not
+
+* Do not expect the functions that query OpenGWAS (`extract_instruments`,
+  `extract_outcome_data`, `clump_data`), plots, `mr_raps`, `mr_ivw_radial`,
+  `mv_lasso_feature_selection` or MR-MoE.
+* Do not pass VCF, BGEN or PLINK 2 panels; convert with `plink2 --make-bed`.
+* Do not compare a default-mode table with R's `mr()` on the whole table: compare pair by
+  pair with the pair's seed, or use `--exact`.
+* Do not give `--without` together with `--exact`.
+* Do not read "faster" as "less memory", and do not claim it is faster than every other
+  tool: see `docs/BENCHMARKS.md` for where it is not.
+
+The exact definition of every table, message, exit status and seed is in
+[docs/INTERFACE.md](docs/INTERFACE.md).
 
 ## Improving this repository
+
+* Build and test: `cargo build --release`, `cargo test --release --workspace` (the bundled
+  key). The public campaigns are added through the environment variables
+  the tests name (`MR_FAST_MR_KEYS` and the like, see `docs/VALIDATION.md`). **A change to a
+  code path that affects results comes with both rerun.**
+* A new bundled case: add it to `validation/golden/make_golden*.R`, run the script against
+  the pinned originals (`container/original`), and commit the case under `tests/golden`.
+* The work follows the
+  [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md);
+  rules for contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 * `crates/`: one crate per part (`plink` clumping and the LD matrix, `tsmr` TwoSampleMR, `mv`
   its multivariable functions, `presso` MR-PRESSO, `fixes` the named changes of the default
@@ -51,11 +173,12 @@ The commands, their options, the tables they read and write and the exit statuse
 * `docs/ORIGINALS.md`: the pinned originals and everything odd they do; `docs/VALIDATION.md`:
   the answer key and the public campaigns; `docs/MR_FAST_NOTES.md` and `docs/notes/`: what the
   default mode changes and why; `THIRD_PARTY.md`: the files followed.
-* `validation/cost/`: the measurements of step 1 (what the originals cost), with their
-  scripts.
+* `validation/cost/`: the measurements of step 1 (what the originals cost); `validation/bench/`:
+  the benchmark of `docs/BENCHMARKS.md`, with its scripts and every measured call.
+* `examples/`: the runnable example with its expected output; `r/mr_fast.R`: the R wrappers.
 * The originals are read and followed under their licences (TwoSampleMR and ieugwasr MIT,
   MRPRESSO and PLINK 1.9 GPL-3). Every file of theirs that is followed is listed in
-  `THIRD_PARTY.md`; the full notices are added before the first release.
+  `THIRD_PARTY.md`, with their notices.
 
 ## What must never be written here
 

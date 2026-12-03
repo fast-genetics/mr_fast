@@ -1,0 +1,3 @@
+id.exposure	id.outcome	exposure	outcome	Exposure	MR Analysis	Causal Estimate	Sd	T-stat	P-value	seed
+ENSG00000273295	GCST90028999	ENSG00000273295	Platelet count	beta.exposure	Raw	-0.0004620841405891817	0.0015002710026002326	-0.30800044777797403	0.7734541456159197	16080539
+ENSG00000273295	GCST90028999	ENSG00000273295	Platelet count	beta.exposure	Outlier-corrected	NA	NA	NA	NA	16080539
