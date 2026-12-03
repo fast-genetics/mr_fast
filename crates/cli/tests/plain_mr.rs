@@ -99,6 +99,7 @@ fn group(prefix: &str) -> (usize, Vec<String>) {
 }
 
 #[test]
+#[ignore = "full tier (a release, and every change to a result path): cargo test --release --workspace -- --include-ignored"]
 fn mr_with_and_without_shortcuts() {
     let (run, different) = group("mr_");
     for d in &different { eprintln!("  DIFFERENT {d}"); }
