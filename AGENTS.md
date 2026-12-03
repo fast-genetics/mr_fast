@@ -7,19 +7,21 @@ and its sensitivity analyses, the multivariable functions), MRPRESSO 1.0, and cl
 (every gene against every trait) and for any MR-PRESSO; for a handful of pairs in an R
 session, TwoSampleMR is fine.
 
-**State: nothing is released.** Validated on Linux x86-64 against the whole answer key. The
+**State: `v0.1.0` released.** Validated on Linux x86-64 against the whole answer key; the
+binaries for Linux arm64, macOS and Windows give the same bits on the bundled cases. The
 state of the port is in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8).
 
 ## Get it
 
 ```bash
-./build.sh && bin/mr_fast selftest          # from source, needs a Rust toolchain
+curl -L -o mr_fast https://github.com/fast-genetics/mr_fast/releases/latest/download/mr_fast-x86_64-linux
+chmod +x mr_fast && ./mr_fast selftest     # Linux x86-64, glibc 2.17 or newer, nothing else needed
 ```
 
-After the first release: `curl -L -o mr_fast https://github.com/fast-genetics/mr_fast/releases/latest/download/mr_fast-x86_64-linux`
-(also `-aarch64-linux`, `-arm64-macos`, `-x86_64-windows.exe`), or the container
-`ghcr.io/fast-genetics/mr_fast:latest`.
+Also `-aarch64-linux`, `-arm64-macos`, `-x86_64-windows.exe`. Container:
+`apptainer pull docker://ghcr.io/fast-genetics/mr_fast:latest` (or `docker run ghcr.io/fast-genetics/mr_fast:latest`).
+From source: `./build.sh && bin/mr_fast selftest` (needs a Rust toolchain).
 
 ## Pick the command
 
