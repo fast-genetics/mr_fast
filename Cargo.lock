@@ -37,7 +37,7 @@ dependencies = [
 
 [[package]]
 name = "mr_fast_cli"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fast_base",
  "fast_libm",
@@ -52,11 +52,11 @@ dependencies = [
 
 [[package]]
 name = "mr_fixes"
-version = "0.0.1"
+version = "0.1.0"
 
 [[package]]
 name = "mr_mv"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fast_base",
  "fast_libm",
@@ -69,7 +69,7 @@ dependencies = [
 
 [[package]]
 name = "mr_plink"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fast_base",
  "fast_libm",
@@ -79,7 +79,7 @@ dependencies = [
 
 [[package]]
 name = "mr_presso"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fast_base",
  "fast_libm",
@@ -91,7 +91,7 @@ dependencies = [
 
 [[package]]
 name = "mr_tsmr"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "fast_base",
  "fast_libm",
