@@ -47,10 +47,9 @@ One file, nothing else to install. For other systems replace the last part of th
 
 No part of the program calls the system's maths library (`exp`, `log`, `pow` and the others
 are those of glibc 2.39, carried in the binary), so every system gives the same
-bits: the release workflow runs the bundled cases on each and fails on one bit. One function
-of clumping (`acos`) is still the system's; the bundled cases of clumping are identical on
-the four systems all the same. `selftest` runs cases of the answer key through
-the binary. On macOS, a file downloaded with a browser first needs
+bits: the release workflow runs the bundled cases on each and fails on one bit. `selftest`
+runs cases of the answer key through the binary. On macOS, a file downloaded with a browser
+first needs
 `xattr -d com.apple.quarantine mr_fast`. Containers:
 `apptainer pull docker://ghcr.io/fast-genetics/mr_fast:latest` (or
 `docker run ghcr.io/fast-genetics/mr_fast:latest`).
