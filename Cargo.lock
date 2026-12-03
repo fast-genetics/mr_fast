@@ -4,23 +4,23 @@ version = 4
 
 [[package]]
 name = "fast_base"
-version = "0.4.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+version = "0.5.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.5.0#0d00c918cea87e9b83c8382de5a2fc9b0b7ba588"
 
 [[package]]
 name = "fast_libm"
-version = "0.4.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+version = "0.5.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.5.0#0d00c918cea87e9b83c8382de5a2fc9b0b7ba588"
 
 [[package]]
 name = "fast_plink"
-version = "0.4.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+version = "0.5.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.5.0#0d00c918cea87e9b83c8382de5a2fc9b0b7ba588"
 
 [[package]]
 name = "fast_rlib"
-version = "0.4.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+version = "0.5.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.5.0#0d00c918cea87e9b83c8382de5a2fc9b0b7ba588"
 dependencies = [
  "fast_base",
  "fast_libm",
@@ -28,8 +28,8 @@ dependencies = [
 
 [[package]]
 name = "fast_rstats"
-version = "0.4.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.4.0#7e202a490b6d3153e6f79682116f2a70ac675521"
+version = "0.5.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.5.0#0d00c918cea87e9b83c8382de5a2fc9b0b7ba588"
 dependencies = [
  "fast_base",
  "fast_libm",
