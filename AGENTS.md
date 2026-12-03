@@ -144,6 +144,14 @@ The exact definition of every table, message, exit status and seed is in
   code path that affects results comes with both rerun.**
 * A new bundled case: add it to `validation/golden/make_golden*.R`, run the script against
   the pinned originals (`container/original`), and commit the case under `tests/golden`.
+* **Releasing.** A release is made by merging a pull request: raise `version` in
+  `Cargo.toml` and write `docs/releases/vX.Y.Z.md` (what changed, and any result that
+  changes) in it. A new version without its notes fails the pull request. When it is merged,
+  `release.yml` builds and tests the four platforms, tags the merge commit `vX.Y.Z`,
+  publishes the release with the notes, the binaries and their checksums, and pushes the
+  Docker image `ghcr.io/fast-genetics/mr_fast`. Nobody makes a tag by hand. Before merging a
+  version that touches platform-specific code, start `release.yml` by hand on the branch: it
+  builds and tests the four platforms and publishes nothing.
 * The work follows the
   [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md);
   rules for contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
