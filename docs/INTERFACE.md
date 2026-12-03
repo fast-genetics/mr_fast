@@ -200,7 +200,10 @@ Within a call of a unit the lines are: `changed`, then the warnings in their ord
 the error. The table is always written, with its header alone when nothing was said. Stderr
 and the log do not repeat it: they have one line per distinct text of each call with the
 number of units that have it, `mr_fast: <analysis>: <kind> in <n> of <N> pairs: <text>`
-(`ids` for `clump`), and one line with the number of units that stopped.
+(`ids` for `clump`), and one line with the number of units that stopped. Where a call has more
+than three texts of one kind that differ only in what they name (for the kind `changed`: of one
+change), one line stands for them: `mr_fast: <analysis>: <kind>: <d> different texts in <n> lines
+of PREFIX.messages.tsv (<N> pairs); the first: <text>`.
 
 `mv`, `ld` and `clump --function ld_clump_local` say what the original says in both modes,
 as with `--exact`.

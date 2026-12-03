@@ -15,7 +15,7 @@ use crate::tables::{cell, fmt_text, write_cells, Raw};
 use fast_base::{Frame, Value};
 use mr_fixes::{Fix, Fixes, ALL, PAIR_ISOLATION, SEED_PER_PAIR};
 use mr_plink::rnum::as_character;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// The options every command takes for its mode.
 pub const MODE_VALUES: [&str; 1] = ["without"];
@@ -267,8 +267,27 @@ impl Messages {
         let path = format!("{out}.messages.tsv");
         write_cells(&path, &names, &cols)?;
         s.wrote(&path, self.rows.len());
+        // One line per distinct text. Where a call has more than three texts of one kind (of one
+        // change, for the kind `changed`) that differ only in what they name, one line stands for them.
+        let group = |analysis: &'static str, kind: &'static str, text: &str| -> (&'static str, &'static str, String) {
+            let name = if kind == CHANGED { text.split(':').next().unwrap_or("").to_string() } else { String::new() };
+            (analysis, kind, name)
+        };
+        let mut texts: HashMap<(&'static str, &'static str, String), (usize, usize)> = HashMap::new();
         for ((analysis, kind, text), n, _) in &self.counts {
-            s.say(&format!("{analysis}: {kind} in {n} of {} {}: {text}", self.units, self.unit_word));
+            let g = texts.entry(group(analysis, kind, text)).or_insert((0, 0));
+            g.0 += 1;
+            g.1 += n;
+        }
+        let mut said: HashSet<(&'static str, &'static str, String)> = HashSet::new();
+        for ((analysis, kind, text), n, _) in &self.counts {
+            let key = group(analysis, kind, text);
+            let (distinct, lines) = texts[&key];
+            if distinct <= 3 {
+                s.say(&format!("{analysis}: {kind} in {n} of {} {}: {text}", self.units, self.unit_word));
+            } else if said.insert(key) {
+                s.say(&format!("{analysis}: {kind}: {distinct} different texts in {lines} lines of {path} ({} {}); the first: {text}", self.units, self.unit_word));
+            }
         }
         if self.failed > 0 {
             s.say(&format!("{} of {} {} stopped in at least one call and have no rows there (see {path})", self.failed, self.units, self.unit_word));
