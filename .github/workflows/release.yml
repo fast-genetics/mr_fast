@@ -1,16 +1,21 @@
 # Release of mr_fast (the template of the port-tool skill, references/release.yml).
 #
-# On a version tag (v1.2.3): build and test the binary natively on each platform, attach the
-# binaries and their checksums to a GitHub release, and publish the Docker image
-# ghcr.io/<owner>/<tool>:<version> (and :latest). The Apptainer image is not built here: it is
-# built locally and attached to the release afterwards (see the port-tool skill, step 9).
+# A release is made by merging a pull request that raises the version of Cargo.toml and adds
+# its notes, docs/releases/vX.Y.Z.md (issue fast-genetics/skills#26). On every pull request
+# and push to main the shared job release-version checks the version: a new version without
+# its notes fails the pull request. On the push to main of a new version: build and test the
+# binary natively on each platform, tag the commit vX.Y.Z, publish the release with the notes,
+# the binaries and their checksums (the shared job release-publish), and publish the Docker
+# image ghcr.io/<owner>/<tool>:<version> (and :latest). Nobody makes a tag by hand. The
+# Apptainer image is not built here: it is built locally and attached to the release
+# afterwards (see the port-tool skill, step 9).
 #
 # On demand (Actions tab, or
 #   gh api -X POST repos/fast-genetics/mr_fast/actions/workflows/release.yml/dispatches -f ref=BRANCH):
-# the same builds and tests, nothing published. Use it before tagging a change that touches
+# the same builds and tests, nothing published. Use it before merging a new version that changes code that touches
 # platform-specific code.
 #
-# Platforms: Linux x86-64 is the reference platform (exact mode identical to the originals).
+# Platforms: Linux x86-64 is the reference platform (exact mode identical to the original).
 # Linux arm64, macOS arm64 and Windows x86-64 run the same bundled cases and must give the
 # same bits: the maths functions, the 80-bit sums and the NaN rules come from fast_core, not
 # from the platform. Minutes: a macOS job is billed ten times its length, a Windows job twice, which is
@@ -21,7 +26,8 @@ name: release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -29,15 +35,21 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 env:
   TOOL: mr_fast
   CARGO_TERM_COLOR: never
 
 jobs:
+  version:
+    uses: fast-genetics/.github/.github/workflows/release-version.yml@main
+
   build:
+    needs: version
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && needs.version.outputs.release == 'true')
     strategy:
       fail-fast: true
       matrix:
@@ -67,7 +79,7 @@ jobs:
       - name: Name of the release file
         run: echo "ASSET=$TOOL-${{ matrix.platform }}${{ matrix.ext }}" >> "$GITHUB_ENV"
 
-      - name: Linux, in manylinux2014 (glibc 2.17)
+      - name: Linux, in manylinux2014 (glibc 2.17), glibc's maths functions carried in the binary
         if: runner.os == 'Linux'
         run: |
           docker run --rm -v "$PWD":/src -w /src ${{ matrix.image }} bash -euc '
@@ -99,27 +111,22 @@ jobs:
           retention-days: 7
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-      - name: Release with checksums
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd dist
-          for f in *; do sha256sum "$f" > "$f.sha256"; done
-          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" \
-            --title "$TOOL ${GITHUB_REF_NAME#v}" --generate-notes
+    needs: [version, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.release == 'true'
+    permissions:
+      contents: write
+    uses: fast-genetics/.github/.github/workflows/release-publish.yml@main
+    with:
+      version: ${{ needs.version.outputs.version }}
+      title: mr_fast
+      artifacts: true
 
   container:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [version, publish]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.release == 'true'
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -127,7 +134,7 @@ jobs:
       - name: Build, check and push the image
         run: |
           IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$TOOL
-          V=${GITHUB_REF_NAME#v}
+          V=${{ needs.version.outputs.version }}
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker build -f container/Dockerfile -t $IMG:$V -t $IMG:latest \
             --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY .

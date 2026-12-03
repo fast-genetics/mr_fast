@@ -13,10 +13,6 @@
 |:---:|:---:|:---:|
 | less CPU time for `mr()` on 40,221 gene-trait pairs | exposure-outcome pairs differ from TwoSampleMR 0.7.14 and MR-PRESSO 1.0 | no dependencies, Linux, macOS, Windows |
 
-> **Not released yet.** The program is written and validated on Linux x86-64. There is no
-> release, so the download commands below do not work yet (build from source: `./build.sh`),
-> and the binaries for the other three systems have not been built and compared.
-
 mr_fast is a rewrite in Rust of the computations of a two-sample MR analysis: clumping the
 instruments (`ieugwasr::ld_clump`, which runs PLINK 1.9), `harmonise_data()`, `mr()` with its
 sensitivity analyses and the multivariable functions of TwoSampleMR, and MR-PRESSO. It does
@@ -45,18 +41,19 @@ One file, nothing else to install. For other systems replace the last part of th
 | System | File | Results |
 |---|---|---|
 | Linux, Intel or AMD (glibc 2.17 or newer) | `mr_fast-x86_64-linux` | identical to the originals (the reference platform) |
-| Linux, arm64 (glibc 2.17 or newer) | `mr_fast-aarch64-linux` | meant to be identical; not yet built and compared |
-| macOS 11 or newer, Apple silicon | `mr_fast-arm64-macos` | meant to be identical; not yet built and compared |
-| Windows 10 or newer, x86-64 | `mr_fast-x86_64-windows.exe` | meant to be identical; not yet built and compared |
+| Linux, arm64 (glibc 2.17 or newer) | `mr_fast-aarch64-linux` | identical on the bundled cases |
+| macOS 11 or newer, Apple silicon | `mr_fast-arm64-macos` | identical on the bundled cases |
+| Windows 10 or newer, x86-64 | `mr_fast-x86_64-windows.exe` | identical on the bundled cases |
 
 No part of the program calls the system's maths library (`exp`, `log`, `pow` and the others
-are those of glibc 2.39, carried in the binary), so every system is meant to give the same
-bits; the release workflow runs the bundled cases on each and fails on one bit. One function
-of clumping (`acos`) is still the system's. `selftest` runs cases of the answer key through
+are those of glibc 2.39, carried in the binary), so every system gives the same
+bits: the release workflow runs the bundled cases on each and fails on one bit. One function
+of clumping (`acos`) is still the system's; the bundled cases of clumping are identical on
+the four systems all the same. `selftest` runs cases of the answer key through
 the binary. On macOS, a file downloaded with a browser first needs
 `xattr -d com.apple.quarantine mr_fast`. Containers:
 `apptainer pull docker://ghcr.io/fast-genetics/mr_fast:latest` (or
-`docker run ghcr.io/fast-genetics/mr_fast:latest`), or the `.sif` file of the release.
+`docker run ghcr.io/fast-genetics/mr_fast:latest`).
 From source: `./build.sh` (needs a Rust toolchain).
 
 ## Quick start
@@ -93,7 +90,9 @@ originals' results exactly, errors included, for reproducing an existing analysi
 The comparison is of `--exact` on Linux x86-64, the reference platform, and it is on bits:
 every number of every table, the warnings and the errors. All of it can be reproduced from
 public data with the scripts of [`validation/`](validation); see
-[docs/VALIDATION.md](docs/VALIDATION.md). The other platforms have not been compared yet.
+[docs/VALIDATION.md](docs/VALIDATION.md). The other three platforms run the bundled cases (163, and
+the example) with the same bits at every release; the two public campaigns were run on Linux
+x86-64 only.
 
 Several methods draw random numbers (the bootstrap of MR-Egger and of the mode estimators,
 the standard errors of the medians, the simulations of MR-PRESSO). mr_fast carries R's
@@ -267,7 +266,8 @@ computation alone, mr_fast as a whole process. All numbers, the method and the s
 <details>
 <summary><b>Limitations</b></summary>
 
-* Validated on Linux x86-64 only so far.
+* The two public campaigns were run on Linux x86-64 only; the other platforms are compared on
+  the bundled cases.
 * Tables are uncompressed tab-separated text; compressed tables are not read.
 * Panels are PLINK 1 binary filesets (`.bed`, `.bim`, `.fam`).
 * A table of very many pairs is held in memory with its results: 0.3 GB for 40,221 pairs
