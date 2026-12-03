@@ -98,17 +98,18 @@ done
 
 Not covered by real data: the multivariable functions and the LD matrix (bundled cases only).
 
-### A flaw in how the clumping inputs of the campaign were stored
+### A flaw in how the clumping inputs of the campaign were stored, corrected
 
 `data.table::fwrite` (1.14.10) does not write numbers below the smallest normal double
 correctly: 2.1e-309 is written as 1.2175369292536e-308. The clumping step ran the original on
-the table in memory and stored its input afterwards with `fwrite`, so the stored inputs of the
-ten traits differ from what the original was given in 184 rows of four traits (the p-values
-between 4.9e-324 and 2.2e-308). The comparison stands: PLINK itself, run on the stored inputs,
-keeps the variants the original kept, for all ten traits, and so does the port. The scripts now
-write these p-values with 17 significant digits; the stored inputs are replaced at the next run
-of the campaign. Every other step of the campaign runs the original on the files as read, so
-there the original and the port see the same numbers.
+the table in memory and stored its input afterwards with `fwrite`, so the inputs first stored
+for the ten traits differed from what the original was given in 184 rows of four traits (the
+p-values between 4.9e-324 and 2.2e-308). The scripts now write these p-values with 17
+significant digits, and the step was run again on 3 December 2026: the original keeps the same
+variants for all ten traits, the instruments are the same files, and `instruments.tar.xz` now
+holds the inputs as the original was given them (184 rows changed in value, in four traits).
+Every other step of the campaign runs the original on the files as read, so there the original
+and the port always saw the same numbers.
 
 ## The shortcuts against the plain path (step 6)
 
