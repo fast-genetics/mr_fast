@@ -283,9 +283,11 @@ fn mr_group(prefix: &str, full: bool) -> Vec<Result<(usize, usize), String>> {
 /// Every call of `mr()` of the bundled key: each pair of its table in the default mode is the
 /// exact mode on the pair alone with the seed of the pair.
 #[test]
+#[ignore = "full tier (a release, and every change to a result path): cargo test --release --workspace -- --include-ignored"]
 fn mr_each_pair_is_the_exact_mode_on_the_pair_alone() { report("bundled key `mr_`", mr_group("mr_", false), 95); }
 /// With every change on: the same, but for the pairs and calls that a line `changed` names.
 #[test]
+#[ignore = "full tier (a release, and every change to a result path): cargo test --release --workspace -- --include-ignored"]
 fn mr_with_every_change() { report("bundled key `mr_`, every change on", mr_group("mr_", true), 95); }
 
 /// The same for the heterogeneity, pleiotropy, single-SNP, leave-one-out and Steiger calls.
@@ -971,6 +973,7 @@ fn largest_difference(a: &Raw, b: &Raw) -> Option<f64> {
 /// With one of the two changes on and every other change off, each call of the bundled key
 /// against the exact mode: how many calls write other tables, and how.
 #[test]
+#[ignore = "full tier (a release, and every change to a result path): cargo test --release --workspace -- --include-ignored"]
 fn each_of_the_two_changes_against_the_exact_mode() {
     let dir = scratch("default_measure");
     // (name, command line without the mode and --out, tables)

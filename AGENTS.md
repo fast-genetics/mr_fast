@@ -140,10 +140,17 @@ The exact definition of every table, message, exit status and seed is in
 
 ## Improving this repository
 
-* Build and test: `cargo build --release`, `cargo test --release --workspace` (the bundled
-  key). The public campaigns are added through the environment variables
-  the tests name (`MR_FAST_MR_KEYS` and the like, see `docs/VALIDATION.md`). **A change to a
-  code path that affects results comes with both rerun.**
+* Build and test: `cargo build --release`,
+  `cargo test --release --workspace -- --include-ignored` (the bundled key, whole; about six
+  minutes). Without `--include-ignored` it is the part CI runs on a pull request (about two
+  minutes): every bundled case against the original's stored result, without the six tests
+  marked `#[ignore]`, which run every call of `mr()` again on the plain path, pair by pair
+  and with each change. Those run at every release on the four platforms, and by you before
+  a change to a result path is pushed. CI builds with `--profile ci` (no link-time
+  optimisation; the results do not depend on it). The public campaigns are added through the
+  environment variables the tests name (`MR_FAST_MR_KEYS` and the like, see
+  `docs/VALIDATION.md`). **A change to a code path that affects results comes with both
+  rerun.**
 * A new bundled case: add it to `validation/golden/make_golden*.R`, run the script against
   the pinned originals (`container/original`), and commit the case under `tests/golden`.
 * **Releasing.** A release is made by merging a pull request: raise `version` in
@@ -166,7 +173,7 @@ The exact definition of every table, message, exit status and seed is in
   A routine that is missing there is added there, with its answer key, not here. No crate
   here calls the platform's maths library (`exp`, `ln`, `powf`, `log10`, `cos` and the like):
   use `fast_libm::Glibc`, so that every platform gives the same bits.
-  `cargo test --workspace` runs the bundled answer key (`tests/golden`) through every part
+  `cargo test --workspace -- --include-ignored` runs the bundled answer key (`tests/golden`) through every part
   and through the binary. A result is right when its text, which holds every bit, equals
   the original's: never loosen a comparison.
 * A shortcut that keeps the result (step 6) lives beside the code that follows the original,

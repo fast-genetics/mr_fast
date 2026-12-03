@@ -85,7 +85,7 @@ jobs:
           docker run --rm -v "$PWD":/src -w /src ${{ matrix.image }} bash -euc '
             curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
             . "$HOME/.cargo/env"
-            cargo test --release --locked --workspace -- --nocapture
+            cargo test --release --locked --workspace -- --nocapture --include-ignored
             cargo build --release --locked --workspace'
           echo "newest glibc symbol needed:"
           objdump -T target/release/$TOOL | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
@@ -94,7 +94,7 @@ jobs:
       - name: macOS and Windows, natively (the toolchain of rust-toolchain.toml)
         if: runner.os != 'Linux'
         run: |
-          cargo test --release --locked --workspace -- --nocapture
+          cargo test --release --locked --workspace -- --nocapture --include-ignored
           cargo build --release --locked --workspace
 
       - name: Selftest on the runner

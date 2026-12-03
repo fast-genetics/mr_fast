@@ -5,6 +5,12 @@
 #   * a newer push to the same pull request or branch cancels the run in progress;
 #   * one job, not two: every job is billed in whole minutes, rounded up;
 #   * the Rust build is cached;
+#   * the build is the profile `ci` of Cargo.toml: the release profile without link-time
+#     optimisation, which made up 4 of the 12 minutes of a run and changes no result;
+#   * six tests that run every call of `mr()` of the bundled key again on the plain path are
+#     marked `#[ignore]` and run in release.yml (`--include-ignored`), on the four platforms,
+#     before anything is published. Every bundled case is still compared here with the stored
+#     result of the original, through the binary;
 #   * a run that hangs stops after 20 minutes instead of 6 hours.
 # A branch without a pull request is tested on demand:
 #   gh api -X POST repos/fast-genetics/mr_fast/actions/workflows/ci.yml/dispatches -f ref=BRANCH
@@ -44,8 +50,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Build
-        run: cargo build --release --locked --workspace
+        run: cargo build --profile ci --locked --workspace
       - name: Selftest
-        run: target/release/$TOOL selftest
+        run: target/ci/$TOOL selftest
       - name: Bundled cases against the stored results of TwoSampleMR, MR-PRESSO, ieugwasr and PLINK (plain path included)
-        run: cargo test --release --locked --workspace -- --nocapture
+        run: cargo test --profile ci --locked --workspace -- --nocapture
