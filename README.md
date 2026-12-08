@@ -332,9 +332,7 @@ papers:
 and the paper of each method you report (MR-Egger, the weighted median, the mode-based
 estimate, ...), which TwoSampleMR's documentation lists.
 
-In your methods, also say that you used mr_fast, which version, and whether you ran it with
-`--exact` (and the seed, for the methods that draw random numbers). A sentence to copy;
-change the version to the one you ran (`mr_fast --version`).
+A sentence to copy if you have used mr_fast:
 
 **With `--exact`:**
 
