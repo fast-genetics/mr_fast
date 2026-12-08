@@ -12,6 +12,35 @@ builds for Linux arm64, macOS and Windows give the same bits on the bundled case
 state of the port is in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8).
 
+## What of the original is here, and what is not
+
+mr_fast is not all of TwoSampleMR, and not PLINK. It covers a two-sample analysis from
+instruments to sensitivity tests, on tables that are already on disk.
+
+| Here | As |
+|---|---|
+| `harmonise_data()` of TwoSampleMR 0.7.14 | `harmonise` |
+| `mr()` with 17 methods, and `mr_heterogeneity()`, `mr_pleiotropy_test()`, `mr_singlesnp()`, `mr_leaveoneout()`, `directionality_test()`, `steiger_filtering()` | `mr` |
+| `mv_multiple()`, `mv_residual()`, `mv_ivw()`, `mv_basic()`, `mv_harmonise_data()` | `mv` |
+| `mr_presso()` of MRPRESSO 1.0, and `run_mr_presso()` | `presso` |
+| `ieugwasr::ld_clump()` and `ld_clump_local()`: PLINK 1.9 `--clump` | `clump` |
+| `ieugwasr::ld_matrix_local()`: PLINK 1.9 `--r square` | `ld` |
+
+| Not here | Why |
+|---|---|
+| The functions that query OpenGWAS (`extract_instruments()`, `extract_outcome_data()`, `clump_data()`) | a web service, not computation |
+| Plots and reports | presentation |
+| `mr_raps`, `mr_ivw_radial` | they call other packages (mr.raps, RadialMR), each an original of its own |
+| `mr_meta_fixed`, `mr_meta_random` | they stop in the original too on the pinned platform, for want of their packages |
+| `mv_lasso_feature_selection()`, MR-MoE, the separate MVMR package | not ported so far |
+| `nboot = 0`, a vector `phi` | not ported so far; the program stops with a message |
+| Every other command of PLINK | mr_fast holds only what clumping and the LD matrix need |
+
+To have a part added, look first whether it is listed here, then propose it in an issue of
+[fast-genetics/skills](https://github.com/fast-genetics/skills/issues) that names this tool: a part
+of TwoSampleMR, MRPRESSO, ieugwasr or PLINK is added to this tool, not made as a new one. The method is the
+[`extend-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/extend-tool/SKILL.md).
+
 ## Get it
 
 ```bash
