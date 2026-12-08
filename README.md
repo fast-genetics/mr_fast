@@ -298,22 +298,6 @@ computation alone, mr_fast as a whole process. All numbers, the method and the s
 | Other code followed | R 4.3.3 (GPL-2 or later): its generator, distributions, `lm`, `density`, `optim`, the reference BLAS and LAPACK, through [fast_core](https://github.com/fast-genetics/fast_core); glibc 2.39 (LGPL-2.1 or later): the maths functions; psych (GPL-2 or later): `r.test`. Notices in [THIRD_PARTY.md](THIRD_PARTY.md) |
 | Licence of mr_fast | GPL-3.0-only: version 3 and no later version, because MRPRESSO is licensed under version 3 only |
 
-The methods are those of the original authors; please cite their papers, not this
-repository:
-
-* Hemani G, Zheng J, Elsworth B, et al. (2018). The MR-Base platform supports systematic
-  causal inference across the human phenome. *eLife* 7:e34408.
-* Hemani G, Tilling K, Davey Smith G (2017). Orienting the causal relationship between
-  imprecisely measured traits using GWAS summary data. *PLoS Genetics* 13:e1007081.
-* Verbanck M, Chen C-Y, Neale B, Do R (2018). Detection of widespread horizontal pleiotropy
-  in causal relationships inferred from Mendelian randomization between complex traits and
-  diseases. *Nature Genetics* 50:693-698.
-* Chang CC, Chow CC, Tellier LCAM, Vattikuti S, Purcell SM, Lee JJ (2015). Second-generation
-  PLINK: rising to the challenge of larger and richer datasets. *GigaScience* 4:7.
-
-and the paper of each method you report (MR-Egger, the weighted median, the mode-based
-estimate, ...), which TwoSampleMR's documentation lists.
-
 ## More
 
 - [AGENTS.md](AGENTS.md): every command and option, compact, for people, scripts and AI agents, and how to work on this repository
@@ -324,3 +308,38 @@ estimate, ...), which TwoSampleMR's documentation lists.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to report a result that differs from the original, and how to contribute
 
 Written by Claude (Anthropic's AI model) under the direction of camwolford.
+
+## How to cite
+
+TwoSampleMR is the work of Gibran Hemani and colleagues, MR-PRESSO of Marie Verbanck and
+colleagues, and PLINK of Shaun Purcell, Christopher Chang and colleagues. Please cite their
+papers:
+
+* Hemani G, Zheng J, Elsworth B, et al. (2018). [The MR-Base platform supports systematic
+  causal inference across the human phenome](https://doi.org/10.7554/eLife.34408). *eLife*
+  7:e34408.
+* Verbanck M, Chen C-Y, Neale B, Do R (2018). [Detection of widespread horizontal pleiotropy
+  in causal relationships inferred from Mendelian randomization between complex traits and
+  diseases](https://doi.org/10.1038/s41588-018-0099-7). *Nature Genetics* 50:693-698. For
+  MR-PRESSO.
+* Hemani G, Tilling K, Davey Smith G (2017). [Orienting the causal relationship between
+  imprecisely measured traits using GWAS summary data](https://doi.org/10.1371/journal.pgen.1007081).
+  *PLoS Genetics* 13:e1007081. For the Steiger test (`--directionality`, Steiger filtering).
+* Chang CC, Chow CC, Tellier LCAM, Vattikuti S, Purcell SM, Lee JJ (2015). [Second-generation
+  PLINK: rising to the challenge of larger and richer datasets](https://doi.org/10.1186/s13742-015-0047-8).
+  *GigaScience* 4:7. If mr_fast clumped the instruments, which it does as PLINK 1.9 does.
+
+and the paper of each method you report (MR-Egger, the weighted median, the mode-based
+estimate, ...), which TwoSampleMR's documentation lists.
+
+In your methods, also say that you used mr_fast, which version, and whether you ran it with
+`--exact` (and the seed, for the methods that draw random numbers). A sentence to copy;
+change the version to the one you ran (`mr_fast --version`).
+
+**With `--exact`:**
+
+> Mendelian randomisation analyses were performed with TwoSampleMR ([Hemani et al., 2018](https://doi.org/10.7554/eLife.34408)) and MR-PRESSO ([Verbanck et al., 2018](https://doi.org/10.1038/s41588-018-0099-7)) using mr_fast v0.1.1, a reimplementation of TwoSampleMR 0.7.14 and MR-PRESSO 1.0 that, run with `--exact` as here, reproduces their results exactly.
+
+**Without `--exact` (the default mode):**
+
+> Mendelian randomisation analyses were performed with TwoSampleMR ([Hemani et al., 2018](https://doi.org/10.7554/eLife.34408)) and MR-PRESSO ([Verbanck et al., 2018](https://doi.org/10.1038/s41588-018-0099-7)) using mr_fast v0.1.1, a reimplementation of TwoSampleMR 0.7.14 and MR-PRESSO 1.0 that, in the default mode used here, gives their results apart from 17 documented changes (listed by `mr_fast changes`), among them a random-number stream of its own for each exposure-outcome pair.
