@@ -22,6 +22,8 @@ for step, so the output is the same.
 For a handful of pairs in an open R session, use TwoSampleMR. This tool is for thousands of
 pairs (every gene against every trait), and for MR-PRESSO at any size.
 
+It covers harmonisation, the estimators and sensitivity tests, MR-PRESSO and clumping, not all of TwoSampleMR or PLINK: [what is here and what is not](AGENTS.md#what-of-the-original-is-here-and-what-is-not).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/totals-dark.svg">
   <img alt="CPU seconds of the originals and of mr_fast for every stage of the two public campaigns, on a logarithmic axis: from 2.9 times less for harmonise_data on 90 trait pairs to about 1,500 times less for MR-PRESSO" src="docs/img/totals-light.svg" width="760">
