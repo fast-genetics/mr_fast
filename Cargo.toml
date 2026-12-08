@@ -16,7 +16,7 @@ fast_base = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.5.0"
 fast_libm = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.5.0" }
 fast_rlib = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.5.0" }
 fast_rstats = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.5.0" }
-fast_plink = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.5.0" }
+fast_plink = { git = "https://github.com/fast-genetics/plink_fast", tag = "v0.1.0" }
 
 [profile.release]
 opt-level = 3
