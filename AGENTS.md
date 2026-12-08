@@ -206,7 +206,7 @@ The exact definition of every table, message, exit status and seed is in
   mode, `cli` the binary). What of R, of glibc and of PLINK's panel reading the results rest
   on is in the shared library [fast_core](https://github.com/fast-genetics/fast_core), pinned
   by tag in `Cargo.toml` (`fast_base`, `fast_libm`, `fast_rlib`, `fast_rstats`); the panel reader `fast_plink` is in
-  [plink_fast](https://github.com/fast-genetics/plink_fast), pinned by tag in the same way (it was in fast_core until its 0.11.0, the same code).
+  [plink_fast](https://github.com/fast-genetics/plink_fast), pinned by tag in the same way (it was in fast_core up to its 0.12.0, the same code).
   A routine that is missing there is added there, with its answer key, not here. No crate
   here calls the platform's maths library (`exp`, `ln`, `powf`, `log10`, `cos` and the like):
   use `fast_libm::Glibc`, so that every platform gives the same bits.
