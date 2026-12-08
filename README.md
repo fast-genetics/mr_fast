@@ -294,7 +294,7 @@ computation alone, mr_fast as a whole process. All numbers, the method and the s
 |---|---|
 | Originals | [TwoSampleMR](https://github.com/MRCIEU/TwoSampleMR) 0.7.14, by Gibran Hemani, Philip Haycock, Jie Zheng, Tom Gaunt, Ben Elsworth and Tom Palmer; [MRPRESSO](https://github.com/rondolab/MR-PRESSO) 1.0, by Marie Verbanck; [ieugwasr](https://github.com/MRCIEU/ieugwasr) 1.2.1, by Gibran Hemani, Ben Elsworth, Tom Palmer and Rita Rasteiro; [PLINK](https://www.cog-genomics.org/plink/1.9/) v1.90b7.2, by Shaun Purcell and Christopher Chang |
 | Licences of the originals | TwoSampleMR and ieugwasr: MIT. MRPRESSO: GPL-3. PLINK 1.9: GPL-3 |
-| What was ported | `crates/tsmr` and `crates/mv` follow TwoSampleMR's R code, `crates/presso` follows `mr_presso.R`, `crates/plink` follows PLINK's `--clump` and `--r` and ieugwasr's wrappers, operation for operation |
+| What was ported | `crates/tsmr` and `crates/mv` follow TwoSampleMR's R code, `crates/presso` follows `mr_presso.R`, `crates/plink` follows ieugwasr's wrappers and calls [plink_fast](https://github.com/fast-genetics/plink_fast) for PLINK's `--clump` and `--r`, which follows them operation for operation |
 | Other code followed | R 4.3.3 (GPL-2 or later): its generator, distributions, `lm`, `density`, `optim`, the reference BLAS and LAPACK, through [fast_core](https://github.com/fast-genetics/fast_core); glibc 2.39 (LGPL-2.1 or later): the maths functions; psych (GPL-2 or later): `r.test`. Notices in [THIRD_PARTY.md](THIRD_PARTY.md) |
 | Licence of mr_fast | GPL-3.0-only: version 3 and no later version, because MRPRESSO is licensed under version 3 only |
 

@@ -11,4 +11,4 @@ rust-version.workspace = true
 mr_fixes = { path = "../fixes" }
 fast_base = { workspace = true }
 fast_libm = { workspace = true }
-fast_plink = { workspace = true }
+fast_plink_ld = { workspace = true }
