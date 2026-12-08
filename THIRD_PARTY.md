@@ -52,7 +52,8 @@ they follow are listed in the library's own `THIRD_PARTY.md`.
 
 ## PLINK 1.9, v1.90b7.2 (GPL-3, Shaun Purcell and Christopher Chang)
 
-* `crates/plink/src/` (`clump.rs`, `phase.rs`, `ldmat.rs`; the panel reader, PLINK's numbers and
+* `fast_plink_ld` of [plink_fast](https://github.com/fast-genetics/plink_fast) (`clump.rs`, `phase.rs`, `ldmat.rs`, written in
+  `crates/plink/src/` here and moved there unchanged at its 0.2.0; the panel reader, PLINK's numbers and
   its log lines are in `fast_plink` of plink_fast):
   `plink_ld.c` (`clump_reports`, `update_clump_histo`, `em_phase_hethet`,
   `em_phase_hethet_nobase`, `calc_lnlike`, `ld_report`, `ld_report_matrix`, `ld_block_thread`,
