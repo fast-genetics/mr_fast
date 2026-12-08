@@ -12,7 +12,8 @@ values, 80-bit arithmetic, the answer-key harness), `fast_libm` (glibc 2.39's ma
 functions), `fast_rlib` (R's random numbers and `src/nmath`), `fast_rstats` (R's statistics,
 `lm`, `density`, `optim`, the reference BLAS and LAPACK) and `fast_plink` (a PLINK 1 fileset
 as PLINK 1.9 loads it). They were written in this repository and moved there at commit
-`15666e7`. The files of R, glibc, PLINK, the reference BLAS and LAPACK, psych and musl that
+`15666e7`; `fast_plink` has since moved on to
+[plink_fast](https://github.com/fast-genetics/plink_fast), unchanged. The files of R, glibc, PLINK, the reference BLAS and LAPACK, psych and musl that
 they follow are listed in the library's own `THIRD_PARTY.md`.
 
 ## TwoSampleMR 0.7.14 (MIT, the MRC Integrative Epidemiology Unit)
@@ -52,7 +53,7 @@ they follow are listed in the library's own `THIRD_PARTY.md`.
 ## PLINK 1.9, v1.90b7.2 (GPL-3, Shaun Purcell and Christopher Chang)
 
 * `crates/plink/src/` (`clump.rs`, `phase.rs`, `ldmat.rs`; the panel reader, PLINK's numbers and
-  its log lines are in `fast_plink` of fast_core):
+  its log lines are in `fast_plink` of plink_fast):
   `plink_ld.c` (`clump_reports`, `update_clump_histo`, `em_phase_hethet`,
   `em_phase_hethet_nobase`, `calc_lnlike`, `ld_report`, `ld_report_matrix`, `ld_block_thread`,
   `ld_process_load2`, `ld_dot_prod_batch`, `ld_matrix_emitn`), `plink_common.c` and `.h`

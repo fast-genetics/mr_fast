@@ -14,8 +14,8 @@ source = "git+https://github.com/fast-genetics/fast_core?tag=v0.5.0#0d00c918cea8
 
 [[package]]
 name = "fast_plink"
-version = "0.5.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.5.0#0d00c918cea87e9b83c8382de5a2fc9b0b7ba588"
+version = "0.1.0"
+source = "git+https://github.com/fast-genetics/plink_fast?tag=v0.1.0#2e4f821232bedf4cb73f52a1a2f164460631a188"
 
 [[package]]
 name = "fast_rlib"
