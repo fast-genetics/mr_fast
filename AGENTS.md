@@ -202,7 +202,7 @@ The exact definition of every table, message, exit status and seed is in
   Started by hand on a branch, `release.yml` builds and tests the Linux x86-64 binary and
   the Apptainer image and publishes nothing. No workflow here runs on macOS, Windows or
   Linux arm64: the routines the results rest on are tested on all four platforms in
-  fast_core.
+  fast_core and, for PLINK's routines, in plink_fast.
 * The work follows the
   [`port-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/port-tool/SKILL.md);
   rules for contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
