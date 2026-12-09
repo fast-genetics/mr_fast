@@ -4,7 +4,7 @@ mr_fast is distributed under the GNU General Public License, version 3 only (see
 Its parts follow the code of other projects operation for operation. This file lists, per
 part, the files that were followed. The notices of the projects are at the end.
 
-## fast_core v0.4.0 (GPL-3.0-or-later, the fast-genetics organisation)
+## fast_core v0.14.0 and plink_fast v0.3.0 (GPL-3.0-or-later, the fast-genetics organisation)
 
 The foundations of this program are the shared library
 [fast_core](https://github.com/fast-genetics/fast_core), pinned by its tag: `fast_base` (R's
