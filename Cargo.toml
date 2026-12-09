@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/fixes", "crates/plink", "crates/tsmr", "crates/mv", "crates/presso", "crates/cli"]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 license = "GPL-3.0-only"
 repository = "https://github.com/fast-genetics/mr_fast"
@@ -12,11 +12,11 @@ rust-version = "1.89"
 # The shared foundations (R's runtime bit for bit, glibc's maths functions, the panel reader):
 # https://github.com/fast-genetics/fast_core, pinned by tag.
 [workspace.dependencies]
-fast_base = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.5.0" }
-fast_libm = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.5.0" }
-fast_rlib = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.5.0" }
-fast_rstats = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.5.0" }
-fast_plink_ld = { git = "https://github.com/fast-genetics/plink_fast", tag = "v0.2.0" }
+fast_base = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
+fast_libm = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
+fast_rlib = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
+fast_rstats = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
+fast_plink_ld = { git = "https://github.com/fast-genetics/plink_fast", tag = "v0.3.0" }
 
 [profile.release]
 opt-level = 3
