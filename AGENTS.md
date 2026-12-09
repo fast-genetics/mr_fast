@@ -182,6 +182,12 @@ The exact definition of every table, message, exit status and seed is in
   environment variables the tests name (`MR_FAST_MR_KEYS` and the like, see
   `docs/VALIDATION.md`). **A change to a code path that affects results comes with both
   rerun.**
+* **Raising the tag of a shared crate** (`fast_core`, `plink_fast`) is not a change to a code path that affects
+  results: a released routine there never changes a bit, and that repository's CI holds it
+  to that. It comes with the bundled key (`cargo test --release --workspace`), which CI runs on the
+  pull request (the six tests marked `#[ignore]` run at the next release), and with nothing more; the public campaign is for changes to the code of this repository.
+  The pull request is opened by the crate's release, and says whether a routine used here
+  was rewritten: then see [CONTRIBUTING.md, "Raising a pin"](https://github.com/fast-genetics/skills/blob/main/CONTRIBUTING.md#raising-a-pin).
 * A new bundled case: add it to `validation/golden/make_golden*.R`, run the script against
   the pinned originals (`container/original`), and commit the case under `tests/golden`.
 * **Releasing.** A release is made by merging a pull request: raise `version` in
