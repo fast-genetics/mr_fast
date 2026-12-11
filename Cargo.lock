@@ -25,13 +25,18 @@ dependencies = [
 
 [[package]]
 name = "fast_base"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.18.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.18.0#ca347a69730c7fc4edf99192dc0b3143c4404d92"
 
 [[package]]
 name = "fast_libm"
 version = "0.14.0"
 source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+
+[[package]]
+name = "fast_libm"
+version = "0.18.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.18.0#ca347a69730c7fc4edf99192dc0b3143c4404d92"
 
 [[package]]
 name = "fast_plink"
@@ -43,26 +48,26 @@ name = "fast_plink_ld"
 version = "0.4.0"
 source = "git+https://github.com/fast-genetics/plink_fast?tag=v0.4.0#55d0f29c46306057cad2f4ab22b2c3911a4b9384"
 dependencies = [
- "fast_libm",
+ "fast_libm 0.14.0",
  "fast_plink",
 ]
 
 [[package]]
 name = "fast_rlib"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.18.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.18.0#ca347a69730c7fc4edf99192dc0b3143c4404d92"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.18.0",
 ]
 
 [[package]]
 name = "fast_rstats"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.18.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.18.0#ca347a69730c7fc4edf99192dc0b3143c4404d92"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.18.0",
  "flate2",
 ]
 
@@ -92,7 +97,7 @@ name = "mr_fast_cli"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.18.0",
  "fast_rlib",
  "fast_rstats",
  "mr_fixes",
@@ -111,7 +116,7 @@ name = "mr_mv"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.18.0",
  "fast_rlib",
  "fast_rstats",
  "mr_fixes",
@@ -124,7 +129,7 @@ name = "mr_plink"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.18.0",
  "fast_plink_ld",
  "mr_fixes",
 ]
@@ -134,7 +139,7 @@ name = "mr_presso"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.18.0",
  "fast_rlib",
  "fast_rstats",
  "mr_fixes",
@@ -146,7 +151,7 @@ name = "mr_tsmr"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.18.0",
  "fast_rlib",
  "fast_rstats",
  "mr_fixes",

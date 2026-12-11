@@ -12,10 +12,10 @@ rust-version = "1.89"
 # The shared foundations (R's runtime bit for bit, glibc's maths functions, the panel reader):
 # https://github.com/fast-genetics/fast_core, pinned by tag.
 [workspace.dependencies]
-fast_base = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
-fast_libm = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
-fast_rlib = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
-fast_rstats = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
+fast_base = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.18.0" }
+fast_libm = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.18.0" }
+fast_rlib = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.18.0" }
+fast_rstats = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.18.0" }
 fast_plink_ld = { git = "https://github.com/fast-genetics/plink_fast", tag = "v0.4.0" }
 
 [profile.release]
