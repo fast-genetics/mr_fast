@@ -9,6 +9,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
+name = "autocfg"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -25,13 +31,32 @@ dependencies = [
 
 [[package]]
 name = "fast_base"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
 
 [[package]]
 name = "fast_libm"
 version = "0.14.0"
 source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+
+[[package]]
+name = "fast_libm"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
+dependencies = [
+ "fast_base",
+ "fast_mpfr",
+]
+
+[[package]]
+name = "fast_mpfr"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
+dependencies = [
+ "num-bigint",
+ "num-integer",
+ "num-traits",
+]
 
 [[package]]
 name = "fast_plink"
@@ -43,26 +68,26 @@ name = "fast_plink_ld"
 version = "0.4.0"
 source = "git+https://github.com/fast-genetics/plink_fast?tag=v0.4.0#55d0f29c46306057cad2f4ab22b2c3911a4b9384"
 dependencies = [
- "fast_libm",
+ "fast_libm 0.14.0",
  "fast_plink",
 ]
 
 [[package]]
 name = "fast_rlib"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.22.0",
 ]
 
 [[package]]
 name = "fast_rstats"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.22.0",
  "flate2",
 ]
 
@@ -92,7 +117,7 @@ name = "mr_fast_cli"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.22.0",
  "fast_rlib",
  "fast_rstats",
  "mr_fixes",
@@ -111,7 +136,7 @@ name = "mr_mv"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.22.0",
  "fast_rlib",
  "fast_rstats",
  "mr_fixes",
@@ -124,7 +149,7 @@ name = "mr_plink"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.22.0",
  "fast_plink_ld",
  "mr_fixes",
 ]
@@ -134,7 +159,7 @@ name = "mr_presso"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.22.0",
  "fast_rlib",
  "fast_rstats",
  "mr_fixes",
@@ -146,11 +171,39 @@ name = "mr_tsmr"
 version = "0.1.2"
 dependencies = [
  "fast_base",
- "fast_libm",
+ "fast_libm 0.22.0",
  "fast_rlib",
  "fast_rstats",
  "mr_fixes",
  "mr_plink",
+]
+
+[[package]]
+name = "num-bigint"
+version = "0.4.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367"
+dependencies = [
+ "num-integer",
+ "num-traits",
+]
+
+[[package]]
+name = "num-integer"
+version = "0.1.47"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
+name = "num-traits"
+version = "0.2.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
+dependencies = [
+ "autocfg",
 ]
 
 [[package]]
