@@ -54,7 +54,7 @@ Checked on 14 December 2026, against the default branches (TwoSampleMR `dc7c503`
 each error marked `report` is still in the source, and no issue or pull request of the three
 repositories describes it.
 
-| Original | Marked `report`, in the order in which they are to be sent |
+| Original | Marked `report`, most severe first (all are filed at the same time) |
 |---|---|
 | TwoSampleMR | `steiger-outcome-r`, `mv-aliased`, `mv-residual-alignment`, `steiger-alignment`, `harmonise-column-names` |
 | MR-PRESSO | `presso-corrected-estimate` |
