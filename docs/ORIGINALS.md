@@ -104,7 +104,8 @@ two uniform numbers per normal.
 
 Candidates for the default mode (step 7 of the skill; what became of each is in
 `docs/MR_FAST_NOTES.md`). The exact mode reproduces each of
-them. None has been reported upstream.
+them. Which errors are reported to the originals' maintainers is in
+`docs/MR_FAST_NOTES.md`, "What is reported to the originals' maintainers".
 
 * **One pair stops all pairs.** `mr()` on a table of many pairs stops with an error, and
   returns nothing, when a single pair has a standard error of 0 (`NA/NaN/Inf in 'x'`) or

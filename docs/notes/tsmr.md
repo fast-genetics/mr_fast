@@ -14,6 +14,10 @@ public campaign with gene expression as exposures (220 calls, 40,221 pairs). The
 
 ### steiger-outcome-r
 
+**Upstream:** report. Wrong `snp_r2.outcome` and `steiger_pval` without a warning that names
+the problem, with the default call of `directionality_test`; in 33 of 90 public pairs. The
+line is unchanged on TwoSampleMR's default branch (`R/steiger.R` line 124 at `dc7c503`).
+
 What the original does. `mr_steiger` (R/steiger.R) adds up the squared correlations of the
 variants with the exposure, and then with the outcome:
 
@@ -55,6 +59,9 @@ exposure p-value of 0 and none of those the original stops on; `snp_r2.outcome` 
 campaign: 0 of 220 calls.
 
 ### steiger-p-zero
+
+**Upstream:** not reported: a stop, not a silent wrong result. The report of
+`steiger-outcome-r` concerns the same condition and can mention it.
 
 What the original does. A p-value of 0 gives no r (`get_r_from_pn`, R/add_rsq.r):
 
@@ -99,6 +106,9 @@ variant; the original returns nothing for the call, mr_fast returns every pair. 
 
 ### steiger-alignment
 
+**Upstream:** report. Values of one variant are given to another, with no warning when the
+numbers divide. Unchanged on the default branch (`R/steiger.R` line 117 at `dc7c503`).
+
 What the original does. `mr_steiger` computes the r that is not given from the p-value and
 the sample size:
 
@@ -140,6 +150,8 @@ alone the call stops as the original stops for a variant without an r for the ou
 with `steiger-p-zero` it gives a result). Public campaigns: 0 of 90 and 0 of 220 calls.
 
 ### steiger-r-from-beta
+
+**Upstream:** not reported: a choice of method.
 
 This one is not the correction of a slip. It is a choice of method: the one the authors of
 the package made for `steiger_filtering` in 2021 and did not make for `directionality_test`.
@@ -274,6 +286,8 @@ counts in the sections above are those of each change alone.
 
 ### steiger-kept-variants
 
+**Upstream:** not reported: a choice of method.
+
 This one is a decision too, not the correction of a slip: the test of direction is to be
 about the variants of the estimate it accompanies.
 
@@ -342,6 +356,10 @@ against those four:
 
 ### harmonise-column-names
 
+**Upstream:** report. Every variant is kept, also those whose alleles do not fit, without a
+warning, when an input table has a column of one of three names. Unchanged on the default
+branch (`R/harmonise.R` line 747 at `dc7c503`).
+
 What the original does. `harmonise` (R/harmonise.R) builds a table with its own columns
 `remove`, `palindromic` and `ambiguous`, merges it with the other columns of the input, and
 reads them back:
@@ -390,6 +408,9 @@ type), `mr_keep`, `proxy.outcome` (a column that is text stops the call) and `id
 as in the original in both modes.
 
 ### harmonise-text-alleles
+
+**Upstream:** not reported: the cause is the reader. `read.table` turns a column of T into
+logical values; TwoSampleMR's own readers keep it as text.
 
 What the original does. `harmonise_cleanup_variables` (R/harmonise.R) makes the alleles upper
 case:

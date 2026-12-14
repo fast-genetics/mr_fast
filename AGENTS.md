@@ -230,7 +230,10 @@ The exact definition of every table, message, exit status and seed is in
   is a choice of method is decided by the maintainer first and marked as a decision in
   `docs/MR_FAST_NOTES.md`. It comes with a test that shows the error in the exact mode and
   the right value by an independent route, a line `mr_fast: <name>: ...` where it altered a
-  result, a case in `selftest`, and the count in `docs/notes/counts.md` made again.
+  result, a case in `selftest`, and the count in `docs/notes/counts.md` made again. Its long form
+  in `docs/notes/` gets its **Upstream:** line (report the error to the original's
+  maintainers or not, and why), by the rule of the `port-tool` skill, step 7; no agent files
+  a report on its own.
 * `docs/ORIGINALS.md`: the pinned originals and everything odd they do; `docs/VALIDATION.md`:
   the answer key and the public campaigns; `docs/MR_FAST_NOTES.md` and `docs/notes/`: what the
   default mode changes and why; `THIRD_PARTY.md`: the files followed.

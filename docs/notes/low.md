@@ -5,6 +5,8 @@ change made a call differ from the original, a message `mr_fast: <name>: ...` sa
 
 ### presso-sample-one
 
+**Upstream:** not reported: it changes no result.
+
 **What the original does.** MR-PRESSO 1.0, `R/mr_presso.R`, function `getRandomBias` inside
 `mr_presso` (the distortion test):
 
@@ -53,6 +55,10 @@ pairs of traits, never; 80 calls with gene expression as exposure, once (a gene 
 variants, three of them outliers), with the same result as the original.
 
 ### presso-corrected-estimate
+
+**Upstream:** report. The outlier-corrected estimate is NA, and the warning says no outlier
+was found, when the outlier test found outliers and the distortion test was not asked (its
+default). Unchanged on MR-PRESSO's default branch (`R/mr_presso.R` line 133 at `3e3c92d`).
 
 **What the original does.** MR-PRESSO 1.0, `R/mr_presso.R`, `mr_presso`. The regression without
 the outliers is fitted only inside the distortion test (step 4):
@@ -117,6 +123,10 @@ with the distortion test.
 
 ### clump-names
 
+**Upstream:** report. Index variants whose names read as numbers are lost, and a variant
+PLINK clumped away can be returned in their place, without a message. Unchanged on
+ieugwasr's default branch (`R/ld_clump.R` line 194 at `ce5d0c0`).
+
 **What the original does.** ieugwasr 1.2.1, `R/ld_clump.R`, function `ld_clump_local`:
 
 ```r
@@ -169,6 +179,8 @@ Index variants whose names all read as complex numbers ("1i", "2+3i") are refuse
 mode (not ported). By default they are kept as text like the others.
 
 ### clump-single-variant
+
+**Upstream:** not reported: a choice of method.
 
 **What the original does.** ieugwasr 1.2.1, `R/ld_clump.R`, function `ld_clump`, in the loop
 over the ids:
@@ -228,6 +240,8 @@ kept, against 6,706), and no other row changes. Without the change these 88 were
 variants that the panel does not have.
 
 ### clump-tiny-p
+
+**Upstream:** not reported: a choice of method, and what the input no longer holds.
 
 **What the original does.** PLINK 1.9, `plink_ld.c`, `clump_reports`, takes the candidates for
 index variant by increasing p-value, and equal p-values by their place in the panel:

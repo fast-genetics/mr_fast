@@ -40,6 +40,26 @@ How often each change acts, counted through the commands on the whole answer key
 Four of these are choices and not corrections of a slip, and are marked so: they were
 decided by the maintainer on measurements that the long forms give.
 
+## What is reported to the originals' maintainers
+
+The long form of every change has a line **Upstream:** that says whether its error is reported
+as an issue in the original's repository, by the organisation's rule (`port-tool`, step 7,
+"Reporting an error to the original"): an error is reported when it gives a wrong number or
+selection without a stop or a telling warning on input reachable through documented options,
+or when a documented feature cannot run at all. `report` means that it meets the rule and is
+not filed yet. The four choices of method are not reported.
+
+Checked on 14 December 2026, against the default branches (TwoSampleMR `dc7c503`, version
+0.7.15; MR-PRESSO `3e3c92d`, unchanged since July 2023; ieugwasr `ce5d0c0`, version 1.2.1):
+each error marked `report` is still in the source, and no issue or pull request of the three
+repositories describes it.
+
+| Original | Marked `report`, in the order in which they are to be sent |
+|---|---|
+| TwoSampleMR | `steiger-outcome-r`, `mv-aliased`, `mv-residual-alignment`, `steiger-alignment`, `harmonise-column-names` |
+| MR-PRESSO | `presso-corrected-estimate` |
+| ieugwasr | `clump-names` |
+
 ## Looked at and left as the originals have it
 
 Both modes do the same here. The reasons are in the long forms.
