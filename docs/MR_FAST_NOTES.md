@@ -40,6 +40,33 @@ How often each change acts, counted through the commands on the whole answer key
 Four of these are choices and not corrections of a slip, and are marked so: they were
 decided by the maintainer on measurements that the long forms give.
 
+## What is reported to the originals' maintainers
+
+The long form of every change has a line **Upstream:** that says whether its error is reported
+as an issue in the original's repository, by the organisation's rule (`port-tool`, step 7,
+"Reporting an error to the original"): an error is reported when it gives a wrong number or
+selection without a stop or a telling warning on input reachable through documented options,
+or when a documented feature cannot run at all, and when its trigger is realistic: met on
+public data, or made by the original's own readers and documented workflow. The four choices
+of method are not reported.
+
+Checked on 14 December 2026, against the default branches (TwoSampleMR `dc7c503`, version
+0.7.15; MR-PRESSO `3e3c92d`, unchanged since July 2023; ieugwasr `ce5d0c0`, version 1.2.1):
+each error below is still in the source, and no issue or pull request of the three
+repositories describes it. The two that are reported were filed on 15 December 2026, from a
+maintainer's account, as the original's guidance asks (TwoSampleMR's issue template for bugs;
+MR-PRESSO has none).
+
+| Original | Error | Upstream |
+|---|---|---|
+| TwoSampleMR | `steiger-outcome-r` | reported: MRCIEU/TwoSampleMR#710 (15 December 2026) |
+| MR-PRESSO | `presso-corrected-estimate` | reported: rondolab/MR-PRESSO#35 (15 December 2026), with a second case found then (an object named `mod_noOutliers` in the session) |
+| TwoSampleMR | `steiger-alignment` | not reported: needs input the original's own route does not produce (r given for some variants only) |
+| TwoSampleMR | `harmonise-column-names` | not reported: needs input the original's own route does not produce (a column `remove`, `palindromic` or `ambiguous`) |
+| TwoSampleMR | `mv-aliased` | not reported: needs input the original's own route does not produce (exactly collinear exposure effects) |
+| TwoSampleMR | `mv-residual-alignment` | not reported: needs input the original's own route does not produce (a missing effect) |
+| ieugwasr | `clump-names` | not reported: needs input the original's own route does not produce (every index variant named like a number) |
+
 ## Looked at and left as the originals have it
 
 Both modes do the same here. The reasons are in the long forms.

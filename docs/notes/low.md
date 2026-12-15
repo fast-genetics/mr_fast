@@ -5,6 +5,8 @@ change made a call differ from the original, a message `mr_fast: <name>: ...` sa
 
 ### presso-sample-one
 
+**Upstream:** not reported: it changes no result.
+
 **What the original does.** MR-PRESSO 1.0, `R/mr_presso.R`, function `getRandomBias` inside
 `mr_presso` (the distortion test):
 
@@ -54,6 +56,11 @@ variants, three of them outliers), with the same result as the original.
 
 ### presso-corrected-estimate
 
+**Upstream:** reported: rondolab/MR-PRESSO#35 (15 December 2026), with the case of the
+workspace object below. The outlier-corrected estimate is NA, and the warning says no outlier
+was found, when the outlier test found outliers and the distortion test was not asked (its
+default). Unchanged on MR-PRESSO's default branch (`R/mr_presso.R` line 133 at `3e3c92d`).
+
 **What the original does.** MR-PRESSO 1.0, `R/mr_presso.R`, `mr_presso`. The regression without
 the outliers is fitted only inside the distortion test (step 4):
 
@@ -78,6 +85,14 @@ if(exists("mod_noOutliers")){
 
 So with `OUTLIERtest = TRUE` and `DISTORTIONtest = FALSE` the row "Outlier-corrected" is NA
 even when the outlier test found outliers, and the warning says that it found none.
+
+`exists()` also looks past the function, into the session's global environment. An object
+named `mod_noOutliers` there (left, for example, by running the function's code line by line)
+is taken as the regression without the outliers: on the example below, after
+`mod_noOutliers <- lm(dist ~ -1 + speed, data = cars)`, the row "Outlier-corrected" is that
+object's coefficient (2.909132), without a warning, and on data without outliers as well.
+Found while preparing the report (15 December 2026) and reported in the same issue. mr_fast
+has no R session, so this case does not arise in it, in either mode.
 
 **What mr_fast does by default.** When the outlier test was run, found outliers, and not every
 variant is an outlier, the row "Outlier-corrected" is the regression without the outliers,
@@ -116,6 +131,13 @@ expression as exposure (all those with outliers), each time with the bits of the
 with the distortion test.
 
 ### clump-names
+
+**Upstream:** not reported: needs input the original's own route does not produce: every
+index variant of a call named so that it reads as a number (`007`, `12`, `1e3`, `T`) or
+`NA`; OpenGWAS and the reference panels name variants by rs number. Index variants whose
+names read as numbers are lost, and a variant
+PLINK clumped away can be returned in their place, without a message. Unchanged on
+ieugwasr's default branch (`R/ld_clump.R` line 194 at `ce5d0c0`).
 
 **What the original does.** ieugwasr 1.2.1, `R/ld_clump.R`, function `ld_clump_local`:
 
@@ -169,6 +191,8 @@ Index variants whose names all read as complex numbers ("1i", "2+3i") are refuse
 mode (not ported). By default they are kept as text like the others.
 
 ### clump-single-variant
+
+**Upstream:** not reported: a choice of method.
 
 **What the original does.** ieugwasr 1.2.1, `R/ld_clump.R`, function `ld_clump`, in the loop
 over the ids:
@@ -228,6 +252,8 @@ kept, against 6,706), and no other row changes. Without the change these 88 were
 variants that the panel does not have.
 
 ### clump-tiny-p
+
+**Upstream:** not reported: a choice of method, and what the input no longer holds.
 
 **What the original does.** PLINK 1.9, `plink_ld.c`, `clump_reports`, takes the candidates for
 index variant by increasing p-value, and equal p-values by their place in the panel:

@@ -8,6 +8,9 @@ switches both off, `--without seed-per-pair` or `--without pair-isolation` one o
 
 ### seed-per-pair
 
+**Upstream:** not reported: a choice of method. One random stream through all pairs is how
+R's generator works, not a slip.
+
 Commands: `mr`, `presso`.
 
 What the original does. R has one random stream. `mr()` goes through the pairs one after
@@ -91,6 +94,8 @@ pair differs. For the pairs of one bundled table, `mr()` and `mr_presso()` were 
 in R itself on the rows of each pair with the stated seed: the same numbers.
 
 ### pair-isolation
+
+**Upstream:** not reported: a stop, not a silent wrong result.
 
 Commands: `harmonise` (per pair), `mr` and its analyses (per pair), `presso` (per pair),
 `clump` with `ld_clump` (per id).
