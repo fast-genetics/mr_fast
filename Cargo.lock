@@ -35,13 +35,13 @@ source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18d
 
 [[package]]
 name = "fast_plink"
-version = "0.4.0"
-source = "git+https://github.com/fast-genetics/plink_fast?tag=v0.4.0#55d0f29c46306057cad2f4ab22b2c3911a4b9384"
+version = "0.4.1"
+source = "git+https://github.com/fast-genetics/plink_fast?tag=v0.4.1#d00e4f8cace2d0c5ede179a65746ea80dafb4b04"
 
 [[package]]
 name = "fast_plink_ld"
-version = "0.4.0"
-source = "git+https://github.com/fast-genetics/plink_fast?tag=v0.4.0#55d0f29c46306057cad2f4ab22b2c3911a4b9384"
+version = "0.4.1"
+source = "git+https://github.com/fast-genetics/plink_fast?tag=v0.4.1#d00e4f8cace2d0c5ede179a65746ea80dafb4b04"
 dependencies = [
  "fast_libm",
  "fast_plink",
