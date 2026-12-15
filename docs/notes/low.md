@@ -56,7 +56,8 @@ variants, three of them outliers), with the same result as the original.
 
 ### presso-corrected-estimate
 
-**Upstream:** report. The outlier-corrected estimate is NA, and the warning says no outlier
+**Upstream:** reported: rondolab/MR-PRESSO#35 (15 December 2026), with the case of the
+workspace object below. The outlier-corrected estimate is NA, and the warning says no outlier
 was found, when the outlier test found outliers and the distortion test was not asked (its
 default). Unchanged on MR-PRESSO's default branch (`R/mr_presso.R` line 133 at `3e3c92d`).
 
@@ -84,6 +85,14 @@ if(exists("mod_noOutliers")){
 
 So with `OUTLIERtest = TRUE` and `DISTORTIONtest = FALSE` the row "Outlier-corrected" is NA
 even when the outlier test found outliers, and the warning says that it found none.
+
+`exists()` also looks past the function, into the session's global environment. An object
+named `mod_noOutliers` there (left, for example, by running the function's code line by line)
+is taken as the regression without the outliers: on the example below, after
+`mod_noOutliers <- lm(dist ~ -1 + speed, data = cars)`, the row "Outlier-corrected" is that
+object's coefficient (2.909132), without a warning, and on data without outliers as well.
+Found while preparing the report (15 December 2026) and reported in the same issue. mr_fast
+has no R session, so this case does not arise in it, in either mode.
 
 **What mr_fast does by default.** When the outlier test was run, found outliers, and not every
 variant is an outlier, the row "Outlier-corrected" is the regression without the outliers,
@@ -123,7 +132,10 @@ with the distortion test.
 
 ### clump-names
 
-**Upstream:** report. Index variants whose names read as numbers are lost, and a variant
+**Upstream:** not reported: needs input the original's own route does not produce: every
+index variant of a call named so that it reads as a number (`007`, `12`, `1e3`, `T`) or
+`NA`; OpenGWAS and the reference panels name variants by rs number. Index variants whose
+names read as numbers are lost, and a variant
 PLINK clumped away can be returned in their place, without a message. Unchanged on
 ieugwasr's default branch (`R/ld_clump.R` line 194 at `ce5d0c0`).
 

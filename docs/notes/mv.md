@@ -20,7 +20,10 @@ often a change matters on real data. The public campaigns hold no multivariable 
 
 ### mv-aliased
 
-**Upstream:** report. An exposure is given the estimate of another exposure, without an
+**Upstream:** not reported: needs input the original's own route does not produce: an
+exposure whose effects are constant, or an exact combination of the other exposures'
+effects, on the instruments (estimated effects of real traits are not). An exposure is given
+the estimate of another exposure, without an
 error or a warning (in the example with the other sign). The functions still read the
 coefficient by position on the default branch (`mv_ivw`, `R/multivariable_mr.R` line 850 at
 `dc7c503`).
@@ -113,7 +116,10 @@ table `expname` that does not fit).
 
 ### mv-residual-alignment
 
-**Upstream:** report. Residuals are recycled onto other variants and a result is returned
+**Upstream:** not reported: needs input the original's own route does not produce: a missing
+effect in the table; `mv_extract_exposures()`, `mv_extract_exposures_local()` and
+`mv_harmonise_data()` keep only variants with every effect (`mr_keep`). Residuals are
+recycled onto other variants and a result is returned
 without a message. Unchanged on the default branch (`R/multivariable_mr.R` line 583 at
 `dc7c503`).
 

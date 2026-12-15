@@ -14,7 +14,7 @@ public campaign with gene expression as exposures (220 calls, 40,221 pairs). The
 
 ### steiger-outcome-r
 
-**Upstream:** report. Wrong `snp_r2.outcome` and `steiger_pval` without a warning that names
+**Upstream:** reported: MRCIEU/TwoSampleMR#710 (15 December 2026). Wrong `snp_r2.outcome` and `steiger_pval` without a warning that names
 the problem, with the default call of `directionality_test`; in 33 of 90 public pairs. The
 line is unchanged on TwoSampleMR's default branch (`R/steiger.R` line 124 at `dc7c503`).
 
@@ -106,8 +106,10 @@ variant; the original returns nothing for the call, mr_fast returns every pair. 
 
 ### steiger-alignment
 
-**Upstream:** report. Values of one variant are given to another, with no warning when the
-numbers divide. Unchanged on the default branch (`R/steiger.R` line 117 at `dc7c503`).
+**Upstream:** not reported: needs input the original's own route does not produce: a table
+with r given for some variants and computed for others, and a variant with neither r nor
+p-value or sample size (`add_rsq()` fills r for every variant). Values of one variant are
+given to another, with no warning when the numbers divide. Unchanged on the default branch (`R/steiger.R` line 117 at `dc7c503`).
 
 What the original does. `mr_steiger` computes the r that is not given from the p-value and
 the sample size:
@@ -356,8 +358,10 @@ against those four:
 
 ### harmonise-column-names
 
-**Upstream:** report. Every variant is kept, also those whose alleles do not fit, without a
-warning, when an input table has a column of one of three names. Unchanged on the default
+**Upstream:** not reported: needs input the original's own route does not produce: a column
+named `remove`, `palindromic` or `ambiguous` in a table given to `harmonise_data()`;
+`format_data()` and the extraction functions drop such columns. Every variant is kept, also
+those whose alleles do not fit, without a warning, when an input table has one. Unchanged on the default
 branch (`R/harmonise.R` line 747 at `dc7c503`).
 
 What the original does. `harmonise` (R/harmonise.R) builds a table with its own columns

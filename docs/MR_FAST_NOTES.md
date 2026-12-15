@@ -46,19 +46,26 @@ The long form of every change has a line **Upstream:** that says whether its err
 as an issue in the original's repository, by the organisation's rule (`port-tool`, step 7,
 "Reporting an error to the original"): an error is reported when it gives a wrong number or
 selection without a stop or a telling warning on input reachable through documented options,
-or when a documented feature cannot run at all. `report` means that it meets the rule and is
-not filed yet. The four choices of method are not reported.
+or when a documented feature cannot run at all, and when its trigger is realistic: met on
+public data, or made by the original's own readers and documented workflow. The four choices
+of method are not reported.
 
 Checked on 14 December 2026, against the default branches (TwoSampleMR `dc7c503`, version
 0.7.15; MR-PRESSO `3e3c92d`, unchanged since July 2023; ieugwasr `ce5d0c0`, version 1.2.1):
-each error marked `report` is still in the source, and no issue or pull request of the three
-repositories describes it.
+each error below is still in the source, and no issue or pull request of the three
+repositories describes it. The two that are reported were filed on 15 December 2026, from a
+maintainer's account, as the original's guidance asks (TwoSampleMR's issue template for bugs;
+MR-PRESSO has none).
 
-| Original | Marked `report`, most severe first (all are filed at the same time) |
-|---|---|
-| TwoSampleMR | `steiger-outcome-r`, `mv-aliased`, `mv-residual-alignment`, `steiger-alignment`, `harmonise-column-names` |
-| MR-PRESSO | `presso-corrected-estimate` |
-| ieugwasr | `clump-names` |
+| Original | Error | Upstream |
+|---|---|---|
+| TwoSampleMR | `steiger-outcome-r` | reported: MRCIEU/TwoSampleMR#710 (15 December 2026) |
+| MR-PRESSO | `presso-corrected-estimate` | reported: rondolab/MR-PRESSO#35 (15 December 2026), with a second case found then (an object named `mod_noOutliers` in the session) |
+| TwoSampleMR | `steiger-alignment` | not reported: needs input the original's own route does not produce (r given for some variants only) |
+| TwoSampleMR | `harmonise-column-names` | not reported: needs input the original's own route does not produce (a column `remove`, `palindromic` or `ambiguous`) |
+| TwoSampleMR | `mv-aliased` | not reported: needs input the original's own route does not produce (exactly collinear exposure effects) |
+| TwoSampleMR | `mv-residual-alignment` | not reported: needs input the original's own route does not produce (a missing effect) |
+| ieugwasr | `clump-names` | not reported: needs input the original's own route does not produce (every index variant named like a number) |
 
 ## Looked at and left as the originals have it
 
