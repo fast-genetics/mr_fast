@@ -1,2 +1,5 @@
 # Test data are compared byte for byte: no line-ending conversion on any platform.
 * -text
+
+# Exclude PLINK linkage disequilibrium data from GitHub language statistics.
+tests/golden/*/expected/plink.ld linguist-detectable=false
