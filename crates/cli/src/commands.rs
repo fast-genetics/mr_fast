@@ -61,9 +61,9 @@ original stops does not stop the others, and the errors of the originals are cor
 --exact gives the originals as they are, bit for bit; --without NAME[,NAME] switches single
 changes off.
 
-Messages. In the default mode the warnings and errors of the originals are in
-PREFIX.messages.tsv, one line each with the ids of the pair, and stderr has one line per
-distinct text with the number of pairs. With --exact, 'Warning: <message>' and
+Messages. With pair-isolation on (the default), mr, presso, harmonise and clump with
+ld_clump write PREFIX.messages.tsv for the pairs or ids processed. stderr summarises
+their messages. With --exact, 'Warning: <message>' and
 'Error: <message>' on stderr are the warnings and the error of the original, in their order.
 Both are in PREFIX.log with the command line.
 
@@ -118,9 +118,8 @@ the default mode
   s of the pair, which the last column 'seed' of every table states. s is made from --seed
   and the two ids as the file has them (text: 007 is not 7): FNV-1a (64 bits) of the text
   '<seed><tab><id.exposure><tab><id.outcome>', its upper 32 bits xor its lower 32 bits, and
-  of that the lowest 31 bits. So a pair gives
-  the same numbers whatever other pairs are in the table, in any order, on any threads, and
-  mr_fast mr --exact --seed s  on the rows of the pair gives them again, as does R.
+  of that the lowest 31 bits. You can reorder whole pairs or change the number of threads.
+  Keep the variants within each pair in the same order to reproduce the random draws in R.
   pair-isolation: a pair on which the original stops in an analysis has no rows in the table
   of that analysis and a line in PREFIX.messages.tsv (command, analysis, id.exposure,
   id.outcome, kind, text; kind is error, warning or changed), and the exit status is 1. The
@@ -133,6 +132,7 @@ the default mode
 
 the exact mode (--exact)
   The R calls on the whole table with R's one random stream: set.seed(S); mr(dat, ...).
+  As with fread(), ids 007 and 7 in a numeric column become one id.
   --seed S          as set.seed(S). Required when a method draws random numbers (the medians,
                     the modes, the Egger bootstrap).
 
@@ -198,8 +198,8 @@ For each pair, in the order in which (id.exposure, id.outcome) first appear, the
 Default mode. seed-per-pair: s is the seed of the pair, in the last column 'seed' of every
 table: FNV-1a (64 bits) of the text '<S><tab><id.exposure><tab><id.outcome>', its upper 32
 bits xor its lower 32 bits, and of that the lowest 31 bits. The pair is read as a table of its
-own, so  mr_fast presso --exact --seed s  on the rows of the pair gives the same numbers, as
-does R. pair-isolation: a pair on which the original stops has no rows, and a line in
+own. Preserve the order of variants within a pair to reproduce the simulations in R.
+pair-isolation: a pair on which the original stops has no rows, and a line in
 PREFIX.messages.tsv (command, analysis, id.exposure, id.outcome, kind, text; kind is error,
 warning or changed); the warnings of every pair are in the same table, stderr has one line
 per distinct text with the number of pairs, and the exit status is 1.
@@ -301,9 +301,9 @@ options (names and defaults of ld_clump)
                             They are read under these names and written as the input has them;
                             without such columns nothing is asked of them.
   --plink-files             with ld_clump_local: also PREFIX.clumped, PLINK's own file byte for
-                            byte, and PREFIX.plink.log, the lines of PLINK's log that do not
-                            depend on the machine ({in} stands for the name of the temporary
-                            file ieugwasr gives PLINK)
+                            byte, and selected PLINK messages in PREFIX.plink.log (counts,
+                            warnings, errors and clumping summary). {in} stands for the
+                            temporary file ieugwasr gives PLINK.
   --threads N               how many threads may be used (default: all the process may use);
                             the ids, and within one clumping the chromosomes, are worked on
                             side by side. Nothing that is written depends on N.
@@ -343,7 +343,8 @@ options
   --with-alleles true       name the variants variant_allele1_allele2 (R's default), or by
                             their name alone (false)
   --plink-files             also PREFIX.ld, PLINK's own file byte for byte (six significant
-                            digits), and PREFIX.plink.log
+                            digits), and selected PLINK messages in PREFIX.plink.log
+                            (counts, warnings, errors and LD calculation summary)
   --threads N               how many threads may be used (default: all the process may use).
                             Nothing that is written depends on N.
   --plain                   one thread and none of the shortcuts that keep the result (the

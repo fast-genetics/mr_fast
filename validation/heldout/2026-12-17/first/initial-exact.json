@@ -1,0 +1,669 @@
+{
+  "select": [],
+  "align": [],
+  "estimate": [],
+  "public": [],
+  "telomere": [],
+  "h0": [],
+  "h1": [],
+  "h2": [],
+  "h3": [],
+  "h4": [],
+  "h5": [],
+  "h6": [],
+  "h7": [],
+  "wald_ratio": [],
+  "two_sample_ml": [],
+  "egger_regression": [],
+  "egger_regression_bootstrap": [],
+  "simple_median": [],
+  "weighted_median": [],
+  "penalised_weighted_median": [],
+  "ivw": [],
+  "ivw_mre": [],
+  "ivw_fe": [],
+  "simple_mode": [],
+  "weighted_mode": [],
+  "weighted_mode_nome": [],
+  "simple_mode_nome": [],
+  "sign": [],
+  "uwr": [],
+  "grip": [],
+  "sens0": [],
+  "sens1": [],
+  "sens2": [],
+  "sens3": [],
+  "sens4": [],
+  "sens5": [],
+  "sens6": [],
+  "sens7": [],
+  "sens8": [],
+  "check_ok": [],
+  "check_pairs": [
+    "mr: 32 rows != 16",
+    "mr[1].id.exposure: 007 != 7",
+    "mr[1].nsnp: 8 != 16",
+    "mr[1].b: -1.2762295875806329 != -1.023221948457757",
+    "mr[1].se: 0.96781741514601449 != 0.5112920424213964",
+    "mr[1].pval: 0.18728022180947362 != 0.04536571873344774",
+    "heterogeneity: 4 rows != 2",
+    "heterogeneity[1].id.exposure: 007 != 7",
+    "heterogeneity[1].Q: 10.454769028574873 != 20.909538057149742",
+    "heterogeneity[1].Q_df: 6 != 14",
+    "heterogeneity[1].Q_pval: 0.10676133708806226 != 0.10397325147081697",
+    "pleiotropy: 2 rows != 1",
+    "pleiotropy[1].id.exposure: 007 != 7",
+    "pleiotropy[1].egger_intercept: 0.018569522505948895 != 0.01856952250594891",
+    "pleiotropy[1].se: 0.060378969419379161 != 0.039527313963961266",
+    "pleiotropy[1].pval: 0.76882094957029512 != 0.6457390087793093",
+    "singlesnp: 20 rows != 18",
+    "singlesnp[1].id.exposure: 007 != 7",
+    "singlesnp[2].SNP: s48 != s203",
+    "singlesnp[2].b: -1.2330242007008194 != -0.08614298220694214",
+    "singlesnp[2].se: 2.5312473853135784 != 0.8304354632050696",
+    "singlesnp[2].p: 0.6261724612574211 != 0.9173817916902376",
+    "leaveoneout: 18 rows != 17",
+    "leaveoneout[1].id.exposure: 007 != 7",
+    "leaveoneout[2].SNP: s48 != s203",
+    "leaveoneout[1].b: -0.13798889597595393 != -0.11861922662305098",
+    "leaveoneout[1].se: 1.2065375423542057 != 0.6251770780312135",
+    "leaveoneout[1].p: 0.90894633582699669 != 0.8495152213955697",
+    "directionality: 2 rows != 1",
+    "directionality[1].id.exposure: 007 != 7",
+    "directionality[1].snp_r2.exposure: 0.64389638025381812 != 1.2877927605076362",
+    "directionality[1].snp_r2.outcome: 0.031347423581611439 != 0.06269484716322288",
+    "directionality[1].steiger_pval: 1.7727206135921965e-33 != NaN",
+    "steiger_filtering[2].SNP: s48 != s203",
+    "steiger_filtering[1].id.exposure: 007 != 7",
+    "steiger_filtering[2].beta.exposure: 0.029879300000000001 != -0.172483",
+    "steiger_filtering[2].se.exposure: 0.072035600000000005 != 0.136719",
+    "steiger_filtering[2].eaf.exposure: 0.37970999999999999 != 0.0901163",
+    "steiger_filtering[2].pval.exposure: 1.0000000000000001e-09 != 0.07",
+    "steiger_filtering[2].samplesize.exposure: 345 != 344",
+    "steiger_filtering[2].beta.outcome: -0.036841899999999997 != 0.0148582",
+    "steiger_filtering[2].se.outcome: 0.075631900000000002 != 0.143236",
+    "steiger_filtering[2].eaf.outcome: 0.37970999999999999 != 0.0901163",
+    "steiger_filtering[2].pval.outcome: 0.62617299999999998 != 0.917382",
+    "steiger_filtering[2].samplesize.outcome: 345 != 344",
+    "steiger_filtering[2].rsq.exposure: 0.00050134256299033588 != 0.004632253371773168",
+    "steiger_filtering[2].effective_n.exposure: 345 != 344",
+    "steiger_filtering[2].rsq.outcome: 0.00069132069315207636 != 0.00003146214011659948",
+    "steiger_filtering[2].effective_n.outcome: 345 != 344",
+    "steiger_filtering[2].steiger_dir: FALSE != TRUE",
+    "steiger_filtering[2].steiger_pval: 0.9592781212927739 != 0.41401962691881405"
+  ],
+  "check_n1": [],
+  "check_n2": [],
+  "check_n3": [],
+  "check_n4": [],
+  "check_n6": [],
+  "check_drop": [],
+  "check_twin": [],
+  "check_tiny": [],
+  "check_na": [],
+  "check_zero": [],
+  "check_nil": [],
+  "check_huge": [],
+  "check_reverse": [],
+  "usual": [],
+  "random0": [],
+  "random1": [],
+  "random2": [],
+  "random3": [],
+  "random4": [],
+  "random5": [],
+  "random6": [],
+  "random7": [],
+  "random8": [],
+  "random9": [],
+  "random10": [],
+  "random11": [],
+  "random12": [],
+  "random13": [],
+  "random14": [],
+  "random15": [],
+  "random16": [],
+  "random17": [],
+  "random18": [],
+  "random19": [],
+  "random20": [],
+  "random21": [],
+  "random22": [],
+  "random23": [],
+  "random24": [],
+  "random25": [],
+  "random26": [],
+  "random27": [],
+  "random28": [],
+  "random29": [],
+  "random30": [],
+  "random31": [],
+  "multi0_0": [],
+  "multi0_1": [],
+  "multi0_2": [],
+  "multi0_3": [],
+  "multi0_4": [],
+  "multi0_5": [],
+  "multi1_0": [
+    "mv_marginal_outcome: missing V1",
+    "mv_marginal_outcome: missing V2"
+  ],
+  "multi1_1": [
+    "mv_marginal_outcome: missing V1",
+    "mv_marginal_outcome: missing V2"
+  ],
+  "multi1_2": [
+    "mv_marginal_outcome: missing V1",
+    "mv_marginal_outcome: missing V2"
+  ],
+  "multi1_3": [
+    "mv_marginal_outcome: missing V1",
+    "mv_marginal_outcome: missing V2"
+  ],
+  "multi1_4": [
+    "mv_marginal_outcome: missing V1",
+    "mv_marginal_outcome: missing V2"
+  ],
+  "multi1_5": [
+    "mv_marginal_outcome: missing V1",
+    "mv_marginal_outcome: missing V2"
+  ],
+  "multi2_0": [
+    "mv_plots: missing id.exposure",
+    "mv_plots: missing xlab",
+    "mv_plots: missing ylab"
+  ],
+  "multi2_1": [
+    "mv_plots: missing id.exposure",
+    "mv_plots: missing xlab",
+    "mv_plots: missing ylab"
+  ],
+  "multi2_2": [
+    "mv_plots: missing id.exposure",
+    "mv_plots: missing xlab",
+    "mv_plots: missing ylab"
+  ],
+  "multi3_0": [
+    "mv_marginal_outcome: missing V1",
+    "mv_marginal_outcome: missing V2",
+    "mv_plots: missing id.exposure",
+    "mv_plots: missing xlab",
+    "mv_plots: missing ylab"
+  ],
+  "multi3_1": [
+    "mv_marginal_outcome: missing V1",
+    "mv_marginal_outcome: missing V2",
+    "mv_plots: missing id.exposure",
+    "mv_plots: missing xlab",
+    "mv_plots: missing ylab"
+  ],
+  "multi3_2": [
+    "mv_marginal_outcome: missing V1",
+    "mv_marginal_outcome: missing V2",
+    "mv_plots: missing id.exposure",
+    "mv_plots: missing xlab",
+    "mv_plots: missing ylab"
+  ],
+  "multi4_0": [],
+  "multi4_1": [],
+  "mv_default": [],
+  "mv_missing": [],
+  "press0": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "press1": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "press2": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "press3": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "press4": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "press5": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "press6": [],
+  "press7": [
+    "unexpected presso_global (1 rows)"
+  ],
+  "press8": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "press_default": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "ld0": [],
+  "ld1": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "ld2": [],
+  "ld3": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "ld4": [],
+  "ld5": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "ld6": [],
+  "ld8": [],
+  "ld9": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "ld11": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "truncated": [],
+  "clump0": [],
+  "clump1": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump2": [],
+  "clump3": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump4": [],
+  "clump5": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump6": [],
+  "clump7": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump8": [],
+  "clump9": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump10": [],
+  "clump11": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump14": [],
+  "opt0": [],
+  "opt1": [],
+  "opt2": [],
+  "plain_ld": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "parallel": [
+    "mr: 10 rows != 5",
+    "mr[1].id.exposure: 007 != 7",
+    "mr[1].nsnp: 8 != 16",
+    "mr[1].b: -0.40209408128137258 != -0.40209408128137314",
+    "mr[1].se: 1.2477981425441733 != 0.8168756343191393",
+    "mr[1].pval: 0.75820086619960325 != 0.6301827947543658"
+  ],
+  "clump_empty": [],
+  "loose": [],
+  "power0_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power0_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power0_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power0_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power1_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power1_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power1_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power1_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power2_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power2_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power2_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power2_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power3_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power3_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power3_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power3_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power4_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power4_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power4_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power4_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power5_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power5_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power5_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power5_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power6_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power6_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power6_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power6_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power7_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power7_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power7_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power7_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power8_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power8_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power8_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power8_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power9_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power9_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power9_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power9_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power10_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power10_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power10_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power10_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power11_ok": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power11_reverse": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power11_spike": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ],
+  "power11_odd": [
+    "presso_global: missing RSSobs",
+    "presso_global: missing Pvalue",
+    "presso_global: missing indices",
+    "presso_global: missing coef",
+    "presso_global: missing p"
+  ]
+}

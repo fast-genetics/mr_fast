@@ -1,0 +1,465 @@
+{
+  "select": [],
+  "align": [],
+  "estimate": [],
+  "public": [],
+  "telomere": [],
+  "h0": [],
+  "h1": [],
+  "h2": [
+    "harmonised[1].id.outcome: Second != Z",
+    "harmonised[1].outcome: other != traitZ",
+    "harmonised[1].action: 2 != 3"
+  ],
+  "h3": [],
+  "h4": [],
+  "h5": [],
+  "h6": [],
+  "h7": [],
+  "wald_ratio": [],
+  "two_sample_ml": [],
+  "egger_regression": [],
+  "egger_regression_bootstrap": [],
+  "simple_median": [],
+  "weighted_median": [],
+  "penalised_weighted_median": [],
+  "ivw": [],
+  "ivw_mre": [],
+  "ivw_fe": [],
+  "simple_mode": [],
+  "weighted_mode": [],
+  "weighted_mode_nome": [],
+  "simple_mode_nome": [],
+  "sign": [],
+  "uwr": [],
+  "grip": [],
+  "sens0": [],
+  "sens1": [],
+  "sens2": [],
+  "sens3": [],
+  "sens4": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.03606965285501259",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.06118650999996633",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.4327670581597104"
+  ],
+  "sens5": [],
+  "sens6": [],
+  "sens7": [],
+  "sens8": [],
+  "check_ok": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.04390747154953653",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.08144382652807518",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.293181282772971"
+  ],
+  "check_pairs": [
+    "mr[1].id.exposure: 007 != 7",
+    "mr[1]: seed 2018853398 != 141622347",
+    "heterogeneity[1].id.exposure: 007 != 7",
+    "heterogeneity[1]: seed 2018853398 != 141622347",
+    "pleiotropy[1].id.exposure: 007 != 7",
+    "pleiotropy[1]: seed 2018853398 != 141622347",
+    "singlesnp[1].id.exposure: 007 != 7",
+    "singlesnp[1]: seed 2018853398 != 141622347",
+    "leaveoneout[1].id.exposure: 007 != 7",
+    "leaveoneout[1]: seed 2018853398 != 141622347",
+    "directionality[1].id.exposure: 007 != 7",
+    "directionality[1].snp_r2.exposure: 0.64389638025381812 != 0.008531314491426134",
+    "directionality[1].snp_r2.outcome: 0.031347423581611439 != 0.031203777845741357",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 1.7727206135921965e-33 != 0.2636528334331335",
+    "directionality[1]: seed 2018853398 != 141622347",
+    "steiger_filtering[1].id.exposure: 007 != 7",
+    "steiger_filtering[1]: seed 2018853398 != 141622347"
+  ],
+  "check_n1": [
+    "directionality[1].snp_r2.exposure: 0.0095672722446826976 != 0.004632253371773168",
+    "directionality[1].snp_r2.outcome: 3.150837058660893e-05 != 0.00003146214011659948",
+    "directionality[1].steiger_pval: 0.22704998674894744 != 0.41401962691881405"
+  ],
+  "check_n2": [
+    "directionality[1].snp_r2.exposure: 0.11280020153861989 != 0.005133595934763504",
+    "directionality[1].snp_r2.outcome: 0.00072407071989346585 != 0.0007227828332686757",
+    "directionality[1].steiger_pval: 2.5070783605911423e-05 != 0.5575623576183842"
+  ],
+  "check_n3": [
+    "directionality[1].snp_r2.exposure: 0.217479036146497 != 0.005186644497968048",
+    "directionality[1].snp_r2.outcome: 0.0029845069169872726 != 0.0029773603664789354",
+    "directionality[1].steiger_pval: 4.1905986345310339e-09 != 0.8192710532620586"
+  ],
+  "check_n4": [
+    "directionality[1].snp_r2.exposure: 0.32186546248459125 != 0.005471541644340094",
+    "directionality[1].snp_r2.outcome: 0.013143974361517558 != 0.013070968148098681",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 5.7883104081168501e-12 != 0.5956954253918225"
+  ],
+  "check_n6": [
+    "directionality[1].snp_r2.exposure: 0.43569863574363404 != 0.007564727404616652",
+    "directionality[1].snp_r2.outcome: 0.023071316981691205 != 0.022959244516390948",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 8.3269899272411525e-17 != 0.394002788932264"
+  ],
+  "check_drop": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality: 1 rows != 0",
+    "directionality: missing id.exposure",
+    "directionality: missing id.outcome",
+    "directionality: missing exposure",
+    "directionality: missing outcome",
+    "directionality: missing snp_r2.exposure",
+    "directionality: missing snp_r2.outcome",
+    "directionality: missing correct_causal_direction",
+    "directionality: missing steiger_pval"
+  ],
+  "check_twin": [
+    "directionality[1].snp_r2.exposure: 0.653692014934807 != 0.009414482947337956",
+    "directionality[1].snp_r2.outcome: 0.044785645285285121 != 0.04453307413042767",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 3.7253752777776903e-32 != 0.12848055368187164"
+  ],
+  "check_tiny": [
+    "missing warning on stderr: P-value of 0 cannot be converted to R value",
+    "missing warning in messages: P-value of 0 cannot be converted to R value",
+    "directionality[1].snp_r2.exposure: 0.64412474269012421 != 0.009414482947337956",
+    "directionality[1].snp_r2.outcome: 0.044785645285285121 != 0.04453307413042767",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 4.967761286930043e-31 != 0.12848055368187164"
+  ],
+  "check_na": [
+    "directionality[1].snp_r2.exposure: 0.653692014934807 != 0.009414482947337956",
+    "directionality[1].snp_r2.outcome: 0.044785645285285121 != 0.044533120360897675",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 3.7253752777776903e-32 != 0.1284801791242768"
+  ],
+  "check_zero": [
+    "directionality[1].snp_r2.exposure: 0.653692014934807 != 0.009414482947337956",
+    "directionality[1].snp_r2.outcome: 0.044785645285285121 != 0.044533120360897675",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 3.7253752777776903e-32 != 0.1284801791242768"
+  ],
+  "check_nil": [
+    "directionality[1].snp_r2.exposure: 0.653692014934807 != 0.004782229575564788",
+    "directionality[1].snp_r2.outcome: 0.044785645285285121 != 0.04453307413042767",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 3.7253752777776903e-32 != 0.05941709197664188"
+  ],
+  "check_huge": [
+    "unexpected warning NaNs produced",
+    "unexpected warning NaNs produced",
+    "directionality[1].snp_r2.exposure: 0.653692014934807 != 0.009414482947337956",
+    "directionality[1].snp_r2.outcome: 0.044785645285285121 != 1.044501611990311",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 3.7253752777776903e-32 != NaN"
+  ],
+  "check_reverse": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.04390747154953653",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.08144382652807518",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.293181282772971"
+  ],
+  "usual": [],
+  "random0": [],
+  "random1": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.03606965285501259",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.06118650999996633",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.4327670581597104"
+  ],
+  "random2": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.04390747154953653",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.08144382652807518",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.293181282772971"
+  ],
+  "random3": [],
+  "random4": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.04390747154953653",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.08144382652807518",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.293181282772971"
+  ],
+  "random5": [],
+  "random6": [],
+  "random7": [
+    "directionality[1].snp_r2.exposure: 0.86045333671951663 != 0.010098012073477807",
+    "directionality[1].snp_r2.outcome: 0.048066200419049299 != 0.04780610313271003",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 4.7435246386272375e-76 != 0.11411679960232929"
+  ],
+  "random8": [],
+  "random9": [],
+  "random10": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.04390747154953653",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.08144382652807518",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.293181282772971"
+  ],
+  "random11": [],
+  "random12": [
+    "directionality[1].snp_r2.exposure: 0.86045333671951663 != 0.010098012073477807",
+    "directionality[1].snp_r2.outcome: 0.048066200419049299 != 0.04780610313271003",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: 4.7435246386272375e-76 != 0.11411679960232929"
+  ],
+  "random13": [],
+  "random14": [],
+  "random15": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.03606965285501259",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.06118650999996633",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.4327670581597104"
+  ],
+  "random16": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.04390747154953653",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.08144382652807518",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.293181282772971"
+  ],
+  "random17": [],
+  "random18": [],
+  "random19": [],
+  "random20": [],
+  "random21": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.04390747154953653",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.08144382652807518",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.293181282772971"
+  ],
+  "random22": [],
+  "random23": [],
+  "random24": [],
+  "random25": [],
+  "random26": [],
+  "random27": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.04390747154953653",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.08144382652807518",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.293181282772971"
+  ],
+  "random28": [],
+  "random29": [],
+  "random30": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.04390747154953653",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.08144382652807518",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.293181282772971"
+  ],
+  "random31": [
+    "missing warning on stderr: NaNs produced",
+    "missing warning in messages: NaNs produced",
+    "directionality[1].snp_r2.exposure: 1.6213637717150333 != 0.03606965285501259",
+    "directionality[1].snp_r2.outcome: 0.081866433807382177 != 0.06118650999996633",
+    "directionality[1].correct_causal_direction: TRUE != FALSE",
+    "directionality[1].steiger_pval: NaN != 0.4327670581597104"
+  ],
+  "multi0_0": [],
+  "multi0_1": [],
+  "multi0_2": [],
+  "multi0_3": [],
+  "multi0_4": [],
+  "multi0_5": [],
+  "multi1_0": [],
+  "multi1_1": [],
+  "multi1_2": [],
+  "multi1_3": [],
+  "multi1_4": [],
+  "multi1_5": [],
+  "multi2_0": [],
+  "multi2_1": [],
+  "multi2_2": [],
+  "multi3_0": [],
+  "multi3_1": [],
+  "multi3_2": [],
+  "multi4_0": [],
+  "multi4_1": [],
+  "mv_default": [],
+  "mv_missing": [],
+  "press0": [],
+  "press1": [
+    "missing warning on stderr: No outlier were identified, therefore the results for the outlier-corrected MR are set to NA",
+    "missing warning in messages: No outlier were identified, therefore the results for the outlier-corrected MR are set to NA",
+    "presso[2].Causal Estimate: NA != 0.23857066670409854",
+    "presso[2].Sd: NA != 0.8347875216154509",
+    "presso[2].T-stat: NA != 0.2857860958947076",
+    "presso[2].P-value: NA != 0.7833139635478461"
+  ],
+  "press2": [],
+  "press3": [],
+  "press4": [],
+  "press5": [],
+  "press6": [],
+  "press7": [],
+  "press8": [],
+  "press_default": [],
+  "ld0": [],
+  "ld1": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "ld2": [],
+  "ld3": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "ld4": [],
+  "ld5": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "ld6": [],
+  "ld8": [],
+  "ld9": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "ld11": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "truncated": [],
+  "clump0": [],
+  "clump1": [
+    "clumped: byte 97",
+    "PLINK log missing Note: No phenotypes present.",
+    "clumped[4].rsid: s4 != s5",
+    "clumped[4].SNP: s4 != s5",
+    "clumped[4].beta.exposure: 0.14965899999999999 != 0.134577",
+    "clumped[4].se.exposure: 0.080522700000000003 != 0.0825712",
+    "clumped[4].eaf.exposure: 0.31304300000000002 != 0.267341",
+    "clumped[4].pval.exposure: 0.063085199999999994 != 0.103138",
+    "clumped[4].samplesize.exposure: 345 != 346"
+  ],
+  "clump2": [],
+  "clump3": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump4": [
+    "missing warning on stderr: 18 variants for AX share the smallest p-value (0), e.g. because of numerical underflow or p-values capped by other software. The lead variant among them will be chosen arbitrarily, not by strength of association. If the p-values were capped, e.g. by TwoSampleMR::format_data() (min_pval = 1e-200 by default), consider lowering the cap, e.g. to 1e-300.",
+    "missing warning in messages: 18 variants for AX share the smallest p-value (0), e.g. because of numerical underflow or p-values capped by other software. The lead variant among them will be chosen arbitrarily, not by strength of association. If the p-values were capped, e.g. by TwoSampleMR::format_data() (min_pval = 1e-200 by default), consider lowering the cap, e.g. to 1e-300.",
+    "clumped[2].rsid: s5 != s12",
+    "clumped[3].pval: 0.44331199999999998 != 0",
+    "clumped[3].id: solo != AX",
+    "clumped[2].SNP: s5 != s12",
+    "clumped[2].beta.exposure: 0.134577 != -0.0207692",
+    "clumped[2].se.exposure: 0.082571199999999997 != 0.0848523",
+    "clumped[2].eaf.exposure: 0.267341 != 0.260933",
+    "clumped[2].pval.exposure: 0.10313799999999999 != 0.806636",
+    "clumped[2].samplesize.exposure: 346 != 343"
+  ],
+  "clump5": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump6": [],
+  "clump7": [
+    "clumped: byte 97",
+    "PLINK log missing Note: No phenotypes present.",
+    "clumped[4].rsid: s4 != s5",
+    "clumped[4].SNP: s4 != s5",
+    "clumped[4].beta.exposure: 0.14965899999999999 != 0.134577",
+    "clumped[4].se.exposure: 0.080522700000000003 != 0.0825712",
+    "clumped[4].eaf.exposure: 0.31304300000000002 != 0.267341",
+    "clumped[4].pval.exposure: 0.063085199999999994 != 0.103138",
+    "clumped[4].samplesize.exposure: 345 != 346"
+  ],
+  "clump8": [],
+  "clump9": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump10": [
+    "missing warning on stderr: 18 variants for AX share the smallest p-value (0), e.g. because of numerical underflow or p-values capped by other software. The lead variant among them will be chosen arbitrarily, not by strength of association. If the p-values were capped, e.g. by TwoSampleMR::format_data() (min_pval = 1e-200 by default), consider lowering the cap, e.g. to 1e-300.",
+    "missing warning in messages: 18 variants for AX share the smallest p-value (0), e.g. because of numerical underflow or p-values capped by other software. The lead variant among them will be chosen arbitrarily, not by strength of association. If the p-values were capped, e.g. by TwoSampleMR::format_data() (min_pval = 1e-200 by default), consider lowering the cap, e.g. to 1e-300.",
+    "clumped: 15 rows != 14",
+    "clumped[4].rsid: s4 != s5",
+    "clumped[4].SNP: s4 != s5",
+    "clumped[4].beta.exposure: 0.14965899999999999 != 0.134577",
+    "clumped[4].se.exposure: 0.080522700000000003 != 0.0825712",
+    "clumped[4].eaf.exposure: 0.31304300000000002 != 0.267341",
+    "clumped[4].pval.exposure: 0.063085199999999994 != 0.103138",
+    "clumped[4].samplesize.exposure: 345 != 346"
+  ],
+  "clump11": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "clump14": [],
+  "opt0": [],
+  "opt1": [],
+  "opt2": [],
+  "plain_ld": [
+    "PLINK log missing Note: No phenotypes present."
+  ],
+  "parallel": [
+    "mr[1].id.exposure: 007 != 7",
+    "mr[1]: seed 1777988611 != 1818708117"
+  ],
+  "clump_empty": [],
+  "loose": [],
+  "power0_ok": [],
+  "power0_reverse": [],
+  "power0_spike": [],
+  "power0_odd": [],
+  "power1_ok": [],
+  "power1_reverse": [],
+  "power1_spike": [],
+  "power1_odd": [],
+  "power2_ok": [],
+  "power2_reverse": [],
+  "power2_spike": [],
+  "power2_odd": [],
+  "power3_ok": [],
+  "power3_reverse": [],
+  "power3_spike": [],
+  "power3_odd": [],
+  "power4_ok": [],
+  "power4_reverse": [],
+  "power4_spike": [],
+  "power4_odd": [],
+  "power5_ok": [],
+  "power5_reverse": [],
+  "power5_spike": [],
+  "power5_odd": [],
+  "power6_ok": [],
+  "power6_reverse": [],
+  "power6_spike": [],
+  "power6_odd": [],
+  "power7_ok": [],
+  "power7_reverse": [],
+  "power7_spike": [],
+  "power7_odd": [],
+  "power8_ok": [],
+  "power8_reverse": [],
+  "power8_spike": [],
+  "power8_odd": [],
+  "power9_ok": [],
+  "power9_reverse": [],
+  "power9_spike": [],
+  "power9_odd": [],
+  "power10_ok": [],
+  "power10_reverse": [],
+  "power10_spike": [],
+  "power10_odd": [],
+  "power11_ok": [],
+  "power11_reverse": [],
+  "power11_spike": [],
+  "power11_odd": []
+}

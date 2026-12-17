@@ -53,5 +53,7 @@ jobs:
         run: cargo build --profile ci --locked --workspace
       - name: Selftest
         run: target/ci/$TOOL selftest
+      - name: MR-PRESSO benchmark checker regressions
+        run: MR_FAST_BIN=target/ci/$TOOL python3 -B validation/bench/test_check_presso_835.py
       - name: Bundled cases against the stored results of TwoSampleMR, MR-PRESSO, ieugwasr and PLINK (plain path included)
         run: cargo test --profile ci --locked --workspace -- --nocapture

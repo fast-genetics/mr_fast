@@ -4,6 +4,8 @@
 //! `clump-single-variant` (`ld_clump`) of the default mode:
 //! what it changes, that nothing changes without it, that the fast path gives what the plain
 //! path gives with it, and how often it acts on the answer keys.
+#[path = "../../../tests/public_keys.rs"]
+mod public_keys;
 use fast_base::golden::{self, Case};
 use fast_base::{Frame, Outcome, Value};
 use mr_fixes::{Fixes, CLUMP_NAMES, CLUMP_SINGLE_VARIANT};
@@ -275,15 +277,12 @@ fn read_tsv(path: &std::path::Path) -> Frame {
 /// the change alone against the exact mode, and the exact mode against the stored rows.
 #[test]
 fn public_keys_with_the_change() {
-    let Ok(dirs) = std::env::var("MR_FAST_CLUMP_KEYS") else { eprintln!("MR_FAST_CLUMP_KEYS is not set: skipped"); return; };
     let run = Run::new(std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1), false);
-    for dir in dirs.split(':').filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
+    for dir in public_keys::dirs("MR_FAST_CLUMP_KEYS") {
         let clumped = dir.join("work").join("clumped");
         if dir.join("panel").join("EUR.bed").exists() {
             let panel = Panel::open_with(dir.join("panel").join("EUR").to_str().unwrap(), run).unwrap_or_else(|s| panic!("{:?}", s));
-            let mut names: Vec<String> = std::fs::read_dir(&clumped).unwrap().filter_map(|e| e.ok()).filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".in.tsv").map(|s| s.to_string())).collect();
-            names.sort();
+            let names = public_keys::clump_traits(&clumped);
             let (mut altered, mut said, mut rows, mut kept) = (0, 0, 0, 0);
             for name in &names {
                 let dat = read_tsv(&clumped.join(format!("{name}.in.tsv")));
@@ -311,7 +310,7 @@ fn public_keys_with_the_change() {
             eprintln!("clump-names alone, {}: one call of ld_clump over {} ids ({} rows, {kept} kept), {} with another result, {} messages", dir.display(), ids.len(), dat.nrow(), (fixed != exact) as usize, notes.len());
             assert!(fixed == exact && notes.is_empty());
         } else {
-            eprintln!("{}: no panel, skipped", dir.display());
+            panic!("{}: missing panel/EUR.bed or panel.bed", dir.display());
         }
     }
 }
@@ -539,15 +538,12 @@ fn bundled_key_with_single_variant() {
 /// variant is not in the panel, found here from the panel's variant file.
 #[test]
 fn public_keys_with_single_variant() {
-    let Ok(dirs) = std::env::var("MR_FAST_CLUMP_KEYS") else { eprintln!("MR_FAST_CLUMP_KEYS is not set: skipped"); return; };
     let run = Run::new(std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1), false);
-    for dir in dirs.split(':').filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
+    for dir in public_keys::dirs("MR_FAST_CLUMP_KEYS") {
         let clumped = dir.join("work").join("clumped");
         if dir.join("panel").join("EUR.bed").exists() {
             let panel = Panel::open_with(dir.join("panel").join("EUR").to_str().unwrap(), run).unwrap_or_else(|s| panic!("{:?}", s));
-            let mut names: Vec<String> = std::fs::read_dir(&clumped).unwrap().filter_map(|e| e.ok()).filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".in.tsv").map(|s| s.to_string())).collect();
-            names.sort();
+            let names = public_keys::clump_traits(&clumped);
             let (mut altered, mut said) = (0, 0);
             for name in &names {
                 let dat = read_tsv(&clumped.join(format!("{name}.in.tsv")));
@@ -592,7 +588,7 @@ fn public_keys_with_single_variant() {
             let n_ids: HashSet<&String> = ids.iter().flatten().collect();
             eprintln!("clump-single-variant alone, {}: one call of ld_clump over {} ids ({} rows): {} ids with one row, {} of them not in the panel; {} rows kept in the exact mode, {} with the change; the rows that went are exactly those {}, {} messages", dir.display(), n_ids.len(), dat.nrow(), singles.len(), must_go.len(), was.len(), is.len(), must_go.len(), notes.len());
         } else {
-            eprintln!("{}: no panel, skipped", dir.display());
+            panic!("{}: missing panel/EUR.bed or panel.bed", dir.display());
         }
     }
 }

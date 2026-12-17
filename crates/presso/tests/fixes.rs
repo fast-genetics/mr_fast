@@ -3,13 +3,15 @@
 //! The changes `presso-sample-one` and `presso-corrected-estimate` of the default mode
 //! (MR-PRESSO: R/mr_presso.R, `getRandomBias` and steps 4 and 5): what each changes, that nothing changes without it, that the path with the
 //! shortcuts gives what the plain path gives with it, and how often it acts on the answer keys.
+#[path = "../../../tests/public_keys.rs"]
+mod public_keys;
 use fast_base::golden;
 use fast_base::{Frame, Outcome, Table, Value};
 use mr_fixes::{Fixes, PRESSO_CORRECTED_ESTIMATE, PRESSO_SAMPLE_ONE};
 use mr_presso::{mr_presso, mr_presso_fast_fixes, mr_presso_fixes, run_mr_presso, run_mr_presso_fast_fixes, run_mr_presso_fixes, Stream};
 use fast_rlib::rng::Rng;
 use std::collections::HashSet;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 fn only() -> Fixes { Fixes::none().with(PRESSO_SAMPLE_ONE) }
 
@@ -277,13 +279,7 @@ const NUM: [&str; 10] = ["beta.exposure", "se.exposure", "beta.outcome", "se.out
 /// shortcuts on one thread. Counts the calls whose lines differ and those with a message.
 #[test]
 fn public_keys_with_the_change() {
-    let Ok(dirs) = std::env::var("MR_FAST_PRESSO_KEYS") else { eprintln!("MR_FAST_PRESSO_KEYS is not set: skipped"); return; };
-    for dir in dirs.split(':').filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
-        if !dir.join("expected").is_dir() { eprintln!("{}: absent, skipped", dir.display()); continue; }
-        let mut names: Vec<String> = std::fs::read_dir(dir.join("expected")).expect("expected").filter_map(|e| e.ok())
-            .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".presso.txt").map(|s| s.to_string())).collect();
-        names.sort();
+    for (dir, names) in public_keys::cases("MR_FAST_PRESSO_KEYS", "presso") {
         let (mut calls, mut altered, mut said, mut one_left) = (0, 0, 0, 0);
         for_public_calls(&dir, &names, &mut |k: &Frame| {
                 let run = |f: Fixes| {
@@ -466,13 +462,7 @@ fn bundled_key_with_the_corrected_estimate() {
 /// and its main results and warnings must be those of the exact mode with both tests.
 #[test]
 fn public_keys_with_the_corrected_estimate() {
-    let Ok(dirs) = std::env::var("MR_FAST_PRESSO_KEYS") else { eprintln!("MR_FAST_PRESSO_KEYS is not set: skipped"); return; };
-    for dir in dirs.split(':').filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
-        if !dir.join("expected").is_dir() { eprintln!("{}: absent, skipped", dir.display()); continue; }
-        let mut names: Vec<String> = std::fs::read_dir(dir.join("expected")).expect("expected").filter_map(|e| e.ok())
-            .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".presso.txt").map(|s| s.to_string())).collect();
-        names.sort();
+    for (dir, names) in public_keys::cases("MR_FAST_PRESSO_KEYS", "presso") {
         let (mut calls, mut own_altered, mut with_outliers, mut altered, mut all_outliers) = (0, 0, 0, 0, 0);
         for_public_calls(&dir, &names, &mut |k: &Frame| {
             let run = |distortion: bool, f: Fixes| {

@@ -4,6 +4,8 @@
 //! the bundled answer key, and the answer keys made from public data
 //! (validation/public/02_run_originals.R and 03_run_qtl.R, stage `originals`).
 #![allow(dead_code)]
+#[path = "../../../../tests/public_keys.rs"]
+pub mod campaigns;
 use fast_base::golden::{Call, Case};
 use fast_base::{Frame, Outcome, Table};
 use fast_rlib::rng::Rng;
@@ -73,6 +75,7 @@ pub fn extra_keys() {
             eprintln!("  DIFFERENT {}/{} ({}): {} lines, expected {}; line {}\n      port     {}\n      original {}", case.name, call.name, call.function, got.len(), want.len(), i + 1, cut(got.get(i)), cut(want.get(i)));
         }
     }
+    assert!(identical + different > 0, "{root}: no calls in MR_FAST_EXTRA_KEYS");
     eprintln!("further cases {root}: {identical} calls identical, {different} different");
     assert_eq!(different, 0);
 }
@@ -111,13 +114,8 @@ fn lines_of(part: &str, dat: &Frame, want: &[String]) -> Vec<String> {
     }
 }
 
-fn key_from(dir: &Path, part: &str) -> (usize, Vec<String>) {
+fn key_from(dir: &Path, part: &str, names: &[String]) -> (usize, Vec<String>) {
     let suffix = format!(".{part}.txt");
-    let only = std::env::var("MR_FAST_KEY_ONLY").ok();
-    let mut names: Vec<String> = std::fs::read_dir(dir.join("expected")).expect("expected").filter_map(|e| e.ok())
-        .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(&suffix).map(|s| s.to_string()))
-        .filter(|n| only.as_ref().map(|o| n.contains(o.as_str())).unwrap_or(true)).collect();
-    names.sort();
     let next = AtomicUsize::new(0);
     let identical = AtomicUsize::new(0);
     let different: Mutex<Vec<String>> = Mutex::new(Vec::new());
@@ -149,15 +147,12 @@ fn key_from(dir: &Path, part: &str) -> (usize, Vec<String>) {
 
 /// MR_FAST_MR_KEYS: directories separated by `:`, each with `pairs/<name>.tsv` (a harmonised
 /// table) and `expected/<name>.mr.txt` and `expected/<name>.sensitivity.txt` (the work
-/// directories of validation/public). Skipped when the variable is not set or a directory is
-/// absent. MR_FAST_KEY_ONLY: a part of a name, to run only those files.
+/// directories of validation/public). Skipped when the variable is not set.
+/// MR_FAST_KEY_ONLY: a part of a name, to run only those files.
 pub fn public_keys(part: &str) {
-    let Ok(dirs) = std::env::var("MR_FAST_MR_KEYS") else { eprintln!("MR_FAST_MR_KEYS is not set: skipped"); return; };
     let mut failed = 0;
-    for dir in dirs.split(':').filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
-        if !dir.join("expected").is_dir() { eprintln!("{}: absent, skipped", dir.display()); continue; }
-        let (identical, different) = key_from(&dir, part);
+    for (dir, names) in campaigns::cases("MR_FAST_MR_KEYS", part) {
+        let (identical, different) = key_from(&dir, part, &names);
         eprintln!("answer key {} ({part}): {} files identical, {} different", dir.display(), identical, different.len());
         for d in different.iter().take(20) { eprintln!("  DIFFERENT {d}"); }
         failed += different.len();

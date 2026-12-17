@@ -5,6 +5,8 @@
 //! compared with the exact mode on a table in which those p-values are replaced by normal
 //! doubles in the order meant, and, when their files are there, with the original PLINK run
 //! on the public traits with such replacements.
+#[path = "../../../tests/public_keys.rs"]
+mod public_keys;
 use fast_base::golden;
 use fast_base::{Frame, Outcome, Value};
 use mr_fixes::{Fixes, CLUMP_TINY_P};
@@ -341,16 +343,13 @@ fn snp_column(path: &Path) -> Vec<String> {
 /// exactly PLINK's order there, so the SNP columns must be equal, line for line.
 #[test]
 fn public_keys_with_the_change() {
-    let Ok(dirs) = std::env::var("MR_FAST_CLUMP_KEYS") else { eprintln!("MR_FAST_CLUMP_KEYS is not set: skipped"); return; };
     let reference = std::env::var("MR_FAST_CLUMP_TINY_REF").ok().map(PathBuf::from);
     let run = Run::new(std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1), false);
-    for dir in dirs.split(':').filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
+    for dir in public_keys::dirs("MR_FAST_CLUMP_KEYS") {
         let clumped = dir.join("work").join("clumped");
         if dir.join("panel").join("EUR.bed").exists() {
             let panel = Panel::open_with(dir.join("panel").join("EUR").to_str().unwrap(), run).unwrap_or_else(|s| panic!("{:?}", s));
-            let mut traits: Vec<String> = std::fs::read_dir(&clumped).unwrap().filter_map(|e| e.ok()).filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".in.tsv").map(|s| s.to_string())).collect();
-            traits.sort();
+            let traits = public_keys::clump_traits(&clumped);
             for name in &traits {
                 let (_, cols) = read_cols(&clumped.join(format!("{name}.in.tsv")));
                 let stored: Vec<f64> = cols[1].iter().map(|s| s.parse().unwrap()).collect();
@@ -419,6 +418,8 @@ fn public_keys_with_the_change() {
             let (fixed, notes) = ld_clump_fixes_texts(&dat, 10000.0, 0.1, 1.0, &panel, run, only(), Some(&texts));
             assert!(fixed.lines("x") == exact.lines("x") && notes.is_empty());
             eprintln!("clump-tiny-p alone, {}: one call of ld_clump ({} rows, {tiny} below the smallest normal double), with the texts of the table: the exact mode, no message", dir.display(), cols[0].len());
+        } else {
+            panic!("{}: missing panel/EUR.bed or panel.bed", dir.display());
         }
     }
 }

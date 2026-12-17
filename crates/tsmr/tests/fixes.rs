@@ -10,6 +10,7 @@
 //! alters, each change on alone (the bundled key always, the keys made from public data
 //! when MR_FAST_MR_KEYS and MR_FAST_HARMONISE_KEYS name them: see `common`).
 mod common;
+use common::campaigns::cases;
 use fast_base::golden::{self, Call, Case};
 use fast_base::{Frame, Outcome, Table, Value, NA_REAL};
 use mr_fixes::{Fix, Fixes, HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES, STEIGER_ALIGNMENT, STEIGER_KEPT_VARIANTS, STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_R_FROM_BETA};
@@ -828,17 +829,6 @@ const BUNDLED_TEXT_ALLELES: usize = 0;
 
 // ---- the keys made from public data ---------------------------------------------------------
 
-fn names(dir: &Path, suffix: &str) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(dir.join("expected")).expect("expected").filter_map(|e| e.ok())
-        .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(suffix).map(|s| s.to_string())).collect();
-    names.sort();
-    names
-}
-fn dirs(variable: &str) -> Vec<PathBuf> {
-    let Ok(dirs) = std::env::var(variable) else { eprintln!("{variable} is not set: skipped"); return Vec::new(); };
-    dirs.split(':').filter(|d| !d.is_empty()).map(PathBuf::from).filter(|d| d.join("expected").is_dir()).collect()
-}
-
 /// Each change alone against the exact mode on the keys made from public data: the Steiger
 /// test of every file of pairs against the lines `steiger` of its key, `harmonise_data`
 /// against its key. The counts are
@@ -846,8 +836,7 @@ fn dirs(variable: &str) -> Vec<PathBuf> {
 /// exactly where a result differs.
 #[test]
 fn public_keys_with_each_change() {
-    for dir in dirs("MR_FAST_MR_KEYS") {
-        let files = names(&dir, ".sensitivity.txt");
+    for (dir, files) in cases("MR_FAST_MR_KEYS", "sensitivity") {
         let mut counts: Vec<(Fix, Count)> = [STEIGER_OUTCOME_R, STEIGER_P_ZERO, STEIGER_ALIGNMENT].into_iter().map(|f| (f, Count::default())).collect();
         let mut all = Count::default();
         let (mut pairs_stopped, mut pairs_result) = (0, 0);
@@ -867,9 +856,9 @@ fn public_keys_with_each_change() {
         eprintln!("the three Steiger changes together on {}: {} of {} calls altered, largest relative difference {:e}; of {} calls the original stops, {} give a result", dir.display(), all.altered, all.calls, all.largest, pairs_stopped, pairs_result);
     }
     let doubles: HashSet<String> = ["beta.exposure", "se.exposure", "beta.outcome", "se.outcome", "eaf.exposure", "eaf.outcome", "pval.exposure", "pval.outcome", "samplesize.exposure", "samplesize.outcome"].iter().map(|s| s.to_string()).collect();
-    for dir in dirs("MR_FAST_HARMONISE_KEYS") {
+    for (dir, files) in cases("MR_FAST_HARMONISE_KEYS", "harmonise") {
         let mut counts: Vec<(Fix, Count)> = [HARMONISE_COLUMN_NAMES, HARMONISE_TEXT_ALLELES].into_iter().map(|f| (f, Count::default())).collect();
-        for name in names(&dir, ".harmonise.txt") {
+        for name in files {
             let read = |kind: &str| Table::read(&dir.join("pairs").join(format!("{name}.{kind}.tsv"))).unwrap_or_else(|e| panic!("{e}")).typed(&doubles);
             let (e, o) = (read("exposure"), read("outcome"));
             let want: Vec<String> = std::fs::read_to_string(dir.join("expected").join(format!("{name}.harmonise.txt"))).unwrap().lines().map(|s| s.to_string()).collect();
@@ -883,10 +872,8 @@ fn public_keys_with_each_change() {
 
 fn dbl(f: &Frame, name: &str) -> Vec<f64> { match f.get(name) { Some(Value::Dbl(v, _)) => v.clone(), other => panic!("{name}: {:?}", other.map(|v| v.len())) } }
 /// The files of harmonised pairs of a work directory.
-fn pair_files(dir: &Path) -> Vec<PathBuf> {
-    let mut files: Vec<PathBuf> = names(dir, ".sensitivity.txt").into_iter().map(|n| dir.join("pairs").join(format!("{n}.tsv"))).collect();
-    files.sort();
-    files
+fn pair_files(dir: &Path, names: &[String]) -> Vec<PathBuf> {
+    names.iter().map(|n| dir.join("pairs").join(format!("{n}.tsv"))).collect()
 }
 
 /// How close the two routes to r are where both exist: for every variant of the public pairs
@@ -895,12 +882,12 @@ fn pair_files(dir: &Path) -> Vec<PathBuf> {
 /// than what was measured (see docs/notes/tsmr.md for the numbers and the reasons).
 #[test]
 fn the_two_routes_to_r() {
-    for dir in dirs("MR_FAST_MR_KEYS") {
+    for (dir, files) in cases("MR_FAST_MR_KEYS", "sensitivity") {
         // p-value at least 1e-300 (qf inverts it), below (optim), and of those above 1e-300 the weak ones
         let mut classes: Vec<(&str, usize, f64, Vec<f64>)> = vec![("1e-300 <= p <= 1e-8", 0, 0.0, Vec::new()), ("1e-8 < p", 0, 0.0, Vec::new()), ("0 < p < 1e-300", 0, 0.0, Vec::new())];
         let mut seen: HashSet<(u64, u64, u64, u64)> = HashSet::new();
         let mut above = [0usize; 3];
-        for file in pair_files(&dir) {
+        for file in pair_files(&dir, &files) {
             let dat = common::read_pairs(&file);
             for what in ["exposure", "outcome"] {
                 let c = |stem: &str| dbl(&dat, &format!("{stem}.{what}"));
@@ -970,7 +957,7 @@ fn spread(v: &mut Vec<f64>) -> String {
 #[test]
 fn r_from_beta_on_the_public_pairs() {
     let four = Fixes::none().with(STEIGER_OUTCOME_R).with(STEIGER_P_ZERO).with(STEIGER_ALIGNMENT).with(STEIGER_R_FROM_BETA);
-    for dir in dirs("MR_FAST_MR_KEYS") {
+    for (dir, files) in cases("MR_FAST_MR_KEYS", "sensitivity") {
         for (label, with) in [("alone", only(STEIGER_R_FROM_BETA)), ("with the three other Steiger changes", four)] {
             let (mut pairs, mut altered, mut rescued, mut still, mut nan_before, mut nan_after) = (0, 0, 0, 0, 0, 0);
             let (mut beta_exp, mut beta_out, mut p_exp, mut p_out) = (0, 0, 0, 0);
@@ -979,7 +966,7 @@ fn r_from_beta_on_the_public_pairs() {
             let mut flips: Vec<String> = Vec::new();
             let mut acting: std::collections::BTreeMap<String, usize> = Default::default();
             let mut why: std::collections::BTreeMap<&str, usize> = Default::default();
-            for file in pair_files(&dir) {
+            for file in pair_files(&dir, &files) {
                 let dat = common::read_pairs(&file);
                 let ids = mr_tsmr::frame_ops::as_character(dat.get("id.exposure").unwrap()).unwrap();
                 let mut uniq: Vec<&Option<String>> = Vec::new();
@@ -1037,7 +1024,7 @@ fn r_from_beta_on_the_public_pairs() {
 #[test]
 fn kept_variants_on_the_public_pairs() {
     let five = Fixes::none().with(STEIGER_OUTCOME_R).with(STEIGER_P_ZERO).with(STEIGER_ALIGNMENT).with(STEIGER_R_FROM_BETA).with(STEIGER_KEPT_VARIANTS);
-    for dir in dirs("MR_FAST_MR_KEYS") {
+    for (dir, files) in cases("MR_FAST_MR_KEYS", "sensitivity") {
         for (label, base, with) in [("alone against the exact mode", Fixes::none(), only(STEIGER_KEPT_VARIANTS)), ("with the four other Steiger changes against those four", five.without(STEIGER_KEPT_VARIANTS), five)] {
             let (mut pairs, mut with_false, mut altered, mut rows_all, mut rows_out) = (0, 0, 0, 0, 0);
             let (mut stop_to_result, mut stop_to_absent, mut still_stop, mut result_to_absent, mut result_to_stop) = (0, 0, 0, 0, 0);
@@ -1045,7 +1032,7 @@ fn kept_variants_on_the_public_pairs() {
             let (mut to_significant, mut to_not, mut pval_bits, mut nan_before, mut nan_after) = (0, 0, 0, 0, 0);
             let mut flips: Vec<String> = Vec::new();
             let mut kinds: std::collections::BTreeMap<&str, usize> = Default::default();
-            for file in pair_files(&dir) {
+            for file in pair_files(&dir, &files) {
                 let dat = common::read_pairs(&file);
                 let ids = mr_tsmr::frame_ops::as_character(dat.get("id.exposure").unwrap()).unwrap();
                 let flag = |name: &str| -> Vec<bool> { match dat.get(name) { Some(Value::Lgl(v, _)) => v.iter().map(|x| *x == Some(true)).collect(), _ => vec![false; ids.len()] } };

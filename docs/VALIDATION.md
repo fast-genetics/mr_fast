@@ -170,3 +170,74 @@ expression campaign from NaN into a number. They are four genes with each of the
 with every row counted, the summed r squared at the exposure is between 1.005 and 1.106, above
 what is possible, and without the rows that `mr()` does not use it is below 1.
 
+
+## Held-out review
+
+On 17 December 2026 camwolford directed an independent review of
+[v0.1.2](https://github.com/fast-genetics/mr_fast/releases/tag/v0.1.2)
+(`3f09de9`). Claude Fable 5.2 in Claude Code wrote the original port.
+GPT-6 in Codex made the set, recorded the verdict and verified the patch.
+Separate Codex agents made the fixes after the
+[findings were posted](https://github.com/fast-genetics/skills/issues/111#issuecomment-7814624117).
+
+**First run.** The Linux x86-64 release matched **184 of 198 exact calls**
+including the selected PLINK log lines. Tables, native files, R diagnostics and
+exit statuses matched on **196 of 198**. The same counts apply to the v0.1.3
+candidate. No statistical result needed a code change.
+
+| First difference | Explanation and check |
+| --- | --- |
+| `check_pairs`, `parallel` | R read the ids as text at the reviewer's request. The CLI inferred a numeric column and treated `007` and `7` as one id, giving 16 instead of 32 and 5 instead of 10 MR rows. A separate upstream run with `data.table::fread` agreed on every field of all eight tables and on the warnings. Default mode splits on raw text and uses separate seeds, even when both ids print as `7`. |
+| `ld1`, `ld3`, `ld5`, `ld9`, `ld11`, `plain_ld`, `clump1`, `clump3`, `clump5`, `clump7`, `clump9`, `clump11` | PLINK printed `Note: No phenotypes present.` in its log. The port omits that line. All native LD and clumping files were byte-identical. Help now describes the selected log messages. |
+
+In default mode **153 of 198** matched upstream at the independently computed
+pair seeds before allowing documented changes. Of the 45 differences, 33 calls
+announced a correction. They cover Steiger calculations and variant selection
+(28), a corrected PRESSO estimate (1), and underflow or singleton clumping (4).
+Disabling these corrections recovered the upstream behaviour apart from the
+id and log effects above. Those effects also occur in default mode and overlap
+three of the 33 calls. The remaining difference, `h2`, is the documented
+order of outcome groups. The rows agree after reordering. Keep variant order
+within each pair fixed. In `power2_ok` and `power2_reverse` the global PRESSO
+p-value was 0.285 and 0.268 at the same pair seed, in both R and mr_fast.
+
+The [frozen set and replay instructions](../validation/heldout/2026-12-17/README.md)
+include 80 MR calls covering all 17 methods and sensitivity analyses, 58 PRESSO,
+23 multivariable, 15 clumping, 12 LD and 10 harmonisation calls. Inputs include
+public telomere and bladder cancer summary statistics, simulated data, chained
+calls and deliberately damaged inputs. None of the 45 inputs had a byte match
+in the bundled key, giving zero duplicate bundled calls. Nine upstream cases
+repeated identically. The comparator detected a one-byte change at byte zero.
+The [manifest](https://github.com/fast-genetics/skills/issues/111#issuecomment-7814535165)
+was posted before analysis and has SHA-256
+`45ee714e8169a2ce1b21402a706b2888f22ce4fec02625f27725fc079848a20b`.
+
+[First differences](https://github.com/fast-genetics/skills/issues/111#issuecomment-7814604555)
+include the preliminary mechanical counts of 115 exact and 86 default matches.
+The reviewer mapped the PRESSO global fields and error row, MV matrix columns
+and plot labels to their CLI representations on the original capture. Neither
+the calls nor the answers changed. The release executable's SHA-256 was
+`687ee887e2ac23e7610f18c2064721296c2e2d6d7374bee51a712c141f6dc51b`.
+The v0.1.3 Linux CI-profile candidate's SHA-256 was
+`e2fcc2bb7ddfd550f178d15bd826b58dcafb7a5556a06b8229b7fa7341390f76`.
+All 396 captures matched the first run after normalising the output directory
+and version banner, including statuses, stderr, correction notices and files.
+
+**Validation fixes in v0.1.3.** An explicitly missing campaign passed all four
+CLI public tests without comparing results. Requested campaigns now require
+matching input and answer inventories, and the CLI reports the PRESSO files
+marked `NOT_RUN` separately. A matching subset can still be a smaller campaign,
+so check the counts reported against those above. To replay the public CLI
+campaigns, unpack `pairs.tar.xz` and `expected.tar.xz` into one directory and
+the two `qtl_` archives for pairs and answers into another. Set
+`MR_FAST_CLI_KEYS` to their absolute paths separated by a colon and
+`MR_FAST_CLI_KEYS_MR=1`, then run
+`cargo test --profile ci --locked -p mr_fast_cli --test public -- --nocapture`.
+
+The 835-instrument PRESSO benchmark checker accepted an altered value when the
+reference p-value vector was truncated, and ignored extra main and global
+rows. It now checks lengths before comparing values. The new regression tests
+use bundled upstream cases and deliberately damaged results. This review did
+not repeat the original 835-instrument R benchmark. The README now distinguishes
+the bundled suite from the smaller self-test and states which platform runs
+the release checks.
