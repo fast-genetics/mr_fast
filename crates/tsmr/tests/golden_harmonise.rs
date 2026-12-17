@@ -2,6 +2,8 @@
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! `harmonise_data` against the answer key: the bundled cases (`tests/golden/harmonise_*`), and
 //! a larger key made from public data when it is there.
+#[path = "../../../tests/public_keys.rs"]
+mod public_keys;
 use fast_base::golden;
 use fast_base::{Outcome, Table, Value};
 use mr_tsmr::harmonise::{harmonise_data, harmonise_data_typed};
@@ -25,11 +27,8 @@ fn bundled_answer_key() {
 /// the others have the type `fread` gave them.
 const NUM: [&str; 10] = ["beta.exposure", "se.exposure", "beta.outcome", "se.outcome", "eaf.exposure", "eaf.outcome", "pval.exposure", "pval.outcome", "samplesize.exposure", "samplesize.outcome"];
 
-fn key_from(dir: &Path) -> (usize, Vec<String>) {
+fn key_from(dir: &Path, names: &[String]) -> (usize, Vec<String>) {
     let doubles: HashSet<String> = NUM.iter().map(|s| s.to_string()).collect();
-    let mut names: Vec<String> = std::fs::read_dir(dir.join("expected")).expect("expected").filter_map(|e| e.ok())
-        .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".harmonise.txt").map(|s| s.to_string())).collect();
-    names.sort();
     let (mut identical, mut different) = (0, Vec::new());
     for name in names {
         let read = |kind: &str| Table::read(&dir.join("pairs").join(format!("{name}.{kind}.tsv"))).unwrap_or_else(|e| panic!("{e}")).typed(&doubles);
@@ -50,15 +49,12 @@ fn key_from(dir: &Path) -> (usize, Vec<String>) {
 
 /// MR_FAST_HARMONISE_KEYS: directories separated by `:`, each with `pairs/<name>.exposure.tsv`,
 /// `pairs/<name>.outcome.tsv` and `expected/<name>.harmonise.txt` (the work directories of
-/// validation/public). Skipped when the variable is not set or a directory is absent.
+/// validation/public). Skipped when the variable is not set.
 #[test]
 fn public_answer_key() {
-    let Ok(dirs) = std::env::var("MR_FAST_HARMONISE_KEYS") else { eprintln!("MR_FAST_HARMONISE_KEYS is not set: skipped"); return; };
     let mut failed = 0;
-    for dir in dirs.split(':').filter(|d| !d.is_empty()) {
-        let dir = Path::new(dir);
-        if !dir.join("expected").is_dir() { eprintln!("{}: absent, skipped", dir.display()); continue; }
-        let (identical, different) = key_from(dir);
+    for (dir, names) in public_keys::cases("MR_FAST_HARMONISE_KEYS", "harmonise") {
+        let (identical, different) = key_from(&dir, &names);
         eprintln!("answer key {}: {} calls identical, {} different", dir.display(), identical, different.len());
         for d in different.iter().take(20) { eprintln!("  DIFFERENT {d}"); }
         failed += different.len();

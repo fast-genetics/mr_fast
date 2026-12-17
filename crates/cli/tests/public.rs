@@ -8,6 +8,8 @@
 //! hour and are run only when MR_FAST_CLI_KEYS_MR is set as well. MR_FAST_KEY_ONLY: a part of
 //! a name, to run only those files.
 mod common;
+#[path = "../../../tests/public_keys.rs"]
+mod public_keys;
 use common::{parallel, run, scratch, strs};
 use mr_fast_cli::readback::{self, Key, Ran};
 use mr_fast_cli::session::Message;
@@ -30,17 +32,9 @@ fn by_tag(lines: &[String]) -> Vec<(String, Vec<String>)> {
 type OneFile = dyn Fn(&Path, &str, &[String], &str) -> Result<usize, String> + Sync;
 
 fn keys(part: &str, one: &OneFile) {
-    let Ok(dirs) = std::env::var("MR_FAST_CLI_KEYS") else { eprintln!("MR_FAST_CLI_KEYS is not set: skipped"); return; };
-    let only = std::env::var("MR_FAST_KEY_ONLY").ok();
     let mut failed = 0;
-    for (d, dir) in dirs.split(':').filter(|d| !d.is_empty()).enumerate() {
-        let dir = PathBuf::from(dir);
-        if !dir.join("expected").is_dir() { eprintln!("{}: absent, skipped", dir.display()); continue; }
-        let suffix = format!(".{part}.txt");
-        let mut names: Vec<String> = std::fs::read_dir(dir.join("expected")).expect("expected").filter_map(|e| e.ok())
-            .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(&suffix).map(|s| s.to_string()))
-            .filter(|n| only.as_ref().map(|o| n.contains(o.as_str())).unwrap_or(true)).collect();
-        names.sort();
+    let suffix = format!(".{part}.txt");
+    for (d, (dir, names)) in public_keys::cases("MR_FAST_CLI_KEYS", part).into_iter().enumerate() {
         let out_dir = scratch(&format!("public_{part}_{d}"));
         let results = parallel(names.len(), &|i| {
             let want = lines_of(dir.join("expected").join(format!("{}{suffix}", names[i])));
@@ -48,7 +42,8 @@ fn keys(part: &str, one: &OneFile) {
         });
         let calls: usize = results.iter().filter_map(|r| r.as_ref().ok()).sum();
         let different: Vec<&String> = results.iter().filter_map(|r| r.as_ref().err()).collect();
-        eprintln!("answer key {} ({part}) through the binary: {} files, {} identical ({calls} calls), {} different", dir.display(), names.len(), names.len() - different.len(), different.len());
+        let skipped = results.iter().filter(|r| matches!(r, Ok(0))).count();
+        eprintln!("answer key {} ({part}) through the binary: {} files, {} identical ({calls} calls), {} different, {skipped} NOT_RUN", dir.display(), names.len(), names.len() - different.len() - skipped, different.len());
         for d in different.iter().take(20) { eprintln!("  DIFFERENT {d}"); }
         failed += different.len();
     }

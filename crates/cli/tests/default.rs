@@ -12,12 +12,14 @@
 //! Then: a unit does not depend on the other units of the table, on their order or on the
 //! threads; and each of the two changes alone against the exact mode on the bundled key.
 mod common;
+#[path = "../../../tests/public_keys.rs"]
+mod public_keys;
 use common::{parallel, run, run_raw, scratch, strs};
 use fast_base::golden::{self, Call, Case};
 use mr_fast_cli::mode::pair_seed;
 use mr_fast_cli::tables::{Cell, Raw};
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 // ---- tables and units as the test sees them ----
 
@@ -1073,16 +1075,8 @@ fn each_of_the_two_changes_against_the_exact_mode() {
 // ---- the public keys ----
 
 fn public(part: &str, full: bool, one: &(dyn Fn(&Path, &str, &[String], &Path) -> Result<(usize, usize), String> + Sync)) {
-    let Ok(dirs) = std::env::var("MR_FAST_CLI_KEYS") else { eprintln!("MR_FAST_CLI_KEYS is not set: skipped"); return; };
-    let only = std::env::var("MR_FAST_KEY_ONLY").ok();
-    for (d, dir) in dirs.split(':').filter(|d| !d.is_empty()).enumerate() {
-        let dir = PathBuf::from(dir);
-        if !dir.join("expected").is_dir() { eprintln!("{}: absent, skipped", dir.display()); continue; }
-        let suffix = format!(".{part}.txt");
-        let mut names: Vec<String> = std::fs::read_dir(dir.join("expected")).expect("expected").filter_map(|e| e.ok())
-            .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(&suffix).map(|s| s.to_string()))
-            .filter(|n| only.as_ref().map(|o| n.contains(o.as_str())).unwrap_or(true)).collect();
-        names.sort();
+    let suffix = format!(".{part}.txt");
+    for (d, (dir, names)) in public_keys::cases("MR_FAST_CLI_KEYS", part).into_iter().enumerate() {
         let out_dir = scratch(&format!("default_public_{}_{part}_{d}", tag(full)));
         let results = parallel(names.len(), &|i| {
             let want: Vec<String> = std::fs::read_to_string(dir.join("expected").join(format!("{}{suffix}", names[i]))).unwrap().lines().map(|s| s.to_string()).collect();

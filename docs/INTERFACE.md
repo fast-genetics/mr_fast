@@ -12,15 +12,19 @@ read with `fread()` is the data frame the R function returns.
 | `mr_fast mr --dat D --out PREFIX` | `mr()`, and on request `mr_heterogeneity()`, `mr_pleiotropy_test()`, `mr_singlesnp()`, `mr_leaveoneout()`, `directionality_test()`, `steiger_filtering()` | a harmonised table with any number of exposure-outcome pairs | `PREFIX.mr.tsv`, and `PREFIX.heterogeneity.tsv`, `.pleiotropy.tsv`, `.singlesnp.tsv`, `.leaveoneout.tsv`, `.directionality.tsv`, `.steiger_filtering.tsv` |
 | `mr_fast presso --dat D --out PREFIX` | `mr_presso()` per pair, or `run_mr_presso()` | the same harmonised table | `PREFIX.presso.tsv` (main results, two rows per pair), `PREFIX.presso_global.tsv` (global test, distortion test and message, one row per pair), `PREFIX.presso_outliers.tsv` (outlier test, one row per variant) |
 | `mr_fast mv --exposures E --outcome O --out PREFIX` | `mv_multiple()`, `mv_residual()`, `mv_ivw()`, `mv_basic()`, and `mv_harmonise_data()` | harmonised multivariable tables (one row per variant and exposure; one row per variant), or with `--harmonise` the tables `mv_harmonise_data()` takes | `PREFIX.mv.tsv` (the table `result`), `PREFIX.mv_marginal_outcome.tsv`, `PREFIX.mv_plots.tsv`; for `mv_harmonise_data` the list `mvdat` as `PREFIX.mvdat_exposures.tsv`, `.mvdat_outcome.tsv`, `.mvdat_expname.tsv`, `.mvdat_outname.tsv` |
-| `mr_fast clump --bfile PANEL --in T --out PREFIX` | `ld_clump()` (one clumping per `id`; the panel is read once) or `ld_clump_local()`, that is PLINK 1.9 `--clump` | a table with `rsid`, `pval` and `id` | `PREFIX.clumped.tsv`, and with `--plink-files` PLINK's own `PREFIX.clumped` and the lines of its log |
-| `mr_fast ld --bfile PANEL --variants V --out PREFIX` | `ld_matrix_local()`, that is PLINK 1.9 `--r square` | one variant name per line | `PREFIX.ld.tsv`, and with `--plink-files` PLINK's own `PREFIX.ld` |
+| `mr_fast clump --bfile PANEL --in T --out PREFIX` | `ld_clump()` (one clumping per `id`; the panel is read once) or `ld_clump_local()`, that is PLINK 1.9 `--clump` | a table with `rsid`, `pval` and `id` | `PREFIX.clumped.tsv`, and with `--plink-files` PLINK's own `PREFIX.clumped` and selected log lines in `PREFIX.plink.log` |
+| `mr_fast ld --bfile PANEL --variants V --out PREFIX` | `ld_matrix_local()`, that is PLINK 1.9 `--r square` | one variant name per line | `PREFIX.ld.tsv`, and with `--plink-files` PLINK's own `PREFIX.ld` and selected log lines in `PREFIX.plink.log` |
 | `mr_fast changes` | | | the changes of the default mode: name, commands, one line each |
 | `mr_fast selftest` | | cases of the bundled answer key, compiled into the binary | `selftest: ok`, or what differs |
 
-Every command also writes `PREFIX.log`: the command line, the mode and the changes that are
-on, the calls made, the warnings and errors, the files written. In the default mode
-`harmonise`, `mr`, `presso` and `clump` also write `PREFIX.messages.tsv` (see "Messages and
-exit status"). `mr_fast <command> --help` lists the options.
+With `--plink-files`, `ld` and `clump --function ld_clump_local` record selected PLINK
+messages in `PREFIX.plink.log`, including variant and sample counts, warnings, errors and
+operation summaries. They omit some informational lines such as `Note: No phenotypes present.`
+
+Each analysis writes `PREFIX.log` with the command line, mode, changes, calls, warnings,
+errors and files written. With `pair-isolation` enabled, `harmonise`, `mr`, `presso` and
+`clump --function ld_clump` also write `PREFIX.messages.tsv` for the units processed
+(see "Messages and exit status"). `mr_fast <command> --help` lists the options.
 
 ## The two modes
 
@@ -49,7 +53,8 @@ the file, so that it gives the same bytes when the table is split over several f
   are one. For `harmonise`, an exposure and an outcome are a pair when a variant name of the
   one is, as text, a variant name of the other. The seed of a pair and
   `PREFIX.messages.tsv` use the same text. (The exact mode compares ids as R does after
-  reading the whole table: in a column of numbers `1` and `1.0` are one id there.)
+  `fread()` infers types over the whole table. In a numeric column `007` and `7` become
+  one id, as do `1` and `1.0`.)
 * **The rows of a unit are read as a table of their own.** A column has the type
   `fread` gives it in a file that holds these rows alone. So a unit is exactly what
   `mr_fast <command> --exact` gives for such a file, and what R gives for it.
@@ -184,7 +189,7 @@ a file:
 and the error of the original, with its text, in its order. A line that starts with
 `mr_fast` is the tool's own.
 
-**In the default mode** (`harmonise`, `mr`, `presso`, `clump` with `pair-isolation`).
+**With `pair-isolation`** (the default for `harmonise`, `mr`, `presso` and `clump --function ld_clump`).
 `PREFIX.messages.tsv` has one line per message, in the order of the units and, within a
 unit, of the calls:
 
@@ -197,7 +202,8 @@ unit, of the calls:
 | `text` | the message; a line end inside it is written `\n` |
 
 Within a call of a unit the lines are: `changed`, then the warnings in their order, then
-the error. The table is always written, with its header alone when nothing was said. Stderr
+the error. When no messages arise, the table holds only its header. A stop before any
+unit is processed (such as a wrong number of actions in `harmonise`) can leave no table. Stderr
 and the log do not repeat it: they have one line per distinct text of each call with the
 number of units that have it, `mr_fast: <analysis>: <kind> in <n> of <N> pairs: <text>`
 (`ids` for `clump`), and one line with the number of units that stopped. Where a call has more
@@ -256,10 +262,10 @@ status is 1 and the tables are empty.
 
 * Default (`seed-per-pair`): each pair gets its own stream, from `--seed` (1 when it is not
   given; the log says which) and the pair's identifiers, so that a pair's result does not
-  change when other pairs are added to or removed from the table, when the rows are in
-  another order, when the table is split over jobs, or with the number of threads. Each
-  pair is what R gives for that pair alone with a seed that the output states (the column
-  `seed`). The seed s of a pair is defined exactly:
+  change when whole pairs are added, removed, reordered or split across jobs, or with the
+  number of threads. Preserve the order of variants within a pair. Reordering them keeps
+  the same seed but can assign random draws to different variants, changing the result
+  just as in R. The output column `seed` gives the pair's seed s, computed as follows.
 
   1. The text `<seed>`, a tab, `<id.exposure>`, a tab, `<id.outcome>`, as bytes (UTF-8). The
      seed is written in decimal (`-7`, `42`). An id is the text of its field in the file,

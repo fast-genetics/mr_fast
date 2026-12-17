@@ -7,9 +7,9 @@ and its sensitivity analyses, the multivariable functions), MRPRESSO 1.0, and cl
 (every gene against every trait) and for any MR-PRESSO; for a handful of pairs in an R
 session, TwoSampleMR is fine.
 
-**State: `v0.1.1` released.** Validated on Linux x86-64 against the whole answer key; the
-builds for Linux arm64, macOS and Windows give the same bits on the bundled cases. The
-state of the port is in
+**Version `v0.1.3`.** The release workflow runs the bundled tests on Linux x86-64.
+On other platforms, build from source and run `selftest` to check a subset of the key.
+The state of the port is in
 [fast-genetics/skills, issue 8](https://github.com/fast-genetics/skills/issues/8).
 
 ## What of the original is here, and what is not
@@ -89,7 +89,10 @@ Inputs
   `exposure`, `id.exposure`, and the same with `.outcome`. From R:
   `data.table::fwrite(dat, sep = "\t", na = "NA")`. Missing values are `NA` or empty.
 * One table holds any number of pairs. A pair is one value of `id.exposure` with one value
-  of `id.outcome`; ids are compared as text (`007` is not `7`).
+  of `id.outcome`. Default mode groups rows by the text of both ids, so `007` and `7`
+  get separate analyses and seeds even though both can print as `7` in result tables.
+  `--exact` infers types over the whole table like R's `fread()` and combines those ids
+  in a numeric column. Use a text prefix to preserve leading zeros in both modes.
 * `clump --in`: columns `rsid`, `pval`, `id` (one clumping per `id`); other columns are
   returned with the rows kept, so a table that also has the exposure columns can go straight
   to `harmonise --exposure`. `--function ld_clump_local` clumps the whole table once.
@@ -99,23 +102,26 @@ Outputs (`--out PREFIX`; the directory is created)
 
 * `clump`: `PREFIX.clumped.tsv`. `harmonise`: `PREFIX.harmonised.tsv`.
 * `mr`: `PREFIX.mr.tsv` (`id.exposure`, `id.outcome`, `outcome`, `exposure`, `method`,
-  `nsnp`, `b`, `se`, `pval`, `seed`), and per analysis asked for `PREFIX.heterogeneity.tsv`,
+  `nsnp`, `b`, `se`, `pval`, plus `seed` in default mode), and per analysis asked for
+  `PREFIX.heterogeneity.tsv`,
   `.pleiotropy.tsv`, `.singlesnp.tsv`, `.leaveoneout.tsv`, `.directionality.tsv`,
   `.steiger_filtering.tsv`. Default methods are R's six; `--method-list all` runs 17.
 * `presso`: `PREFIX.presso.tsv` (raw and outlier-corrected estimate per pair),
   `PREFIX.presso_global.tsv` (global and distortion test), `PREFIX.presso_outliers.tsv`.
-* Every command: `PREFIX.log`, and `PREFIX.messages.tsv` with one line per pair and
-  message: `kind` is `error` (the original stops on this pair: it has no rows), `warning`
-  (a warning of the original) or `changed` (a correction acted on this pair; the text
-  starts with its name).
+* All six analyses write `PREFIX.log`. With `pair-isolation` on (the default), `mr`,
+  `presso`, `harmonise` and `clump --function ld_clump` also write `PREFIX.messages.tsv`
+  for the pairs or ids processed. Each message has kind `error`, `warning` or `changed`.
+  A stop before pair processing can leave only the log. With `--exact`, check stderr
+  and the log instead. For `presso --exact`, also check `message` in `PREFIX.presso_global.tsv`.
 * Two commands with the same prefix overwrite each other's log and messages: give each
   its own prefix.
 
-Exit status: 0 = done. 1 = done, but the original stopped on some pairs (they have no rows;
-see `PREFIX.messages.tsv`). 2 = bad arguments, unreadable input, or something not ported.
+Exit status: 0 = done. 1 = done, but the original stopped on some pairs or ids. See
+`PREFIX.messages.tsv` or, with `presso --exact`, `PREFIX.presso_global.tsv`.
+2 = bad arguments, unreadable input, or something not ported.
 3 = the original stopped on the call as a whole.
 
-Check after a run: the exit status, and the counts of `kind` in `PREFIX.messages.tsv`.
+Check the exit status and, when present, the counts of `kind` in `PREFIX.messages.tsv`.
 `presso` on a table of many small pairs ends with status 1 by design: MR-PRESSO needs at
 least four instruments and says "Not enough intrumental variables" for the others.
 
@@ -125,8 +131,9 @@ least four instruments and says "Not enough intrumental variables" for the other
   `--without NAME[,NAME]` switches some off). Each pair is computed apart from the others,
   with a random stream of its own from `--seed` (default 1) and the pair's ids; the column
   `seed` states it, and `set.seed(seed); mr(<rows of the pair>)` in R gives the same rows.
-  A pair's result does not depend on the other pairs, the row order, the split into jobs or
-  `--threads`. Errors of the originals are corrected; four changes are choices of method
+  Moving whole pairs between jobs, reordering pairs or changing `--threads` preserves each
+  pair's result. Keep the variants within each pair in their original order, since reordering
+  them can change bootstrap estimates and MR-PRESSO p-values. Four changes are choices of method
   (`steiger-r-from-beta`, `steiger-kept-variants`, `clump-single-variant`, `clump-tiny-p`),
   see `docs/MR_FAST_NOTES.md`.
 * **`--exact`**: the originals bit for bit, errors included. `mr --exact --seed 42` is

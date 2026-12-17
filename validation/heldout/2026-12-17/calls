@@ -1,0 +1,198 @@
+select	clump --bfile in/panel --in in/assoc --clump-r2 0.17 --clump-kb 6
+align	harmonise --exposure in/selected --outcome in/y
+estimate	mr --dat in/aligned --seed 601 --heterogeneity --pleiotropy --nboot 153
+public	harmonise --exposure in/tel --outcome in/bc
+telomere	mr --dat in/public --seed 9991
+h0	harmonise --exposure in/x --outcome in/w
+h1	harmonise --exposure in/x --outcome in/none
+h2	harmonise --exposure in/x --outcome in/two --action 2,3
+h3	harmonise --exposure in/x --outcome in/w --action 1,2
+h4	harmonise --exposure in/mix --outcome in/flip --action 1
+h5	harmonise --exposure in/mix --outcome in/flip --action 2
+h6	harmonise --exposure in/mix --outcome in/flip --action 3
+h7	harmonise --exposure in/mix --outcome in/flip --action 2L
+wald_ratio	mr --dat in/n1 --method-list mr_wald_ratio --seed 371 --nboot 65
+two_sample_ml	mr --dat in/reverse --method-list mr_two_sample_ml --seed 371 --nboot 65
+egger_regression	mr --dat in/reverse --method-list mr_egger_regression --seed 371 --nboot 65
+egger_regression_bootstrap	mr --dat in/n11 --method-list mr_egger_regression_bootstrap --seed 371 --nboot 65
+simple_median	mr --dat in/odd --method-list mr_simple_median --seed 371 --nboot 65
+weighted_median	mr --dat in/ok --method-list mr_weighted_median --seed 371 --nboot 65
+penalised_weighted_median	mr --dat in/odd --method-list mr_penalised_weighted_median --seed 371 --nboot 65
+ivw	mr --dat in/reverse --method-list mr_ivw --seed 371 --nboot 65
+ivw_mre	mr --dat in/ok --method-list mr_ivw_mre --seed 371 --nboot 65
+ivw_fe	mr --dat in/n11 --method-list mr_ivw_fe --seed 371 --nboot 65
+simple_mode	mr --dat in/odd --method-list mr_simple_mode --seed 371 --nboot 65
+weighted_mode	mr --dat in/odd --method-list mr_weighted_mode --seed 371 --nboot 65
+weighted_mode_nome	mr --dat in/n11 --method-list mr_weighted_mode_nome --seed 371 --nboot 65
+simple_mode_nome	mr --dat in/ok --method-list mr_simple_mode_nome --seed 371 --nboot 65
+sign	mr --dat in/n11 --method-list mr_sign --seed 371 --nboot 65
+uwr	mr --dat in/ok --method-list mr_uwr --seed 371 --nboot 65
+grip	mr --dat in/odd --method-list mr_grip --seed 371 --nboot 65
+sens0	mr --dat in/odd --mr false --seed 241 --heterogeneity
+sens1	mr --dat in/odd --mr false --seed 241 --pleiotropy
+sens2	mr --dat in/odd --mr false --seed 241 --singlesnp
+sens3	mr --dat in/odd --mr false --seed 241 --leaveoneout
+sens4	mr --dat in/odd --mr false --seed 241 --directionality
+sens5	mr --dat in/odd --mr false --seed 241 --steiger-filtering
+sens6	mr --dat in/odd --mr false --seed 241 --singlesnp --all-method mr_ivw_fe --single-method mr_wald_ratio
+sens7	mr --dat in/odd --mr false --seed 241 --leaveoneout --leaveoneout-method mr_egger_regression
+sens8	mr --dat in/odd --mr false --seed 241 --heterogeneity --heterogeneity-method-list mr_ivw_fe,mr_uwr
+check_ok	mr --dat in/ok --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_pairs	mr --dat in/pairs --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_n1	mr --dat in/n1 --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_n2	mr --dat in/n2 --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_n3	mr --dat in/n3 --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_n4	mr --dat in/n4 --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_n6	mr --dat in/n6 --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_drop	mr --dat in/drop --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_twin	mr --dat in/twin --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_tiny	mr --dat in/tiny --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_na	mr --dat in/na --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_zero	mr --dat in/zero --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_nil	mr --dat in/nil --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_huge	mr --dat in/huge --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+check_reverse	mr --dat in/reverse --seed 471 --method-list all --nboot 39 --heterogeneity --pleiotropy --singlesnp --leaveoneout --directionality --steiger-filtering
+usual	mr --dat in/ok --seed 1
+random0	mr --dat in/ok --seed 15131 --method-list mr_ivw_mre,mr_simple_mode_nome,mr_simple_median --nboot 305 --leaveoneout --heterogeneity --pleiotropy
+random1	mr --dat in/odd --seed 17323 --method-list mr_ivw_mre,mr_egger_regression_bootstrap --nboot 305 --steiger-filtering --phi 1.31 --directionality --singlesnp
+random2	mr --dat in/ok --seed 9595 --method-list mr_egger_regression_bootstrap,mr_egger_regression,mr_weighted_median,mr_two_sample_ml --nboot 1000 --steiger-filtering --directionality --alpha 0.12 --leaveoneout
+random3	mr --dat in/ok --seed 9344 --method-list mr_grip,mr_uwr,mr_egger_regression_bootstrap,mr_sign,mr_ivw_mre,mr_ivw --nboot 71 --leaveoneout --alpha 0.12
+random4	mr --dat in/ok --seed 2720 --method-list mr_wald_ratio,mr_simple_mode_nome,mr_weighted_median,mr_uwr --nboot 71 --leaveoneout --singlesnp --heterogeneity --directionality
+random5	mr --dat in/odd --seed 5820 --method-list mr_simple_median,mr_uwr,mr_ivw_mre --nboot 1000 --alpha 0.12 --steiger-filtering --penk 4
+random6	mr --dat in/reverse --seed 22349 --method-list mr_weighted_mode,mr_weighted_mode_nome --nboot 305 --steiger-filtering --alpha 0.12 --singlesnp --phi 1.31
+random7	mr --dat in/n11 --seed 28382 --method-list mr_weighted_median,mr_uwr,mr_penalised_weighted_median,mr_two_sample_ml,mr_wald_ratio,mr_weighted_mode_nome,mr_ivw_mre --nboot 305 --pleiotropy --alpha 0.12 --directionality
+random8	mr --dat in/odd --seed 3986 --method-list mr_weighted_mode_nome,mr_egger_regression_bootstrap,mr_weighted_median,mr_simple_mode_nome --nboot 71 --pleiotropy --singlesnp
+random9	mr --dat in/odd --seed 23167 --method-list mr_weighted_median,mr_ivw,mr_ivw_mre,mr_weighted_mode --nboot 1000 --heterogeneity --singlesnp --penk 4
+random10	mr --dat in/reverse --seed 25731 --method-list mr_weighted_mode_nome,mr_sign,mr_grip,mr_ivw_mre --nboot 71 --directionality --leaveoneout --penk 4
+random11	mr --dat in/reverse --seed 11607 --method-list mr_weighted_median,mr_grip,mr_two_sample_ml,mr_simple_mode_nome,mr_sign,mr_simple_mode --nboot 1000 --leaveoneout --phi 1.31 --pleiotropy
+random12	mr --dat in/n11 --seed 18940 --method-list mr_two_sample_ml,mr_wald_ratio,mr_ivw_mre,mr_sign,mr_grip,mr_weighted_median --nboot 305 --directionality --steiger-filtering --leaveoneout --pleiotropy
+random13	mr --dat in/ok --seed 1247 --method-list mr_weighted_median,mr_egger_regression_bootstrap,mr_simple_mode_nome --nboot 71 --pleiotropy --heterogeneity
+random14	mr --dat in/n11 --seed 16351 --method-list mr_ivw,mr_sign,mr_simple_median --nboot 71 --leaveoneout --penk 4
+random15	mr --dat in/odd --seed 29974 --method-list mr_grip,mr_weighted_mode_nome,mr_wald_ratio,mr_ivw_fe,mr_sign --nboot 305 --heterogeneity --alpha 0.12 --directionality --penk 4 --singlesnp
+random16	mr --dat in/ok --seed 11931 --method-list mr_simple_median,mr_weighted_median,mr_egger_regression_bootstrap --nboot 71 --singlesnp --directionality --heterogeneity --penk 4
+random17	mr --dat in/n11 --seed 15389 --method-list mr_simple_median,mr_weighted_median,mr_sign,mr_ivw_fe,mr_weighted_mode_nome,mr_egger_regression,mr_two_sample_ml,mr_penalised_weighted_median --nboot 305 --pleiotropy
+random18	mr --dat in/ok --seed 28693 --method-list mr_sign,mr_grip,mr_ivw,mr_egger_regression --nboot 1000 --pleiotropy --phi 1.31 --leaveoneout
+random19	mr --dat in/reverse --seed 5217 --method-list mr_penalised_weighted_median,mr_weighted_mode_nome,mr_weighted_mode,mr_simple_median,mr_two_sample_ml,mr_uwr,mr_ivw_mre,mr_grip --nboot 71 --penk 4 --pleiotropy
+random20	mr --dat in/ok --seed 18161 --method-list mr_two_sample_ml,mr_simple_mode_nome,mr_ivw_mre --nboot 1000 --penk 4 --heterogeneity --phi 1.31 --alpha 0.12 --steiger-filtering
+random21	mr --dat in/ok --seed 21678 --method-list mr_wald_ratio,mr_simple_mode_nome,mr_weighted_mode,mr_two_sample_ml,mr_sign --nboot 71 --pleiotropy --singlesnp --directionality --leaveoneout --steiger-filtering
+random22	mr --dat in/ok --seed 18485 --method-list mr_weighted_mode_nome,mr_simple_mode_nome,mr_grip,mr_ivw_fe,mr_ivw --nboot 305 --singlesnp --pleiotropy --heterogeneity
+random23	mr --dat in/ok --seed 3811 --method-list mr_egger_regression,mr_ivw_fe,mr_simple_median,mr_egger_regression_bootstrap,mr_uwr --nboot 71 --heterogeneity --leaveoneout
+random24	mr --dat in/odd --seed 10844 --method-list mr_egger_regression,mr_simple_mode_nome,mr_ivw_mre --nboot 1000 --heterogeneity
+random25	mr --dat in/n11 --seed 1890 --method-list mr_egger_regression,mr_weighted_mode,mr_wald_ratio,mr_ivw_mre,mr_ivw,mr_ivw_fe --nboot 71 --heterogeneity --alpha 0.12 --leaveoneout --phi 1.31
+random26	mr --dat in/reverse --seed 24410 --method-list mr_ivw_fe,mr_egger_regression,mr_grip,mr_wald_ratio --nboot 305 --alpha 0.12
+random27	mr --dat in/reverse --seed 25483 --method-list mr_grip,mr_egger_regression_bootstrap,mr_wald_ratio,mr_weighted_median --nboot 1000 --phi 1.31 --heterogeneity --directionality --singlesnp --alpha 0.12
+random28	mr --dat in/ok --seed 2922 --method-list mr_ivw_fe,mr_grip,mr_simple_mode_nome,mr_egger_regression_bootstrap,mr_simple_median,mr_sign,mr_egger_regression,mr_weighted_median --nboot 305 --leaveoneout --steiger-filtering --phi 1.31 --heterogeneity
+random29	mr --dat in/ok --seed 17152 --method-list mr_two_sample_ml,mr_weighted_mode --nboot 1000 --steiger-filtering --phi 1.31 --heterogeneity
+random30	mr --dat in/ok --seed 27978 --method-list mr_ivw,mr_simple_mode,mr_wald_ratio,mr_grip,mr_weighted_median,mr_egger_regression_bootstrap,mr_two_sample_ml,mr_egger_regression --nboot 305 --directionality
+random31	mr --dat in/odd --seed 8148 --method-list mr_ivw,mr_simple_median,mr_penalised_weighted_median,mr_ivw_fe,mr_two_sample_ml,mr_wald_ratio,mr_weighted_median,mr_weighted_mode_nome --nboot 1000 --penk 4 --singlesnp --directionality --leaveoneout
+multi0_0	mv --exposures in/xy --outcome in/w --function mv_multiple
+multi0_1	mv --exposures in/xy --outcome in/w --function mv_multiple --harmonise --harmonise-strictness 3
+multi0_2	mv --exposures in/xy --outcome in/w --function mv_multiple --pval-threshold 0.2
+multi0_3	mv --exposures in/xy --outcome in/w --function mv_multiple --intercept
+multi0_4	mv --exposures in/xy --outcome in/w --function mv_multiple --instrument-specific
+multi0_5	mv --exposures in/xy --outcome in/w --function mv_multiple --intercept --instrument-specific --harmonise
+multi1_0	mv --exposures in/xy --outcome in/w --function mv_residual
+multi1_1	mv --exposures in/xy --outcome in/w --function mv_residual --harmonise --harmonise-strictness 3
+multi1_2	mv --exposures in/xy --outcome in/w --function mv_residual --pval-threshold 0.2
+multi1_3	mv --exposures in/xy --outcome in/w --function mv_residual --intercept
+multi1_4	mv --exposures in/xy --outcome in/w --function mv_residual --instrument-specific
+multi1_5	mv --exposures in/xy --outcome in/w --function mv_residual --intercept --instrument-specific --harmonise
+multi2_0	mv --exposures in/xy --outcome in/w --function mv_ivw
+multi2_1	mv --exposures in/xy --outcome in/w --function mv_ivw --harmonise --harmonise-strictness 3
+multi2_2	mv --exposures in/xy --outcome in/w --function mv_ivw --pval-threshold 0.2
+multi3_0	mv --exposures in/xy --outcome in/w --function mv_basic
+multi3_1	mv --exposures in/xy --outcome in/w --function mv_basic --harmonise --harmonise-strictness 3
+multi3_2	mv --exposures in/xy --outcome in/w --function mv_basic --pval-threshold 0.2
+multi4_0	mv --exposures in/xy --outcome in/w --function mv_harmonise_data --harmonise
+multi4_1	mv --exposures in/dup --outcome in/w --function mv_harmonise_data --harmonise --harmonise-strictness 1
+mv_default	mv --exposures in/xy --outcome in/w
+mv_missing	mv --exposures in/xy --outcome in/none --harmonise
+press0	presso --dat in/n4 --seed 815 --NbDistribution 120
+press1	presso --dat in/spike --seed 816 --OUTLIERtest --NbDistribution 120
+press2	presso --dat in/n6 --seed 817 --DISTORTIONtest --NbDistribution 65
+press3	presso --dat in/spike --seed 818 --OUTLIERtest --DISTORTIONtest --NbDistribution 120
+press4	presso --dat in/odd --seed 819 --all-rows --SignifThreshold 0.25 --NbDistribution 120
+press5	presso --dat in/n6 --seed 820 --run-mr-presso --NbDistribution 120
+press6	presso --dat in/n3 --seed 821 --run-mr-presso --NbDistribution 159
+press7	presso --dat in/n2 --seed 822 --OUTLIERtest --NbDistribution 159
+press8	presso --dat in/spike --seed 823 --OUTLIERtest --DISTORTIONtest --SignifThreshold 0.2 --NbDistribution 65
+press_default	presso --dat in/n6 --seed 42
+ld0	ld --variants in/v31 --bfile in/panel
+ld1	ld --variants in/v1 --bfile in/panel --plink-files --with-alleles false
+ld2	ld --variants in/v31 --bfile in/panel --with-alleles false
+ld3	ld --variants in/v83 --bfile in/panel --plink-files
+ld4	ld --variants in/v1 --bfile in/panel --with-alleles false
+ld5	ld --variants in/v83 --bfile in/panel --plink-files --with-alleles false
+ld6	ld --variants in/v83 --bfile in/panel
+ld8	ld --variants in/v9 --bfile in/panel --with-alleles false
+ld9	ld --variants in/v1 --bfile in/panel --plink-files
+ld11	ld --variants in/v31 --bfile in/panel --plink-files --with-alleles false
+truncated	ld --variants in/v31 --bfile in/cut
+clump0	clump --bfile in/panel --in in/assoc
+clump1	clump --bfile in/panel --in in/rare --clump-r2 0.23 --function ld_clump_local --plink-files
+clump2	clump --bfile in/panel --in in/tied --clump-kb 2 --clump-r2 0.23
+clump3	clump --bfile in/panel --in in/assoc --clump-kb 2 --clump-r2 0.23 --clump-p 0.015 --function ld_clump_local --plink-files
+clump4	clump --bfile in/panel --in in/rare
+clump5	clump --bfile in/panel --in in/tied --clump-r2 0.23 --function ld_clump_local --plink-files
+clump6	clump --bfile in/panel --in in/assoc --clump-r2 0.23 --clump-p 0.015
+clump7	clump --bfile in/panel --in in/rare --clump-kb 2 --clump-r2 0.23 --clump-p 0.015 --function ld_clump_local --plink-files
+clump8	clump --bfile in/panel --in in/tied
+clump9	clump --bfile in/panel --in in/assoc --clump-r2 0.23 --function ld_clump_local --plink-files
+clump10	clump --bfile in/panel --in in/rare --clump-p 0.015 --clump-r2 0.23
+clump11	clump --bfile in/panel --in in/tied --clump-p 0.015 --clump-r2 0.23 --clump-kb 2 --function ld_clump_local --plink-files
+clump14	clump --bfile in/panel --in in/tied --clump-p 0.015 --clump-kb 2
+opt0	mr --dat in/n11 --method-list all --seed 73 --phi 1.6
+opt1	mr --dat in/n11 --method-list all --seed 73 --alpha 0.1
+opt2	mr --dat in/n11 --method-list all --seed 73 --penk 7
+plain_ld	ld --bfile in/panel --variants in/v83 --plain --plink-files
+parallel	mr --dat in/pairs --seed 831 --threads 2 --nboot 99
+clump_empty	clump --bfile in/panel --in in/assoc --clump-p 1e-60
+loose	mv --exposures in/dup --outcome in/w --harmonise --intercept
+power0_ok	presso --dat in/ok --seed 9021 --NbDistribution 500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power0_reverse	presso --dat in/reverse --seed 9021 --NbDistribution 500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power0_spike	presso --dat in/spike --seed 9021 --NbDistribution 500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power0_odd	presso --dat in/odd --seed 9021 --NbDistribution 500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power1_ok	presso --dat in/ok --seed 9022 --NbDistribution 1500 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power1_reverse	presso --dat in/reverse --seed 9022 --NbDistribution 1500 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power1_spike	presso --dat in/spike --seed 9022 --NbDistribution 1500 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power1_odd	presso --dat in/odd --seed 9022 --NbDistribution 1500 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power2_ok	presso --dat in/ok --seed 9023 --NbDistribution 1000 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power2_reverse	presso --dat in/reverse --seed 9023 --NbDistribution 1000 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power2_spike	presso --dat in/spike --seed 9023 --NbDistribution 1000 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power2_odd	presso --dat in/odd --seed 9023 --NbDistribution 1000 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power3_ok	presso --dat in/ok --seed 9024 --NbDistribution 1000 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power3_reverse	presso --dat in/reverse --seed 9024 --NbDistribution 1000 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power3_spike	presso --dat in/spike --seed 9024 --NbDistribution 1000 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power3_odd	presso --dat in/odd --seed 9024 --NbDistribution 1000 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power4_ok	presso --dat in/ok --seed 9025 --NbDistribution 1500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power4_reverse	presso --dat in/reverse --seed 9025 --NbDistribution 1500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power4_spike	presso --dat in/spike --seed 9025 --NbDistribution 1500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power4_odd	presso --dat in/odd --seed 9025 --NbDistribution 1500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power5_ok	presso --dat in/ok --seed 9026 --NbDistribution 500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power5_reverse	presso --dat in/reverse --seed 9026 --NbDistribution 500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power5_spike	presso --dat in/spike --seed 9026 --NbDistribution 500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power5_odd	presso --dat in/odd --seed 9026 --NbDistribution 500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power6_ok	presso --dat in/ok --seed 9027 --NbDistribution 1500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power6_reverse	presso --dat in/reverse --seed 9027 --NbDistribution 1500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power6_spike	presso --dat in/spike --seed 9027 --NbDistribution 1500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power6_odd	presso --dat in/odd --seed 9027 --NbDistribution 1500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power7_ok	presso --dat in/ok --seed 9028 --NbDistribution 1500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power7_reverse	presso --dat in/reverse --seed 9028 --NbDistribution 1500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power7_spike	presso --dat in/spike --seed 9028 --NbDistribution 1500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power7_odd	presso --dat in/odd --seed 9028 --NbDistribution 1500 --SignifThreshold 0.025 --OUTLIERtest --DISTORTIONtest
+power8_ok	presso --dat in/ok --seed 9029 --NbDistribution 1000 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power8_reverse	presso --dat in/reverse --seed 9029 --NbDistribution 1000 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power8_spike	presso --dat in/spike --seed 9029 --NbDistribution 1000 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power8_odd	presso --dat in/odd --seed 9029 --NbDistribution 1000 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power9_ok	presso --dat in/ok --seed 9030 --NbDistribution 1500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power9_reverse	presso --dat in/reverse --seed 9030 --NbDistribution 1500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power9_spike	presso --dat in/spike --seed 9030 --NbDistribution 1500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power9_odd	presso --dat in/odd --seed 9030 --NbDistribution 1500 --SignifThreshold 0.05 --OUTLIERtest --DISTORTIONtest
+power10_ok	presso --dat in/ok --seed 9031 --NbDistribution 1500 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power10_reverse	presso --dat in/reverse --seed 9031 --NbDistribution 1500 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power10_spike	presso --dat in/spike --seed 9031 --NbDistribution 1500 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power10_odd	presso --dat in/odd --seed 9031 --NbDistribution 1500 --SignifThreshold 0.2 --OUTLIERtest --DISTORTIONtest
+power11_ok	presso --dat in/ok --seed 9032 --NbDistribution 1000 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power11_reverse	presso --dat in/reverse --seed 9032 --NbDistribution 1000 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power11_spike	presso --dat in/spike --seed 9032 --NbDistribution 1000 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest
+power11_odd	presso --dat in/odd --seed 9032 --NbDistribution 1000 --SignifThreshold 0.1 --OUTLIERtest --DISTORTIONtest

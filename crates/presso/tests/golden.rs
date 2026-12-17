@@ -2,12 +2,14 @@
 // Part of mr_fast (https://github.com/fast-genetics/mr_fast). See LICENSE.
 //! `mr_presso` and `run_mr_presso` against the answer key: the bundled cases
 //! (`tests/golden/presso_*`), and the larger keys made from public data when they are there.
+#[path = "../../../tests/public_keys.rs"]
+mod public_keys;
 use fast_base::golden;
 use fast_base::{Frame, Outcome, Table, Value};
 use mr_presso::{mr_presso, run_mr_presso};
 use fast_rlib::rng::Rng;
 use std::collections::HashSet;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 fn direct(d: &Frame, outlier: bool, distortion: bool, thr: f64, nb: f64, seed: Option<i32>, rng: &mut Rng) -> Outcome {
     mr_presso(d, "beta.outcome", &["beta.exposure"], "se.outcome", &["se.exposure"], outlier, distortion, thr, nb, seed, rng)
@@ -86,17 +88,11 @@ fn public_file(dir: &Path, name: &str, want: &[String]) -> Option<Vec<String>> {
 
 /// MR_FAST_PRESSO_KEYS: directories separated by `:`, each with `pairs/<name>.tsv` and
 /// `expected/<name>.presso.txt` (the work directories of validation/public). Skipped when the
-/// variable is not set or a directory is absent. The files are run on several threads.
+/// variable is not set. The files are run on several threads.
 #[test]
 fn public_answer_key() {
-    let Ok(dirs) = std::env::var("MR_FAST_PRESSO_KEYS") else { eprintln!("MR_FAST_PRESSO_KEYS is not set: skipped"); return; };
     let mut failed = 0;
-    for dir in dirs.split(':').filter(|d| !d.is_empty()) {
-        let dir = PathBuf::from(dir);
-        if !dir.join("expected").is_dir() { eprintln!("{}: absent, skipped", dir.display()); continue; }
-        let mut names: Vec<String> = std::fs::read_dir(dir.join("expected")).expect("expected").filter_map(|e| e.ok())
-            .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".presso.txt").map(|s| s.to_string())).collect();
-        names.sort();
+    for (dir, names) in public_keys::cases("MR_FAST_PRESSO_KEYS", "presso") {
         let next = std::sync::atomic::AtomicUsize::new(0);
         let results = std::sync::Mutex::new(Vec::new());
         let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);

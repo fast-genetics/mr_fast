@@ -48,18 +48,12 @@ git clone https://github.com/fast-genetics/mr_fast && cd mr_fast
 cargo build --release && target/release/mr_fast selftest
 ```
 
-| System | Against the reference |
-|---|---|
-| Linux, arm64 | identical on the bundled cases |
-| macOS, Apple silicon | identical on the bundled cases |
-| Windows, x86-64 | identical on the bundled cases |
-
-No part of the program calls the system's maths library (`exp`, `log`, `pow` and the others
-are those of glibc 2.39, carried in the binary), so every system gives the same bits.
-`selftest` runs cases of the answer key through the build on your machine. No binary is
-released for these three systems after version 0.1.1 (the releases up to it hold them): the routines
-the results rest on are tested on all four systems in
-[fast_core](https://github.com/fast-genetics/fast_core) before each of its releases.
+Version 0.1.1 was the last release with binaries for Linux arm64, macOS on Apple silicon
+and Windows x86-64. On those systems, run `selftest` on your build to check a subset of
+the answer key. To run the full bundled suite, use
+`cargo test --release --locked --workspace -- --include-ignored`.
+The shared maths routines in [fast_core](https://github.com/fast-genetics/fast_core)
+are tested on all four systems. The mr_fast release workflow runs on Linux x86-64.
 Containers:
 `docker run ghcr.io/fast-genetics/mr_fast:latest` (or
 `apptainer pull docker://ghcr.io/fast-genetics/mr_fast:latest`), or the Apptainer image of
@@ -99,9 +93,7 @@ originals' results exactly, errors included, for reproducing an existing analysi
 The comparison is of `--exact` on Linux x86-64, the reference platform, and it is on bits:
 every number of every table, the warnings and the errors. All of it can be reproduced from
 public data with the scripts of [`validation/`](validation); see
-[docs/VALIDATION.md](docs/VALIDATION.md). The other three platforms run the bundled cases (163, and
-the example) with the same bits at every release; the two public campaigns were run on Linux
-x86-64 only.
+[docs/VALIDATION.md](docs/VALIDATION.md). Both public campaigns ran on Linux x86-64.
 
 Several methods draw random numbers (the bootstrap of MR-Egger and of the mode estimators,
 the standard errors of the medians, the simulations of MR-PRESSO). mr_fast carries R's
@@ -109,10 +101,10 @@ generator, so with `--exact --seed S` a table gives what `set.seed(S); mr(dat)` 
 stream through all pairs, each pair depending on those before it. In the default mode every
 pair has a stream of its own, from `--seed` and the pair's ids, and the tables state its
 seed: a pair's rows are what R gives for that pair alone after `set.seed()` with that seed.
-So a pair's result does not change with the other pairs of the table, their order, the
-split into jobs or the number of threads. This was checked as an identity, not as a
-statistical comparison: on all 40,311 pairs the default mode equals the exact mode run on
-that pair alone with its seed, except where a named change says that it acted.
+You can reorder whole pairs, split them across jobs or change the number of threads.
+Keep the variants within each pair in the same order, as in R. Reordering them can change
+which variant gets each random draw. On all 40,311 pairs the default mode equals the
+exact mode run on that pair alone with its seed, except where a named change says that it acted.
 
 <a name="errors-that-are-fixed"></a>
 <details>
@@ -199,13 +191,16 @@ Not available: the functions that query the OpenGWAS service, plots and reports,
 <details>
 <summary><b>How it was validated</b></summary>
 
+In the [held-out review](docs/VALIDATION.md#held-out-review), v0.1.2 matched 184 of 198 exact calls on the first run, with 12 log omissions and two differences due to how R read numeric ids.
+
 An answer key was built before the port: what the pinned originals (R 4.3.3 with its
 reference BLAS, in the container of `container/original`) return on fixed inputs, stored
-with every bit. Three tiers: 163 bundled synthetic cases that run in the tests and in
-`selftest`; ten public GWAS of the GWAS Catalog against each other with the 1000 Genomes
-European panel; and the genes of a public eQTL table of the eQTL Catalogue against the same
-traits, 40,221 pairs. `--exact` is identical on all of it, as are its shortcuts and threads
-against the plain path that follows the originals line by line (`--plain`). The default
+with every bit. The bundled suite covers 163 synthetic cases. The binary's `selftest`
+checks 17 exact calls, 9 pairs or ids in default mode and 16 correction cases.
+The two public campaigns compare ten GWAS Catalog traits against each other with the
+1000 Genomes European panel, then genes from the eQTL Catalogue against those traits
+(40,221 pairs). `--exact` matched the stored results. The shortcuts and threaded runs
+matched the implementation that follows the originals line by line (`--plain`). The default
 mode is held to the exact mode pair by pair, with every difference named and counted.
 
 The originals do things that look odd and are reproduced in the exact mode: R's own number
@@ -336,8 +331,8 @@ A sentence to copy if you have used mr_fast:
 
 **With `--exact`:**
 
-> Mendelian randomisation analyses were performed with TwoSampleMR ([Hemani et al., 2018](https://doi.org/10.7554/eLife.34408)) and MR-PRESSO ([Verbanck et al., 2018](https://doi.org/10.1038/s41588-018-0099-7)) using mr_fast v0.1.1, a reimplementation of TwoSampleMR 0.7.14 and MR-PRESSO 1.0 that, run with `--exact` as here, reproduces their results exactly.
+> Mendelian randomisation analyses were performed with TwoSampleMR ([Hemani et al., 2018](https://doi.org/10.7554/eLife.34408)) and MR-PRESSO ([Verbanck et al., 2018](https://doi.org/10.1038/s41588-018-0099-7)) using mr_fast v0.1.3, a reimplementation of TwoSampleMR 0.7.14 and MR-PRESSO 1.0 that, run with `--exact` as here, reproduces their results exactly.
 
 **Without `--exact` (the default mode):**
 
-> Mendelian randomisation analyses were performed with TwoSampleMR ([Hemani et al., 2018](https://doi.org/10.7554/eLife.34408)) and MR-PRESSO ([Verbanck et al., 2018](https://doi.org/10.1038/s41588-018-0099-7)) using mr_fast v0.1.1, a reimplementation of TwoSampleMR 0.7.14 and MR-PRESSO 1.0 that, in the default mode used here, gives their results apart from 17 documented changes (listed by `mr_fast changes`), among them a random-number stream of its own for each exposure-outcome pair.
+> Mendelian randomisation analyses were performed with TwoSampleMR ([Hemani et al., 2018](https://doi.org/10.7554/eLife.34408)) and MR-PRESSO ([Verbanck et al., 2018](https://doi.org/10.1038/s41588-018-0099-7)) using mr_fast v0.1.3, a reimplementation of TwoSampleMR 0.7.14 and MR-PRESSO 1.0 that, in the default mode used here, gives their results apart from 17 documented changes (listed by `mr_fast changes`), among them a random-number stream of its own for each exposure-outcome pair.

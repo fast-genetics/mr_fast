@@ -1,0 +1,8 @@
+#!/bin/sh
+plink1.9 "$@"
+status=$?
+while [ "$1" != --out ]; do shift; done
+for suffix in ld clumped log; do
+    if test -f "$2.$suffix"; then cp "$2.$suffix" "raw.$suffix"; fi
+done
+exit "$status"
